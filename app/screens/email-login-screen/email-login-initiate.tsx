@@ -1,18 +1,17 @@
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { useAppConfig } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { labelledTestProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Input, makeStyles, Text } from '@rn-vui/themed';
 import axios, { isAxiosError } from 'axios';
 import * as React from 'react';
 import { View } from 'react-native';
 import validator from 'validator';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { useAppConfig } from '@app/hooks';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { testProps } from '@app/utils/testProps';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Input, Text, makeStyles } from '@rn-vui/themed';
 
 import { Screen } from '../../components/screen';
 
@@ -57,7 +56,7 @@ export const EmailLoginInitiateScreen: React.FC = () => {
   const styles = useStyles();
   const {
     appConfig: {
-      galoyInstance: { authUrl },
+      blinkInstance: { authUrl },
     },
   } = useAppConfig();
 
@@ -100,14 +99,18 @@ export const EmailLoginInitiateScreen: React.FC = () => {
       const emailLoginId = res.data.result;
 
       if (emailLoginId) {
+        // biome-ignore lint/suspicious/noConsole: deliberate diagnostic log of the login flow id, pinned by email-login-initiate.spec.tsx
         console.log({ emailLoginId });
         navigation.navigate('emailLoginValidate', { emailLoginId, email: emailInput });
       } else {
+        // biome-ignore lint/suspicious/noConsole: deliberate warning when the server returns no flow, pinned by the spec
         console.warn('no flow returned');
       }
     } catch (err) {
+      // biome-ignore lint/suspicious/noConsole: deliberate error report for a failed login request, pinned by the spec
       console.error(err, 'error in setEmailMutation');
       if (isAxiosError(err)) {
+        // biome-ignore-start lint/suspicious/noConsole: deliberate diagnostics of the failed axios request (status and payload are pinned by the spec)
         console.log(err.message); // Gives you the basic error message
         console.log(err.response?.data); // Gives you the response payload from the server
         console.log(err.response?.status); // Gives you the HTTP status code
@@ -117,6 +120,7 @@ export const EmailLoginInitiateScreen: React.FC = () => {
         if (!err.response) {
           console.log(err.request);
         }
+        // biome-ignore-end lint/suspicious/noConsole: end of the axios diagnostics
         setErrorMessage(err.message);
       }
     } finally {
@@ -138,7 +142,7 @@ export const EmailLoginInitiateScreen: React.FC = () => {
 
         <View style={styles.inputContainer}>
           <Input
-            {...testProps(LL.EmailRegistrationInitiateScreen.placeholder())}
+            {...labelledTestProps(LL.EmailRegistrationInitiateScreen.placeholder())}
             placeholder={LL.EmailRegistrationInitiateScreen.placeholder()}
             autoCapitalize="none"
             inputContainerStyle={[
@@ -157,12 +161,12 @@ export const EmailLoginInitiateScreen: React.FC = () => {
         </View>
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <BlinkErrorBox errorMessage={errorMessage} />
           </View>
         )}
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.EmailLoginInitiateScreen.send()}
             loading={loading}
             disabled={!emailInput}

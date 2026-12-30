@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useShippingAddressDraft } from '@app/screens/card-screen/hooks/use-shipping-address-draft';
-import { Delivery, DeliveryType, ShippingAddress } from '@app/screens/card-screen/types';
+import { Delivery, type DeliveryType, type ShippingAddress } from '@app/screens/card-screen/types';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { IssueType } from '../steps/types';
+import type { IssueType } from '../steps/types';
 
 export const Step = {
   ReportIssue: 'ReportIssue',

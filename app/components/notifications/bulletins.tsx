@@ -1,19 +1,18 @@
-import React from 'react';
-import { Animated, Linking } from 'react-native';
-import { useApolloClient } from '@apollo/client';
-
-import { useNotifications } from '.';
-import { NotificationCardUI } from './notification-card-ui';
-import { testBulletinsStore, useTestBulletins } from './test-bulletins-store';
+import { useApolloClient } from '@apollo/client/react';
 import { useDropInOutAnimation } from '@app/components/animations';
+import { BLINK_DEEP_LINK_PREFIX } from '@app/config';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import {
   BulletinsDocument,
-  BulletinsQuery,
+  type BulletinsQuery,
   useStatefulNotificationAcknowledgeMutation,
 } from '@app/graphql/generated';
-import { BLINK_DEEP_LINK_PREFIX } from '@app/config';
-import { IconNamesType } from '../atomic/galoy-icon';
+import React from 'react';
+import { Animated, Linking } from 'react-native';
+import type { IconNamesType } from '../atomic/blink-icon';
+import { useNotifications } from '.';
+import { NotificationCardUI } from './notification-card-ui';
+import { testBulletinsStore, useTestBulletins } from './test-bulletins-store';
 
 type Props = {
   loading: boolean;
@@ -82,6 +81,7 @@ export const BulletinsCard: React.FC<Props> = ({ loading, bulletins }) => {
       try {
         await ack({ variables: { input: { notificationId } } });
       } catch (e) {
+        // biome-ignore lint/suspicious/noConsole: deliberate error report when the acknowledge mutation fails
         console.error('Failed to acknowledge notification', e);
         return;
       } finally {

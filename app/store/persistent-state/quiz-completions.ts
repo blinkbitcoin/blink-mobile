@@ -1,5 +1,5 @@
 import { resolveAccountKey } from './account-key';
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 /** Module-level fallback so consumers can memoize on the array identity. */
 const NO_COMPLETED_QUIZ_IDS: string[] = [];

@@ -1,22 +1,12 @@
-import * as React from 'react';
-import { Alert, View } from 'react-native';
-import { Text, makeStyles } from '@rn-vui/themed';
-import InAppBrowser from 'react-native-inappbrowser-reborn';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { reportError } from '@app/utils/error-logging';
-import { toastShow } from '@app/utils/toast';
-import { StorageFailure } from '@app/utils/storage/storage-failure';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { BLOCKED_COUNTRIES_FAQ_LINK } from '@app/config';
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { useCodeCheckHold } from '@app/hooks/use-code-check-hold';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
 
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { MigrationCheckpoint, useMigrationCheckpoint } from '@app/screens/account-migration/hooks';
 import {
   RestoreWalletStatus,
@@ -26,11 +16,20 @@ import {
   clearPendingRestore,
   readPendingRestore,
 } from '@app/screens/self-custodial/onboarding/restore/pending-restore';
+import { reportError } from '@app/utils/error-logging';
+import { StorageFailure } from '@app/utils/storage/storage-failure';
+import { toastShow } from '@app/utils/toast';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import * as React from 'react';
+import { Alert, View } from 'react-native';
+import InAppBrowser from 'react-native-inappbrowser-reborn';
 
 import { Screen } from '../../components/screen';
-import { PhoneLoginInitiateType } from '../phone-auth-screen';
-import useAppCheckToken from '../get-started-screen/use-device-token';
 import { useCreateDeviceAccount } from '../get-started-screen/use-create-device-account';
+import useAppCheckToken from '../get-started-screen/use-device-token';
+import { PhoneLoginInitiateType } from '../phone-auth-screen';
 
 export const AcceptTermsAndConditionsScreen: React.FC = () => {
   const styles = useStyles();
@@ -175,20 +174,20 @@ export const AcceptTermsAndConditionsScreen: React.FC = () => {
         </View>
 
         <View style={styles.textContainer}>
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.AcceptTermsAndConditionsScreen.termsAndConditions()}
             onPress={() => InAppBrowser.open('https://www.blink.sv/en/terms-conditions')}
           />
         </View>
         <View style={styles.textContainer}>
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.AcceptTermsAndConditionsScreen.prohibitedCountry()}
             onPress={() => InAppBrowser.open(BLOCKED_COUNTRIES_FAQ_LINK)}
           />
         </View>
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.AcceptTermsAndConditionsScreen.accept()}
             onPress={action}
             loading={isAcceptBusy}

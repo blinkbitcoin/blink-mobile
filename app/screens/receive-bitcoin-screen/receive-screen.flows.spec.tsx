@@ -1,20 +1,16 @@
-import React from 'react';
-import { it } from '@jest/globals';
-import { Share } from 'react-native';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
-import nfcManager from 'react-native-nfc-manager';
-
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { i18nObject } from '@app/i18n/i18n-util';
 import { WalletCurrency } from '@app/graphql/generated';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import ReceiveScreen from '@app/screens/receive-bitcoin-screen/receive-screen';
-import { ActionButton } from '@app/components/action-button';
-
 import { toastShow } from '@app/utils/toast';
-
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { it } from '@jest/globals';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import { Share } from 'react-native';
+import nfcManager from 'react-native-nfc-manager';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 const makeQueryResult = (defaultWalletId = 'btc-wallet-id') => ({
   loading: false,
@@ -135,6 +131,36 @@ const lnUsdInvoiceCreateMock = jest.fn(() =>
   }),
 );
 
+/** Test Renderer exposes host elements only, so the real ActionButton renders inside a
+ *  probe that records the props it was given: the double-tap test calls onPress directly. */
+const mockActionButtonProps = jest.fn();
+jest.mock('@app/components/action-button', () => {
+  const actual = jest.requireActual('@app/components/action-button');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    ActionButton: (props: Record<string, unknown>) => {
+      mockActionButtonProps(props);
+      return createElement(actual.ActionButton, props);
+    },
+  };
+});
+const actionButtonPress = (label: string): (() => void) => {
+  const props = mockActionButtonProps.mock.calls
+    .map(([p]) => p as { label: string; onPress: () => void })
+    .filter((p) => p.label === label)
+    .at(-1);
+  if (!props) throw new Error(`no ActionButton labelled ${label}`);
+  return props.onPress;
+};
+/** A press whose answer is held back: fireEvent's act would wait for the handler's
+ *  promise, so the handler is started inside an act that does not. */
+const startPress = async (label: string) => {
+  await act(async () => {
+    void actionButtonPress(label)();
+  });
+};
+
 jest.mock('@app/graphql/generated', () => {
   const actual = jest.requireActual('@app/graphql/generated');
   return {
@@ -165,7 +191,7 @@ jest.mock('@app/hooks', () => {
     usePriceConversion: () => priceConversionMock(),
     useAppConfig: () => ({
       appConfig: {
-        galoyInstance: {
+        blinkInstance: {
           lnAddressHostname: 'blink.sv',
           name: 'Blink',
           posUrl: 'https://pay.blink.sv',
@@ -265,7 +291,11 @@ jest.mock('react-native-reanimated', () => {
   const { View: RNView, Animated: RNAnimated } = jest.requireActual('react-native');
   return {
     __esModule: true,
+    // The official mock first, so whatever gesture-handler 3 calls into
+    // Reanimated is there; this spec's own entries below still win.
+    ...jest.requireActual('react-native-reanimated/mock'),
     default: {
+      ...jest.requireActual('react-native-reanimated/mock').default,
       View: RNView,
       createAnimatedComponent: (component: React.ComponentType) =>
         RNAnimated.createAnimatedComponent(component),
@@ -299,6 +329,7 @@ jest.mock('react-native-reanimated-carousel', () => {
     <RNView testID="carousel">
       {props.data.map((_: number, index: number) => (
         <RNPressable
+          // biome-ignore lint/suspicious/noArrayIndexKey: carousel pages are positional; the index is the page identity in this mock
           key={index}
           testID={`carousel-page-${index}`}
           onPress={() => props.onSnapToItem(index)}
@@ -324,7 +355,7 @@ jest.mock('@app/screens/receive-bitcoin-screen/qr-view', () => {
   };
 });
 
-const flushAsync = () =>
+const flushAsync = async () =>
   act(
     () =>
       new Promise<void>((resolve) => {
@@ -365,7 +396,7 @@ describe('ReceiveScreen', () => {
       { name: 'onchain QR on page 1', testId: 'qr-view-OnChain' },
       { name: 'payment identifier', testId: 'readable-payment-request' },
     ])('renders $name', async ({ testId }) => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -378,7 +409,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('renders copy and share action buttons', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -394,7 +425,7 @@ describe('ReceiveScreen', () => {
 
   describe('PayCode flow (username present)', () => {
     it('renders PayCode QR on page 0', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -407,7 +438,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('shows lightning address as payment identifier', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -419,7 +450,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('copies paycode to clipboard when pressing copy button', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -429,13 +460,13 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('test1@blink.sv')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
 
       expect(Clipboard.setString).toHaveBeenCalledTimes(1);
     });
 
     it('copies paycode when tapping payment identifier', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -445,7 +476,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('test1@blink.sv')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByText('test1@blink.sv'));
+      await fireEvent.press(screen.getByText('test1@blink.sv'));
 
       expect(Clipboard.setString).toHaveBeenCalledTimes(1);
     });
@@ -453,9 +484,10 @@ describe('ReceiveScreen', () => {
     it('shares paycode when pressing share button', async () => {
       const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({
         action: Share.sharedAction,
+        activityType: undefined,
       });
 
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -465,7 +497,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('test1@blink.sv')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.shareInvoice()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.shareInvoice()));
 
       await flushAsync();
 
@@ -477,7 +509,7 @@ describe('ReceiveScreen', () => {
 
   describe('OnChain flow (page 1)', () => {
     it('fetches onchain address on mount', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -491,7 +523,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('renders OnChain QR on page 1', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -505,7 +537,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('shows truncated onchain address after swiping to page 1', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -514,7 +546,7 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
 
       await waitFor(() => {
         expect(screen.getByText('tb1qstk6xu...w05pc7lmz5')).toBeTruthy();
@@ -522,7 +554,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('copies onchain address when pressing copy on page 1', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -531,12 +563,12 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
 
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
 
       expect(Clipboard.setString).toHaveBeenCalledWith(
         'tb1qstk6xund50xqcrnz7vsly2rke6xpw05pc7lmz5',
@@ -546,9 +578,10 @@ describe('ReceiveScreen', () => {
     it('shares onchain address when pressing share on page 1', async () => {
       const shareSpy = jest.spyOn(Share, 'share').mockResolvedValue({
         action: Share.sharedAction,
+        activityType: undefined,
       });
 
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -557,12 +590,12 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
 
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByText(LL.ReceiveScreen.shareInvoice()));
+      await fireEvent.press(screen.getByText(LL.ReceiveScreen.shareInvoice()));
 
       await flushAsync();
 
@@ -576,7 +609,7 @@ describe('ReceiveScreen', () => {
 
   describe('Note input', () => {
     it('is editable on onchain page', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -585,7 +618,7 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
 
       await flushAsync();
       await flushAsync();
@@ -596,7 +629,7 @@ describe('ReceiveScreen', () => {
 
   describe('Wallet toggle (BTC default)', () => {
     it('switches from PayCode to Lightning when toggling wallet', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -606,7 +639,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('QR-PayCode')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -616,7 +649,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('reverts to PayCode when toggling back to BTC with no content', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -626,7 +659,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('QR-PayCode')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -634,7 +667,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByTestId('qr-view-Lightning')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -654,7 +687,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('starts on Lightning instead of PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -671,7 +704,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('reverts to PayCode when toggling to BTC with no content', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -684,7 +717,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByTestId('qr-view-Lightning')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -704,7 +737,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('opens amount input when pressing NFC icon on PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -717,7 +750,7 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('nfc-icon'));
+      await fireEvent.press(screen.getByTestId('nfc-icon'));
       await flushAsync();
 
       await waitFor(() => {
@@ -726,7 +759,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('opens amount input when pressing NFC icon on Lightning invoice', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -736,7 +769,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('QR-PayCode')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -747,7 +780,7 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('nfc-icon'));
+      await fireEvent.press(screen.getByTestId('nfc-icon'));
       await flushAsync();
 
       await waitFor(() => {
@@ -756,7 +789,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('applies NFC amount when Set Amount is pressed', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -769,17 +802,17 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('nfc-icon'));
+      await fireEvent.press(screen.getByTestId('nfc-icon'));
       await flushAsync();
 
       await waitFor(() => {
         expect(screen.getByText(LL.AmountInputScreen.setAmount())).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByTestId('Key 2'));
+      await fireEvent.press(screen.getByTestId('Key 2'));
       await flushAsync();
 
-      fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+      await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
 
       await waitFor(() => {
         expect(lnInvoiceCreateMock).toHaveBeenCalled();
@@ -791,7 +824,7 @@ describe('ReceiveScreen', () => {
 
   describe('data hooks integration', () => {
     it('calls paymentRequestQuery on mount', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -803,7 +836,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('calls priceConversion hook on mount', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -821,7 +854,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('switches to Dollar wallet when toggling from PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -832,7 +865,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -843,7 +876,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('round-trips PayCode → Lightning → PayCode', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -854,7 +887,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -863,7 +896,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Dollar')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -884,7 +917,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('starts Lightning with Dollar wallet', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -900,7 +933,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('toggles to PayCode with Bitcoin wallet', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -909,7 +942,7 @@ describe('ReceiveScreen', () => {
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
       await flushAsync();
@@ -921,7 +954,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('round-trips Lightning → PayCode → Lightning', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -934,7 +967,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Dollar')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -943,7 +976,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -956,7 +989,7 @@ describe('ReceiveScreen', () => {
 
   describe('Carousel page navigation does not change wallet', () => {
     it('BTC default: swipe to OnChain and back keeps Lightning wallet', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -967,10 +1000,10 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Bitcoin')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-0'));
+      await fireEvent.press(screen.getByTestId('carousel-page-0'));
       await flushAsync();
 
       await waitFor(() => {
@@ -981,7 +1014,7 @@ describe('ReceiveScreen', () => {
     it('USD default: swipe to OnChain and back keeps Lightning wallet', async () => {
       paymentRequestQueryMock.mockReturnValue(makeQueryResult('usd-wallet-id'));
 
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -995,10 +1028,10 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Dollar')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-0'));
+      await fireEvent.press(screen.getByTestId('carousel-page-0'));
       await flushAsync();
 
       await waitFor(() => {
@@ -1009,7 +1042,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('toggle USD on OnChain then back shows Dollar on page 0', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -1020,14 +1053,14 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await flushAsync();
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-0'));
+      await fireEvent.press(screen.getByTestId('carousel-page-0'));
       await flushAsync();
       await flushAsync();
 
@@ -1038,7 +1071,7 @@ describe('ReceiveScreen', () => {
     });
 
     it('toggle on OnChain syncs wallet to page 0', async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -1049,7 +1082,7 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
@@ -1058,14 +1091,14 @@ describe('ReceiveScreen', () => {
         expect(screen.getByText('Dollar')).toBeTruthy();
       });
 
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await flushAsync();
 
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       await flushAsync();
 
-      fireEvent.press(screen.getByTestId('carousel-page-0'));
+      await fireEvent.press(screen.getByTestId('carousel-page-0'));
       await flushAsync();
 
       await waitFor(() => {
@@ -1089,7 +1122,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
   });
 
   it('BTC default: keeps Bitcoin wallet', async () => {
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1101,7 +1134,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Bitcoin')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1110,7 +1143,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1119,11 +1152,11 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Bitcoin')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
     await flushAsync();
     await flushAsync();
 
@@ -1136,7 +1169,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
   it('USD default: keeps Dollar wallet', async () => {
     paymentRequestQueryMock.mockReturnValue(makeQueryResult('usd-wallet-id'));
 
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1150,7 +1183,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1160,7 +1193,7 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Bitcoin')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1169,11 +1202,11 @@ describe('Setting amount preserves wallet after round-trip toggle', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
     await flushAsync();
     await flushAsync();
 
@@ -1198,7 +1231,7 @@ describe('Expiration time follows wallet currency', () => {
   });
 
   it('BTC default: direct set amount uses 24h expiration', async () => {
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1209,11 +1242,11 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText(/test1@/)).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
     await flushAsync();
     await flushAsync();
 
@@ -1234,7 +1267,7 @@ describe('Expiration time follows wallet currency', () => {
   });
 
   it('BTC default: uses 24h expiration after round-trip toggle', async () => {
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1245,7 +1278,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText(/test1@/)).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1254,7 +1287,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1263,11 +1296,11 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText(/test1@/)).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
     await flushAsync();
     await flushAsync();
 
@@ -1290,7 +1323,7 @@ describe('Expiration time follows wallet currency', () => {
   it('USD default: uses 5m expiration after round-trip toggle', async () => {
     paymentRequestQueryMock.mockReturnValue(makeQueryResult('usd-wallet-id'));
 
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1304,7 +1337,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1313,7 +1346,7 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText(/test1@/)).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1322,11 +1355,11 @@ describe('Expiration time follows wallet currency', () => {
       expect(screen.getByText('Dollar')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
-    fireEvent.press(screen.getByTestId('Key 1'));
+    await fireEvent.press(screen.getByTestId('Key 1'));
     await flushAsync();
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
     await flushAsync();
     await flushAsync();
 
@@ -1361,7 +1394,7 @@ describe('Amount modal lifecycle', () => {
   });
 
   it('applies amount when Set Amount is pressed', async () => {
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1374,13 +1407,13 @@ describe('Amount modal lifecycle', () => {
     await flushAsync();
     await flushAsync();
 
-    fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputButton.tapToSetAmount()));
     await flushAsync();
 
-    fireEvent.press(screen.getByTestId('Key 3'));
+    await fireEvent.press(screen.getByTestId('Key 3'));
     await flushAsync();
 
-    fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
+    await fireEvent.press(screen.getByText(LL.AmountInputScreen.setAmount()));
 
     await waitFor(() => {
       expect(screen.getByTestId('qr-view-Lightning')).toBeTruthy();
@@ -1403,14 +1436,14 @@ describe('ReceiveScreen new on-chain address', () => {
   });
 
   const renderOnOnchainPage = async () => {
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
     );
     await flushAsync();
     await flushAsync();
-    fireEvent.press(screen.getByTestId('carousel-page-1'));
+    await fireEvent.press(screen.getByTestId('carousel-page-1'));
     await waitFor(() => {
       expect(screen.getByText('tb1qstk6xu...w05pc7lmz5')).toBeTruthy();
     });
@@ -1429,7 +1462,7 @@ describe('ReceiveScreen new on-chain address', () => {
 
     // Starts the USD fetch and holds it open; returns a way to fail it.
     const switchToUsdAndHold = async () => {
-      render(
+      await render(
         <ContextForScreen headerShown>
           <ReceiveScreen />
         </ContextForScreen>,
@@ -1438,7 +1471,7 @@ describe('ReceiveScreen new on-chain address', () => {
       await waitFor(() => {
         expect(screen.getByText(/test1@/)).toBeTruthy();
       });
-      fireEvent.press(screen.getByTestId('carousel-page-1'));
+      await fireEvent.press(screen.getByTestId('carousel-page-1'));
       await waitFor(() => {
         expect(screen.getByText(btcShown)).toBeTruthy();
       });
@@ -1449,7 +1482,7 @@ describe('ReceiveScreen new on-chain address', () => {
             failUsd = reject;
           }),
       );
-      fireEvent.press(screen.getByLabelText('Toggle wallet'));
+      await fireEvent.press(screen.getByLabelText('Toggle wallet'));
       await flushAsync();
       expect(onChainAddressCurrentMock).toHaveBeenLastCalledWith(usdFetch);
       return (err: Error) => failUsd(err);
@@ -1464,7 +1497,7 @@ describe('ReceiveScreen new on-chain address', () => {
       expect(isDisabled(LL.ReceiveScreen.copyInvoice())).toBe(true);
       expect(isDisabled(LL.ReceiveScreen.shareInvoice())).toBe(true);
       expect(isDisabled(LL.ReceiveScreen.newAddress())).toBe(true);
-      fireEvent.press(screen.getByTestId('readable-payment-request'));
+      await fireEvent.press(screen.getByTestId('readable-payment-request'));
       expect(Clipboard.setString).not.toHaveBeenCalled();
     });
 
@@ -1486,14 +1519,14 @@ describe('ReceiveScreen new on-chain address', () => {
 
   it('keeps New disabled while the first address loads', async () => {
     onChainAddressCurrentMock.mockImplementationOnce(() => new Promise<CurrentResponse>(() => {}));
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
     );
     await flushAsync();
     await flushAsync();
-    fireEvent.press(screen.getByTestId('carousel-page-1'));
+    await fireEvent.press(screen.getByTestId('carousel-page-1'));
     await flushAsync();
 
     expect(isDisabled(LL.ReceiveScreen.newAddress())).toBe(true);
@@ -1510,18 +1543,18 @@ describe('ReceiveScreen new on-chain address', () => {
           failCreate = reject;
         }),
     );
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
     );
     await flushAsync();
     await flushAsync();
-    fireEvent.press(screen.getByTestId('carousel-page-1'));
+    await fireEvent.press(screen.getByTestId('carousel-page-1'));
     await flushAsync();
     expect(screen.getByText(LL.ReceiveScreen.onchainAddressLoadFailed())).toBeTruthy();
 
-    fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
+    await startPress(LL.ReceiveScreen.newAddress());
     await flushAsync();
 
     expect(screen.queryByText(LL.ReceiveScreen.onchainAddressLoadFailed())).toBeNull();
@@ -1547,7 +1580,7 @@ describe('ReceiveScreen new on-chain address', () => {
     onChainAddressCreateMock.mockImplementationOnce(() => new Promise<CreateResult>(() => {}));
     await renderOnOnchainPage();
 
-    fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
+    await startPress(LL.ReceiveScreen.newAddress());
     await flushAsync();
 
     expect(screen.getByText('tb1qstk6xu...w05pc7lmz5')).toBeTruthy();
@@ -1556,7 +1589,7 @@ describe('ReceiveScreen new on-chain address', () => {
   });
 
   it('is only offered on the on-chain page', async () => {
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1566,7 +1599,7 @@ describe('ReceiveScreen new on-chain address', () => {
 
     expect(screen.queryByText(LL.ReceiveScreen.newAddress())).toBeNull();
 
-    fireEvent.press(screen.getByTestId('carousel-page-1'));
+    await fireEvent.press(screen.getByTestId('carousel-page-1'));
 
     await waitFor(() => {
       expect(screen.getByText(LL.ReceiveScreen.newAddress())).toBeTruthy();
@@ -1576,7 +1609,7 @@ describe('ReceiveScreen new on-chain address', () => {
   it('shows the freshly created address and confirms it', async () => {
     await renderOnOnchainPage();
 
-    fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
+    await fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
 
     await waitFor(() => {
       expect(screen.getByText('tb1qfresha...xxxx9fresh')).toBeTruthy();
@@ -1597,9 +1630,7 @@ describe('ReceiveScreen new on-chain address', () => {
 
     // Both taps reach the handler before React re-renders, which is the case the
     // in-flight guard exists for: fireEvent would see the disabled button and skip.
-    const { onPress } = screen
-      .UNSAFE_getAllByType(ActionButton)
-      .find((button) => button.props.label === LL.ReceiveScreen.newAddress())!.props;
+    const onPress = actionButtonPress(LL.ReceiveScreen.newAddress());
     await act(async () => {
       onPress();
       onPress();
@@ -1620,7 +1651,7 @@ describe('ReceiveScreen new on-chain address', () => {
           resolveCreate = resolve;
         }),
     );
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
@@ -1629,15 +1660,15 @@ describe('ReceiveScreen new on-chain address', () => {
     await waitFor(() => {
       expect(screen.getByText(/test1@/)).toBeTruthy();
     });
-    fireEvent.press(screen.getByTestId('carousel-page-1'));
+    await fireEvent.press(screen.getByTestId('carousel-page-1'));
     await waitFor(() => {
       expect(screen.getByText('tb1qstk6xu...w05pc7lmz5')).toBeTruthy();
     });
     const usdFetch = { variables: { input: { walletId: 'usd-wallet-id' } } };
 
-    fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
+    await startPress(LL.ReceiveScreen.newAddress());
     await flushAsync();
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1655,7 +1686,7 @@ describe('ReceiveScreen new on-chain address', () => {
       expect(screen.getByText('tb1qfresha...xxxx9fresh')).toBeTruthy();
     });
 
-    fireEvent.press(screen.getByLabelText('Toggle wallet'));
+    await fireEvent.press(screen.getByLabelText('Toggle wallet'));
     await flushAsync();
     await flushAsync();
 
@@ -1666,7 +1697,7 @@ describe('ReceiveScreen new on-chain address', () => {
     onChainAddressCreateMock.mockImplementationOnce(() => Promise.reject(new Error('network')));
     await renderOnOnchainPage();
 
-    fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
+    await fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
 
     await waitFor(() => {
       expect(toastShow).toHaveBeenCalledWith(
@@ -1681,31 +1712,31 @@ describe('ReceiveScreen new on-chain address', () => {
 
   it('offers only New after the current address failed to load, and recovers', async () => {
     onChainAddressCurrentMock.mockImplementationOnce(() => Promise.reject(new Error('network')));
-    render(
+    await render(
       <ContextForScreen headerShown>
         <ReceiveScreen />
       </ContextForScreen>,
     );
     await flushAsync();
     await flushAsync();
-    fireEvent.press(screen.getByTestId('carousel-page-1'));
+    await fireEvent.press(screen.getByTestId('carousel-page-1'));
     await flushAsync();
 
     const identifier = screen.getByTestId('readable-payment-request');
     expect(identifier.props.children).toBeFalsy();
     expect(screen.getByText(LL.ReceiveScreen.onchainAddressLoadFailed())).toBeTruthy();
     expect(screen.queryByText('QR-OnChain')).toBeNull();
-    fireEvent.press(identifier);
+    await fireEvent.press(identifier);
     expect(Clipboard.setString).not.toHaveBeenCalled();
 
     expect(actionButton(LL.ReceiveScreen.copyInvoice()).props.accessibilityState).toEqual(
       expect.objectContaining({ disabled: true }),
     );
-    fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
+    await fireEvent.press(screen.getByText(LL.ReceiveScreen.copyInvoice()));
     expect(Clipboard.setString).not.toHaveBeenCalled();
     expect(isDisabled(LL.ReceiveScreen.newAddress())).toBe(false);
 
-    fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
+    await fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
 
     await waitFor(() => {
       expect(screen.getByText('tb1qfresha...xxxx9fresh')).toBeTruthy();
@@ -1731,7 +1762,7 @@ describe('ReceiveScreen new on-chain address', () => {
     );
     await renderOnOnchainPage();
 
-    fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
+    await fireEvent.press(screen.getByText(LL.ReceiveScreen.newAddress()));
 
     await waitFor(() => {
       expect(toastShow).toHaveBeenCalledWith(

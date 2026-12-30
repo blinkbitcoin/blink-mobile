@@ -1,6 +1,5 @@
-import Crypto from 'react-native-quick-crypto';
-
 import { type AppDataFileEntry, CloudBackupErrorReason } from '@app/types/cloud-backup';
+import Crypto from 'react-native-quick-crypto';
 
 type UploadParams = {
   content: string;
@@ -121,14 +120,14 @@ export const findAppDataFile = async (
   const response = await driveFetch(url, { headers: authHeader(accessToken) });
   await assertOkOrThrow(response, ClientOperation.Query);
 
-  const data = (await response.json()) as { files: ReadonlyArray<{ id: string }> };
+  const data = (await response.json()) as { files: readonly { id: string }[] };
   return data.files[0]?.id;
 };
 
 export const listAppDataFiles = async (
   filenamePrefix: string,
   accessToken: string,
-): Promise<ReadonlyArray<AppDataFileEntry>> => {
+): Promise<readonly AppDataFileEntry[]> => {
   const safePrefix = escapeFileName(filenamePrefix);
   const query = encodeURIComponent(
     `name contains '${safePrefix}' and '${DRIVE_APP_DATA_FOLDER}' in parents and trashed = false`,
@@ -138,7 +137,7 @@ export const listAppDataFiles = async (
   const response = await driveFetch(url, { headers: authHeader(accessToken) });
   await assertOkOrThrow(response, ClientOperation.ListQuery);
 
-  const data = (await response.json()) as { files: ReadonlyArray<AppDataFileEntry> };
+  const data = (await response.json()) as { files: readonly AppDataFileEntry[] };
   return data.files.filter((f) => f.name.startsWith(filenamePrefix));
 };
 

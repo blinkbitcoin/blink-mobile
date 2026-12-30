@@ -1,9 +1,7 @@
-import * as React from 'react';
-
 import { gql } from '@apollo/client';
-
 import { useLnInvoiceCreateOnBehalfOfRecipientMutation } from '@app/graphql/generated';
 import { reportError } from '@app/utils/error-logging';
+import * as React from 'react';
 
 gql`
   mutation lnInvoiceCreateOnBehalfOfRecipient(

@@ -1,9 +1,9 @@
-import React from 'react';
-import { View } from 'react-native';
-
-import { makeStyles, Text } from '@rn-vui/themed';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 type MnemonicWordsGridProps = {
   words: readonly string[];
@@ -29,6 +29,7 @@ export const MnemonicWordsGrid: React.FC<MnemonicWordsGridProps> = ({ words, sta
   return (
     <View style={styles.grid}>
       {leftColumn.map((word, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a row is its position in the grid; mnemonic words can repeat, so no item key is unique
         <View key={`row-${i}`} style={styles.row}>
           {renderCell(word, i)}
           {rightColumn[i] === undefined ? null : renderCell(rightColumn[i], i + wordsPerColumn)}

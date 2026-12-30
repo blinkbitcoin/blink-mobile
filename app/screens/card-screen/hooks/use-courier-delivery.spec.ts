@@ -1,6 +1,5 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useCourierDelivery } from '@app/screens/card-screen/hooks/use-courier-delivery';
+import { renderHook } from '@testing-library/react-native';
 
 let mockCourier = { minDays: 3, maxDays: 7, priceUsd: 0 };
 
@@ -28,30 +27,30 @@ describe('useCourierDelivery', () => {
     mockCourier = { minDays: 3, maxDays: 7, priceUsd: 0 };
   });
 
-  it('names the courier and its business days from the config', () => {
-    const { result } = renderHook(() => useCourierDelivery());
+  it('names the courier and its business days from the config', async () => {
+    const { result } = await renderHook(() => useCourierDelivery());
 
     expect(result.current.title).toBe('Courier delivery');
     expect(result.current.businessDays).toBe('3-7 business days');
   });
 
-  it('ships the first card free', () => {
+  it('ships the first card free', async () => {
     mockCourier = { minDays: 3, maxDays: 7, priceUsd: 100 };
-    const { result } = renderHook(() => useCourierDelivery());
+    const { result } = await renderHook(() => useCourierDelivery());
 
     expect(result.current.firstCardPrice).toBe('FREE');
   });
 
-  it('prices the replacement as free while the config has no price', () => {
-    const { result } = renderHook(() => useCourierDelivery());
+  it('prices the replacement as free while the config has no price', async () => {
+    const { result } = await renderHook(() => useCourierDelivery());
 
     expect(result.current.replacementPrice).toBe('FREE');
     expect(result.current.isReplacementFree).toBe(true);
   });
 
-  it('prices the replacement from the config once it has one', () => {
+  it('prices the replacement from the config once it has one', async () => {
     mockCourier = { minDays: 2, maxDays: 5, priceUsd: 100 };
-    const { result } = renderHook(() => useCourierDelivery());
+    const { result } = await renderHook(() => useCourierDelivery());
 
     expect(result.current.replacementPrice).toBe('$100.00');
     expect(result.current.isReplacementFree).toBe(false);

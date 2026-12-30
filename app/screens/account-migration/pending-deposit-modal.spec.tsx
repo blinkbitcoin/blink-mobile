@@ -1,9 +1,9 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-
-import { ThemeProvider } from '@rn-vui/themed';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
 
 jest.mock('react-native-modal', () => jest.requireActual('@mocks/react-native-modal-mock'));
 
@@ -21,8 +21,8 @@ const wrap = (ui: React.ReactElement) => (
 );
 
 describe('PendingDepositModal', () => {
-  it('renders the title and body', () => {
-    const { getByText } = render(
+  it('renders the title and body', async () => {
+    const { getByText } = await render(
       wrap(<PendingDepositModal isVisible={true} onAcknowledge={jest.fn()} />),
     );
 
@@ -34,30 +34,30 @@ describe('PendingDepositModal', () => {
     ).toBeTruthy();
   });
 
-  it('acknowledges from the OK button', () => {
+  it('acknowledges from the OK button', async () => {
     const onAcknowledge = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(<PendingDepositModal isVisible={true} onAcknowledge={onAcknowledge} />),
     );
 
-    fireEvent.press(getByText('OK'));
+    await fireEvent.press(getByText('OK'));
 
     expect(onAcknowledge).toHaveBeenCalledTimes(1);
   });
 
-  it('acknowledges from the X icon', () => {
+  it('acknowledges from the X icon', async () => {
     const onAcknowledge = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       wrap(<PendingDepositModal isVisible={true} onAcknowledge={onAcknowledge} />),
     );
 
-    fireEvent.press(getByTestId('icon-close'));
+    await fireEvent.press(getByTestId('icon-close'));
 
     expect(onAcknowledge).toHaveBeenCalledTimes(1);
   });
 
-  it('hides the X icon where the user cannot leave', () => {
-    const { queryByTestId } = render(
+  it('hides the X icon where the user cannot leave', async () => {
+    const { queryByTestId } = await render(
       wrap(
         <PendingDepositModal
           isVisible={true}
@@ -70,21 +70,21 @@ describe('PendingDepositModal', () => {
     expect(queryByTestId('icon-close')).toBeNull();
   });
 
-  it('acknowledges from the backdrop and the hardware back where the user can leave', () => {
+  it('acknowledges from the backdrop and the hardware back where the user can leave', async () => {
     const onAcknowledge = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       wrap(<PendingDepositModal isVisible={true} onAcknowledge={onAcknowledge} />),
     );
 
-    fireEvent.press(getByTestId('backdrop'));
-    fireEvent.press(getByTestId('back-button'));
+    await fireEvent.press(getByTestId('backdrop'));
+    await fireEvent.press(getByTestId('back-button'));
 
     expect(onAcknowledge).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps the backdrop and the hardware back inert where the user cannot leave', () => {
+  it('keeps the backdrop and the hardware back inert where the user cannot leave', async () => {
     const onAcknowledge = jest.fn();
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       wrap(
         <PendingDepositModal
           isVisible={true}
@@ -94,14 +94,14 @@ describe('PendingDepositModal', () => {
       ),
     );
 
-    fireEvent.press(getByTestId('backdrop'));
-    fireEvent.press(getByTestId('back-button'));
+    await fireEvent.press(getByTestId('backdrop'));
+    await fireEvent.press(getByTestId('back-button'));
 
     expect(onAcknowledge).not.toHaveBeenCalled();
   });
 
-  it('shows the check running on the OK button in place of its title', () => {
-    const { queryByText } = render(
+  it('shows the check running on the OK button in place of its title', async () => {
+    const { queryByText } = await render(
       wrap(
         <PendingDepositModal
           isVisible={true}
@@ -115,8 +115,8 @@ describe('PendingDepositModal', () => {
     expect(queryByText('OK')).toBeNull();
   });
 
-  it("says the deposit is still confirming once the user's check found it pending", () => {
-    const { getByText } = render(
+  it("says the deposit is still confirming once the user's check found it pending", async () => {
+    const { getByText } = await render(
       wrap(
         <PendingDepositModal
           isVisible={true}
@@ -130,17 +130,17 @@ describe('PendingDepositModal', () => {
     expect(getByText(STILL_CONFIRMING)).toBeTruthy();
   });
 
-  it('leaves the still confirming line out by default', () => {
-    const { queryByText } = render(
+  it('leaves the still confirming line out by default', async () => {
+    const { queryByText } = await render(
       wrap(<PendingDepositModal isVisible={true} onAcknowledge={jest.fn()} />),
     );
 
     expect(queryByText(STILL_CONFIRMING)).toBeNull();
   });
 
-  it('offers Contact support where the caller hands it over', () => {
+  it('offers Contact support where the caller hands it over', async () => {
     const onContactSupport = jest.fn();
-    const { getByText } = render(
+    const { getByText } = await render(
       wrap(
         <PendingDepositModal
           isVisible={true}
@@ -150,21 +150,21 @@ describe('PendingDepositModal', () => {
       ),
     );
 
-    fireEvent.press(getByText('Contact support'));
+    await fireEvent.press(getByText('Contact support'));
 
     expect(onContactSupport).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves Contact support out by default', () => {
-    const { queryByText } = render(
+  it('leaves Contact support out by default', async () => {
+    const { queryByText } = await render(
       wrap(<PendingDepositModal isVisible={true} onAcknowledge={jest.fn()} />),
     );
 
     expect(queryByText('Contact support')).toBeNull();
   });
 
-  it('renders nothing when isVisible is false', () => {
-    const { queryByText } = render(
+  it('renders nothing when isVisible is false', async () => {
+    const { queryByText } = await render(
       wrap(<PendingDepositModal isVisible={false} onAcknowledge={jest.fn()} />),
     );
 

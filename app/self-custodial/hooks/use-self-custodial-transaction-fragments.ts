@@ -1,15 +1,13 @@
-import { useEffect, useMemo } from 'react';
-import { InteractionManager } from 'react-native';
-
-import { useApolloClient } from '@apollo/client';
-
-import { TransactionFragment, TransactionFragmentDoc, TxStatus } from '@app/graphql/generated';
+import { useApolloClient } from '@apollo/client/react';
+import { type TransactionFragment, TransactionFragmentDoc, TxStatus } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { toTransactionFragments } from '@app/self-custodial/mappers/to-transaction-fragment';
 import { getTransactionDescription } from '@app/self-custodial/mappers/transaction-description';
-import { NormalizedTransaction } from '@app/types/transaction';
+import type { NormalizedTransaction } from '@app/types/transaction';
+import { runWhenIdle } from '@app/utils/run-when-idle';
+import { useEffect, useMemo } from 'react';
 
 /**
  * Turns self-custodial transactions into the shared `TransactionFragment` shape and
@@ -47,7 +45,7 @@ export const useSelfCustodialTransactionFragments = (
     if (fragments.length === 0) return;
 
     /** Deferred so a long transaction list never writes to the cache mid-interaction. */
-    const task = InteractionManager.runAfterInteractions(() => {
+    const task = runWhenIdle(() => {
       client.cache.batch({
         update: (cache) => {
           fragments.forEach((tx) => {

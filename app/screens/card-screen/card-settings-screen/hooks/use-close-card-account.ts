@@ -1,19 +1,17 @@
-import { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
 import { gql } from '@apollo/client';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { CardStatus, useCardCloseMutation } from '@app/graphql/generated';
 import { getErrorMessages } from '@app/graphql/utils';
+import { useCardBalance, useCardData } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toBtcMoneyAmount } from '@app/types/amounts';
 import { toastShow } from '@app/utils/toast';
-
-import { useCardBalance, useCardData } from '@app/hooks';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useState } from 'react';
+import { Alert } from 'react-native';
 
 /** Its own operation, apart from freezing and locking, so the transport never resends it:
  *  a resend would cancel the card on a balance read before it. */
@@ -133,12 +131,12 @@ export const useCloseCardAccount = () => {
       }
 
       try {
-        const { data, errors } = await cardCloseMutation({
+        const { data, error } = await cardCloseMutation({
           variables: { input: { cardId, status: CardStatus.Canceled } },
         });
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL });
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL });
           return;
         }
 

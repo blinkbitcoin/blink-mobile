@@ -1,21 +1,20 @@
 /* eslint-disable camelcase */
-import { useCallback, useState } from 'react';
-
-import { CommonActions, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { useHasCustodialAccount } from '@app/hooks/use-has-custodial-account';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useProvisionSelfCustodialAccount } from '@app/self-custodial/hooks/use-provision-self-custodial-account';
 import { measureFor, ScEvent } from '@app/self-custodial/measurement';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { withSelfCustodialAccountMode } from '@app/store/persistent-state/self-custodial-account-mode';
-import { AccountMode } from '@app/types/account';
+import type { AccountMode } from '@app/types/account';
 import { reportError } from '@app/utils/error-logging';
 import { toastShow } from '@app/utils/toast';
+import { CommonActions, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useState } from 'react';
 
 export const CreationStatus = {
   Idle: 'idle',

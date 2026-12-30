@@ -1,36 +1,45 @@
-import { it } from '@jest/globals';
-
 import {
-  SdkLogLevel,
   createSdkLogListener,
   logSdkEvent,
+  SdkLogLevel,
   scrubSdkLogLine,
 } from '@app/self-custodial/logging';
+import { it } from '@jest/globals';
 
 const mockLog = jest.fn();
 const mockRecordError = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (...args: string[]) => mockLog(...args),
-  recordError: (...args: Error[]) => mockRecordError(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (...args: string[]) => mockLog(...args),
+    recordError: (...args: Error[]) => mockRecordError(...args),
+  })),
+);
 
 // The recordError dedup Set lives in @app/utils/error-reporting; reload the module
 // graph to reset it between dedup-sensitive tests (same pattern as is-online.spec.ts).
+const spyOnConsole = () => ({
+  debug: jest.spyOn(console, 'debug').mockImplementation(),
+  warn: jest.spyOn(console, 'warn').mockImplementation(),
+  error: jest.spyOn(console, 'error').mockImplementation(),
+});
+
+let consoleSpy: ReturnType<typeof spyOnConsole>;
+
 const loadFreshLoggingModule = () => {
   let mod: typeof import('@app/self-custodial/logging') | undefined;
   jest.isolateModules(() => {
+    // oxlint-disable-next-line typescript/no-require-imports -- a fresh module instance (reset dedup state) needs require inside isolateModules
     mod = require('@app/self-custodial/logging');
   });
-  return mod!;
+  if (!mod) throw new Error('logging module failed to load');
+  return mod;
 };
 
 describe('logSdkEvent', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(console, 'debug').mockImplementation();
-    jest.spyOn(console, 'warn').mockImplementation();
-    jest.spyOn(console, 'error').mockImplementation();
+    consoleSpy = spyOnConsole();
   });
 
   afterEach(() => {
@@ -40,7 +49,7 @@ describe('logSdkEvent', () => {
   it('logs debug to console only', () => {
     logSdkEvent(SdkLogLevel.Debug, 'debug message');
 
-    expect(console.debug).toHaveBeenCalledWith('[SparkSDK] debug message');
+    expect(consoleSpy.debug).toHaveBeenCalledWith('[SparkSDK] debug message');
     expect(mockLog).not.toHaveBeenCalled();
     expect(mockRecordError).not.toHaveBeenCalled();
   });
@@ -48,7 +57,7 @@ describe('logSdkEvent', () => {
   it('keeps info in the console, where every payment the SDK emits is logged', () => {
     logSdkEvent(SdkLogLevel.Info, 'info message');
 
-    expect(console.debug).toHaveBeenCalledWith('[SparkSDK] info message');
+    expect(consoleSpy.debug).toHaveBeenCalledWith('[SparkSDK] info message');
     expect(mockLog).not.toHaveBeenCalled();
     expect(mockRecordError).not.toHaveBeenCalled();
   });
@@ -56,7 +65,7 @@ describe('logSdkEvent', () => {
   it('logs warn to console and crashlytics', () => {
     logSdkEvent(SdkLogLevel.Warn, 'warn message');
 
-    expect(console.warn).toHaveBeenCalledWith('[SparkSDK] warn message');
+    expect(consoleSpy.warn).toHaveBeenCalledWith('[SparkSDK] warn message');
     expect(mockLog).toHaveBeenCalledWith('[SparkSDK] warn message');
     expect(mockRecordError).not.toHaveBeenCalled();
   });
@@ -65,7 +74,7 @@ describe('logSdkEvent', () => {
     const fresh = loadFreshLoggingModule();
     fresh.logSdkEvent(SdkLogLevel.Error, 'error message');
 
-    expect(console.error).toHaveBeenCalledWith('[SparkSDK] error message');
+    expect(consoleSpy.error).toHaveBeenCalledWith('[SparkSDK] error message');
     expect(mockRecordError).toHaveBeenCalledWith(
       expect.objectContaining({ message: '[SparkSDK] error message' }),
     );
@@ -89,7 +98,7 @@ describe('logSdkEvent', () => {
       'Retrying send: Payment { invoice: "lnbc210n1p4wrhymabcdefghijklmnop" }',
     );
 
-    expect(console.warn).toHaveBeenCalledWith(
+    expect(consoleSpy.warn).toHaveBeenCalledWith(
       '[SparkSDK] Retrying send: Payment { invoice: "lnbc210n1p4wrhymabcdefghijklmnop" }',
     );
     expect(mockLog).toHaveBeenCalledWith('[SparkSDK] Retrying send: Payment { invoice: "…" }');
@@ -142,9 +151,7 @@ describe('logSdkEvent', () => {
 describe('createSdkLogListener', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(console, 'debug').mockImplementation();
-    jest.spyOn(console, 'warn').mockImplementation();
-    jest.spyOn(console, 'error').mockImplementation();
+    consoleSpy = spyOnConsole();
   });
 
   afterEach(() => {
@@ -156,7 +163,7 @@ describe('createSdkLogListener', () => {
 
     listener.log({ level: 'INFO', line: 'sdk initialized' });
 
-    expect(console.debug).toHaveBeenCalledWith('[SparkSDK] sdk initialized');
+    expect(consoleSpy.debug).toHaveBeenCalledWith('[SparkSDK] sdk initialized');
     expect(mockLog).not.toHaveBeenCalled();
   });
 
@@ -165,8 +172,8 @@ describe('createSdkLogListener', () => {
 
     listener.log({ level: 'UNKNOWN', line: 'bad level' });
 
-    expect(console.debug).toHaveBeenCalledWith('[SparkSDK] bad level');
-    expect(console.warn).not.toHaveBeenCalled();
+    expect(consoleSpy.debug).toHaveBeenCalledWith('[SparkSDK] bad level');
+    expect(consoleSpy.warn).not.toHaveBeenCalled();
     expect(mockLog).not.toHaveBeenCalled();
   });
 
@@ -175,8 +182,8 @@ describe('createSdkLogListener', () => {
 
     listener.log({ level: 'WARN', line: 'Received empty event from relay' });
 
-    expect(console.debug).not.toHaveBeenCalled();
-    expect(console.warn).not.toHaveBeenCalled();
+    expect(consoleSpy.debug).not.toHaveBeenCalled();
+    expect(consoleSpy.warn).not.toHaveBeenCalled();
     expect(mockLog).not.toHaveBeenCalled();
     expect(mockRecordError).not.toHaveBeenCalled();
   });
@@ -205,7 +212,7 @@ describe('createSdkLogListener', () => {
 
     listener.log({ level: 'WARN', line: 'something happened' });
 
-    expect(console.warn).toHaveBeenCalledWith('[SparkSDK] something happened');
+    expect(consoleSpy.warn).toHaveBeenCalledWith('[SparkSDK] something happened');
     expect(mockLog).toHaveBeenCalledWith('[SparkSDK] something happened');
   });
 });

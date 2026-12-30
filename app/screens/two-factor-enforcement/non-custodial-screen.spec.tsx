@@ -1,18 +1,15 @@
-import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { TwoFactorNonCustodialScreen } from '@app/screens/two-factor-enforcement';
 import {
-  TwoFactorFlowParams,
+  type TwoFactorFlowParams,
   TwoFactorPrompt,
-  TwoFactorPromptOrigin,
+  type TwoFactorPromptOrigin,
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
-
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -55,7 +52,7 @@ jest.mock('@app/utils/analytics', () => ({
 }));
 
 const renderScreen = async () => {
-  render(
+  await render(
     <ContextForScreen>
       <TwoFactorNonCustodialScreen />
     </ContextForScreen>,
@@ -88,7 +85,7 @@ describe('TwoFactorNonCustodialScreen', () => {
   it('opens the standard migration from Move to non-custodial and logs the choice', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByTestId('two-factor-non-custodial-move'));
+    await fireEvent.press(screen.getByTestId('two-factor-non-custodial-move'));
 
     expect(mockLogTwoFactorNonCustodialChosen).toHaveBeenCalledWith({
       tier: TwoFactorTier.Enforced,
@@ -100,7 +97,7 @@ describe('TwoFactorNonCustodialScreen', () => {
   it('charges Cancel to the tier it opened for, as the dismissal of the prompt that opened it, and goes back', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByTestId('two-factor-non-custodial-cancel'));
+    await fireEvent.press(screen.getByTestId('two-factor-non-custodial-cancel'));
 
     expect(mockRegisterDismissal).toHaveBeenCalledWith(TwoFactorTier.Enforced, MODAL_ORIGIN);
     expect(mockGoBack).toHaveBeenCalledTimes(1);
@@ -109,7 +106,7 @@ describe('TwoFactorNonCustodialScreen', () => {
   it('treats the X the same as Cancel', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByTestId('two-factor-non-custodial-close'));
+    await fireEvent.press(screen.getByTestId('two-factor-non-custodial-close'));
 
     expect(mockRegisterDismissal).toHaveBeenCalledWith(TwoFactorTier.Enforced, MODAL_ORIGIN);
     expect(mockGoBack).toHaveBeenCalledTimes(1);
@@ -130,7 +127,7 @@ describe('TwoFactorNonCustodialScreen', () => {
     mockRouteParams = { isOpenedFromSetupScreen: true };
     await renderScreen();
 
-    fireEvent.press(screen.getByTestId('two-factor-non-custodial-cancel'));
+    await fireEvent.press(screen.getByTestId('two-factor-non-custodial-cancel'));
     const onBack = mockUseHardwareBackGuard.mock.calls.at(-1)?.[0];
     onBack();
 

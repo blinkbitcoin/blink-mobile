@@ -1,10 +1,9 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import {
   isStorageReadFailure,
   MAX_RETRIES_BEFORE_STORAGE_HANDOVER,
   useStorageHandover,
 } from '@app/screens/account-migration/hooks/use-storage-handover';
+import { act, renderHook } from '@testing-library/react-native';
 
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 
@@ -78,7 +77,7 @@ describe('useStorageHandover', () => {
   });
 
   it('offers no escape before the retries have been spent', async () => {
-    const { result } = renderHandover();
+    const { result } = await renderHandover();
 
     await retryTimes(result, MAX_RETRIES_BEFORE_STORAGE_HANDOVER - 1);
 
@@ -86,7 +85,7 @@ describe('useStorageHandover', () => {
   });
 
   it('offers the escape once retrying has stopped being a fix', async () => {
-    const { result } = renderHandover();
+    const { result } = await renderHandover();
 
     await retryTimes(result, MAX_RETRIES_BEFORE_STORAGE_HANDOVER);
 
@@ -96,15 +95,15 @@ describe('useStorageHandover', () => {
   /** The regression this guards: the reset used to fire when a server read failed, erasing
    *  attempts on every signal drop and putting the escape out of reach. */
   it('keeps the attempts a dropped connection interrupted', async () => {
-    const { result, rerender } = renderHandover();
+    const { result, rerender } = await renderHandover();
 
     await retryTimes(result, MAX_RETRIES_BEFORE_STORAGE_HANDOVER - 1);
 
     /** The tunnel: the server reads fail too, so the storage branch goes quiet. */
-    rerender({ hasServerDataError: true });
+    await rerender({ hasServerDataError: true });
     await flushEffects();
     /** And back out of it, with the store still refusing to answer. */
-    rerender({ hasServerDataError: false });
+    await rerender({ hasServerDataError: false });
     await flushEffects();
 
     await retryTimes(result, 1);
@@ -115,13 +114,13 @@ describe('useStorageHandover', () => {
   /** The other half of the same rule: a local read that LANDS is the run ending, and its
    *  attempts must not carry into the next one. */
   it('forgets the attempts once the store has answered', async () => {
-    const { result, rerender } = renderHandover();
+    const { result, rerender } = await renderHandover();
 
     await retryTimes(result, MAX_RETRIES_BEFORE_STORAGE_HANDOVER - 1);
 
-    rerender({ hasResumeDataError: false });
+    await rerender({ hasResumeDataError: false });
     await flushEffects();
-    rerender({ hasResumeDataError: true });
+    await rerender({ hasResumeDataError: true });
     await flushEffects();
 
     await retryTimes(result, 1);
@@ -131,11 +130,11 @@ describe('useStorageHandover', () => {
 
   /** Retries made while the network was the problem say nothing about this device. */
   it('does not count a retry made against a server failure', async () => {
-    const { result, rerender } = renderHandover({ hasServerDataError: true });
+    const { result, rerender } = await renderHandover({ hasServerDataError: true });
 
     await retryTimes(result, MAX_RETRIES_BEFORE_STORAGE_HANDOVER);
 
-    rerender({ hasServerDataError: false });
+    await rerender({ hasServerDataError: false });
     await flushEffects();
 
     expect(result.current.shouldOfferHandover).toBe(false);
@@ -153,13 +152,13 @@ describe('useStorageHandover', () => {
           })
         : Promise.resolve();
 
-    const { result } = renderHandover({ refetchGateData });
+    const { result } = await renderHandover({ refetchGateData });
 
     await retryTimes(result, MAX_RETRIES_BEFORE_STORAGE_HANDOVER - 1);
     isLastAttempt = true;
 
     let inFlightRetry: Promise<void> = Promise.resolve();
-    act(() => {
+    await act(() => {
       inFlightRetry = result.current.retry();
     });
 
@@ -188,11 +187,11 @@ describe('useStorageHandover', () => {
             settleRefetch = () => resolve();
           }),
       );
-    const { result } = renderHandover({ refetchGateData });
+    const { result } = await renderHandover({ refetchGateData });
 
     let firstRetry: Promise<void> = Promise.resolve();
     let secondRetry: Promise<void> = Promise.resolve();
-    act(() => {
+    await act(() => {
       firstRetry = result.current.retry();
       secondRetry = result.current.retry();
     });
@@ -210,7 +209,7 @@ describe('useStorageHandover', () => {
   });
 
   it('reports a refetch that rejects rather than failing silently', async () => {
-    const { result } = renderHandover({
+    const { result } = await renderHandover({
       refetchGateData: () => Promise.reject(new Error('offline')),
     });
 
@@ -220,8 +219,8 @@ describe('useStorageHandover', () => {
     expect(result.current.isRetrying).toBe(false);
   });
 
-  it('reports the storage branch so the gate can pick its copy', () => {
-    const { result } = renderHandover();
+  it('reports the storage branch so the gate can pick its copy', async () => {
+    const { result } = await renderHandover();
 
     expect(result.current.isStorageReadFailure).toBe(true);
   });

@@ -1,4 +1,4 @@
-import { type ParsedSparkAddress } from '@app/self-custodial/bridge';
+import type { ParsedSparkAddress } from '@app/self-custodial/bridge';
 import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
 
 import {

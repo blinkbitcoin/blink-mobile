@@ -1,9 +1,8 @@
-import React from 'react';
-import { Text as RNText, View } from 'react-native';
-import { render } from '@testing-library/react-native';
-
 import { ConfirmStep } from '@app/screens/card-screen/order-card-screens/steps/confirm-step';
-import { ShippingAddress } from '@app/screens/card-screen/types';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { Text as RNText, View } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => ({
   Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
@@ -112,20 +111,20 @@ describe('ConfirmStep', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<ConfirmStep shippingAddress={mockAddress} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays order summary title', () => {
-      const { getByText } = render(<ConfirmStep shippingAddress={mockAddress} />);
+    it('displays order summary title', async () => {
+      const { getByText } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
       expect(getByText('Order summary')).toBeTruthy();
     });
 
-    it('displays summary labels', () => {
-      const { getByText } = render(<ConfirmStep shippingAddress={mockAddress} />);
+    it('displays summary labels', async () => {
+      const { getByText } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
       expect(getByText('Card design')).toBeTruthy();
       expect(getByText('Delivery')).toBeTruthy();
@@ -133,15 +132,15 @@ describe('ConfirmStep', () => {
       expect(getByText('Shipping cost')).toBeTruthy();
     });
 
-    it('displays shipping address section', () => {
-      const { getByText } = render(<ConfirmStep shippingAddress={mockAddress} />);
+    it('displays shipping address section', async () => {
+      const { getByText } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
       expect(getByText('Shipping address')).toBeTruthy();
     });
 
     /** The Important box of the export is gone from the design (DS30, RV2). */
-    it('shows no Important box', () => {
-      const { queryByTestId } = render(<ConfirmStep shippingAddress={mockAddress} />);
+    it('shows no Important box', async () => {
+      const { queryByTestId } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
       expect(queryByTestId('info-card')).toBeNull();
     });
@@ -149,8 +148,8 @@ describe('ConfirmStep', () => {
 
   describe('delivery', () => {
     /** The first physical card ships by courier, free (D124, D129). */
-    it('shows the courier, its business days and the free first card', () => {
-      const { getByTestId } = render(<ConfirmStep shippingAddress={mockAddress} />);
+    it('shows the courier, its business days and the free first card', async () => {
+      const { getByTestId } = await render(<ConfirmStep shippingAddress={mockAddress} />);
 
       expect(getByTestId('info-value-Card design').props.children).toBe('Blink Orange');
       expect(getByTestId('info-value-Delivery').props.children).toBe('Courier delivery');
@@ -160,8 +159,10 @@ describe('ConfirmStep', () => {
   });
 
   describe('address display', () => {
-    it('shows address lines via MultiLineField', () => {
-      const { getByTestId, getByText } = render(<ConfirmStep shippingAddress={mockAddress} />);
+    it('shows address lines via MultiLineField', async () => {
+      const { getByTestId, getByText } = await render(
+        <ConfirmStep shippingAddress={mockAddress} />,
+      );
 
       expect(getByTestId('multi-line-field')).toBeTruthy();
       expect(getByText('Satoshi Nakamoto')).toBeTruthy();

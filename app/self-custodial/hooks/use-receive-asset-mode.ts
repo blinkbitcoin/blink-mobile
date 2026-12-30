@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDollarBalanceGate } from '@app/hooks/use-dollar-balance-restricted';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { getSelfCustodialDefaultCurrency } from '@app/store/persistent-state/self-custodial-default-currency';
+import { useCallback, useState } from 'react';
 
 import { ReceiveAssetMode, ReceiveRail } from '../auto-convert';
 import { useSelfCustodialWallet } from '../providers/wallet';
@@ -48,16 +47,13 @@ export const useReceiveAssetMode = (): UseReceiveAssetModeResult => {
   );
 
   // The dollar-balance restriction locks receiving to Bitcoin; otherwise stable
-  // balance becoming active re-aligns to Dollar.
-  useEffect(() => {
-    if (isDollarBalanceGated) {
-      if (assetMode !== ReceiveAssetMode.Bitcoin) setAssetMode(ReceiveAssetMode.Bitcoin);
-      return;
-    }
-    if (isStableBalanceActive && assetMode !== ReceiveAssetMode.Dollar) {
-      setAssetMode(ReceiveAssetMode.Dollar);
-    }
-  }, [isDollarBalanceGated, isStableBalanceActive, assetMode]);
+  // balance becoming active re-aligns to Dollar. Adjusted during render so the
+  // stale mode is never committed.
+  if (isDollarBalanceGated) {
+    if (assetMode !== ReceiveAssetMode.Bitcoin) setAssetMode(ReceiveAssetMode.Bitcoin);
+  } else if (isStableBalanceActive && assetMode !== ReceiveAssetMode.Dollar) {
+    setAssetMode(ReceiveAssetMode.Dollar);
+  }
 
   const availableModesForRail = useCallback(
     (rail: ReceiveRail): readonly ReceiveAssetMode[] => {

@@ -1,6 +1,5 @@
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import { validateStoredNetwork } from '@app/self-custodial/providers/validate-network';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 const mockReadMnemonicNetworkWithStatus = jest.fn();
 const mockLogSdkEvent = jest.fn();
@@ -18,10 +17,12 @@ jest.mock('@app/self-custodial/logging', () => ({
   SdkLogLevel: { Error: 'error' },
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 describe('validateStoredNetwork', () => {
   beforeEach(() => {

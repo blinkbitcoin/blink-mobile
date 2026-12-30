@@ -1,8 +1,7 @@
-import { useCallback } from 'react';
-
 import { SettingsScreenDocument, useUserEmailDeleteMutation } from '@app/graphql/generated';
 import { isNetworkFailure } from '@app/graphql/transport-error';
-import { LoginMethodRefusal } from '@app/types/two-factor-enforcement';
+import type { LoginMethodRefusal } from '@app/types/two-factor-enforcement';
+import { useCallback } from 'react';
 
 import { useAccountReadBack } from './use-account-read-back';
 

@@ -1,28 +1,35 @@
-import * as React from 'react';
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-
-import { APPROXIMATE_PREFIX } from '@app/config';
-import { WalletCurrency } from '@app/graphql/generated';
-import { useDebouncedEffect } from '@app/hooks/use-debounce';
-import { useDisplayCurrency } from '@app/hooks/use-display-currency';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
-import { InputField, InputValues } from '@app/screens/conversion-flow/use-convert-money-details';
-import {
-  formatNumberPadNumber,
-  getDisabledKeys,
-  isKeyAccepted,
-  Key,
-  numberPadReducer,
-  NumberPadReducerActionType,
-} from '@app/components/amount-input-screen/number-pad-reducer';
-import { greaterThan, lessThan, MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
-
-import { AmountInputScreenUI } from './amount-input-screen-ui';
 import {
   moneyAmountToNumberPadReducerState,
   numberPadNumberToMoneyAmount,
 } from '@app/components/amount-input-screen/number-pad-amount';
+import {
+  formatNumberPadNumber,
+  getDisabledKeys,
+  isKeyAccepted,
+  type Key,
+  NumberPadReducerActionType,
+  numberPadReducer,
+} from '@app/components/amount-input-screen/number-pad-reducer';
+
+import { APPROXIMATE_PREFIX } from '@app/config';
+import type { WalletCurrency } from '@app/graphql/generated';
+import { useDebouncedEffect } from '@app/hooks/use-debounce';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type {
+  InputField,
+  InputValues,
+} from '@app/screens/conversion-flow/use-convert-money-details';
+import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
+import {
+  greaterThan,
+  lessThan,
+  type MoneyAmount,
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
+import type * as React from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { AmountInputScreenUI } from './amount-input-screen-ui';
 
 export type AmountInputScreenProps = {
   inputValues: InputValues;
@@ -313,6 +320,7 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
   }, [focusedInput]);
 
   const debounceEnabled =
+    // oxlint-disable-next-line react/refs -- flags are set in effects and the debounce timer; mirroring them into state changes when the debounce re-arms
     Boolean(inputValues) && !skipNextRecalcRef.current && (typingState || forceDebounceRef.current);
 
   useDebouncedEffect(
@@ -434,7 +442,7 @@ export const AmountInputScreen: React.FC<AmountInputScreenProps> = ({
   );
 
   const getErrorMessage = () => {
-    if (typingRef.current) return null;
+    if (typingState) return null;
 
     const currentAmount = numberPadNumberToMoneyAmount({
       numberPadNumber: numberPadState.numberPadNumber,

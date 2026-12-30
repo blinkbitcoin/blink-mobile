@@ -1,6 +1,5 @@
-import { Platform } from 'react-native';
-
 import { shareCsvBase64 } from '@app/utils/share-csv';
+import { Platform } from 'react-native';
 
 const CSV_BASE64 = 'Y3N2LWNvbnRlbnQ=';
 const DEFAULT_PLATFORM_OS = Platform.OS;

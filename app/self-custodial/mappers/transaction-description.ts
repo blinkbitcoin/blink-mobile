@@ -1,8 +1,8 @@
-import { type TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import {
+  type NormalizedTransaction,
   PaymentType,
   TransactionDirection,
-  type NormalizedTransaction,
 } from '@app/types/transaction';
 
 const TICKER_DISPLAY: Record<string, string> = {

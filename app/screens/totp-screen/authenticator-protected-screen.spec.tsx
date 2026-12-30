@@ -1,14 +1,11 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { fireEvent, render, screen } from '@testing-library/react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { fonts } from '@app/rne-theme/fonts';
 import { AuthenticatorProtectedScreen } from '@app/screens/totp-screen';
-
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -19,7 +16,7 @@ jest.mock('@app/screens/totp-screen/hooks/use-totp-registration-flow', () => ({
 }));
 
 const renderScreen = async () => {
-  render(
+  await render(
     <ContextForScreen>
       <AuthenticatorProtectedScreen />
     </ContextForScreen>,
@@ -53,7 +50,7 @@ describe('AuthenticatorProtectedScreen', () => {
   it('closes the whole registration from Done', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.done()));
+    await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.done()));
 
     expect(mockLeave).toHaveBeenCalledTimes(1);
   });

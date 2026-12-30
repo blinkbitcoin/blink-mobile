@@ -1,9 +1,12 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
-import { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import type { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import { useSettledAmountText } from '@app/screens/send-bitcoin-screen/review/use-settled-amount-text';
-import { DisplayCurrency, MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import {
+  DisplayCurrency,
+  type MoneyAmount,
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
+import { act, renderHook } from '@testing-library/react-native';
 
 /** Writes an amount with its currency, so each text says which one it was built from. */
 const mockFormat = ({ moneyAmount }: { moneyAmount: MoneyAmount<WalletOrDisplayCurrency> }) =>
@@ -39,15 +42,15 @@ const render = (leadsWithWalletCurrency: boolean) =>
   renderHook(() => useSettledAmountText(paymentDetail, leadsWithWalletCurrency, quoted));
 
 describe('useSettledAmountText', () => {
-  it("shows review's quote until a send settles", () => {
-    expect(render(false).result.current.hero).toEqual(quoted);
+  it("shows review's quote until a send settles", async () => {
+    expect((await render(false)).result.current.hero).toEqual(quoted);
   });
 
-  it('settles the hero and receipt on what went out, led by the display currency', () => {
-    const { result } = render(false);
+  it('settles the hero and receipt on what went out, led by the display currency', async () => {
+    const { result } = await render(false);
 
     let text: ReturnType<typeof result.current.settle> | undefined;
-    act(() => {
+    await act(() => {
       text = result.current.settle(settled);
     });
 
@@ -67,10 +70,10 @@ describe('useSettledAmountText', () => {
     });
   });
 
-  it('leads the hero with the wallet currency when the sender typed in it', () => {
-    const { result } = render(true);
+  it('leads the hero with the wallet currency when the sender typed in it', async () => {
+    const { result } = await render(true);
 
-    act(() => {
+    await act(() => {
       result.current.settle(settled);
     });
 
@@ -80,11 +83,11 @@ describe('useSettledAmountText', () => {
     });
   });
 
-  it("keeps review's texts, and no receipt, when the send reported nothing", () => {
-    const { result } = render(false);
+  it("keeps review's texts, and no receipt, when the send reported nothing", async () => {
+    const { result } = await render(false);
 
     let text: ReturnType<typeof result.current.settle> | undefined;
-    act(() => {
+    await act(() => {
       text = result.current.settle(undefined);
     });
 

@@ -1,6 +1,6 @@
-import { type DisplayCurrencyEntry } from '@app/types/currency';
+import type { DisplayCurrencyEntry } from '@app/types/currency';
 
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 /** The persisted shape, beside the code that reads and writes it. */
 export type StoredFiatCurrencies = {

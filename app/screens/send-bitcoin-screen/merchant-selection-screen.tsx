@@ -1,24 +1,23 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { Alert, FlatList, Pressable, View } from 'react-native';
-import { RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { useDisplayCurrency } from '@app/hooks';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useAccountDefaultWalletLazyQuery } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks';
+import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
+import { useScanContext } from '@app/hooks/use-scan-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { logParseDestinationResult } from '@app/utils/analytics';
 import { recordAppError } from '@app/utils/error-reporting';
 import { testProps } from '@app/utils/testProps';
-import { useScanContext } from '@app/hooks/use-scan-context';
-import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
-import { fonts } from '@app/rne-theme/fonts';
-
+import { type RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { Alert, FlatList, Pressable, View } from 'react-native';
+import { isSendDestination, type MerchantChoice } from './payment-destination/index.types';
 import { resolveMerchantChoiceDestination } from './payment-destination/merchant';
-import { isSendDestination, MerchantChoice } from './payment-destination/index.types';
 
 type Props = {
   route: RouteProp<RootStackParamList, 'merchantSelection'>;
@@ -142,7 +141,7 @@ export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
           style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
         >
           <View {...testProps(`merchant-${item.id}-icon`)} style={styles.iconContainer}>
-            <GaloyIcon name={iconForMerchant(item)} size={24} color={colors.accent} weight="bold" />
+            <BlinkIcon name={iconForMerchant(item)} size={24} color={colors.accent} weight="bold" />
           </View>
           <View style={styles.textContainer}>
             <Text
@@ -164,7 +163,7 @@ export const MerchantSelectionScreen: React.FC<Props> = ({ route }) => {
           </View>
           {isSelected ? (
             <View {...testProps(`merchant-${item.id}-selected`)}>
-              <GaloyIcon name="check" size={22} color={colors.success} weight="bold" />
+              <BlinkIcon name="check" size={22} color={colors.success} weight="bold" />
             </View>
           ) : (
             <View style={styles.checkPlaceholder} />
@@ -257,5 +256,3 @@ const useStyles = makeStyles(({ colors }) => ({
     textAlign: 'center',
   },
 }));
-
-export default MerchantSelectionScreen;

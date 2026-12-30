@@ -1,4 +1,4 @@
-import { BackupMethod } from '@app/self-custodial/providers/backup-state';
+import type { BackupMethod } from '@app/self-custodial/providers/backup-state';
 
 export type PendingRestore = {
   mnemonic: string;

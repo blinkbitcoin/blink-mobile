@@ -1,12 +1,11 @@
-import { SdkEvent_Tags as SdkEventTags } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   extractPaymentId,
+  PAYMENT_RECEIVED_EVENTS,
   paymentEventKey,
   paymentIdFromEventKey,
   REFRESH_EVENTS,
-  PAYMENT_RECEIVED_EVENTS,
 } from '@app/self-custodial/providers/sdk-events';
+import { SdkEvent_Tags as SdkEventTags } from '@breeztech/breez-sdk-spark-react-native';
 
 describe('sdk-events', () => {
   describe('REFRESH_EVENTS', () => {

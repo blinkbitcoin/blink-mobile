@@ -1,16 +1,15 @@
-import { type BreezSdkInterface, type TokenBalance } from '@breeztech/breez-sdk-spark-react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
-import { tokenBaseUnitsToCents } from '@app/utils/amounts';
 import { toWalletMoneyAmount } from '@app/types/amounts';
-import { type NormalizedTransaction } from '@app/types/transaction';
+import type { NormalizedTransaction } from '@app/types/transaction';
 import { toWalletId, type WalletState } from '@app/types/wallet';
+import { tokenBaseUnitsToCents } from '@app/utils/amounts';
+import type { BreezSdkInterface, TokenBalance } from '@breeztech/breez-sdk-spark-react-native';
 
 import { findUsdbToken, getWalletInfo } from '../bridge';
 import { recordErrorOnce } from '../logging';
 import { latestOnchainReceiptId } from '../storage/onchain-address';
 
-import { fetchAndMapPayments, TRANSACTIONS_PER_PAGE, type PaymentsPage } from './payments-page';
+import { fetchAndMapPayments, type PaymentsPage, TRANSACTIONS_PER_PAGE } from './payments-page';
 
 const getStableBalance = (token: TokenBalance | undefined): number => {
   if (!token) return 0;

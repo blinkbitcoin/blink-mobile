@@ -1,15 +1,13 @@
-import { useCallback, useMemo, useState } from 'react';
-
-import Clipboard from '@react-native-clipboard/clipboard';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { validateMnemonic } from 'bip39';
-
 import { useBip39Input } from '@app/hooks/use-bip39-input';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { PhraseStep, RootStackParamList } from '@app/navigation/stack-param-lists';
+import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { reportError } from '@app/utils/error-logging';
 import { toastShow } from '@app/utils/toast';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { validateMnemonic } from 'bip39';
+import { useCallback, useMemo, useState } from 'react';
 
 import { MNEMONIC_WORD_COUNT, WORDS_PER_STEP } from '../../utils';
 import { RestoreWalletStatus, useRestoreWallet } from './use-restore-wallet';

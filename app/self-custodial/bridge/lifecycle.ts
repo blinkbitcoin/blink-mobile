@@ -1,31 +1,30 @@
+import type { AccountMode } from '@app/types/account';
+import { reportError } from '@app/utils/error-logging';
+import { normalizeMnemonic } from '@app/utils/mnemonic';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import {
-  Seed,
+  type BreezSdkInterface,
   connect,
   defaultConfig,
   MaxFee,
   MaxOnchainFee,
-  type BreezSdkInterface,
   type Network,
   type Payment,
   type SdkEvent,
+  Seed,
 } from '@breeztech/breez-sdk-spark-react-native';
 import { generateMnemonic, validateMnemonic } from 'bip39';
 import Crypto from 'react-native-quick-crypto';
 
-import { AccountMode } from '@app/types/account';
-import { reportError } from '@app/utils/error-logging';
-import { normalizeMnemonic } from '@app/utils/mnemonic';
-import KeyStoreWrapper from '@app/utils/storage/secureStorage';
-
 import {
+  type LnurlServer,
   MAX_SLIPPAGE_BPS,
   networkLabelFor,
   requireBreezApiKey,
-  setSparkTokenNetwork,
   SparkToken,
+  setSparkTokenNetwork,
   sparkTokenIdentifierFor,
   storageDirFor,
-  type LnurlServer,
 } from '../config';
 import { startSdkLogger } from '../diagnostics/sdk-log-files';
 import { recoverLnurlServerMode } from '../lnurl-server-mode';
@@ -115,7 +114,7 @@ type InitSdkParams = {
 type SdkPresence = {
   connecting: number;
   live: Set<BreezSdkInterface>;
-  idleWaiters: Array<() => void>;
+  idleWaiters: (() => void)[];
 };
 const presenceByStorageDir = new Map<string, SdkPresence>();
 const storageDirBySdk = new WeakMap<BreezSdkInterface, string>();
@@ -164,7 +163,7 @@ const isIdle = ({ connecting, live }: SdkPresence): boolean => connecting === 0 
 const notifyIfIdle = (presence: SdkPresence): void => {
   if (!isIdle(presence)) return;
   const waiters = presence.idleWaiters.splice(0);
-  waiters.forEach((resolve) => resolve());
+  for (const resolve of waiters) resolve();
 };
 
 /**

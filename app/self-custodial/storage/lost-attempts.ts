@@ -1,9 +1,8 @@
-import type { Network } from '@breeztech/breez-sdk-spark-react-native';
+import { ConvertDirection } from '@app/types/payment';
 
 import { reportError } from '@app/utils/error-logging';
 import { loadJsonOrThrow, removeOrThrow, saveJson } from '@app/utils/storage';
-
-import { ConvertDirection } from '@app/types/payment';
+import type { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 import type {
   FoundUserTransfer,
@@ -90,7 +89,7 @@ const isUnresolvedSend = (value: unknown): value is UnresolvedSend => {
   return hasValidKey && hasValidRequest && isOptional(value.recordedAtMs, 'number');
 };
 
-const CONVERT_DIRECTIONS: ReadonlyArray<unknown> = Object.values(ConvertDirection);
+const CONVERT_DIRECTIONS: readonly unknown[] = Object.values(ConvertDirection);
 
 const isOptionalDirection = (value: unknown): boolean =>
   value === undefined || CONVERT_DIRECTIONS.includes(value);
@@ -110,7 +109,7 @@ const isFresh = (recordedAtMs: number | undefined, nowMs: number): boolean =>
 
 /** The user's found transfers still to be told of: each that reads as one and is not past
  *  its time, as long as the user has had to see it in their history. */
-const freshFoundTransfersOf = (value: unknown, nowMs: number): ReadonlyArray<FoundUserTransfer> => {
+const freshFoundTransfersOf = (value: unknown, nowMs: number): readonly FoundUserTransfer[] => {
   if (!Array.isArray(value)) return [];
   return value.filter(
     (found): found is FoundUserTransfer =>

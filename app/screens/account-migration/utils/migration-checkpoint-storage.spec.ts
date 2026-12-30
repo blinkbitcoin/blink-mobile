@@ -1,19 +1,19 @@
 import {
   CHECKPOINT_WRITE_TIMEOUT_MS,
-  MigrationCheckpoint,
   clearCheckpointFromStorage,
+  clearPendingProvisionedAccount,
+  getPendingAccountsStorageKey,
   getStorageKey,
   isCommitPointCheckpoint,
   loadCheckpoint,
+  loadPendingProvisionedAccounts,
+  MigrationCheckpoint,
   mergeCheckpoint,
-  resolveCommitPointRoute,
   RESTART_ROUTE,
   resolveCheckpointRoute,
+  resolveCommitPointRoute,
   saveCheckpointToStorage,
-  getPendingAccountsStorageKey,
-  loadPendingProvisionedAccounts,
   savePendingProvisionedAccount,
-  clearPendingProvisionedAccount,
   validateStoredCheckpoint,
 } from '@app/screens/account-migration/utils/migration-checkpoint-storage';
 import { CommitPointRoute, ServerMigrationFlow } from '@app/types/migration';
@@ -688,6 +688,16 @@ describe('migration-checkpoint-storage', () => {
       });
     });
 
+    /** An unreadable store is not an empty one: the gate must not lose its fallback. */
+    it('rejects when the storage read rejects, instead of reporting no pending wallets', async () => {
+      mockLoadJsonOrThrow.mockRejectedValue(new Error('storage unavailable'));
+
+      await expect(loadPendingProvisionedAccounts('pending-key')).rejects.toThrow(
+        'storage unavailable',
+      );
+      expect(mockLoadJsonOrThrow).toHaveBeenCalledWith('pending-key');
+    });
+
     it('saves a pending wallet without touching other owners', async () => {
       mockLoadJsonOrThrow.mockResolvedValue({ 'custodial-2': 'sc-2' });
 
@@ -798,7 +808,7 @@ describe('migration-checkpoint-storage a confirmed start', () => {
  *  read that answers late stands in for whatever lets two saves overlap. */
 describe('migration-checkpoint-storage writes to one key', () => {
   let disk: unknown = null;
-  const deferredReads: Array<() => void> = [];
+  const deferredReads: (() => void)[] = [];
 
   beforeEach(() => {
     jest.clearAllMocks();

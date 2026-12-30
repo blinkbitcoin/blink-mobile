@@ -1,10 +1,3 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
-
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
 import { ActionButton } from '@app/components/action-button';
 import { AmountInputModal } from '@app/components/amount-input/amount-input-modal';
 import { ContextualInfo } from '@app/components/contextual-info';
@@ -22,22 +15,18 @@ import { useDollarBalanceGated } from '@app/hooks/use-dollar-balance-restricted'
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useIsMounted } from '@app/hooks/use-is-mounted';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
 import { usePaymentRequest as useSelfCustodialPaymentRequest } from '@app/self-custodial/hooks';
-import {
-  NewOnchainAddressResult,
-  type NewOnchainAddressResultType,
-  type ReceivePaymentRequestState,
-} from './payment/request-state.types';
 import { ActiveWalletStatus } from '@app/types/wallet';
 import { testProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
-import { fonts } from '@app/rne-theme/fonts';
-
-import { RECEIVE_ACTIONS_GAP, RECEIVE_INPUTS_GUTTER } from './layout';
-import { NfcHeaderButton } from './nfc-header-button';
-import { QRView } from './qr-view';
-import { Invoice, InvoiceType, PaymentRequestState } from './payment/index.types';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import {
   useDisplayPaymentRequest,
   useNfcReceive,
@@ -47,6 +36,16 @@ import {
   useReceiveCarousel,
   useReceiveFlow,
 } from './hooks';
+
+import { RECEIVE_ACTIONS_GAP, RECEIVE_INPUTS_GUTTER } from './layout';
+import { NfcHeaderButton } from './nfc-header-button';
+import { Invoice, type InvoiceType, PaymentRequestState } from './payment/index.types';
+import {
+  NewOnchainAddressResult,
+  type NewOnchainAddressResultType,
+  type ReceivePaymentRequestState,
+} from './payment/request-state.types';
+import { QRView } from './qr-view';
 
 const SELF_CUSTODIAL_BLOCKED_STATUSES: ActiveWalletStatus[] = [
   ActiveWalletStatus.Error,

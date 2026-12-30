@@ -1,10 +1,9 @@
-import { describe, expect, it } from '@jest/globals';
-
 import {
   createCustodialPriceSource,
   createFallbackPriceSource,
 } from '@app/custodial/adapters/price';
 import { RateFreshness } from '@app/types/price';
+import { describe, expect, it } from '@jest/globals';
 
 const NOW_MS = 1_800_000_000_000;
 const NOW_SECONDS = NOW_MS / 1000;

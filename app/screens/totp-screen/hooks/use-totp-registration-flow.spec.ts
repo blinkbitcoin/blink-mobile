@@ -1,7 +1,6 @@
-import { act, renderHook } from '@testing-library/react-native';
-import { CommonActions, NavigationState } from '@react-navigation/native';
-
 import { useTotpRegistrationFlow } from '@app/screens/totp-screen/hooks/use-totp-registration-flow';
+import { CommonActions, type NavigationState } from '@react-navigation/native';
+import { act, renderHook } from '@testing-library/react-native';
 
 type Route = { key: string; name: string; params?: object };
 
@@ -48,7 +47,7 @@ describe('useTotpRegistrationFlow', () => {
   });
 
   describe('showBackup', () => {
-    it('replaces every registration screen with the backup, keeping the screens below', () => {
+    it('replaces every registration screen with the backup, keeping the screens below', async () => {
       mockRoutes = stackOf(
         'Primary',
         'twoFactorSetup',
@@ -57,9 +56,9 @@ describe('useTotpRegistrationFlow', () => {
         'totpRegistrationInitiate',
         'totpRegistrationValidate',
       );
-      const { result } = renderIn('totpRegistrationValidate');
+      const { result } = await renderIn('totpRegistrationValidate');
 
-      act(() => result.current.showBackup(BACKUP_PARAMS));
+      await act(() => result.current.showBackup(BACKUP_PARAMS));
 
       expect(resetOfStack()).toEqual(
         CommonActions.reset({
@@ -72,16 +71,16 @@ describe('useTotpRegistrationFlow', () => {
 
     /** The app lock goes up over whatever is open on a return from the background,
      *  and the answer to the code can land after it. The key must stay under the lock. */
-    it('puts the backup under a screen pushed while the code was checked, which stays on top', () => {
+    it('puts the backup under a screen pushed while the code was checked, which stays on top', async () => {
       mockRoutes = stackOf(
         'Primary',
         'totpRegistrationIntro',
         'totpRegistrationValidate',
         'authenticationCheck',
       );
-      const { result } = renderIn('totpRegistrationValidate');
+      const { result } = await renderIn('totpRegistrationValidate');
 
-      act(() => result.current.showBackup(BACKUP_PARAMS));
+      await act(() => result.current.showBackup(BACKUP_PARAMS));
 
       expect(resetOfStack().payload).toMatchObject({
         index: 2,
@@ -92,28 +91,28 @@ describe('useTotpRegistrationFlow', () => {
     /** Whatever the user went to, another account or the lock, never gets the key
      *  shown over it; the code screen holds the user's ways back while the code is
      *  checked, and the key is in the authenticator app the code came from. */
-    it('does nothing once the code screen is gone', () => {
+    it('does nothing once the code screen is gone', async () => {
       mockRoutes = stackOf('Primary', 'totpRegistrationValidate');
-      const { result } = renderIn('totpRegistrationValidate');
+      const { result } = await renderIn('totpRegistrationValidate');
       mockRoutes = stackOf('Primary', 'settings');
 
-      act(() => result.current.showBackup(BACKUP_PARAMS));
+      await act(() => result.current.showBackup(BACKUP_PARAMS));
 
       expect(mockDispatch).not.toHaveBeenCalled();
     });
   });
 
   describe('leave', () => {
-    it('pops every registration screen, back to where the registration was started', () => {
+    it('pops every registration screen, back to where the registration was started', async () => {
       mockRoutes = stackOf('Primary', 'settings', 'totpRegistrationBackup', 'totpRegistrationDone');
-      const { result } = renderIn('totpRegistrationDone');
+      const { result } = await renderIn('totpRegistrationDone');
 
-      act(() => result.current.leave());
+      await act(() => result.current.leave());
 
       expect(mockPop).toHaveBeenCalledWith(2);
     });
 
-    it('pops only the registration at the top, not an earlier one further down', () => {
+    it('pops only the registration at the top, not an earlier one further down', async () => {
       mockRoutes = stackOf(
         'Primary',
         'totpRegistrationIntro',
@@ -121,16 +120,16 @@ describe('useTotpRegistrationFlow', () => {
         'totpRegistrationBackup',
         'totpRegistrationDone',
       );
-      const { result } = renderIn('totpRegistrationDone');
+      const { result } = await renderIn('totpRegistrationDone');
 
-      act(() => result.current.leave());
+      await act(() => result.current.leave());
 
       expect(mockPop).toHaveBeenCalledWith(2);
     });
   });
 
   describe('registrationPrompt', () => {
-    it('is the prompt the onboarding was opened from', () => {
+    it('is the prompt the onboarding was opened from', async () => {
       mockRoutes = [
         { key: 'Primary-0', name: 'Primary' },
         {
@@ -142,13 +141,13 @@ describe('useTotpRegistrationFlow', () => {
         { key: 'totpRegistrationInitiate-3', name: 'totpRegistrationInitiate' },
         { key: 'totpRegistrationValidate-4', name: 'totpRegistrationValidate' },
       ];
-      const { result } = renderIn('totpRegistrationValidate');
+      const { result } = await renderIn('totpRegistrationValidate');
 
       expect(result.current.registrationPrompt()).toBe('tier2_bulletin');
     });
 
     /** The setup hands the onboarding the prompt that opened the setup. */
-    it("is the setup's prompt when the setup opened the onboarding", () => {
+    it("is the setup's prompt when the setup opened the onboarding", async () => {
       mockRoutes = [
         { key: 'Primary-0', name: 'Primary' },
         { key: 'twoFactorSetup-1', name: 'twoFactorSetup' },
@@ -159,48 +158,48 @@ describe('useTotpRegistrationFlow', () => {
         },
         { key: 'totpRegistrationValidate-3', name: 'totpRegistrationValidate' },
       ];
-      const { result } = renderIn('totpRegistrationValidate');
+      const { result } = await renderIn('totpRegistrationValidate');
 
       expect(result.current.registrationPrompt()).toBe('session_modal');
     });
 
-    it('is none for an onboarding opened from the settings, with no prompt', () => {
+    it('is none for an onboarding opened from the settings, with no prompt', async () => {
       mockRoutes = stackOf(
         'Primary',
         'accountScreen',
         'totpRegistrationIntro',
         'totpRegistrationValidate',
       );
-      const { result } = renderIn('totpRegistrationValidate');
+      const { result } = await renderIn('totpRegistrationValidate');
 
       expect(result.current.registrationPrompt()).toBeUndefined();
     });
 
-    it('is none for a registration that did not start at the onboarding', () => {
+    it('is none for a registration that did not start at the onboarding', async () => {
       mockRoutes = stackOf('Primary', 'totpRegistrationInitiate', 'totpRegistrationValidate');
-      const { result } = renderIn('totpRegistrationValidate');
+      const { result } = await renderIn('totpRegistrationValidate');
 
       expect(result.current.registrationPrompt()).toBeUndefined();
     });
   });
 
   describe('markStart', () => {
-    it('tells the onboarding the registration began at whether it could start', () => {
+    it('tells the onboarding the registration began at whether it could start', async () => {
       mockRoutes = stackOf(
         'Primary',
         'totpRegistrationIntro',
         'totpRegistrationApps',
         'totpRegistrationInitiate',
       );
-      const { result } = renderIn('totpRegistrationInitiate');
+      const { result } = await renderIn('totpRegistrationInitiate');
 
-      act(() => result.current.markStart(true));
+      await act(() => result.current.markStart(true));
       expect(mockDispatch).toHaveBeenLastCalledWith({
         ...CommonActions.setParams({ hasRegistrationFailedToStart: true }),
         source: 'totpRegistrationIntro-1',
       });
 
-      act(() => result.current.markStart(false));
+      await act(() => result.current.markStart(false));
       expect(mockDispatch).toHaveBeenLastCalledWith({
         ...CommonActions.setParams({ hasRegistrationFailedToStart: false }),
         source: 'totpRegistrationIntro-1',
@@ -208,11 +207,11 @@ describe('useTotpRegistrationFlow', () => {
     });
 
     /** Opened from the settings, no prompt waits on the registration. */
-    it('tells nothing to a registration that did not begin at the onboarding', () => {
+    it('tells nothing to a registration that did not begin at the onboarding', async () => {
       mockRoutes = stackOf('Primary', 'accountScreen', 'totpRegistrationInitiate');
-      const { result } = renderIn('totpRegistrationInitiate');
+      const { result } = await renderIn('totpRegistrationInitiate');
 
-      act(() => result.current.markStart(true));
+      await act(() => result.current.markStart(true));
 
       expect(mockDispatch).not.toHaveBeenCalled();
     });

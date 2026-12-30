@@ -1,7 +1,15 @@
-import React from 'react';
+import { CODE_CHECK_HOLD_MS } from '@app/hooks/use-code-check-hold';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import theme from '@app/rne-theme/theme';
+import { AcceptTermsAndConditionsScreen } from '@app/screens/accept-t-and-c/accept-t-and-c';
+import { BackupSuccessScreen } from '@app/screens/self-custodial/onboarding/backup-success-screen';
+import { useRestoreWallet } from '@app/screens/self-custodial/onboarding/restore/hooks/use-restore-wallet';
+import { readPendingRestore } from '@app/screens/self-custodial/onboarding/restore/pending-restore';
+import { RestoreConnectTimeoutError } from '@app/self-custodial/bridge';
 import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
-import { BackHandler, Pressable, Text } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import {
   createNavigationContainerRef,
   NavigationContainer,
@@ -9,22 +17,12 @@ import {
 } from '@react-navigation/native';
 import {
   createNativeStackNavigator,
-  NativeStackNavigationProp,
+  type NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
 import { ThemeProvider } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { CODE_CHECK_HOLD_MS } from '@app/hooks/use-code-check-hold';
-import TypesafeI18n from '@app/i18n/i18n-react';
-import { i18nObject } from '@app/i18n/i18n-util';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import theme from '@app/rne-theme/theme';
-import { AcceptTermsAndConditionsScreen } from '@app/screens/accept-t-and-c/accept-t-and-c';
-import { BackupSuccessScreen } from '@app/screens/self-custodial/onboarding/backup-success-screen';
-import { useRestoreWallet } from '@app/screens/self-custodial/onboarding/restore/hooks/use-restore-wallet';
-import { readPendingRestore } from '@app/screens/self-custodial/onboarding/restore/pending-restore';
-import { RestoreConnectTimeoutError } from '@app/self-custodial/bridge';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import type React from 'react';
+import { BackHandler, Pressable, Text } from 'react-native';
 
 /**
  * The restore's terms on a real stack, with the real restore behind them and only the
@@ -39,7 +37,8 @@ const LL = i18nObject('en');
 
 /** The Android back, as React Native raises it: the handlers still installed, the
  *  latest first, until one takes it. The navigator's own is among them. */
-type HardwareBackHandler = () => boolean | null | undefined;
+type HardwareBackHandler = Parameters<typeof BackHandler.addEventListener>[1];
+const HARDWARE_BACK_PRESS = { type: 'hardwareBackPress' } as Parameters<HardwareBackHandler>[0];
 const hardwareBackHandlers: HardwareBackHandler[] = [];
 jest
   .spyOn(BackHandler, 'addEventListener')
@@ -52,6 +51,35 @@ jest
       },
     };
   });
+
+/** Test Renderer exposes host elements only, so the real button renders inside a probe
+ *  that records the props it was given: the terms' Accept is read from its last render. */
+const mockPrimaryButtonProps = jest.fn();
+jest.mock('@app/components/atomic/blink-primary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    BlinkPrimaryButton: (props: Record<string, unknown>) => {
+      mockPrimaryButtonProps(props);
+      return createElement(actual.BlinkPrimaryButton, props);
+    },
+  };
+});
+type AcceptButtonProps = {
+  title?: string;
+  onPress: () => Promise<void> | void;
+  disabled?: boolean;
+};
+const acceptButtonProps = (): AcceptButtonProps => {
+  const renders = mockPrimaryButtonProps.mock.calls.map(([props]) => props as AcceptButtonProps);
+  const accepts = renders.filter(
+    ({ title }) => title === LL.AcceptTermsAndConditionsScreen.accept(),
+  );
+  const last = accepts.at(-1);
+  if (!last) throw new Error('the terms are not on screen');
+  return last;
+};
 
 type Restored = { serverMode: null; isServerModeKnown: boolean };
 const mockSelfCustodialRestoreWallet = jest.fn<Promise<Restored>, [{ mnemonic: string }]>();
@@ -107,10 +135,12 @@ jest.mock('@app/config/feature-flags-context', () => ({
   useRemoteConfig: () => ({ selfCustodialDepositClaimLeewayVbyte: 5 }),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: jest.fn(),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: jest.fn(),
+    log: jest.fn(),
+  })),
+);
 
 const mockToastShow = jest.fn();
 jest.mock('@app/utils/toast', () => ({
@@ -233,7 +263,7 @@ const OutageStub = () => {
 };
 
 const renderStack = async () => {
-  render(
+  await render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
         <NavigationContainer ref={navigationRef}>
@@ -256,24 +286,23 @@ const renderStack = async () => {
 };
 
 const currentRoute = () => navigationRef.getCurrentRoute()?.name;
-const stackRouteNames = () => navigationRef.getRootState().routes.map(({ name }) => name);
+const stackRouteNames = () => navigationRef.getRootState()?.routes.map(({ name }) => name) ?? [];
 
 const press = async (element: Parameters<typeof fireEvent.press>[0]) => {
   await act(async () => {
-    fireEvent.press(element);
+    await fireEvent.press(element);
   });
 };
 
 const pressHardwareBack = async () => {
   await act(async () => {
-    [...hardwareBackHandlers].reverse().some((handler) => handler());
+    [...hardwareBackHandlers].reverse().some((handler) => handler(HARDWARE_BACK_PRESS));
   });
 };
 
 const pressAccept = () => press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
 
-const isAcceptBusy = (): boolean =>
-  screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled === true;
+const isAcceptBusy = (): boolean => acceptButtonProps().disabled === true;
 
 /** From home to the terms, with `testID`'s phrase held. */
 const openTermsWith = async (testID: string) => {
@@ -393,7 +422,7 @@ describe("the restore's terms in a stack", () => {
       await leaveRestoreARunning();
 
       await act(async () => {
-        await screen.UNSAFE_getByType(GaloyPrimaryButton).props.onPress();
+        await acceptButtonProps().onPress();
       });
 
       expect(mockSelfCustodialRestoreWallet).toHaveBeenCalledTimes(1);

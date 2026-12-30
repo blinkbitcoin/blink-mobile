@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { recordAppError, toError } from '@app/utils/error-reporting';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { fetchPlacesDelta, fetchPlacesSnapshot } from './api';
 import { BTCMAP_SYNC_INTERVAL_MS } from './config';
 import { readSnapshot, writeSnapshot, writeSyncMarkers } from './storage';
-import { BtcMapPlace, BtcMapSnapshot } from './types';
+import type { BtcMapPlace, BtcMapSnapshot } from './types';
+
+const EMPTY_PLACES: BtcMapPlace[] = [];
 
 const applyDelta = (
   snapshot: BtcMapSnapshot,
@@ -48,12 +49,24 @@ const isStale = (snapshot: BtcMapSnapshot | null): boolean => {
  * an app release.
  */
 export const useBtcMapPlaces = () => {
+  const { btcMapPlacesEnabled } = useRemoteConfig();
+
   const [places, setPlaces] = useState<BtcMapPlace[]>([]);
-  const [isLoading, setLoading] = useState(true);
+  const [isLoading, setLoading] = useState(btcMapPlacesEnabled);
   const [hasError, setHasError] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
-  const { btcMapPlacesEnabled } = useRemoteConfig();
+  // Switching the kill switch off empties the map in the same render; switching
+  // it back on starts from that empty state while the load below runs.
+  const [wasEnabled, setWasEnabled] = useState(btcMapPlacesEnabled);
+  if (wasEnabled !== btcMapPlacesEnabled) {
+    setWasEnabled(btcMapPlacesEnabled);
+    if (!btcMapPlacesEnabled) {
+      setPlaces([]);
+      setLoading(false);
+      setHasError(false);
+    }
+  }
 
   const isMountedRef = useRef(true);
   // What `refresh` needs to decide without re-running on every state change.
@@ -83,9 +96,6 @@ export const useBtcMapPlaces = () => {
       // have `refresh` weighing staleness against a map nobody is looking at
       // and let a re-enable skip the read that repopulates it.
       snapshotRef.current = null;
-      setPlaces([]);
-      setLoading(false);
-      setHasError(false);
       return;
     }
 
@@ -220,6 +230,11 @@ export const useBtcMapPlaces = () => {
     });
     return () => subscription.remove();
   }, [refresh]);
+
+  // A load still settling when the switch went off must not repopulate the map.
+  if (!btcMapPlacesEnabled) {
+    return { places: EMPTY_PLACES, isLoading: false, hasError: false, refresh };
+  }
 
   return { places, isLoading, hasError, refresh };
 };

@@ -1,9 +1,8 @@
-import { useCallback } from 'react';
-import Crypto from 'react-native-quick-crypto';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { selfCustodialCreateWallet } from '@app/self-custodial/bridge';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
+import { useCallback } from 'react';
+import Crypto from 'react-native-quick-crypto';
 
 export const useProvisionSelfCustodialAccount = () => {
   const { reloadSelfCustodialAccounts } = useAccountRegistry();

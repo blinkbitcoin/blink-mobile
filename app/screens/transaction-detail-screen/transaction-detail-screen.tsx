@@ -1,55 +1,62 @@
-import * as React from 'react';
-import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScrollView } from 'react-native-gesture-handler';
-import { useFragment } from '@apollo/client';
-import { radius } from '@app/rne-theme/radius';
-import { IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { useFragment } from '@apollo/client/react';
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
+import { IconTransaction } from '@app/components/icon-transactions';
+import { Screen } from '@app/components/screen';
 import { TransactionDate } from '@app/components/transaction-date';
 import { useDescriptionDisplay } from '@app/components/transaction-item';
-import { DeepPartialObject } from '@app/components/transaction-item/index.types';
+import type { DeepPartialObject } from '@app/components/transaction-item/index.types';
 import { WalletSummary } from '@app/components/wallet-summary';
-import { useActiveWallet } from '@app/hooks/use-active-wallet';
-import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction-account';
 import {
-  SettlementVia,
-  TransactionFragment,
+  type SettlementVia,
+  type TransactionFragment,
   TransactionFragmentDoc,
-  useTransactionListForDefaultAccountLazyQuery,
   useHomeAuthedQuery,
+  useTransactionListForDefaultAccountLazyQuery,
   WalletCurrency,
 } from '@app/graphql/generated';
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { useAppConfig, useClipboard, useTransactionSeenState } from '@app/hooks';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { groupTitleGap } from '@app/rne-theme/tokens';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { toWalletAmount } from '@app/types/amounts';
 import { NO_TRANSACTIONS, PaymentType } from '@app/types/transaction';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text } from '@rn-vui/themed';
-
-import { IconTransaction } from '@app/components/icon-transactions';
-import { Screen } from '@app/components/screen';
-import { staticSurface } from '@app/rne-theme/surfaces';
+import * as React from 'react';
+import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RootStackParamList } from '../../navigation/stack-param-lists';
 import { formatTimeToMempool, timeToMempool } from './format-time';
-import { groupTitleGap } from '@app/rne-theme/tokens';
-import { fonts } from '@app/rne-theme/fonts';
 
 // Tappable icon action used in the detail rows (copy / open-in-explorer).
-// Built on GaloyIconButton (a Pressable) so taps register inside the
+// Built on BlinkIconButton (a Pressable) so taps register inside the
 // gesture-handler ScrollView and the icon gets pressed-state feedback —
 // unlike the previous TouchableWithoutFeedback, whose injected responder
-// props were dropped by GaloyIcon (regressed in #3703, see #3732).
-export const IconAction = ({ name, onPress }: { name: IconNamesType; onPress: () => void }) => (
-  <GaloyIconButton name={name} size={22} iconOnly onPress={onPress} />
+// props were dropped by BlinkIcon (regressed in #3703, see #3732).
+export const IconAction = ({
+  name,
+  label,
+  onPress,
+}: {
+  name: IconNamesType;
+  label: string;
+  onPress: () => void;
+}) => (
+  <BlinkIconButton accessibilityLabel={label} name={name} size={22} iconOnly onPress={onPress} />
 );
 
 const Row = ({
@@ -59,9 +66,9 @@ const Row = ({
   icons = [],
 }: {
   entry: string;
-  value?: string | null | undefined | JSX.Element;
-  content?: JSX.Element;
-  icons?: JSX.Element[];
+  value?: string | null | undefined | React.JSX.Element;
+  content?: React.JSX.Element;
+  icons?: React.JSX.Element[];
 }) => {
   const styles = useStyles();
 
@@ -82,6 +89,7 @@ const Row = ({
           {icons.length > 0 && (
             <View style={styles.valueIcons}>
               {icons.map((icon, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: icons are bare elements with no stable id; a new key would change React's reconciliation
                 <React.Fragment key={index}>{icon}</React.Fragment>
               ))}
             </View>
@@ -98,7 +106,7 @@ export const typeDisplay = (
 ) => {
   if (selfCustodialPaymentType === PaymentType.Spark) return 'Spark';
 
-  if (!instance || !instance.__typename) {
+  if (!instance?.__typename) {
     return 'Unknown';
   }
 
@@ -126,23 +134,23 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const { hideAmount, toggleHideAmount } = useHideAmount();
   const { formatMoneyAmount } = useDisplayCurrency();
   const {
-    appConfig: { galoyInstance },
+    appConfig: { blinkInstance },
   } = useAppConfig();
   const { txid } = route.params;
 
   const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: 'cache-only' });
 
-  const viewInExplorer = (hash: string): Promise<Linking> => {
+  const viewInExplorer = (hash: string): Promise<void> => {
     if (hash.includes('-')) {
       // if the "hash" contains a dash then it's actually a UUID from spark
-      return Linking.openURL(galoyInstance.sparkExplorer + hash);
+      return Linking.openURL(blinkInstance.sparkExplorer + hash);
     }
 
-    return Linking.openURL(galoyInstance.blockExplorer + hash);
+    return Linking.openURL(blinkInstance.blockExplorer + hash);
   };
 
-  const viewInLightningDecoder = (invoice: string): Promise<Linking> =>
-    Linking.openURL('https://dev.blink.sv/decode?invoice=' + invoice);
+  const viewInLightningDecoder = (invoice: string): Promise<void> =>
+    Linking.openURL(`https://dev.blink.sv/decode?invoice=${invoice}`);
 
   const { data: tx } = useFragment<TransactionFragment>({
     fragment: TransactionFragmentDoc,
@@ -187,7 +195,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const description = useDescriptionDisplay({
     tx,
-    bankName: galoyInstance.name,
+    bankName: blinkInstance.name,
   });
 
   const onChainTxBroadcasted =
@@ -269,7 +277,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         <View style={[styles.outerContainer, { paddingBottom: insets.bottom }]}>
           <View style={[styles.amountDetailsContainer, { paddingTop: insets.top }]}>
             <View accessible={false} style={styles.closeIconContainer}>
-              <GaloyIconButton
+              <BlinkIconButton
+                accessibilityLabel={LL.common.close()}
                 name="close"
                 onPress={navigation.goBack}
                 iconOnly={true}
@@ -294,7 +303,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 <Text type="p1" style={styles.resolveText}>
                   {LL.TransactionDetailScreen.txLoadFailed()}
                 </Text>
-                <GaloyPrimaryButton title={LL.common.tryAgain()} onPress={retryResolve} />
+                <BlinkPrimaryButton title={LL.common.tryAgain()} onPress={retryResolve} />
               </>
             )}
           </View>
@@ -393,7 +402,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
       <View style={[styles.outerContainer, { paddingBottom: insets.bottom }]}>
         <View style={[styles.amountDetailsContainer, { paddingTop: insets.top }]}>
           <View accessible={false} style={styles.closeIconContainer}>
-            <GaloyIconButton
+            <BlinkIconButton
+              accessibilityLabel={LL.common.close()}
               name="close"
               onPress={navigation.goBack}
               iconOnly={true}
@@ -432,7 +442,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         <ScrollView contentContainerStyle={styles.transactionDetailView}>
           {onChainTxNotBroadcasted && (
             <View style={styles.txNotBroadcast}>
-              <GaloyInfo>{LL.TransactionDetailScreen.txNotBroadcast({ countdown })}</GaloyInfo>
+              <BlinkInfo>{LL.TransactionDetailScreen.txNotBroadcast({ countdown })}</BlinkInfo>
             </View>
           )}
           {onChainTxBroadcasted && (
@@ -443,6 +453,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 icons={[
                   <IconAction
                     key="explorer"
+                    label={LL.TransactionDetailScreen.openInBrowser({ entry: 'Transaction Hash' })}
                     name="arrow-square-out"
                     onPress={() =>
                       viewInExplorer(
@@ -453,6 +464,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                   />,
                   <IconAction
                     key="copy"
+                    label={LL.TransactionDetailScreen.copy({ entry: 'Transaction Hash' })}
                     name="copy-paste"
                     onPress={() =>
                       handleCopyToClipboard({
@@ -487,6 +499,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             icons={[
               <IconAction
                 key="copy"
+                label={LL.TransactionDetailScreen.copy({ entry: LL.common.description() })}
                 name="copy-paste"
                 onPress={() =>
                   handleCopyToClipboard({
@@ -500,7 +513,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
           {settlementVia?.__typename === 'SettlementViaIntraLedger' && (
             <Row
               entry={LL.TransactionDetailScreen.paid()}
-              value={settlementVia.counterPartyUsername || galoyInstance.name}
+              value={settlementVia.counterPartyUsername || blinkInstance.name}
             />
           )}
           <Row
@@ -514,6 +527,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               icons={[
                 <IconAction
                   key="copy"
+                  label={LL.TransactionDetailScreen.copy({ entry: 'Hash' })}
                   name="copy-paste"
                   onPress={() =>
                     handleCopyToClipboard({
@@ -535,6 +549,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 icons={[
                   <IconAction
                     key="copy"
+                    label={LL.TransactionDetailScreen.copy({
+                      entry: LL.common.preimageProofOfPayment(),
+                    })}
                     name="copy-paste"
                     onPress={() =>
                       handleCopyToClipboard({
@@ -553,11 +570,15 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               icons={[
                 <IconAction
                   key="explorer"
+                  label={LL.TransactionDetailScreen.openInBrowser({
+                    entry: LL.common.paymentRequest(),
+                  })}
                   name="arrow-square-out"
                   onPress={() => viewInLightningDecoder(initiationVia?.paymentRequest ?? '')}
                 />,
                 <IconAction
                   key="copy"
+                  label={LL.TransactionDetailScreen.copy({ entry: LL.common.paymentRequest() })}
                   name="copy-paste"
                   onPress={() =>
                     handleCopyToClipboard({
@@ -576,6 +597,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               icons={[
                 <IconAction
                   key="copy"
+                  label={LL.TransactionDetailScreen.copy({ entry: 'Blink Internal Id' })}
                   name="copy-paste"
                   onPress={() =>
                     handleCopyToClipboard({

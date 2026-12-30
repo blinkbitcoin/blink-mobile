@@ -1,6 +1,5 @@
-import * as React from 'react';
-
 import { makeStyles } from '@rn-vui/themed';
+import type * as React from 'react';
 
 import { Screen } from '../../components/screen';
 import { CirclesCardPeopleHome } from './circles/circles-card-people-home';

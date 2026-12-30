@@ -1,6 +1,6 @@
 import { AuthenticationScreenPurpose, PinScreenPurpose } from '@app/utils/enum';
 
-import { RootStackParamList } from './stack-param-lists';
+import type { RootStackParamList } from './stack-param-lists';
 
 /**
  * The routes the unlock flow runs on, and the single source of truth for them: the unlock

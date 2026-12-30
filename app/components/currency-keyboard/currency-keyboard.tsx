@@ -1,15 +1,15 @@
-import React, { Ref, useCallback, useEffect, useRef } from 'react';
-import { makeStyles, Text } from '@rn-vui/themed';
-import { Pressable, StyleProp, View, ViewStyle } from 'react-native';
-
 import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
-import { radius } from '@app/rne-theme/radius';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 import { haptics } from '@app/utils/haptics';
 import { testProps } from '@app/utils/testProps';
-import { fonts } from '@app/rne-theme/fonts';
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { type Ref, useCallback, useEffect, useRef } from 'react';
+import { type HostInstance, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 import { Key as KeyType } from '../amount-input-screen/number-pad-reducer';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 const KEY_ROW_PREFIX = 'row-';
 const KEY_TEST_ID_PREFIX = 'Key';
@@ -25,7 +25,7 @@ type CurrencyKeyboardProps = {
   disabledKeys?: ReadonlySet<KeyType>;
   disabled?: boolean;
   /** The first key, "1": where screen reader focus lands to start typing an amount. */
-  firstKeyRef?: Ref<View>;
+  firstKeyRef?: Ref<HostInstance>;
 };
 
 export const CurrencyKeyboard: React.FC<CurrencyKeyboardProps> = ({
@@ -48,7 +48,7 @@ export const CurrencyKeyboard: React.FC<CurrencyKeyboardProps> = ({
     <View testID={CURRENCY_KEYBOARD_TEST_ID} style={styles.keyboard}>
       {keyRows.map((row, rowIndex) => (
         <View
-          key={`${KEY_ROW_PREFIX}${rowIndex}`}
+          key={`${KEY_ROW_PREFIX}${row[0]}`}
           testID={`${CURRENCY_KEYBOARD_TEST_ID}-${KEY_ROW_PREFIX}${rowIndex}`}
           style={styles.keyRow}
         >
@@ -93,7 +93,7 @@ const Key = ({
   isCompact?: boolean;
   /** The tap area around the drawn key: the whole cell, inset on the sides facing a key. */
   cellStyle?: StyleProp<ViewStyle>;
-  pressableRef?: Ref<View>;
+  pressableRef?: Ref<HostInstance>;
 }) => {
   const styles = useStyles();
   const { LL } = useI18nContext();
@@ -102,7 +102,11 @@ const Key = ({
   /** Latest handler, not the one from the render the hold began in: a pad's handler closes
    *  over its current amount, so a stale one would re-apply the same deletion every tick. */
   const handleKeyPressRef = useRef(handleKeyPress);
-  handleKeyPressRef.current = handleKeyPress;
+  /** Kept in step after each commit rather than during render (refs are not written in
+   *  render); the repeat ticks and presses run after it. */
+  useEffect(() => {
+    handleKeyPressRef.current = handleKeyPress;
+  }, [handleKeyPress]);
   const repeatTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   /** One haptic per pointer gesture: a held backspace deletes repeatedly but buzzes once.
    *  Armed only by pressIn. An accessibility click calls onPress and never pressIn, so it
@@ -209,7 +213,7 @@ const Key = ({
           ]}
         >
           {isBackspace ? (
-            <GaloyIcon name="back-space" size={28} color={styles.backspaceIcon.color} />
+            <BlinkIcon name="back-space" size={28} color={styles.backspaceIcon.color} />
           ) : (
             <Text style={styles.keyText}>{numberPadKey}</Text>
           )}

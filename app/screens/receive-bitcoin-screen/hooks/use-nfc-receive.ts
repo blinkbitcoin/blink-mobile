@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import { useCallback, useEffect, useState } from 'react';
 import nfcManager from 'react-native-nfc-manager';
-
-import { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
 
 import {
   Invoice,
-  InvoiceType,
+  type InvoiceType,
   PaymentRequestState,
-  PaymentRequestStateType,
+  type PaymentRequestStateType,
 } from '../payment/index.types';
 
 type NfcReceiveParams = {
@@ -35,7 +34,7 @@ export const useNfcReceive = ({
   handleSetAmount,
   isOnChainPage,
 }: NfcReceiveParams): NfcReceiveReturn => {
-  const pendingNfc = useRef(false);
+  const [pendingNfc, setPendingNfc] = useState(false);
   const [displayReceiveNfc, setDisplayReceiveNfc] = useState(false);
   const [isNfcAmountModalOpen, setIsNfcAmountModalOpen] = useState(false);
   const [nfcSupported, setNfcSupported] = useState(false);
@@ -45,7 +44,7 @@ export const useNfcReceive = ({
   const handleNfcAmountSet = useCallback(
     (amount: MoneyAmount<WalletOrDisplayCurrency>) => {
       handleSetAmount(amount);
-      pendingNfc.current = true;
+      setPendingNfc(true);
       setIsNfcAmountModalOpen(false);
     },
     [handleSetAmount],
@@ -71,13 +70,21 @@ export const useNfcReceive = ({
       .catch(() => setNfcSupported(false));
   }, []);
 
-  useEffect(() => {
-    if (!pendingNfc.current) return;
-    if (requestType !== Invoice.Lightning) return;
-    if (requestState !== PaymentRequestState.Created) return;
-    pendingNfc.current = false;
-    setDisplayReceiveNfc(true);
-  }, [requestType, requestState]);
+  // Open the NFC sheet once a pending request (amount just set from the NFC
+  // modal) becomes a created Lightning invoice. Checked only when the request
+  // type or state changes, as the previous effect on those values did.
+  const [prevRequest, setPrevRequest] = useState({ requestType, requestState });
+  if (prevRequest.requestType !== requestType || prevRequest.requestState !== requestState) {
+    setPrevRequest({ requestType, requestState });
+    if (
+      pendingNfc &&
+      requestType === Invoice.Lightning &&
+      requestState === PaymentRequestState.Created
+    ) {
+      setPendingNfc(false);
+      setDisplayReceiveNfc(true);
+    }
+  }
 
   return {
     displayReceiveNfc,

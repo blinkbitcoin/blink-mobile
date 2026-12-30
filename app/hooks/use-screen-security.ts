@@ -1,9 +1,7 @@
-import { useEffect, useState } from 'react';
-
-import { useTheme } from '@rn-vui/themed';
-
-import { acquireScreenSecurity } from '@app/utils/screen-security';
 import { reportError } from '@app/utils/error-logging';
+import { acquireScreenSecurity } from '@app/utils/screen-security';
+import { useTheme } from '@rn-vui/themed';
+import { useEffect, useState } from 'react';
 
 export type ScreenSecurityState = 'activating' | 'active' | 'failed';
 
@@ -23,6 +21,7 @@ export const useScreenSecurity = (): ScreenSecurityState => {
     // guard. Reset to "activating" so the gate re-hides the content until that
     // lands: a re-registration that exhausts its retries brings the guard down,
     // and the content must not be mounted when it does.
+    // oxlint-disable-next-line react/set-state-in-effect -- the reset is the fail-closed half of the lease swap this effect performs: it must land with the release of the old lease and the request for the new one, and deriving it in render would leave the content mounted for the commit in between
     setState('activating');
     const lease = acquireScreenSecurity(colors.textOnBackground);
     let mounted = true;

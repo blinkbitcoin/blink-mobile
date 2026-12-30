@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import Animated, { runOnJS, ZoomInEasyUp } from 'react-native-reanimated';
 
 import { ANIMATION_DELAY, ANIMATION_DURATION } from './config';

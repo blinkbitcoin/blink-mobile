@@ -1,10 +1,9 @@
-import React from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { Text, makeStyles } from '@rn-vui/themed';
-
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 
 type CardBalanceSectionProps = {
   /** Undefined while the balance is not known, which shows a loader rather than a zero. */
@@ -48,7 +47,7 @@ export const CardBalanceSection: React.FC<CardBalanceSectionProps> = ({
         <Text type="p3" style={styles.addFundsText}>
           {LL.CardFlow.CardDashboard.addFunds()}
         </Text>
-        <GaloyIcon name="plus" size={18} color={styles.primaryColor.color} />
+        <BlinkIcon name="plus" size={18} color={styles.primaryColor.color} />
       </TouchableOpacity>
     </View>
   );

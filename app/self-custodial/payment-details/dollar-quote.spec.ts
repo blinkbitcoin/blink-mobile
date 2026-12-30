@@ -1,18 +1,17 @@
-import { it } from '@jest/globals';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import {
   assertDollarQuoteHolds,
   centMovedSats,
+  type DollarQuoteRef,
+  DollarQuoteUnavailableError,
   dollarQuote,
   dollarSettledOf,
-  DollarQuoteUnavailableError,
   fixedAmountDollarQuote,
   recordDollarQuote,
   requireConversionEstimate,
-  type DollarQuoteRef,
 } from '@app/self-custodial/payment-details/dollar-quote';
 import { BalanceMovedError, QuoteMovedError } from '@app/self-custodial/sdk-error';
+import { it } from '@jest/globals';
 
 const USDB_IN = BigInt(1_180_000);
 

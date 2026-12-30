@@ -1,12 +1,11 @@
-import * as React from 'react';
-
-import { SubscriptionOfferCardProps } from '@app/components/card-screen/subscription-offer-card';
+import type { SubscriptionOfferCardProps } from '@app/components/card-screen/subscription-offer-card';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { toUsdMoneyAmount } from '@app/types/amounts';
 import { formatDateFromNow } from '@app/utils/date';
+import * as React from 'react';
 
 export const SUBSCRIPTION_RENEWAL_MONTHS = 12;
 

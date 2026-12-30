@@ -1,9 +1,8 @@
-import React, { useMemo } from 'react';
-import { StyleProp, View, ViewStyle } from 'react-native';
-import { makeStyles } from '@rn-vui/themed';
-
-import { haptics } from '@app/utils/haptics';
 import { Chip } from '@app/components/atomic/chip';
+import { haptics } from '@app/utils/haptics';
+import { makeStyles } from '@rn-vui/themed';
+import { useMemo } from 'react';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 export const PERCENTAGE_OPTIONS = [25, 50, 75, 100] as const;
 const DEFAULT_TEST_ID_PREFIX = 'convert';
@@ -17,8 +16,8 @@ export type PercentageSelectorProps<T extends number = number> = {
    *  after its amount settles (the migration lands here already on 100%). */
   selectedPercent?: T | null;
   onSelect: (percentage: T) => void;
-  options?: Readonly<T[]>;
-  disabledOptions?: Readonly<number[]>;
+  options?: readonly T[];
+  disabledOptions?: readonly number[];
   testIdPrefix?: string;
   containerStyle?: StyleProp<ViewStyle>;
   /** For chips that aren't percentages, such as day counts. */
@@ -39,7 +38,7 @@ export const PercentageSelector = <T extends number = number>({
   const styles = useStyles();
   // the default list only applies when options is omitted, where T is plain number
   const opts = useMemo(
-    () => (options && options.length ? options : (PERCENTAGE_OPTIONS as unknown as Readonly<T[]>)),
+    () => (options?.length ? options : (PERCENTAGE_OPTIONS as unknown as readonly T[])),
     [options],
   );
 

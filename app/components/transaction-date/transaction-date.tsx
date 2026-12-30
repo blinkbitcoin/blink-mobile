@@ -1,10 +1,8 @@
-import React from 'react';
-import { Text } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-
-import { TxStatus } from '@app/graphql/generated';
+import type { TxStatus } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { formatShortDate, isToday, isYesterday } from '@app/utils/date';
+import { Text } from 'react-native';
 
 type TransactionDateProps = {
   createdAt: number;

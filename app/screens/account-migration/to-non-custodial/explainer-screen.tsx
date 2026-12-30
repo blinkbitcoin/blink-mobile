@@ -1,17 +1,16 @@
-import React, { useCallback, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { RevealedCheckboxList } from '@app/components/revealed-checkbox-list';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { useMigrationAccount } from '@app/screens/account-migration/hooks';
 import { StepLayout } from '@app/components/step-layout';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useMigrationAccount } from '@app/screens/account-migration/hooks';
 import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useState } from 'react';
 
 export const MigrationExplainerScreen: React.FC = () => {
   const { LL } = useI18nContext();
@@ -43,7 +42,7 @@ export const MigrationExplainerScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.AccountMigration.explainerCta()}
           disabled={isMoveDisabled}
           loading={isProvisioning}

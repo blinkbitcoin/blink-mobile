@@ -1,6 +1,3 @@
-import { it } from '@jest/globals';
-import { ConversionStatus, PaymentStatus } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   findLostConversion,
   findPendingOwnConversion,
@@ -9,6 +6,8 @@ import {
   markReceivedHistory,
   paidInOf,
 } from '@app/self-custodial/payment-details/lost-send';
+import { ConversionStatus, PaymentStatus } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
 
 const mockReportError = jest.fn();
 jest.mock('@app/utils/error-logging', () => ({
@@ -363,7 +362,7 @@ describe('markReceivedHistory', () => {
 
   const NOW_SEC = 1_800_000_000;
   const DAY = 24 * 60 * 60;
-  const markAt = (payments: ReadonlyArray<unknown>, nowSec = NOW_SEC) =>
+  const markAt = (payments: readonly unknown[], nowSec = NOW_SEC) =>
     markReceivedHistory(
       {
         listPayments: jest.fn().mockResolvedValue({ payments }),
@@ -503,9 +502,11 @@ describe('findLostConversion', () => {
   const PAST_THE_LOOK = MARK_SEC + 1 + 24 * 60 * 60 + 1;
 
   /** A wallet of its own per test: the bridge keeps one sync in flight per wallet. */
-  const walletAnswering = (...pages: Array<ReadonlyArray<unknown>>) => {
+  const walletAnswering = (...pages: (readonly unknown[])[]) => {
     const listPayments = jest.fn();
-    pages.forEach((payments) => listPayments.mockResolvedValueOnce({ payments }));
+    pages.forEach((payments) => {
+      listPayments.mockResolvedValueOnce({ payments });
+    });
     const syncWallet = jest.fn().mockResolvedValue({});
     return { listPayments, syncWallet };
   };
@@ -552,7 +553,7 @@ describe('findLostConversion', () => {
    */
   it("does not take an older payment a catch-up revealed for a lost conversion's delivery", async () => {
     const nowMs = (MARK_SEC + 100) * 1000;
-    const recorded: Array<ReturnType<typeof received>> = [received('rcv-before', MARK_SEC)];
+    const recorded: ReturnType<typeof received>[] = [received('rcv-before', MARK_SEC)];
     const takenInOnCatchUp = [
       received('rcv-older-similar', MARK_SEC + 2, { tag: 'Token', amount: QUOTED_OUT }),
     ];
@@ -795,9 +796,11 @@ const sentIntoConversion = ({
 });
 
 describe('findPendingOwnConversion', () => {
-  const walletAnswering = (...pages: Array<ReadonlyArray<unknown>>) => {
+  const walletAnswering = (...pages: (readonly unknown[])[]) => {
     const listPayments = jest.fn();
-    pages.forEach((payments) => listPayments.mockResolvedValueOnce({ payments }));
+    for (const payments of pages) {
+      listPayments.mockResolvedValueOnce({ payments });
+    }
     listPayments.mockResolvedValue({ payments: [] });
     const syncWallet = jest.fn().mockResolvedValue({});
     return { listPayments, syncWallet };

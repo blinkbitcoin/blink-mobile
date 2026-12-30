@@ -1,31 +1,31 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { ActionField } from '@app/components/action-field';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkCard } from '@app/components/blink-card';
+import { InfoCard, InfoSection } from '@app/components/card-screen';
 import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
-import { InfoSection, InfoCard } from '@app/components/card-screen';
 import { Screen } from '@app/components/screen';
 import { ScreenSecurityGate } from '@app/components/screen-security-gate';
 import { CardStatus } from '@app/graphql/generated';
 import { useCardData, useCardHolder, useClipboard } from '@app/hooks';
 import { useAuthGateFailureHandler, useLocalAuthGate } from '@app/hooks/use-local-auth-gate';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { formatCardDisplayNumber } from '@app/utils/helper';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 
 import { useCardSecrets } from './hooks/use-card-secrets';
 import {
-  isCardFrozen,
   formatCardExpiry,
   formatCardType,
   formatIssuedDate,
+  isCardFrozen,
 } from './utils/card-display';
 
 const CLIPBOARD_CLEAR_MS = 60_000;
@@ -65,7 +65,7 @@ export const CardDetailsScreen: React.FC = () => {
     navigation.setOptions(
       headerRightNoGlass(() => (
         <TouchableOpacity style={styles.headerRight} onPress={handleSettingsPress}>
-          <GaloyIcon name="settings" size={24} color={colors.textOnBackground} />
+          <BlinkIcon name="settings" size={24} color={colors.textOnBackground} />
         </TouchableOpacity>
       )),
     );
@@ -182,8 +182,8 @@ const CardDetailsContent: React.FC<{ card: DetailsCard }> = ({ card }) => {
             <View style={styles.secretsFailure}>
               {/* One message for every failure: a network, crypto or library message
                   would reach the screen untranslated. */}
-              <GaloyErrorBox errorMessage={LL.errors.unexpectedError()} />
-              <GaloyPrimaryButton title={LL.common.tryAgain()} onPress={retrySecrets} />
+              <BlinkErrorBox errorMessage={LL.errors.unexpectedError()} />
+              <BlinkPrimaryButton title={LL.common.tryAgain()} onPress={retrySecrets} />
             </View>
           )}
           <ActionField

@@ -1,15 +1,15 @@
-import * as React from 'react';
-import { useCallback } from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { gql } from '@apollo/client';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { MenuSelect, MenuSelectItem } from '@app/components/menu-select';
 import { useCurrencyList } from '@app/hooks/use-currency-list';
 import { useEffectiveDisplayCurrency } from '@app/hooks/use-effective-display-currency';
-import { type DisplayCurrencyEntry } from '@app/types/currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
+import type { DisplayCurrencyEntry } from '@app/types/currency';
+import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, SearchBar, Text } from '@rn-vui/themed';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import * as React from 'react';
+import { useCallback } from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { Screen } from '../../components/screen';
 
 gql`
@@ -37,16 +37,22 @@ export const DisplayCurrencyScreen: React.FC = () => {
 
   const [newCurrency, setNewCurrency] = React.useState('');
   const [searchText, setSearchText] = React.useState('');
-  const [matchingCurrencies, setMatchingCurrencies] = React.useState<DisplayCurrencyEntry[]>([]);
+  // null shows the full list in API order; a search replaces it with its matches.
+  const [searchResult, setSearchResult] = React.useState<DisplayCurrencyEntry[] | null>(null);
+
+  // A new list shows in full again, in API order.
+  const [prevCurrencyList, setPrevCurrencyList] = React.useState(currencyList);
+  if (currencyList !== prevCurrencyList) {
+    setPrevCurrencyList(currencyList);
+    if (currencyList.length) setSearchResult(null);
+  }
+
+  const matchingCurrencies = searchResult ?? currencyList.slice();
 
   const reset = () => {
     setSearchText('');
-    setMatchingCurrencies(currencyList.slice());
+    setSearchResult(null);
   };
-
-  React.useEffect(() => {
-    currencyList.length && setMatchingCurrencies(currencyList.slice());
-  }, [currencyList]);
 
   const updateMatchingCurrency = useCallback(
     (newSearchText: string) => {
@@ -76,7 +82,7 @@ export const DisplayCurrencyScreen: React.FC = () => {
         return 0;
       });
 
-      setMatchingCurrencies(currencyWithSearch);
+      setSearchResult(currencyWithSearch);
     },
     [currencyList, displayCurrency],
   );
@@ -102,7 +108,7 @@ export const DisplayCurrencyScreen: React.FC = () => {
   return (
     <Screen preset="scroll">
       <SearchBar
-        {...testProps(LL.common.search())}
+        {...labelledTestProps(LL.common.search())}
         placeholder={LL.common.search()}
         value={searchText}
         onChangeText={updateMatchingCurrency}
@@ -113,17 +119,18 @@ export const DisplayCurrencyScreen: React.FC = () => {
         inputContainerStyle={styles.searchBarInputContainerStyle}
         inputStyle={styles.searchBarText}
         rightIconContainerStyle={styles.searchBarRightIconStyle}
-        searchIcon={<GaloyIcon name="magnifying-glass" size={24} />}
+        searchIcon={<BlinkIcon name="magnifying-glass" size={24} />}
         clearIcon={
           <TouchableOpacity onPress={reset}>
-            <GaloyIcon name="close" size={24} />
+            <BlinkIcon name="close" size={24} />
           </TouchableOpacity>
         }
       />
       <MenuSelect value={newCurrency || displayCurrency || ''} onChange={handleCurrencyChange}>
         {matchingCurrencies.map((currency) => (
           <MenuSelectItem key={currency.id} value={currency.id}>
-            {currency.id} - {currency.name} {currency.flag && `- ${currency.flag}`}
+            {/* biome-ignore lint/correctness/noReactNativeRawText: MenuSelect renders item children inside ListItem.Title, a Text; wrapping in another Text would nest it and change the rendered tree */}
+            {`${currency.id} - ${currency.name} ${currency.flag ? `- ${currency.flag}` : ''}`}
           </MenuSelectItem>
         ))}
       </MenuSelect>

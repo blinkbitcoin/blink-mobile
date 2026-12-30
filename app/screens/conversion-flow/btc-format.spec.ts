@@ -1,7 +1,7 @@
 import {
-  formatBtcWithSuffix,
-  findBtcSuffixIndex,
   BTC_SUFFIX,
+  findBtcSuffixIndex,
+  formatBtcWithSuffix,
 } from '@app/screens/conversion-flow/btc-format';
 
 describe('btc-format', () => {

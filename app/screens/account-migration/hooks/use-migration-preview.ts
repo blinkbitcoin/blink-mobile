@@ -1,8 +1,9 @@
 import { gql } from '@apollo/client';
 
-import { MigrationQuery, useMigrationQuery } from '@app/graphql/generated';
+import { type MigrationQuery, useMigrationQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { AccountMigrationPreview } from '@app/types/migration';
+import { isNetworkFailure } from '@app/graphql/transport-error';
+import type { AccountMigrationPreview } from '@app/types/migration';
 
 gql`
   query migration {
@@ -69,10 +70,10 @@ export const useMigrationPreview = (): UseMigrationPreview => {
   });
 
   return {
-    preview: toMigrationPreview(data?.migration),
+    preview: toMigrationPreview(data?.migration ?? null),
     loading,
     isSkipped,
-    hasConnectionIssue: Boolean(error?.networkError),
+    hasConnectionIssue: isNetworkFailure(error),
     refetch,
   };
 };

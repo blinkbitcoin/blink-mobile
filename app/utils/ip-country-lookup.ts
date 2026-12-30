@@ -1,8 +1,8 @@
-import axios from 'axios';
-import { CountryCode } from 'libphonenumber-js/mobile';
-import Config from 'react-native-config';
-
 import { reportError } from '@app/utils/error-logging';
+import axios from 'axios';
+import type { CountryCode } from 'libphonenumber-js/mobile';
+// oxlint-disable-next-line import/no-named-as-default -- the jest mocks of react-native-config (shared __mocks__ and spec factories) expose only the default export, so the named Config would be undefined in tests; at runtime both are the same object
+import Config from 'react-native-config';
 
 const DEFAULT_TIMEOUT_MS = 5000;
 
@@ -71,6 +71,7 @@ if (
   !Config.PROXYCHECK_API_KEY &&
   !Config.IPAPI_API_KEY
 ) {
+  // biome-ignore lint/suspicious/noConsole: deliberate startup warning that the lookup runs on rate-limited free tiers; the spec pins it
   console.warn(
     '[ip-country-lookup] No API key configured. Running on free tiers only (rate-limited). Set GEO_IPIFY_API_KEY, IPINFO_API_KEY, PROXYCHECK_API_KEY, or IPAPI_API_KEY in .env.local.',
   );
@@ -133,7 +134,9 @@ export const getIpCountryLookupGeneration = (): number => lookupGeneration;
 export const resetIpCountryLookup = (): void => {
   sharedLookup = null;
   lookupGeneration += 1;
-  generationSubscribers.forEach((onChange) => onChange());
+  generationSubscribers.forEach((onChange) => {
+    onChange();
+  });
 };
 
 export const resolveIpCountryCodeCached = (): Promise<CountryCode | undefined> => {

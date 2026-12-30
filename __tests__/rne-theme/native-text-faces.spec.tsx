@@ -1,16 +1,14 @@
-import React from 'react';
-import { Platform, StyleSheet, TextStyle } from 'react-native';
-
-import { render } from '@testing-library/react-native';
-import { DefaultTheme, ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
-import { Button, Input, ListItem, SearchBar, ThemeProvider, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import theme from '@app/rne-theme/theme';
 import { earnSectionHeaderOptions } from '@app/screens/earns-screen/earns-section';
+import { DefaultTheme, ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
+import { Button, Input, ListItem, SearchBar, ThemeProvider, useTheme } from '@rn-vui/themed';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { Platform, StyleSheet, type TextStyle } from 'react-native';
 
 /**
  * These draw their text with React Native's own Text or TextInput, which knows nothing
@@ -22,10 +20,13 @@ import { earnSectionHeaderOptions } from '@app/screens/earns-screen/earns-sectio
 
 const BOLD_WEIGHTS = ['bold', '700', '800', '900'];
 
+const LIST_TITLE = 'Title';
+const LIST_SUBTITLE = 'Subtitle';
+
 const withTheme = (node: React.ReactElement) =>
   render(<ThemeProvider theme={theme}>{node}</ThemeProvider>);
 
-const flatten = (style: unknown) => StyleSheet.flatten(style as TextStyle);
+const flatten = (style: unknown): TextStyle => StyleSheet.flatten(style as TextStyle) ?? {};
 
 // The navigator hands the options the theme's colors, so the title is built from them here.
 const EarnHeaderTitle = () => {
@@ -48,54 +49,54 @@ describe('native text faces', () => {
     Platform.OS = originalOS;
   });
 
-  it('draws the primary button label in the bold face', () => {
-    const { getByText } = withTheme(<GaloyPrimaryButton title="Continue" />);
+  it('draws the primary button label in the bold face', async () => {
+    const { getByText } = await withTheme(<BlinkPrimaryButton title="Continue" />);
     const style = flatten(getByText('Continue').props.style);
 
     expect(style.fontFamily).toBe(fonts.bold);
     expect(BOLD_WEIGHTS).not.toContain(style.fontWeight);
   });
 
-  it('draws the disabled primary button label in the bold face', () => {
-    const { getByText } = withTheme(<GaloyPrimaryButton title="Continue" disabled />);
+  it('draws the disabled primary button label in the bold face', async () => {
+    const { getByText } = await withTheme(<BlinkPrimaryButton title="Continue" disabled />);
     const style = flatten(getByText('Continue').props.style);
 
     expect(style.fontFamily).toBe(fonts.bold);
     expect(BOLD_WEIGHTS).not.toContain(style.fontWeight);
   });
 
-  it('draws the secondary button label in the bold face', () => {
-    const { getByText } = withTheme(<GaloySecondaryButton title="Cancel" />);
+  it('draws the secondary button label in the bold face', async () => {
+    const { getByText } = await withTheme(<BlinkSecondaryButton title="Cancel" />);
     const style = flatten(getByText('Cancel').props.style);
 
     expect(style.fontFamily).toBe(fonts.bold);
     expect(BOLD_WEIGHTS).not.toContain(style.fontWeight);
   });
 
-  it('draws a plain button label in the bold face', () => {
-    const { getByText } = withTheme(<Button title="Try again" />);
+  it('draws a plain button label in the bold face', async () => {
+    const { getByText } = await withTheme(<Button title="Try again" />);
 
     expect(flatten(getByText('Try again').props.style).fontFamily).toBe(fonts.bold);
   });
 
-  it('keeps a face the caller names on a button label', () => {
-    const { getByText } = withTheme(
+  it('keeps a face the caller names on a button label', async () => {
+    const { getByText } = await withTheme(
       <Button title="Skip" titleStyle={{ fontFamily: fonts.regular }} />,
     );
 
     expect(flatten(getByText('Skip').props.style).fontFamily).toBe(fonts.regular);
   });
 
-  it('draws input text in the regular face', () => {
-    const { getByDisplayValue } = withTheme(<Input value="satoshi" />);
+  it('draws input text in the regular face', async () => {
+    const { getByDisplayValue } = await withTheme(<Input value="satoshi" />);
 
     expect(flatten(getByDisplayValue('satoshi').props.style).fontFamily).toBe(fonts.regular);
   });
 
   // The theme gives Input both the text-size ceiling and the face. Two `Input` entries in
   // the theme object would let the second silently replace the first.
-  it('keeps the text-size ceiling on input text alongside the face', () => {
-    const { getByDisplayValue } = withTheme(<Input value="satoshi" />);
+  it('keeps the text-size ceiling on input text alongside the face', async () => {
+    const { getByDisplayValue } = await withTheme(<Input value="satoshi" />);
     const input = getByDisplayValue('satoshi');
 
     expect(input.props.maxFontSizeMultiplier).toBe(MAX_FONT_SIZE_MULTIPLIER);
@@ -106,9 +107,9 @@ describe('native text faces', () => {
   // otherwise names the platform font.
   const platforms = ['android', 'ios'] as const;
   platforms.forEach((os) => {
-    it(`draws the Earn section header title in the bold face on ${os}`, () => {
+    it(`draws the Earn section header title in the bold face on ${os}`, async () => {
       Platform.OS = os;
-      const { getByText } = withTheme(
+      const { getByText } = await withTheme(
         <NavigationThemeProvider value={DefaultTheme}>
           <EarnHeaderTitle />
         </NavigationThemeProvider>,
@@ -121,20 +122,20 @@ describe('native text faces', () => {
     });
   });
 
-  it('draws search bar text in the regular face', () => {
-    const { getByDisplayValue } = withTheme(
+  it('draws search bar text in the regular face', async () => {
+    const { getByDisplayValue } = await withTheme(
       <SearchBar platform="default" value="coffee" onChangeText={jest.fn()} />,
     );
 
     expect(flatten(getByDisplayValue('coffee').props.style).fontFamily).toBe(fonts.regular);
   });
 
-  it('draws list item titles and subtitles in the regular face', () => {
-    const { getByText } = withTheme(
+  it('draws list item titles and subtitles in the regular face', async () => {
+    const { getByText } = await withTheme(
       <ListItem>
         <ListItem.Content>
-          <ListItem.Title>Title</ListItem.Title>
-          <ListItem.Subtitle>Subtitle</ListItem.Subtitle>
+          <ListItem.Title>{LIST_TITLE}</ListItem.Title>
+          <ListItem.Subtitle>{LIST_SUBTITLE}</ListItem.Subtitle>
         </ListItem.Content>
       </ListItem>,
     );

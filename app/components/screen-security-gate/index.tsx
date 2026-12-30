@@ -1,14 +1,13 @@
-import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
 import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import React from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 type Props = {
   children: React.ReactNode;
@@ -99,7 +98,7 @@ const GatedContent: React.FC<GatedContentProps> = ({
         </View>
         {hasScreenOwnedBack ? (
           <View style={styles.activatingBackContainer}>
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.common.back()}
               onPress={onBack}
               {...testProps('screen-security-back')}
@@ -118,12 +117,12 @@ const GatedContent: React.FC<GatedContentProps> = ({
         <Text style={styles.errorText} {...testProps('screen-security-error')}>
           {LL.errors.screenSecurityUnavailable()}
         </Text>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.common.tryAgain()}
           onPress={onRetry}
           {...testProps('screen-security-retry')}
         />
-        <GaloySecondaryButton
+        <BlinkSecondaryButton
           title={LL.common.back()}
           onPress={handleBack}
           {...testProps('screen-security-back')}

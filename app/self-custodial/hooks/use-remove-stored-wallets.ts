@@ -1,10 +1,7 @@
-import { useCallback } from 'react';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import useLogout from '@app/hooks/use-logout';
 import { disconnectSdk } from '@app/self-custodial/bridge';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
-import { errorKind, logBreadcrumb } from '@app/utils/error-reporting';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import {
   listSelfCustodialAccounts,
@@ -14,6 +11,8 @@ import {
 } from '@app/self-custodial/storage/account-index';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { reportError } from '@app/utils/error-logging';
+import { errorKind, logBreadcrumb } from '@app/utils/error-reporting';
+import { useCallback } from 'react';
 
 import { eraseWalletFromDevice } from './use-delete-account';
 

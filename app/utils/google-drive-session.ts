@@ -4,9 +4,8 @@
  * module stays pure fetch; this one needs the sign-in SDK.
  */
 
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-
 import { DriveError } from '@app/utils/google-drive-client';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 

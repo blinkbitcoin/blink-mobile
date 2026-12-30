@@ -1,7 +1,6 @@
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
 import { WalletCurrency } from '@app/graphql/generated';
-import { type WalletAmount } from '@app/types/amounts';
+import type { WalletAmount } from '@app/types/amounts';
+import { PaymentType } from '@blinkbitcoin/blink-client';
 
 import type { ConvertMoneyAmount, PaymentDetail } from '../payment-details/index.types';
 

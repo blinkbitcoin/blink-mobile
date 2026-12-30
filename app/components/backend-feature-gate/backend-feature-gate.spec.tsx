@@ -1,9 +1,8 @@
-import React from 'react';
-import { Text } from 'react-native';
-import { render } from '@testing-library/react-native';
-
 import { BackendFeatureGate } from '@app/components/backend-feature-gate/backend-feature-gate';
 import { BlinkServicesStatus } from '@app/graphql/blink-services-status';
+import { render } from '@testing-library/react-native';
+import React from 'react';
+import { Text } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => {
   const colors: Record<string, string> = { accent: '#007', textMuted: '#999' };
@@ -68,7 +67,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
   }),
 }));
 
-const renderGate = () =>
+const renderGate = async () =>
   render(
     <BackendFeatureGate featureName="Cards" icon={<Text>icon</Text>}>
       <Text testID="children">protected content</Text>
@@ -82,43 +81,43 @@ describe('BackendFeatureGate', () => {
     mockUseBlinkServicesStatus.mockReturnValue(BlinkServicesStatus.Reachable);
   });
 
-  it('renders the gated children when the user is authenticated and on a custodial account', () => {
+  it('renders the gated children when the user is authenticated and on a custodial account', async () => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseHasCustodialAccount.mockReturnValue(false);
 
-    const { getByTestId, queryByTestId } = renderGate();
+    const { getByTestId, queryByTestId } = await renderGate();
 
     expect(getByTestId('children')).toBeTruthy();
     expect(queryByTestId('backend-feature-gate')).toBeNull();
   });
 
-  it('renders the sign-in copy when the user has a custodial account but is signed out', () => {
+  it('renders the sign-in copy when the user has a custodial account but is signed out', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseHasCustodialAccount.mockReturnValue(true);
 
-    const { getByText, queryByTestId } = renderGate();
+    const { getByText, queryByTestId } = await renderGate();
 
     expect(queryByTestId('backend-feature-gate')).toBeTruthy();
     expect(getByText('Sign in to continue')).toBeTruthy();
     expect(getByText('Sign in to use Cards')).toBeTruthy();
   });
 
-  it('renders the create-account copy when the user has no custodial account', () => {
+  it('renders the create-account copy when the user has no custodial account', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseHasCustodialAccount.mockReturnValue(false);
 
-    const { getByText } = renderGate();
+    const { getByText } = await renderGate();
 
     expect(getByText('Create an account')).toBeTruthy();
     expect(getByText('Create an account to use Cards')).toBeTruthy();
   });
 
-  it('blocks the gated children when the active account is self-custodial, even with a saved custodial token', () => {
+  it('blocks the gated children when the active account is self-custodial, even with a saved custodial token', async () => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseHasCustodialAccount.mockReturnValue(true);
     mockUseActiveWallet.mockReturnValue({ isSelfCustodial: true });
 
-    const { queryByTestId, getByText } = renderGate();
+    const { queryByTestId, getByText } = await renderGate();
 
     expect(queryByTestId('children')).toBeNull();
     expect(queryByTestId('backend-feature-gate')).toBeTruthy();
@@ -129,11 +128,11 @@ describe('BackendFeatureGate', () => {
       mockUseBlinkServicesStatus.mockReturnValue(BlinkServicesStatus.Unreachable);
     });
 
-    it('explains the outage to a session that is otherwise entitled to the feature', () => {
+    it('explains the outage to a session that is otherwise entitled to the feature', async () => {
       mockUseIsAuthed.mockReturnValue(true);
       mockUseHasCustodialAccount.mockReturnValue(true);
 
-      const { queryByTestId, getByText } = renderGate();
+      const { queryByTestId, getByText } = await renderGate();
 
       // Without this the user watches the feature try and fail with no reason given.
       expect(queryByTestId('children')).toBeNull();
@@ -141,35 +140,35 @@ describe('BackendFeatureGate', () => {
       expect(getByText("Cards needs Blink's servers")).toBeTruthy();
     });
 
-    it('still names the durable reason first for a user with no custodial account', () => {
+    it('still names the durable reason first for a user with no custodial account', async () => {
       // "Create an account" stays true when the servers come back; the outage does not.
       mockUseIsAuthed.mockReturnValue(false);
       mockUseHasCustodialAccount.mockReturnValue(false);
 
-      const { getByText, queryByText } = renderGate();
+      const { getByText, queryByText } = await renderGate();
 
       expect(getByText('Create an account')).toBeTruthy();
       expect(queryByText('Blink is unreachable')).toBeNull();
     });
 
-    it('still names the sign-in reason first for a signed-out user', () => {
+    it('still names the sign-in reason first for a signed-out user', async () => {
       mockUseIsAuthed.mockReturnValue(false);
       mockUseHasCustodialAccount.mockReturnValue(true);
 
-      const { getByText, queryByText } = renderGate();
+      const { getByText, queryByText } = await renderGate();
 
       expect(getByText('Sign in to continue')).toBeTruthy();
       expect(queryByText('Blink is unreachable')).toBeNull();
     });
   });
 
-  it('renders the children while the status is still Unknown', () => {
+  it('renders the children while the status is still Unknown', async () => {
     // Nothing has been attempted yet; blocking on that would gate every cold start.
     mockUseIsAuthed.mockReturnValue(true);
     mockUseHasCustodialAccount.mockReturnValue(true);
     mockUseBlinkServicesStatus.mockReturnValue(BlinkServicesStatus.Unknown);
 
-    const { getByTestId } = renderGate();
+    const { getByTestId } = await renderGate();
 
     expect(getByTestId('children')).toBeTruthy();
   });

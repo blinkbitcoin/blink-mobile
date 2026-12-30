@@ -1,16 +1,14 @@
-import React from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { DisabledFeature } from '@app/components/disabled-feature';
 import { useEnhancedModePrompt } from '@app/components/enhanced-mode-prompt';
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { AccountType } from '@app/types/wallet';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
 
 import { SettingsRow } from '../row';
 
@@ -33,7 +31,7 @@ export const StableBalanceSetting: React.FC = () => {
     >
       <SettingsRow
         title={LL.StableBalance.settingsRowTitle()}
-        leftGaloyIcon="dollar"
+        leftBlinkIcon="dollar"
         action={() => navigate('stableBalanceSettings')}
       />
     </DisabledFeature>

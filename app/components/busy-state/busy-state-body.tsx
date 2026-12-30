@@ -1,7 +1,6 @@
-import React from 'react';
-import { AccessibilityProps, ScrollView, View } from 'react-native';
-
 import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { type AccessibilityProps, ScrollView, View } from 'react-native';
 
 import {
   HEADING_TO_STATUS_GAP,
@@ -30,7 +29,7 @@ type BusyStateBodyProps = {
 
 /**
  * The centred column both busy and error states share: pictogram, then an always
- * bold `h2` title and an optional `p3` `grey1` body. Sharing it keeps the title
+ * bold `h2` title and an optional `p3` `textSecondary` body. Sharing it keeps the title
  * in the same place when a busy state turns into its error.
  *
  * The copy is the caller's and the font scale is the user's, so the column
@@ -95,11 +94,11 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: HEADING_TO_STATUS_GAP,
   },
   title: {
-    color: colors.black,
+    color: colors.textOnBackground,
     textAlign: 'center',
   },
   body: {
-    color: colors.grey1,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
 }));

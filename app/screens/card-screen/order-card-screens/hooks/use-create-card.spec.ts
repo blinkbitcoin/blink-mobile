@@ -1,8 +1,8 @@
-import { renderHook, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { useCreateCard } from '@app/screens/card-screen/order-card-screens/hooks/use-create-card';
 import { toastShow } from '@app/utils/toast';
+import { act, renderHook } from '@testing-library/react-native';
+import { graphQLErrors } from '../../../../../__tests__/helpers/apollo-errors';
 
 const mockMutate = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
@@ -11,7 +11,9 @@ jest.mock('@app/graphql/generated', () => ({
 }));
 
 jest.mock('@app/graphql/utils', () => ({
-  getErrorMessages: (errors: { message: string }[]) => errors.map((e) => e.message).join(', '),
+  getErrorMessages: (
+    input: readonly { message: string }[] | { errors: readonly { message: string }[] },
+  ) => ('errors' in input ? input.errors : input).map((e) => e.message).join(', '),
 }));
 
 jest.mock('@app/utils/toast', () => ({
@@ -63,7 +65,7 @@ describe('useCreateCard', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useCreateCard());
+    const { result } = await renderHook(() => useCreateCard());
 
     let createResult: { id: string; lastFour: string; cardType: string } | null = null;
     await act(async () => {
@@ -88,10 +90,10 @@ describe('useCreateCard', () => {
   it('shows toast on GraphQL errors', async () => {
     mockMutate.mockResolvedValue({
       data: null,
-      errors: [{ message: 'Some error' }],
+      error: graphQLErrors('Some error'),
     });
 
-    const { result } = renderHook(() => useCreateCard());
+    const { result } = await renderHook(() => useCreateCard());
 
     let createResult: { id: string; lastFour: string; cardType: string } | null = {
       id: '',
@@ -115,7 +117,7 @@ describe('useCreateCard', () => {
       errors: undefined,
     });
 
-    const { result } = renderHook(() => useCreateCard());
+    const { result } = await renderHook(() => useCreateCard());
 
     let createResult: { id: string; lastFour: string; cardType: string } | null = {
       id: '',
@@ -140,7 +142,7 @@ describe('useCreateCard', () => {
   it('shows toast on non-Error throw', async () => {
     mockMutate.mockRejectedValue('string error');
 
-    const { result } = renderHook(() => useCreateCard());
+    const { result } = await renderHook(() => useCreateCard());
 
     let createResult: { id: string; lastFour: string; cardType: string } | null = {
       id: '',
@@ -165,7 +167,7 @@ describe('useCreateCard', () => {
   it('shows toast on network error', async () => {
     mockMutate.mockRejectedValue(new Error('Network error'));
 
-    const { result } = renderHook(() => useCreateCard());
+    const { result } = await renderHook(() => useCreateCard());
 
     let createResult: { id: string; lastFour: string; cardType: string } | null = {
       id: '',

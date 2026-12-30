@@ -65,7 +65,9 @@ export type MppPackage = {
  *  not vendored, and also when it is but its native module was not linked. */
 const loadPackage = (): MppPackage | null => {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    // A require, not an import: the package is optional (vendored only where MeaWallet's
+    // registry is reachable), and Metro resolves an optional dependency only inside a try.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require('@meawallet/react-native-mpp');
   } catch {
     return null;

@@ -1,6 +1,5 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
-
 import { useMigrationSupportDetails } from '@app/screens/account-migration/hooks/use-migration-support-details';
+import { renderHook, waitFor } from '@testing-library/react-native';
 
 const mockUseMigrationSupportDetailsQuery = jest.fn();
 let mockMnemonic = '';
@@ -63,7 +62,7 @@ describe('useMigrationSupportDetails', () => {
   });
 
   it('maps the custodial identity and the pubkey derived from a lazily-loaded phrase', async () => {
-    const { result } = renderHook(() => useMigrationSupportDetails());
+    const { result } = await renderHook(() => useMigrationSupportDetails());
 
     await waitFor(() => expect(result.current.pubKey).toBe('02abc123pubkey'));
 
@@ -81,7 +80,7 @@ describe('useMigrationSupportDetails', () => {
   it('settles with an empty pubkey when the derivation rejects, and reports it', async () => {
     mockDeriveRejects = true;
 
-    const { result } = renderHook(() => useMigrationSupportDetails());
+    const { result } = await renderHook(() => useMigrationSupportDetails());
 
     await waitFor(() => expect(result.current.accountId).toBe('18A4242'));
     expect(result.current.pubKey).toBe('');
@@ -103,8 +102,8 @@ describe('useMigrationSupportDetails', () => {
         resolvePhrase = resolve;
       });
 
-    const { result, unmount } = renderHook(() => useMigrationSupportDetails());
-    unmount();
+    const { result, unmount } = await renderHook(() => useMigrationSupportDetails());
+    await unmount();
     resolvePhrase('abandon ability able');
     await Promise.resolve();
 
@@ -119,7 +118,7 @@ describe('useMigrationSupportDetails', () => {
       data: undefined,
     });
 
-    const { result } = renderHook(() => useMigrationSupportDetails());
+    const { result } = await renderHook(() => useMigrationSupportDetails());
 
     await waitFor(() => {
       expect(result.current).toEqual({

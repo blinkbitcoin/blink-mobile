@@ -14,25 +14,25 @@ jest.mock('react-native-quick-crypto', () => {
   };
 });
 
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-import { it } from '@jest/globals';
-
 import {
   fetchRecoveryBundle,
   findMissingAncestors,
   RecoveryBundleExportError,
+  RecoveryBundleExportErrorReason,
 } from '@app/self-custodial/recovery-bundle/exporter';
 import { deriveIdentityKeyPair } from '@app/self-custodial/recovery-bundle/identity';
+import {
+  type DecodedTreeNode,
+  SparkProtoNetwork,
+} from '@app/self-custodial/recovery-bundle/protocol/messages';
 import {
   decodeFields,
   lastField,
   ProtoWriter,
 } from '@app/self-custodial/recovery-bundle/protocol/wire';
 import { RECOVERY_BUNDLE_SCHEMA } from '@app/self-custodial/recovery-bundle/types';
-import {
-  SparkProtoNetwork,
-  type DecodedTreeNode,
-} from '@app/self-custodial/recovery-bundle/protocol/messages';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
+import { it } from '@jest/globals';
 
 import packageJson from '../../../package.json';
 
@@ -713,6 +713,30 @@ describe('fetchRecoveryBundle', () => {
     ).rejects.toMatchObject({
       reason: 'incomplete-chain',
       message: expect.stringContaining('after refetch'),
+    });
+  });
+
+  /** A refetch answered with a node the exporter already holds resolves nothing, so
+   *  the round makes no progress and the chain stays open. */
+  it('refuses a refetch round that only answers with a node it already has', async () => {
+    const leaf: TestNode = {
+      id: 'leaf-1',
+      valueSats: 100,
+      parentNodeId: 'root-A',
+      owner: identity,
+      available: true,
+    };
+    mockOperator({ ownerQueryNodes: [leaf], byIdNodes: { 'root-A': leaf } });
+
+    await expect(
+      fetchRecoveryBundle({
+        mnemonic: TEST_MNEMONIC,
+        network: Network.Mainnet,
+        appVersion: '1.0.1-test',
+      }),
+    ).rejects.toMatchObject({
+      reason: RecoveryBundleExportErrorReason.IncompleteChain,
+      message: expect.stringContaining('ancestors not returned by operators: root-A'),
     });
   });
 

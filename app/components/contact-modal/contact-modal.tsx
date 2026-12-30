@@ -1,13 +1,12 @@
-import React from 'react';
-import { Linking } from 'react-native';
-import ReactNativeModal from 'react-native-modal';
-
 import { CONTACT_EMAIL_ADDRESS, WHATSAPP_CONTACT_NUMBER } from '@app/config';
 import { useClipboard } from '@app/hooks/use-clipboard';
 import { useContactSupport } from '@app/hooks/use-contact-support';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { openWhatsApp } from '@app/utils/external';
-import { Icon, ListItem, makeStyles, useTheme, Text } from '@rn-vui/themed';
+import { Icon, ListItem, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Linking } from 'react-native';
+import Modal from 'react-native-modal';
 
 import TelegramOutline from './telegram.svg';
 
@@ -124,7 +123,7 @@ const ContactModal: React.FC<Props> = ({
   ];
 
   return (
-    <ReactNativeModal
+    <Modal
       isVisible={isVisible}
       backdropOpacity={0.8}
       backdropColor={colors.backgroundDefault}
@@ -158,7 +157,7 @@ const ContactModal: React.FC<Props> = ({
             </ListItem>
           );
         })}
-    </ReactNativeModal>
+    </Modal>
   );
 };
 

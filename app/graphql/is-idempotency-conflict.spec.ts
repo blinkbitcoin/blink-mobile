@@ -1,6 +1,6 @@
-import { ApolloError } from '@apollo/client';
-
 import { isIdempotencyConflict } from '@app/graphql/is-idempotency-conflict';
+
+import { serverError, serverParseError } from '../../__tests__/helpers/apollo-errors';
 
 /** A ServerError-shaped network error: non-2xx with a parsed JSON body. */
 const serverError409 = Object.assign(
@@ -8,21 +8,18 @@ const serverError409 = Object.assign(
   { statusCode: 409, result: { error: 'the idempotency key already exist' } },
 );
 
-/** A ServerParseError-shaped network error: the "response was malformed" variant. */
-const serverParseError409 = Object.assign(new Error('JSON parse error'), {
-  statusCode: 409,
-  bodyText: '{"error":"the idempotency key already exist"}',
-});
-
 describe('isIdempotencyConflict', () => {
-  it('detects an ApolloError wrapping a 409 ServerError', () => {
-    expect(isIdempotencyConflict(new ApolloError({ networkError: serverError409 }))).toBe(true);
+  /** What a payment mutation rejects with in Apollo Client 4: the ServerError itself. */
+  it('detects the 409 ServerError a replayed payment is rejected with', () => {
+    expect(
+      isIdempotencyConflict(serverError(409, { error: 'the idempotency key already exist' })),
+    ).toBe(true);
   });
 
-  it('detects an ApolloError wrapping a 409 ServerParseError', () => {
-    expect(isIdempotencyConflict(new ApolloError({ networkError: serverParseError409 }))).toBe(
-      true,
-    );
+  it('detects a 409 ServerParseError', () => {
+    expect(
+      isIdempotencyConflict(serverParseError(409, '{"error":"the idempotency key already exist"')),
+    ).toBe(true);
   });
 
   it('detects a bare 409 server error', () => {
@@ -30,16 +27,16 @@ describe('isIdempotencyConflict', () => {
   });
 
   it("falls back to the historical '409: Conflict' message", () => {
-    expect(isIdempotencyConflict(new Error("HTTP fetch failed from 'galoy': 409: Conflict"))).toBe(
+    expect(isIdempotencyConflict(new Error("HTTP fetch failed from 'blink': 409: Conflict"))).toBe(
       true,
     );
   });
 
-  it('falls back to the raw galoy body message', () => {
+  it('falls back to the raw blink body message', () => {
     expect(
       isIdempotencyConflict(
         new Error(
-          "service 'galoy' response was malformed: " +
+          "service 'blink' response was malformed: " +
             '{"error":"the idempotency key already exist"}',
         ),
       ),

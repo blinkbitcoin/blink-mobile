@@ -1,10 +1,5 @@
-import * as React from 'react';
-import { View, ActivityIndicator, TouchableOpacity } from 'react-native';
-
 import { gql } from '@apollo/client';
-import { Divider, Text, makeStyles, useTheme, ListItem, Icon } from '@rn-vui/themed';
-
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
 import {
   useAccountUpdateDefaultWalletIdMutation,
   useSetDefaultWalletScreenQuery,
@@ -21,9 +16,11 @@ import {
   withSelfCustodialDefaultCurrency,
 } from '@app/store/persistent-state/self-custodial-default-currency';
 import { AccountType } from '@app/types/wallet';
-
+import { labelledTestProps, testProps } from '@app/utils/testProps';
+import { Divider, Icon, ListItem, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 import { Screen } from '../../components/screen';
-import { testProps } from '../../utils/testProps';
 
 gql`
   mutation accountUpdateDefaultWalletId($input: AccountUpdateDefaultWalletIdInput!) {
@@ -63,7 +60,7 @@ type WalletOption = {
 };
 
 type DefaultWalletPickerProps = {
-  options: ReadonlyArray<WalletOption>;
+  options: readonly WalletOption[];
   info: string;
 };
 
@@ -84,7 +81,7 @@ const DefaultWalletPicker: React.FC<DefaultWalletPickerProps> = ({ options, info
               <TouchableOpacity
                 onPress={option.onSelect}
                 activeOpacity={0.7}
-                {...testProps(option.name)}
+                {...labelledTestProps(option.name)}
               >
                 <ListItem
                   containerStyle={[
@@ -117,7 +114,7 @@ const DefaultWalletPicker: React.FC<DefaultWalletPickerProps> = ({ options, info
         })}
       </View>
       <View style={styles.containerInfo}>
-        <GaloyInfo>{info}</GaloyInfo>
+        <BlinkInfo>{info}</BlinkInfo>
       </View>
     </>
   );
@@ -152,7 +149,7 @@ const CustodialDefaultWallet: React.FC = () => {
 
   const selectedWalletId = newDefaultWalletId || defaultWalletId || '';
 
-  const options: ReadonlyArray<WalletOption> = [
+  const options: readonly WalletOption[] = [
     {
       key: btcWalletId,
       name: LL.common.bitcoin(),
@@ -192,7 +189,7 @@ const SelfCustodialDefaultWallet: React.FC = () => {
     updateState((prev) => prev && withSelfCustodialDefaultCurrency(prev, currency));
   };
 
-  const options: ReadonlyArray<WalletOption> = [
+  const options: readonly WalletOption[] = [
     {
       key: WalletCurrency.Btc,
       name: LL.common.bitcoin(),

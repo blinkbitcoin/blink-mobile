@@ -13,31 +13,35 @@
  * Run against origin/main for "before" and this branch for "after".
  *
  * This is a manual A/B harness, not a test: it lives under __tests__/ but
- * testRegex in jest.config.js only matches .(test|spec).(ts|tsx|js), so
+ * testRegex in jest.config.ts only matches .(test|spec).(ts|tsx|js), so
  * .bench.tsx never runs in CI. Nothing will tell you when it rots — re-run it
  * by name whenever the row or the list changes.
  */
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { act, render, waitFor } from '@testing-library/react-native';
-import { MockedProvider } from '@apollo/client/testing';
-import { NavigationContainer, useNavigation } from '@react-navigation/native';
+
+import { MockedProvider } from '@apollo/client/testing/react';
+import { MemoizedTransactionItem } from '@app/components/transaction-item';
+import { TransactionFragmentDoc } from '@app/graphql/generated';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import theme from '@app/rne-theme/theme';
+import { detectDefaultLocale } from '@app/utils/locale-detector';
+import {
+  NavigationContainer,
+  type NavigationProp,
+  type ParamListBase,
+  useNavigation,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ThemeProvider } from '@rn-vui/themed';
-
-import mocks from '@app/graphql/mocks';
-import theme from '@app/rne-theme/theme';
-import TypesafeI18n from '@app/i18n/i18n-react';
-import { detectDefaultLocale } from '@app/utils/locale-detector';
-import { TransactionFragmentDoc } from '@app/graphql/generated';
-import { MemoizedTransactionItem } from '@app/components/transaction-item';
-
-import { flushEffects } from '../helpers/flush-effects';
-
+import { act, render, waitFor } from '@testing-library/react-native';
+import React from 'react';
+import { StyleSheet } from 'react-native';
 import { createCache } from '../../app/graphql/cache';
 import { IsAuthedContextProvider } from '../../app/graphql/is-authed-context';
-import { PersistentStateContext } from '../../app/store/persistent-state';
 import { AccountRegistryProvider } from '../../app/hooks/use-account-registry';
+import { PersistentStateContext } from '../../app/store/persistent-state';
+import type { PersistentState } from '../../app/store/persistent-state/state-migrations';
+import { flushEffects } from '../helpers/flush-effects';
+import mocks from '../support/graphql-mocks';
 
 // Counts renders per row without touching any measured code path.
 type BenchGlobal = { __rowRendered: () => void; __navigate: () => void };
@@ -57,6 +61,7 @@ benchGlobal.__rowRendered = () => {
 
 const ROW_COUNT = Number(process.env.BENCH_ROWS ?? 200);
 const REPEATS = Number(process.env.BENCH_REPEATS ?? 5);
+const TX_IDS = Array.from({ length: ROW_COUNT }, (_, index) => `tx-${index}`);
 
 const makeTx = (index: number) => ({
   __typename: 'Transaction' as const,
@@ -85,25 +90,18 @@ const makeTx = (index: number) => ({
 const Stack = createNativeStackNavigator();
 
 const ListScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
 
   // In an effect, not the render body: assigning during render is the pattern
   // a double-rendering mode punishes, and it would silently skew the counts.
   React.useEffect(() => {
-    benchGlobal.__navigate = () =>
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (navigation as any).navigate('Detail');
+    benchGlobal.__navigate = () => navigation.navigate('Detail');
   }, [navigation]);
 
   return (
     <>
-      {Array.from({ length: ROW_COUNT }, (_, index) => (
-        <MemoizedTransactionItem
-          key={`tx-${index}`}
-          txid={`tx-${index}`}
-          subtitle
-          highlight={index === 0}
-        />
+      {TX_IDS.map((txid, index) => (
+        <MemoizedTransactionItem key={txid} txid={txid} subtitle highlight={index === 0} />
       ))}
     </>
   );
@@ -133,10 +131,9 @@ const Harness: React.FC = () => {
           value={{
             persistentState: {
               schemaVersion: 15,
-              galoyInstance: { id: 'Main' },
-              galoyAuthToken: '',
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            } as any,
+              blinkInstance: { id: 'Main' },
+              blinkAuthToken: '',
+            } as unknown as PersistentState,
             updateState: () => {},
             resetState: () => {},
             clearToken: async () => true,
@@ -204,7 +201,7 @@ describe(`transaction list — ${ROW_COUNT} rows`, () => {
       const formatterSpy = jest.spyOn(Intl, 'NumberFormat');
       rowRenders = 0;
 
-      const screen = render(<Harness />);
+      const screen = await render(<Harness />);
       // eslint-disable-next-line no-loop-func
       await waitFor(() => {
         expect(readRowRenders()).toBeGreaterThanOrEqual(ROW_COUNT);
@@ -226,10 +223,10 @@ describe(`transaction list — ${ROW_COUNT} rows`, () => {
 
       styleSheetSpy.mockRestore();
       formatterSpy.mockRestore();
-      screen.unmount();
+      await screen.unmount();
     }
 
-    // eslint-disable-next-line no-console
+    // biome-ignore lint/suspicious/noConsole: printing the measurements is the whole point of this manual benchmark
     console.log(
       JSON.stringify(
         {

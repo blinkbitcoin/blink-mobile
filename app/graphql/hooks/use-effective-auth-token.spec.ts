@@ -1,20 +1,19 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
-
 import { useEffectiveAuthToken } from '@app/graphql/hooks/use-effective-auth-token';
 import { DefaultAccountId } from '@app/types/wallet';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 let mockToken = 'live-token';
 let mockActiveAccountId: string | undefined;
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { token: mockToken, galoyInstance: { id: 'Main' } },
+    appConfig: { token: mockToken, blinkInstance: { id: 'Main' } },
   }),
 }));
 
 jest.mock('@app/store/persistent-state', () => ({
   usePersistentStateContext: () => ({
-    persistentState: { activeAccountId: mockActiveAccountId, galoyAuthToken: mockToken },
+    persistentState: { activeAccountId: mockActiveAccountId, blinkAuthToken: mockToken },
   }),
 }));
 
@@ -40,44 +39,44 @@ describe('useEffectiveAuthToken', () => {
     mockListSelfCustodialAccounts.mockReturnValue(new Promise(() => {}));
   });
 
-  it('returns the live token when no active account is set', () => {
-    const { result } = renderHook(() => useEffectiveAuthToken());
+  it('returns the live token when no active account is set', async () => {
+    const { result } = await renderHook(() => useEffectiveAuthToken());
 
     expect(result.current).toBe('live-token');
   });
 
-  it('returns the live token when active account is custodial', () => {
+  it('returns the live token when active account is custodial', async () => {
     mockActiveAccountId = DefaultAccountId.Custodial;
 
-    const { result } = renderHook(() => useEffectiveAuthToken());
+    const { result } = await renderHook(() => useEffectiveAuthToken());
 
     expect(result.current).toBe('live-token');
   });
 
-  it('returns an empty token when active account is self-custodial', () => {
+  it('returns an empty token when active account is self-custodial', async () => {
     mockActiveAccountId = 'self-custodial-uuid-1';
 
-    const { result } = renderHook(() => useEffectiveAuthToken());
+    const { result } = await renderHook(() => useEffectiveAuthToken());
 
     expect(result.current).toBe('');
   });
 
-  it('returns an empty token even if a custodial token is still saved', () => {
+  it('returns an empty token even if a custodial token is still saved', async () => {
     // The architectural guarantee: self-custodial mode never lets the live
     // custodial token reach the Apollo client, regardless of whether the
     // KeyStore still holds it for later restore.
     mockToken = 'still-saved-custodial';
     mockActiveAccountId = 'self-custodial-uuid-1';
 
-    const { result } = renderHook(() => useEffectiveAuthToken());
+    const { result } = await renderHook(() => useEffectiveAuthToken());
 
     expect(result.current).toBe('');
   });
 
-  it('does not consult the self-custodial index when the active account is the custodial sentinel', () => {
+  it('does not consult the self-custodial index when the active account is the custodial sentinel', async () => {
     mockActiveAccountId = DefaultAccountId.Custodial;
 
-    renderHook(() => useEffectiveAuthToken());
+    await renderHook(() => useEffectiveAuthToken());
 
     expect(mockListSelfCustodialAccounts).not.toHaveBeenCalled();
   });
@@ -89,7 +88,7 @@ describe('useEffectiveAuthToken', () => {
       entries: [{ id: 'self-custodial-uuid-1', lightningAddress: null }],
     });
 
-    const { result } = renderHook(() => useEffectiveAuthToken());
+    const { result } = await renderHook(() => useEffectiveAuthToken());
 
     await waitFor(() => {
       expect(mockListSelfCustodialAccounts).toHaveBeenCalled();
@@ -109,7 +108,7 @@ describe('useEffectiveAuthToken', () => {
       entries: [{ id: 'self-custodial-uuid-1', lightningAddress: null }],
     });
 
-    const { result } = renderHook(() => useEffectiveAuthToken());
+    const { result } = await renderHook(() => useEffectiveAuthToken());
 
     await waitFor(() => {
       expect(result.current).toBe('live-token');
@@ -127,7 +126,7 @@ describe('useEffectiveAuthToken', () => {
       error: readError,
     });
 
-    const { result } = renderHook(() => useEffectiveAuthToken());
+    const { result } = await renderHook(() => useEffectiveAuthToken());
 
     await waitFor(() => {
       expect(result.current).toBe('live-token');
@@ -140,7 +139,7 @@ describe('useEffectiveAuthToken', () => {
     const rejection = new Error('AsyncStorage threw');
     mockListSelfCustodialAccounts.mockRejectedValue(rejection);
 
-    const { result } = renderHook(() => useEffectiveAuthToken());
+    const { result } = await renderHook(() => useEffectiveAuthToken());
 
     await waitFor(() => {
       expect(result.current).toBe('live-token');
@@ -158,17 +157,73 @@ describe('useEffectiveAuthToken', () => {
       entries: [{ id: 'self-custodial-uuid-1', lightningAddress: null }],
     });
 
-    const { rerender } = renderHook(() => useEffectiveAuthToken());
+    const { rerender } = await renderHook(() => useEffectiveAuthToken());
 
     await waitFor(() => {
       expect(mockListSelfCustodialAccounts).toHaveBeenCalledTimes(1);
     });
 
     mockActiveAccountId = 'self-custodial-uuid-2';
-    rerender({});
+    await rerender({});
 
     await waitFor(() => {
       expect(mockListSelfCustodialAccounts).toHaveBeenCalledTimes(2);
     });
+  });
+  it('ignores an index result that arrives after unmount', async () => {
+    mockActiveAccountId = 'orphan-uuid';
+    let resolveRead: (value: unknown) => void = () => {};
+    mockListSelfCustodialAccounts.mockReturnValue(
+      new Promise((resolve) => {
+        resolveRead = resolve;
+      }),
+    );
+
+    const { result, unmount } = await renderHook(() => useEffectiveAuthToken());
+    await unmount();
+    await act(async () => {
+      resolveRead({ status: 'read-failed', error: new Error('late') });
+    });
+
+    expect(result.current).toBe('');
+    expect(mockReportError).not.toHaveBeenCalled();
+  });
+
+  it('ignores an index rejection that arrives after unmount', async () => {
+    mockActiveAccountId = 'self-custodial-uuid-1';
+    let rejectRead: (reason: unknown) => void = () => {};
+    mockListSelfCustodialAccounts.mockReturnValue(
+      new Promise((_resolve, reject) => {
+        rejectRead = reject;
+      }),
+    );
+
+    const { unmount } = await renderHook(() => useEffectiveAuthToken());
+    await unmount();
+    await act(async () => {
+      rejectRead(new Error('late'));
+    });
+
+    expect(mockReportError).not.toHaveBeenCalled();
+  });
+
+  it('stops consulting the index and returns the live token when switching back to custodial', async () => {
+    mockActiveAccountId = 'self-custodial-uuid-1';
+    mockListSelfCustodialAccounts.mockResolvedValue({
+      status: 'ok',
+      entries: [{ id: 'self-custodial-uuid-1', lightningAddress: null }],
+    });
+
+    const { result, rerender } = await renderHook(() => useEffectiveAuthToken());
+    await waitFor(() => {
+      expect(mockListSelfCustodialAccounts).toHaveBeenCalledTimes(1);
+    });
+    expect(result.current).toBe('');
+
+    mockActiveAccountId = DefaultAccountId.Custodial;
+    await rerender({});
+
+    expect(result.current).toBe('live-token');
+    expect(mockListSelfCustodialAccounts).toHaveBeenCalledTimes(1);
   });
 });

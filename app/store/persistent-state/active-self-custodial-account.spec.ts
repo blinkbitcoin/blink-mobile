@@ -1,11 +1,11 @@
 import { resolveActiveSelfCustodialId } from '@app/store/persistent-state/active-self-custodial-account';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { DefaultAccountId } from '@app/types/wallet';
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 describe('resolveActiveSelfCustodialId', () => {

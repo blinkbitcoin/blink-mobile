@@ -1,8 +1,6 @@
-import React from 'react';
-import { render, fireEvent, act, within } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { CardSubscriptionScreen } from '@app/screens/card-screen/onboarding/card-flow/card-subscription-screen';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 const mockNavigate = jest.fn();
@@ -54,7 +52,7 @@ const NOTICE_CHECKBOX_INDEX = 0;
 const FEE_SCHEDULE_CHECKBOX_INDEX = 1;
 
 const renderScreen = async () => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <CardSubscriptionScreen />
     </ContextForScreen>,
@@ -64,12 +62,14 @@ const renderScreen = async () => {
 };
 
 const checkBoxes = async (
-  getAllByRole: ReturnType<typeof render>['getAllByRole'],
+  getAllByRole: Awaited<ReturnType<typeof render>>['getAllByRole'],
   indexes: number[],
 ) => {
   const unchecked = getAllByRole('checkbox', { checked: false });
   await act(async () => {
-    indexes.forEach((index) => fireEvent.press(unchecked[index]));
+    for (const index of indexes) {
+      await fireEvent.press(unchecked[index]);
+    }
   });
 };
 
@@ -111,7 +111,7 @@ describe('CardSubscriptionScreen - free offer', () => {
 
     await checkBoxes(getAllByRole, [NOTICE_CHECKBOX_INDEX, FEE_SCHEDULE_CHECKBOX_INDEX]);
     await act(async () => {
-      fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingVerifyIdentityScreen');
@@ -167,7 +167,7 @@ describe('CardSubscriptionScreen - paid offer', () => {
     expect(within(getByRole('checkbox', feeScheduleBox)).queryByRole('link')).toBeNull();
 
     await act(async () => {
-      fireEvent.press(getByRole('link', { name: 'Blink Card Fee Schedule' }));
+      await fireEvent.press(getByRole('link', { name: 'Blink Card Fee Schedule' }));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardFeeScheduleScreen');
@@ -184,7 +184,7 @@ describe('CardSubscriptionScreen - paid offer', () => {
     const prose = getByText('I have reviewed and agree to the Blink Card Fee Schedule');
     expect(prose.props.onPress).toEqual(expect.any(Function));
     await act(async () => {
-      fireEvent.press(prose);
+      await fireEvent.press(prose);
     });
 
     expect(getByRole('checkbox', { ...feeScheduleBox, checked: true })).toBeTruthy();
@@ -194,7 +194,7 @@ describe('CardSubscriptionScreen - paid offer', () => {
     const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
     });
 
     expect(mockNavigate).not.toHaveBeenCalledWith('cardOnboardingVerifyIdentityScreen');
@@ -205,7 +205,7 @@ describe('CardSubscriptionScreen - paid offer', () => {
 
     await checkBoxes(getAllByRole, [NOTICE_CHECKBOX_INDEX]);
     await act(async () => {
-      fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
     });
 
     expect(mockNavigate).not.toHaveBeenCalledWith('cardOnboardingVerifyIdentityScreen');
@@ -216,7 +216,7 @@ describe('CardSubscriptionScreen - paid offer', () => {
 
     await checkBoxes(getAllByRole, [FEE_SCHEDULE_CHECKBOX_INDEX]);
     await act(async () => {
-      fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
     });
 
     expect(mockNavigate).not.toHaveBeenCalledWith('cardOnboardingVerifyIdentityScreen');
@@ -227,7 +227,7 @@ describe('CardSubscriptionScreen - paid offer', () => {
 
     await checkBoxes(getAllByRole, [NOTICE_CHECKBOX_INDEX, FEE_SCHEDULE_CHECKBOX_INDEX]);
     await act(async () => {
-      fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingVerifyIdentityScreen');
@@ -238,10 +238,10 @@ describe('CardSubscriptionScreen - paid offer', () => {
 
     await checkBoxes(getAllByRole, [NOTICE_CHECKBOX_INDEX, FEE_SCHEDULE_CHECKBOX_INDEX]);
     await act(async () => {
-      fireEvent.press(getAllByRole('checkbox', { checked: true })[NOTICE_CHECKBOX_INDEX]);
+      await fireEvent.press(getAllByRole('checkbox', { checked: true })[NOTICE_CHECKBOX_INDEX]);
     });
     await act(async () => {
-      fireEvent.press(getByText('Accept'));
+      await fireEvent.press(getByText('Accept'));
     });
 
     expect(getByRole('checkbox', { checked: false })).toBeTruthy();
@@ -255,10 +255,13 @@ describe('CardSubscriptionScreen - price change while mounted', () => {
     jest.clearAllMocks();
   });
 
-  const changePrice = async (rerender: ReturnType<typeof render>['rerender'], priceUsd: number) => {
+  const changePrice = async (
+    rerender: Awaited<ReturnType<typeof render>>['rerender'],
+    priceUsd: number,
+  ) => {
     mockPriceUsd = priceUsd;
     await act(async () => {
-      rerender(
+      await rerender(
         <ContextForScreen>
           <CardSubscriptionScreen />
         </ContextForScreen>,
@@ -279,17 +282,17 @@ describe('CardSubscriptionScreen - price change while mounted', () => {
       await checkBoxes(getAllByRole, [NOTICE_CHECKBOX_INDEX, FEE_SCHEDULE_CHECKBOX_INDEX]);
       await changePrice(rerender, toPriceUsd);
       await act(async () => {
-        fireEvent.press(getByText('Accept'));
+        await fireEvent.press(getByText('Accept'));
       });
 
       expect(getAllByRole('checkbox', { checked: false })).toHaveLength(1);
       expect(mockNavigate).not.toHaveBeenCalledWith('cardOnboardingVerifyIdentityScreen');
 
       await act(async () => {
-        fireEvent.press(getByRole('checkbox', { checked: false }));
+        await fireEvent.press(getByRole('checkbox', { checked: false }));
       });
       await act(async () => {
-        fireEvent.press(getByText('Accept'));
+        await fireEvent.press(getByText('Accept'));
       });
 
       expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingVerifyIdentityScreen');

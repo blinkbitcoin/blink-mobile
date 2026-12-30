@@ -1,3 +1,4 @@
+import type { ShippingAddress } from '@app/screens/card-screen/types';
 import {
   getCountryMetadata,
   getPostalCodeRegex,
@@ -5,7 +6,6 @@ import {
   getRegionsByCountry,
   getStateNameType,
 } from '@app/utils/address-metadata';
-import { ShippingAddress } from '@app/screens/card-screen/types';
 
 export type FieldRule = {
   required: boolean;

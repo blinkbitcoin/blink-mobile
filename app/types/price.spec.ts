@@ -1,6 +1,5 @@
+import { RATES_FRESH_MS, RATES_USABLE_MS, RateFreshness, rateFreshness } from '@app/types/price';
 import { describe, expect, it } from '@jest/globals';
-
-import { rateFreshness, RateFreshness, RATES_FRESH_MS, RATES_USABLE_MS } from '@app/types/price';
 
 describe('rateFreshness', () => {
   const now = 1_700_000_000_000;

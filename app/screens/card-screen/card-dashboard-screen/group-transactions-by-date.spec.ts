@@ -1,5 +1,5 @@
-import { TransactionStatus } from '@app/graphql/generated';
 import { CardTransactionUiStatus } from '@app/components/card-screen/types';
+import { TransactionStatus } from '@app/graphql/generated';
 import { groupCardTransactionsByDate } from '@app/screens/card-screen/card-dashboard-screen/group-transactions-by-date';
 
 jest.mock('@app/components/transaction-date/transaction-date', () => ({

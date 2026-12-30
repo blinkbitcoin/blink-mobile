@@ -1,8 +1,6 @@
-import React from 'react';
-import { Text as RNText, View } from 'react-native';
-import { render } from '@testing-library/react-native';
-
 import { ConfirmStep } from '@app/screens/card-screen/replace-card-screens/steps/confirm-step';
+import { render } from '@testing-library/react-native';
+import { Text as RNText, View } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => ({
   useTheme: () => ({
@@ -85,20 +83,20 @@ describe('ConfirmStep', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('physical card', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<ConfirmStep issueType="lost" isVirtualCard={false} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<ConfirmStep issueType="lost" isVirtualCard={false} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays request summary title', () => {
-      const { getByText } = render(<ConfirmStep issueType="lost" isVirtualCard={false} />);
+    it('displays request summary title', async () => {
+      const { getByText } = await render(<ConfirmStep issueType="lost" isVirtualCard={false} />);
 
       expect(getByText('Request summary')).toBeTruthy();
     });
 
-    it('displays all summary labels including delivery', () => {
-      const { getByText, getByTestId } = render(
+    it('displays all summary labels including delivery', async () => {
+      const { getByText, getByTestId } = await render(
         <ConfirmStep issueType="lost" isVirtualCard={false} />,
       );
 
@@ -110,8 +108,8 @@ describe('ConfirmStep', () => {
 
     /** The cost row is labelled with the courier itself (D126); the replacement is
      *  free until its payment step exists. */
-    it('shows the courier, its business days and its price', () => {
-      const { getByTestId } = render(<ConfirmStep issueType="lost" isVirtualCard={false} />);
+    it('shows the courier, its business days and its price', async () => {
+      const { getByTestId } = await render(<ConfirmStep issueType="lost" isVirtualCard={false} />);
 
       expect(getByTestId('info-value-Issue type').props.children).toBe('Lost card');
       expect(getByTestId('info-value-Delivery').props.children).toBe('Courier delivery');
@@ -120,13 +118,15 @@ describe('ConfirmStep', () => {
       expect(getByTestId('info-value-Courier delivery').props.accessibilityHint).toBe('#00C853');
     });
 
-    it("shows the courier's price from the config once it has one", () => {
+    it("shows the courier's price from the config once it has one", async () => {
       mockCourier = {
         ...mockCourier,
         replacementPrice: '$100.00',
         isReplacementFree: false,
       };
-      const { getByTestId } = render(<ConfirmStep issueType="stolen" isVirtualCard={false} />);
+      const { getByTestId } = await render(
+        <ConfirmStep issueType="stolen" isVirtualCard={false} />,
+      );
 
       expect(getByTestId('info-value-Issue type').props.children).toBe('Stolen card');
       expect(getByTestId('info-value-Courier delivery').props.children).toBe('$100.00');
@@ -136,8 +136,8 @@ describe('ConfirmStep', () => {
   });
 
   describe('virtual card', () => {
-    it('displays only issue type without delivery info', () => {
-      const { getByTestId, queryByTestId } = render(
+    it('displays only issue type without delivery info', async () => {
+      const { getByTestId, queryByTestId } = await render(
         <ConfirmStep issueType="lost" isVirtualCard={true} />,
       );
 
@@ -154,8 +154,8 @@ describe('ConfirmStep', () => {
     const reasons = ['lost', 'stolen', 'damaged'] as const;
 
     reasons.forEach((issueType) => {
-      it(`says only that the new card keeps the PIN for a ${issueType} card`, () => {
-        const { getByText, getByTestId } = render(
+      it(`says only that the new card keeps the PIN for a ${issueType} card`, async () => {
+        const { getByText, getByTestId } = await render(
           <ConfirmStep issueType={issueType} isVirtualCard={false} />,
         );
 
@@ -165,8 +165,8 @@ describe('ConfirmStep', () => {
       });
     });
 
-    it('says the same for a virtual card', () => {
-      const { getByText } = render(<ConfirmStep issueType="lost" isVirtualCard={true} />);
+    it('says the same for a virtual card', async () => {
+      const { getByText } = await render(<ConfirmStep issueType="lost" isVirtualCard={true} />);
 
       expect(getByText('Your new card will have the same PIN number')).toBeTruthy();
     });

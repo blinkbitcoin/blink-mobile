@@ -1,9 +1,8 @@
-import React from 'react';
-import { View } from 'react-native';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useAccessibilityAnnouncement } from '@app/hooks/use-accessibility-announcement';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 export type WarningBannerProps = {
   children: React.ReactNode;
@@ -26,7 +25,7 @@ export const WarningBanner: React.FC<WarningBannerProps> = ({
 
   return (
     <View style={styles.container}>
-      <GaloyIcon name="warning" size={18} color={colors.warning} />
+      <BlinkIcon name="warning" size={18} color={colors.warning} />
       <Text type="p3" style={styles.text} numberOfLines={numberOfLines} ellipsizeMode="tail">
         {children}
       </Text>

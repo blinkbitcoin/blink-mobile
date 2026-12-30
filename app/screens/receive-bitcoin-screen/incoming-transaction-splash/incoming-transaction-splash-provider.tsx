@@ -1,22 +1,29 @@
-import React, { PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Keyboard } from 'react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { useHideBalanceSetting } from '@app/hooks/use-hide-balance-setting';
-import { useI18nContext } from '@app/i18n/i18n-react';
+import { IncomingTransactionSplashContext } from '@app/hooks/use-incoming-transaction-splash';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import {
   navigationRef,
   useAuthenticationContext,
 } from '@app/navigation/navigation-container-wrapper';
 import { toUsdMoneyAmount } from '@app/types/amounts';
 import { logIncomingTransactionSplashOptedOut } from '@app/utils/analytics';
-
+import type React from 'react';
+import {
+  type PropsWithChildren,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { AppState, Keyboard } from 'react-native';
 import { decideSplash } from './decide-splash';
-import { IncomingTransactionSplashContext } from './incoming-transaction-splash-context';
 import { IncomingTransactionSplashOverlay } from './incoming-transaction-splash-overlay';
-import { SplashCandidate } from './types';
+import type { SplashCandidate } from './types';
 import { toastSplashSetting, useSplashSettings } from './use-splash-settings';
 
 export type ShownSplash = SplashCandidate & {
@@ -43,7 +50,8 @@ export const IncomingTransactionSplashProvider: React.FC<PropsWithChildren> = ({
    *  tick see each other before the render. */
   const onScreen = useRef(false);
   const splashHashes = useRef(new Set<string>());
-  const foregroundSince = useRef(Date.now());
+  const [mountedAt] = useState(() => Date.now());
+  const foregroundSince = useRef(mountedAt);
 
   /** Read through a ref so `showSplash` keeps one identity for the subscription effects. */
   const gate = useRef({
@@ -52,12 +60,14 @@ export const IncomingTransactionSplashProvider: React.FC<PropsWithChildren> = ({
     isAppLocked,
     convertMoneyAmount,
   });
-  gate.current = {
-    settings,
-    balanceHidden: hideAmount || alwaysHideBalance,
-    isAppLocked,
-    convertMoneyAmount,
-  };
+  useLayoutEffect(() => {
+    gate.current = {
+      settings,
+      balanceHidden: hideAmount || alwaysHideBalance,
+      isAppLocked,
+      convertMoneyAmount,
+    };
+  }, [settings, hideAmount, alwaysHideBalance, isAppLocked, convertMoneyAmount]);
 
   const dismiss = useCallback(() => {
     queued.current = [];
@@ -79,6 +89,7 @@ export const IncomingTransactionSplashProvider: React.FC<PropsWithChildren> = ({
   }, [dismiss]);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- the lock also empties the queue held in refs; dismissing here keeps the two in step
     if (isAppLocked) dismiss();
   }, [isAppLocked, dismiss]);
 

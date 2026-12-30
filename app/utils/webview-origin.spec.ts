@@ -1,6 +1,5 @@
-import { describe, expect, it } from '@jest/globals';
-
 import { isAllowedOrigin, originOf, originsFromUrls } from '@app/utils/webview-origin';
+import { describe, expect, it } from '@jest/globals';
 
 describe('originOf', () => {
   it('returns the origin of an https URL, ignoring path and query', () => {

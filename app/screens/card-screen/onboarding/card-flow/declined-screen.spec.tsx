@@ -1,8 +1,6 @@
-import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { CardDeclinedScreen } from '@app/screens/card-screen/onboarding/card-flow/declined-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 const mockPopTo = jest.fn();
@@ -20,7 +18,7 @@ jest.mock('@react-navigation/native', () => {
 });
 
 const renderScreen = async () => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <CardDeclinedScreen />
     </ContextForScreen>,
@@ -52,7 +50,7 @@ describe('CardDeclinedScreen', () => {
     const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Close'));
+      await fireEvent.press(getByText('Close'));
     });
 
     expect(mockPopTo).toHaveBeenCalledWith('Primary');

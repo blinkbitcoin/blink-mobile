@@ -1,8 +1,6 @@
-import { useCallback, useRef, useState } from 'react';
-import { ApolloCache, FetchResult, NormalizedCacheObject, gql } from '@apollo/client';
-
+import { type ApolloCache, type ApolloClient, gql } from '@apollo/client';
 import {
-  CardSpendingControlsFragment,
+  type CardSpendingControlsFragment,
   CardSpendingControlsFragmentDoc,
   SpendingCategory,
   SpendingPeriod,
@@ -18,6 +16,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import { parseDollarsToCents } from '@app/utils/helper';
 import { toastShow } from '@app/utils/toast';
 import { withTimeout } from '@app/utils/with-timeout';
+import { useCallback, useRef, useState } from 'react';
 
 gql`
   fragment CardSpendingControls on Card {
@@ -105,7 +104,7 @@ const withToggle = (toggle: CardToggle) => (card: CardControls) => ({
 /** The mutations answer with the saved control alone, not the card, so each answer
  *  is written into the cached card and the screen reads it back from there. */
 const updateCachedCard = (
-  cache: ApolloCache<NormalizedCacheObject>,
+  cache: ApolloCache,
   cardId: string,
   update: (card: CardControls) => CardControls,
 ) =>
@@ -127,7 +126,7 @@ const CONTROLS_READ_TIMEOUT_MS = 20_000;
 type ControlsRead = 'settled' | 'reading' | 'failed';
 
 const findAtmLimitCents = (
-  limits: ReadonlyArray<CardLimit> | undefined,
+  limits: readonly CardLimit[] | undefined,
   period: SpendingPeriod,
 ): number | null =>
   limits?.find((limit) => limit.category === SpendingCategory.Atm && limit.period === period)
@@ -229,11 +228,14 @@ export const useCardAtmControls = (cardId: string) => {
    *  back until the server says what it holds, and the save settles only after that read:
    *  no stale value shows as current, and no later save can start before it. */
   const applyUpdate = useCallback(
-    async <T>(mutate: () => Promise<FetchResult<T>>, failureMessage: string): Promise<boolean> => {
+    async <T>(
+      mutate: () => Promise<ApolloClient.MutateResult<T>>,
+      failureMessage: string,
+    ): Promise<boolean> => {
       try {
-        const { data: result, errors } = await mutate();
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL });
+        const { data: result, error } = await mutate();
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL });
           return false;
         }
         if (result) return true;
@@ -251,7 +253,7 @@ export const useCardAtmControls = (cardId: string) => {
   );
 
   const saveAtmLimit = useCallback(
-    async <T>(period: SpendingPeriod, mutate: () => Promise<FetchResult<T>>) => {
+    async <T>(period: SpendingPeriod, mutate: () => Promise<ApolloClient.MutateResult<T>>) => {
       setUpdatingAtmLimit(period);
       const isSaved = await applyUpdate(mutate, LL.CardFlow.CardLimits.limitUpdateError());
       setUpdatingAtmLimit(null);

@@ -1,10 +1,9 @@
-import { renderHook, act } from '@testing-library/react-native';
-import { Platform } from 'react-native';
-
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { useGoogleDriveBackup } from '@app/screens/self-custodial/onboarding/hooks/use-google-drive-backup';
 import type { CloudBackupErrorReason } from '@app/types/cloud-backup';
+import { act, renderHook } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -67,10 +66,12 @@ jest.mock('@app/utils/google-drive-client', () => {
 
 const mockRecordError = jest.fn();
 const mockCrashlyticsLog = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: readonly unknown[]) => mockRecordError(...args),
-  log: (...args: readonly unknown[]) => mockCrashlyticsLog(...args),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: readonly unknown[]) => mockRecordError(...args),
+    log: (...args: readonly unknown[]) => mockCrashlyticsLog(...args),
+  })),
+);
 
 const { DriveError } = jest.requireActual(
   '@app/utils/google-drive-client',
@@ -96,8 +97,8 @@ describe('useGoogleDriveBackup', () => {
     mockClearCachedAccessToken.mockResolvedValue(null);
   });
 
-  it('returns initial state', () => {
-    const { result } = renderHook(() => useGoogleDriveBackup());
+  it('returns initial state', async () => {
+    const { result } = await renderHook(() => useGoogleDriveBackup());
     expect(result.current.loading).toBe(false);
   });
 
@@ -105,7 +106,7 @@ describe('useGoogleDriveBackup', () => {
     it('signs in and checks for existing file', async () => {
       mockFindAppDataFile.mockResolvedValueOnce(undefined);
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
@@ -123,7 +124,7 @@ describe('useGoogleDriveBackup', () => {
     it('returns existing file id when backup exists', async () => {
       mockFindAppDataFile.mockResolvedValueOnce('existing-id');
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
@@ -139,7 +140,7 @@ describe('useGoogleDriveBackup', () => {
     it('returns failure result on sign-in failure', async () => {
       mockSignIn.mockRejectedValueOnce(new Error('Sign in cancelled'));
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
@@ -160,7 +161,7 @@ describe('useGoogleDriveBackup', () => {
         }),
       );
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
@@ -181,7 +182,7 @@ describe('useGoogleDriveBackup', () => {
       mockFindAppDataFile.mockResolvedValueOnce(undefined);
 
       try {
-        const { result } = renderHook(() => useGoogleDriveBackup());
+        const { result } = await renderHook(() => useGoogleDriveBackup());
         await act(async () => {
           await result.current.startSession('backup.json');
         });
@@ -197,7 +198,7 @@ describe('useGoogleDriveBackup', () => {
       mockSignOut.mockRejectedValueOnce(new Error('no session to clear'));
       mockFindAppDataFile.mockResolvedValueOnce(undefined);
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
         sessionResult = await result.current.startSession('backup.json');
@@ -211,7 +212,7 @@ describe('useGoogleDriveBackup', () => {
    *  unchecked, which used to surface as a generic "sign in failed". */
   describe('drive scope consent', () => {
     const startSession = async () => {
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
         sessionResult = await result.current.startSession('backup.json');
@@ -334,7 +335,7 @@ describe('useGoogleDriveBackup', () => {
    *  getTokens() and stay out of the crash reports. */
   describe('cancelled sign-in', () => {
     const startSession = async () => {
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
         sessionResult = await result.current.startSession('backup.json');
@@ -378,7 +379,7 @@ describe('useGoogleDriveBackup', () => {
         .mockResolvedValueOnce({ accessToken: 'test-access-token', idToken: 'token' })
         .mockResolvedValueOnce({ accessToken: 'refreshed-token', idToken: 'token' });
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
         sessionResult = await result.current.startSession('backup.json');
@@ -397,7 +398,7 @@ describe('useGoogleDriveBackup', () => {
         .mockResolvedValueOnce({ accessToken: 'test-access-token', idToken: 'token' })
         .mockResolvedValueOnce({ accessToken: 'refreshed-token', idToken: 'token' });
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
       let listResult: Awaited<ReturnType<typeof result.current.listBackups>> | undefined;
       await act(async () => {
         listResult = await result.current.listBackups('prefix-');
@@ -411,7 +412,7 @@ describe('useGoogleDriveBackup', () => {
         .mockRejectedValueOnce(unauthorized())
         .mockRejectedValueOnce(unauthorized());
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
         sessionResult = await result.current.startSession('backup.json');
@@ -427,7 +428,7 @@ describe('useGoogleDriveBackup', () => {
         new DriveError(DriveErrorReason.Auth, 'Drive query failed (403)', 403),
       );
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
       await act(async () => {
         await result.current.startSession('backup.json');
       });
@@ -441,7 +442,7 @@ describe('useGoogleDriveBackup', () => {
       mockFindAppDataFile.mockRejectedValueOnce(unauthorized());
       mockClearCachedAccessToken.mockRejectedValueOnce(new Error('sign-in required'));
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
       let sessionResult: Awaited<ReturnType<typeof result.current.startSession>> | undefined;
       await act(async () => {
         sessionResult = await result.current.startSession('backup.json');
@@ -458,7 +459,7 @@ describe('useGoogleDriveBackup', () => {
         idToken: 'token',
       });
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
       let uploadResult: Awaited<ReturnType<typeof result.current.upload>> | undefined;
       await act(async () => {
         uploadResult = await result.current.upload('{"test": true}', 'backup.json', {
@@ -482,7 +483,7 @@ describe('useGoogleDriveBackup', () => {
         idToken: 'token',
       });
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
       let downloadResult: Awaited<ReturnType<typeof result.current.downloadById>> | undefined;
       await act(async () => {
         downloadResult = await result.current.downloadById('file-1', 'token-abc');
@@ -503,7 +504,7 @@ describe('useGoogleDriveBackup', () => {
     it('creates new file with POST', async () => {
       mockUploadAppDataFile.mockResolvedValueOnce(undefined);
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let uploadResult = { success: false } as { success: boolean };
       await act(async () => {
@@ -524,7 +525,7 @@ describe('useGoogleDriveBackup', () => {
     it('updates existing file with PATCH', async () => {
       mockUploadAppDataFile.mockResolvedValueOnce(undefined);
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       const sessionWithFile = { accessToken: 'test-token', existingFileId: 'file-123' };
 
@@ -544,7 +545,7 @@ describe('useGoogleDriveBackup', () => {
         new DriveError(DriveErrorReason.Auth, 'Drive upload failed (403): Forbidden'),
       );
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let uploadResult: Awaited<ReturnType<typeof result.current.upload>> | undefined;
       await act(async () => {
@@ -558,7 +559,7 @@ describe('useGoogleDriveBackup', () => {
     it('returns unknown reason when the thrown error is not a DriveError', async () => {
       mockUploadAppDataFile.mockRejectedValueOnce(new Error('plain JS error'));
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let uploadResult: Awaited<ReturnType<typeof result.current.upload>> | undefined;
       await act(async () => {
@@ -579,7 +580,7 @@ describe('useGoogleDriveBackup', () => {
       );
       mockUploadAppDataFile.mockRejectedValueOnce(original);
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       await act(async () => {
         await result.current.upload('{"test": true}', 'backup.json', mockSession);
@@ -593,7 +594,7 @@ describe('useGoogleDriveBackup', () => {
         new DriveError(DriveErrorReason.Transient, 'Drive network error: offline'),
       );
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let uploadResult: Awaited<ReturnType<typeof result.current.upload>> | undefined;
       await act(async () => {
@@ -610,7 +611,7 @@ describe('useGoogleDriveBackup', () => {
     it('wraps a generic Error with the upload operation context when reporting', async () => {
       mockUploadAppDataFile.mockRejectedValueOnce(new Error('plain JS error'));
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       await act(async () => {
         await result.current.upload('{"test": true}', 'backup.json', mockSession);
@@ -626,7 +627,7 @@ describe('useGoogleDriveBackup', () => {
     it('wraps a non-Error rejection with the upload operation context when reporting', async () => {
       mockUploadAppDataFile.mockRejectedValueOnce('string rejection');
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       await act(async () => {
         await result.current.upload('{"test": true}', 'backup.json', mockSession);
@@ -648,7 +649,7 @@ describe('useGoogleDriveBackup', () => {
       ];
       mockListAppDataFiles.mockResolvedValueOnce(entries);
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let listResult: Awaited<ReturnType<typeof result.current.listBackups>> | undefined;
       await act(async () => {
@@ -670,7 +671,7 @@ describe('useGoogleDriveBackup', () => {
     it('returns empty entries when none match', async () => {
       mockListAppDataFiles.mockResolvedValueOnce([]);
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let listResult: Awaited<ReturnType<typeof result.current.listBackups>> | undefined;
       await act(async () => {
@@ -683,7 +684,7 @@ describe('useGoogleDriveBackup', () => {
     it('returns failure result on sign-in failure', async () => {
       mockSignIn.mockRejectedValueOnce(new Error('Sign in cancelled'));
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let listResult: Awaited<ReturnType<typeof result.current.listBackups>> | undefined;
       await act(async () => {
@@ -702,7 +703,7 @@ describe('useGoogleDriveBackup', () => {
     it('returns content on success', async () => {
       mockDownloadAppDataFile.mockResolvedValueOnce('{"mnemonic":"words"}');
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let downloadResult: Awaited<ReturnType<typeof result.current.downloadById>> | undefined;
       await act(async () => {
@@ -722,7 +723,7 @@ describe('useGoogleDriveBackup', () => {
         new DriveError(DriveErrorReason.NotFound, 'Drive download failed (404)'),
       );
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let downloadResult: Awaited<ReturnType<typeof result.current.downloadById>> | undefined;
       await act(async () => {
@@ -743,7 +744,7 @@ describe('useGoogleDriveBackup', () => {
         new DriveError(DriveErrorReason.Auth, 'Drive download failed (auth)'),
       );
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let downloadResult: Awaited<ReturnType<typeof result.current.downloadById>> | undefined;
       await act(async () => {
@@ -761,7 +762,7 @@ describe('useGoogleDriveBackup', () => {
         new DriveError(DriveErrorReason.Transient, 'Drive network error: offline'),
       );
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       let downloadResult: Awaited<ReturnType<typeof result.current.downloadById>> | undefined;
       await act(async () => {
@@ -777,7 +778,7 @@ describe('useGoogleDriveBackup', () => {
     it('wraps a generic Error with the download operation context when reporting', async () => {
       mockDownloadAppDataFile.mockRejectedValueOnce(new Error('plain JS error'));
 
-      const { result } = renderHook(() => useGoogleDriveBackup());
+      const { result } = await renderHook(() => useGoogleDriveBackup());
 
       await act(async () => {
         await result.current.downloadById('file-1', 'token-abc');
@@ -792,13 +793,13 @@ describe('useGoogleDriveBackup', () => {
   });
 
   describe('resolveErrorMessage', () => {
-    const resolve = (reason: CloudBackupErrorReason) => {
-      const { result } = renderHook(() => useGoogleDriveBackup());
+    const resolve = async (reason: CloudBackupErrorReason) => {
+      const { result } = await renderHook(() => useGoogleDriveBackup());
       return result.current.resolveErrorMessage(reason, LL);
     };
 
-    it('tells the user to grant storage access when the scope was declined', () => {
-      const message = resolve(DriveErrorReason.PermissionDenied);
+    it('tells the user to grant storage access when the scope was declined', async () => {
+      const message = await resolve(DriveErrorReason.PermissionDenied);
 
       expect(message).toContain('Google Drive');
       expect(message).not.toBe(
@@ -808,12 +809,14 @@ describe('useGoogleDriveBackup', () => {
       );
     });
 
-    it('keeps the network message for a transient failure', () => {
-      expect(resolve(DriveErrorReason.Transient)).toBe(LL.BackupScreen.CloudBackup.networkError());
+    it('keeps the network message for a transient failure', async () => {
+      expect(await resolve(DriveErrorReason.Transient)).toBe(
+        LL.BackupScreen.CloudBackup.networkError(),
+      );
     });
 
-    it('falls back to the generic sign-in message for other reasons', () => {
-      expect(resolve(DriveErrorReason.Unknown)).toBe(
+    it('falls back to the generic sign-in message for other reasons', async () => {
+      expect(await resolve(DriveErrorReason.Unknown)).toBe(
         LL.BackupScreen.CloudBackup.signInFailed({
           provider: LL.BackupScreen.BackupMethod.googleDrive(),
         }),

@@ -1,11 +1,9 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-
-import theme from '@app/rne-theme/theme';
 import { UnclaimedDepositBanner } from '@app/components/unclaimed-deposit-banner/unclaimed-deposit-banner';
-import { DepositStatus, type PendingDeposit } from '@app/types/payment';
 import { WalletCurrency } from '@app/graphql/generated';
+import theme from '@app/rne-theme/theme';
+import { DepositStatus, type PendingDeposit } from '@app/types/payment';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
 
 const mockNavigate = jest.fn();
 
@@ -34,7 +32,7 @@ const buildDeposit = (overrides: Partial<PendingDeposit> = {}): PendingDeposit =
   ...overrides,
 });
 
-const renderBanner = (deposits: PendingDeposit[] = []) =>
+const renderBanner = async (deposits: PendingDeposit[] = []) =>
   render(
     <ThemeProvider theme={theme}>
       <UnclaimedDepositBanner deposits={deposits} />
@@ -46,14 +44,14 @@ describe('UnclaimedDepositBanner', () => {
     jest.clearAllMocks();
   });
 
-  it('renders nothing when there are no pending deposits', () => {
-    const { queryByTestId } = renderBanner();
+  it('renders nothing when there are no pending deposits', async () => {
+    const { queryByTestId } = await renderBanner();
 
     expect(queryByTestId('unclaimed-deposit-banner')).toBeNull();
   });
 
-  it('renders count and total sats when deposits are pending', () => {
-    const { getByText } = renderBanner([
+  it('renders count and total sats when deposits are pending', async () => {
+    const { getByText } = await renderBanner([
       buildDeposit({
         id: '1',
         amount: { amount: 1000, currency: WalletCurrency.Btc, currencyCode: 'BTC' },
@@ -68,8 +66,8 @@ describe('UnclaimedDepositBanner', () => {
     expect(getByText('3500 sats')).toBeTruthy();
   });
 
-  it('filters out refunded deposits from the count and total', () => {
-    const { getByText } = renderBanner([
+  it('filters out refunded deposits from the count and total', async () => {
+    const { getByText } = await renderBanner([
       buildDeposit({ id: '1', status: DepositStatus.Claimable }),
       buildDeposit({
         id: '2',
@@ -82,16 +80,16 @@ describe('UnclaimedDepositBanner', () => {
     expect(getByText('1000 sats')).toBeTruthy();
   });
 
-  it('renders nothing when every deposit is refunded', () => {
-    const { queryByTestId } = renderBanner([
+  it('renders nothing when every deposit is refunded', async () => {
+    const { queryByTestId } = await renderBanner([
       buildDeposit({ id: '1', status: DepositStatus.Refunded }),
     ]);
 
     expect(queryByTestId('unclaimed-deposit-banner')).toBeNull();
   });
 
-  it('excludes immature deposits — the balance pill owns them until they confirm', () => {
-    const { getByText } = renderBanner([
+  it('excludes immature deposits — the balance pill owns them until they confirm', async () => {
+    const { getByText } = await renderBanner([
       buildDeposit({ id: '1', status: DepositStatus.Claimable }),
       buildDeposit({
         id: '2',
@@ -104,8 +102,8 @@ describe('UnclaimedDepositBanner', () => {
     expect(getByText('1000 sats')).toBeTruthy();
   });
 
-  it('excludes deposits claimed early — the balance pill owns them until they land', () => {
-    const { getByText } = renderBanner([
+  it('excludes deposits claimed early — the balance pill owns them until they land', async () => {
+    const { getByText } = await renderBanner([
       buildDeposit({ id: '1', status: DepositStatus.Claimable }),
       buildDeposit({
         id: '2',
@@ -118,16 +116,16 @@ describe('UnclaimedDepositBanner', () => {
     expect(getByText('1000 sats')).toBeTruthy();
   });
 
-  it('renders nothing when every deposit is immature', () => {
-    const { queryByTestId } = renderBanner([
+  it('renders nothing when every deposit is immature', async () => {
+    const { queryByTestId } = await renderBanner([
       buildDeposit({ id: '1', status: DepositStatus.Immature }),
     ]);
 
     expect(queryByTestId('unclaimed-deposit-banner')).toBeNull();
   });
 
-  it('still counts fee-exceeded and errored deposits', () => {
-    const { getByText } = renderBanner([
+  it('still counts fee-exceeded and errored deposits', async () => {
+    const { getByText } = await renderBanner([
       buildDeposit({ id: '1', status: DepositStatus.FeeExceeded }),
       buildDeposit({ id: '2', status: DepositStatus.Error }),
     ]);
@@ -135,10 +133,10 @@ describe('UnclaimedDepositBanner', () => {
     expect(getByText('2 pending')).toBeTruthy();
   });
 
-  it('navigates to the unclaimed-deposits screen on press', () => {
-    const { getByTestId } = renderBanner([buildDeposit()]);
+  it('navigates to the unclaimed-deposits screen on press', async () => {
+    const { getByTestId } = await renderBanner([buildDeposit()]);
 
-    fireEvent.press(getByTestId('unclaimed-deposit-banner'));
+    await fireEvent.press(getByTestId('unclaimed-deposit-banner'));
 
     expect(mockNavigate).toHaveBeenCalledWith('unclaimedDepositsScreen');
   });

@@ -1,15 +1,14 @@
-import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
-import { Text } from 'react-native';
-import remoteConfig from '@react-native-firebase/remote-config';
-
 import {
-  FeatureFlagContextProvider,
   defaultRemoteConfig,
   defaultTwoFactorConsoleThresholds,
   defaultTwoFactorThresholds,
+  FeatureFlagContextProvider,
   useRemoteConfig,
 } from '@app/config/feature-flags-context';
+import { getRemoteConfig } from '@react-native-firebase/remote-config';
+import { render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import { Text } from 'react-native';
 
 const THRESHOLDS_KEY = 'custodialTwoFactorThresholds';
 
@@ -32,8 +31,9 @@ jest.mock('@react-native-firebase/remote-config', () => {
   /** One instance, as Firebase has: what the module registers when it loads is still
    *  there for the test to read. */
   const instance = {
-    setDefaults: jest.fn(),
-    setConfigSettings: jest.fn(),
+    defaultConfig: {} as Record<string, string>,
+    settings: {} as Record<string, number>,
+    ensureInitialized: jest.fn(async () => undefined),
     getValue: (key: string) => ({
       getSource: () => mockSource.current,
       /** A static value is Firebase's empty placeholder, whatever the console holds. */
@@ -47,7 +47,9 @@ jest.mock('@react-native-firebase/remote-config', () => {
     }),
     fetchAndActivate: jest.fn(async () => true),
   };
-  return { __esModule: true, default: () => instance };
+  return jest
+    .requireActual('@mocks/firebase-modular')
+    .fromNamespaced('getRemoteConfig', { __esModule: true, default: () => instance });
 });
 
 jest.mock('@app/graphql/level-context', () => ({
@@ -55,7 +57,7 @@ jest.mock('@app/graphql/level-context', () => ({
 }));
 
 jest.mock('@app/hooks/use-app-config', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { id: 'Main' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { id: 'Main' } } }),
 }));
 
 jest.mock('@app/hooks/use-has-custodial-account', () => ({
@@ -77,7 +79,7 @@ const ThresholdsProbe: React.FC = () => {
 };
 
 const readThresholds = async () => {
-  const view = render(
+  const view = await render(
     <FeatureFlagContextProvider>
       <ThresholdsProbe />
     </FeatureFlagContextProvider>,
@@ -120,18 +122,15 @@ describe('custodialTwoFactorThresholds remote config', () => {
   /** Firebase stores only strings, so the shipped object goes in as JSON, in the units
    *  the console writes. */
   it('registers the shipped thresholds with Firebase as JSON, dollars whole', () => {
-    const setDefaults = remoteConfig().setDefaults as jest.Mock;
-    const registered = setDefaults.mock.calls.at(0)?.[0] ?? {};
+    const registered = getRemoteConfig().defaultConfig as Record<string, string>;
 
     expect(JSON.parse(registered[THRESHOLDS_KEY])).toEqual(defaultTwoFactorConsoleThresholds);
   });
 
   /** A fetch that never answers must not hold what waits on it for a minute. */
   it('gives up on a fetch after ten seconds', () => {
-    const setConfigSettings = remoteConfig().setConfigSettings as jest.Mock;
-
-    expect(setConfigSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ fetchTimeMillis: 10_000 }),
+    expect(getRemoteConfig().settings).toEqual(
+      expect.objectContaining({ fetchTimeoutMillis: 10_000 }),
     );
   });
 

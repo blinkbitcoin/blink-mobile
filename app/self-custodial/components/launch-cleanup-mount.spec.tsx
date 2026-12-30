@@ -1,4 +1,3 @@
-import React from 'react';
 import { render } from '@testing-library/react-native';
 
 const mockFinishPendingSdkLogReset = jest.fn();
@@ -20,9 +19,9 @@ describe('LaunchCleanupMount', () => {
     mockFinishPendingStorageRemovals.mockResolvedValue(undefined);
   });
 
-  it('finishes a pending log reset and storage removals once at app start, rendering nothing', () => {
-    const { toJSON, rerender } = render(<LaunchCleanupMount />);
-    rerender(<LaunchCleanupMount />);
+  it('finishes a pending log reset and storage removals once at app start, rendering nothing', async () => {
+    const { toJSON, rerender } = await render(<LaunchCleanupMount />);
+    await rerender(<LaunchCleanupMount />);
 
     expect(toJSON()).toBeNull();
     expect(mockFinishPendingSdkLogReset).toHaveBeenCalledTimes(1);

@@ -1,17 +1,16 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { useMigrationNextStep } from '@app/screens/account-migration/hooks/use-migration-next-step';
-import {
-  MigrationSupportOrigin,
-  MigrationSupportReason,
-  ServerMigrationFlow,
-} from '@app/types/migration';
 import {
   markAppForegrounded,
   markMigrationReceiveChecked,
   resetMigrationReceiveWait,
   setMigrationReceiveOverdue,
 } from '@app/screens/account-migration/utils/migration-receive-wait';
+import {
+  MigrationSupportOrigin,
+  MigrationSupportReason,
+  ServerMigrationFlow,
+} from '@app/types/migration';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockNavigate = jest.fn();
 const mockReplace = jest.fn();
@@ -121,20 +120,20 @@ describe('useMigrationNextStep', () => {
 
   /** Only a commit point reads the server's answer, so the steps before it never hold
    *  their Continue on a round trip they do not use. */
-  it('asks the server only at the commit point', () => {
-    renderHook(() => useMigrationNextStep());
+  it('asks the server only at the commit point', async () => {
+    await renderHook(() => useMigrationNextStep());
     expect(mockUseMigrationLock).toHaveBeenLastCalledWith({ skip: true });
 
     mockIsAtCommitPoint = true;
-    renderHook(() => useMigrationNextStep());
+    await renderHook(() => useMigrationNextStep());
     expect(mockUseMigrationLock).toHaveBeenLastCalledWith({ skip: false });
   });
 
-  it('offers the history download to a fresh migration with history', () => {
+  it('offers the history download to a fresh migration with history', async () => {
     mockHasTransactions = true;
 
-    const { result } = renderHook(() => useMigrationNextStep());
-    act(() => {
+    const { result } = await renderHook(() => useMigrationNextStep());
+    await act(() => {
       result.current.goToNextStep();
     });
 
@@ -142,9 +141,9 @@ describe('useMigrationNextStep', () => {
     expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
   });
 
-  it('skips the download for a fresh migration without history', () => {
-    const { result } = renderHook(() => useMigrationNextStep());
-    act(() => {
+  it('skips the download for a fresh migration without history', async () => {
+    const { result } = await renderHook(() => useMigrationNextStep());
+    await act(() => {
       result.current.goToNextStep();
     });
 
@@ -152,12 +151,12 @@ describe('useMigrationNextStep', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('returns to the checkpoint when resuming at the commit point even with history', () => {
+  it('returns to the checkpoint when resuming at the commit point even with history', async () => {
     mockHasTransactions = true;
     mockIsAtCommitPoint = true;
 
-    const { result } = renderHook(() => useMigrationNextStep());
-    act(() => {
+    const { result } = await renderHook(() => useMigrationNextStep());
+    await act(() => {
       result.current.goToNextStep();
     });
 
@@ -167,12 +166,12 @@ describe('useMigrationNextStep', () => {
 
   /** A flow left before the commit point replays every step, so the download it already
    *  skipped once is offered again rather than jumped over (#4109). */
-  it('offers the history download again to a restarted pre-commit migration', () => {
+  it('offers the history download again to a restarted pre-commit migration', async () => {
     mockHasTransactions = true;
     mockIsAtCommitPoint = false;
 
-    const { result } = renderHook(() => useMigrationNextStep());
-    act(() => {
+    const { result } = await renderHook(() => useMigrationNextStep());
+    await act(() => {
       result.current.goToNextStep();
     });
 
@@ -182,11 +181,11 @@ describe('useMigrationNextStep', () => {
 
   /** A screen that skips itself must land where advancing through it would have, or the
    *  history export is silently lost on that path (#4109). */
-  it('replaces onto the history download for a skip guard with history', () => {
+  it('replaces onto the history download for a skip guard with history', async () => {
     mockHasTransactions = true;
 
-    const { result } = renderHook(() => useMigrationNextStep());
-    act(() => {
+    const { result } = await renderHook(() => useMigrationNextStep());
+    await act(() => {
       result.current.replaceToNextStep();
     });
 
@@ -195,9 +194,9 @@ describe('useMigrationNextStep', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it('replaces onto the checkpoint for a skip guard without history', () => {
-    const { result } = renderHook(() => useMigrationNextStep());
-    act(() => {
+  it('replaces onto the checkpoint for a skip guard without history', async () => {
+    const { result } = await renderHook(() => useMigrationNextStep());
+    await act(() => {
       result.current.replaceToNextStep();
     });
 
@@ -205,12 +204,12 @@ describe('useMigrationNextStep', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('replaces onto the checkpoint for a skip guard at the commit point', () => {
+  it('replaces onto the checkpoint for a skip guard at the commit point', async () => {
     mockHasTransactions = true;
     mockIsAtCommitPoint = true;
 
-    const { result } = renderHook(() => useMigrationNextStep());
-    act(() => {
+    const { result } = await renderHook(() => useMigrationNextStep());
+    await act(() => {
       result.current.replaceToNextStep();
     });
 
@@ -218,25 +217,25 @@ describe('useMigrationNextStep', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('reports loading while the transaction check loads', () => {
+  it('reports loading while the transaction check loads', async () => {
     mockTransactionsLoading = true;
 
-    const { result } = renderHook(() => useMigrationNextStep());
+    const { result } = await renderHook(() => useMigrationNextStep());
 
     expect(result.current.loading).toBe(true);
   });
 
-  it('reports loading while the checkpoint loads', () => {
+  it('reports loading while the checkpoint loads', async () => {
     mockCheckpointLoading = true;
 
-    const { result } = renderHook(() => useMigrationNextStep());
+    const { result } = await renderHook(() => useMigrationNextStep());
 
     expect(result.current.loading).toBe(true);
   });
 
-  it('continues past the history step to the checkpoint for a fresh migration', () => {
-    const { result } = renderHook(() => useMigrationNextStep());
-    act(() => {
+  it('continues past the history step to the checkpoint for a fresh migration', async () => {
+    const { result } = await renderHook(() => useMigrationNextStep());
+    await act(() => {
       result.current.continuePastHistory();
     });
 
@@ -253,11 +252,11 @@ describe('useMigrationNextStep', () => {
       mockFlow = ServerMigrationFlow.NotStarted;
     };
 
-    it('starts the flow over instead of returning to the commit screen', () => {
+    it('starts the flow over instead of returning to the commit screen', async () => {
       arriveWithClosedCommitPoint();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -265,11 +264,11 @@ describe('useMigrationNextStep', () => {
       expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
     });
 
-    it('does the same for a skip guard, replacing rather than pushing', () => {
+    it('does the same for a skip guard, replacing rather than pushing', async () => {
       arriveWithClosedCommitPoint();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.replaceToNextStep();
       });
 
@@ -280,15 +279,15 @@ describe('useMigrationNextStep', () => {
     /** The whole detour, not just its first hop: the history step is offered again, and
      *  leaving it starts over rather than resolving the stored step back onto the commit
      *  screen. */
-    it('offers the history download again and then starts over, never the commit screen', () => {
+    it('offers the history download again and then starts over, never the commit screen', async () => {
       arriveWithClosedCommitPoint();
       mockHasTransactions = true;
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
       });
-      act(() => {
+      await act(() => {
         result.current.continuePastHistory();
       });
 
@@ -309,12 +308,12 @@ describe('useMigrationNextStep', () => {
       mockFlow = ServerMigrationFlow.NotStarted;
     };
 
-    it('returns to the commit screen, skipping the history step', () => {
+    it('returns to the commit screen, skipping the history step', async () => {
       arriveBeforeTheStart();
       mockHasTransactions = true;
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -322,11 +321,11 @@ describe('useMigrationNextStep', () => {
       expect(mockNavigate).not.toHaveBeenCalled();
     });
 
-    it('does the same for a skip guard', () => {
+    it('does the same for a skip guard', async () => {
       arriveBeforeTheStart();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.replaceToNextStep();
       });
 
@@ -347,12 +346,12 @@ describe('useMigrationNextStep', () => {
       mockFlow = ServerMigrationFlow.Completed;
     };
 
-    it('says the funds are on their way and neither resumes nor starts over', () => {
+    it('says the funds are on their way and neither resumes nor starts over', async () => {
       arriveAwaitingSwap();
       mockHasTransactions = true;
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -364,11 +363,11 @@ describe('useMigrationNextStep', () => {
       expect(mockGoBack).not.toHaveBeenCalled();
     });
 
-    it("holds the history step's continue the same way", () => {
+    it("holds the history step's continue the same way", async () => {
       arriveAwaitingSwap();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.continuePastHistory();
       });
 
@@ -381,11 +380,11 @@ describe('useMigrationNextStep', () => {
 
     /** A skip guard renders nothing while it waits to skip, so holding on it would leave a
      *  blank screen: it steps back to the screen that led there instead. */
-    it('steps a skip guard back rather than leaving a blank screen', () => {
+    it('steps a skip guard back rather than leaving a blank screen', async () => {
       arriveAwaitingSwap();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.replaceToNextStep();
       });
 
@@ -397,12 +396,12 @@ describe('useMigrationNextStep', () => {
 
     /** Overdue, but with no check taken since the app came back to say it is still
      *  missing: the user stays, told the wait is unusual rather than seconds old. */
-    it('says the wait is taking longer while the overdue receive awaits a fresh check', () => {
+    it('says the wait is taking longer while the overdue receive awaits a fresh check', async () => {
       arriveAwaitingSwap();
       makeReceiveOverdue();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -414,12 +413,12 @@ describe('useMigrationNextStep', () => {
 
     /** Past the notice window, and still missing on a check taken since the app came back,
      *  the funds are genuinely late: support takes over instead of another "on its way". */
-    it('hands a receive that is genuinely late to support instead', () => {
+    it('hands a receive that is genuinely late to support instead', async () => {
       arriveAwaitingSwap();
       makeReceiveSupportDue();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -433,12 +432,12 @@ describe('useMigrationNextStep', () => {
 
     /** The history step's Skip and Continue both land here: an overdue receive must not
      *  be walked past the step it is waiting behind. */
-    it("hands the history step's continue to support the same way", () => {
+    it("hands the history step's continue to support the same way", async () => {
       arriveAwaitingSwap();
       makeReceiveSupportDue();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.continuePastHistory();
       });
 
@@ -451,12 +450,12 @@ describe('useMigrationNextStep', () => {
       expect(mockToastShow).not.toHaveBeenCalled();
     });
 
-    it('replaces a skip guard with support rather than pushing it', () => {
+    it('replaces a skip guard with support rather than pushing it', async () => {
       arriveAwaitingSwap();
       makeReceiveSupportDue();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.replaceToNextStep();
       });
 
@@ -468,11 +467,11 @@ describe('useMigrationNextStep', () => {
       expect(mockGoBack).not.toHaveBeenCalled();
     });
 
-    it('does not ask the server again, since it already answered', () => {
+    it('does not ask the server again, since it already answered', async () => {
       arriveAwaitingSwap();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -490,12 +489,12 @@ describe('useMigrationNextStep', () => {
       mockFlow = ServerMigrationFlow.Unanswered;
     };
 
-    it('asks the server again and explains, without moving', () => {
+    it('asks the server again and explains, without moving', async () => {
       arriveUnanswered();
       mockHasTransactions = true;
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -507,11 +506,11 @@ describe('useMigrationNextStep', () => {
       expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
     });
 
-    it("holds the history step's continue the same way", () => {
+    it("holds the history step's continue the same way", async () => {
       arriveUnanswered();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.continuePastHistory();
       });
 
@@ -521,11 +520,11 @@ describe('useMigrationNextStep', () => {
       expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
     });
 
-    it('asks again and steps a skip guard back rather than leaving a blank screen', () => {
+    it('asks again and steps a skip guard back rather than leaving a blank screen', async () => {
       arriveUnanswered();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.replaceToNextStep();
       });
 
@@ -536,12 +535,12 @@ describe('useMigrationNextStep', () => {
     });
 
     /** A skip guard renders nothing, so staying put would leave an empty screen. */
-    it('sends a skip guard home when there is nowhere to step back to', () => {
+    it('sends a skip guard home when there is nowhere to step back to', async () => {
       arriveUnanswered();
       mockCanGoBack = false;
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.replaceToNextStep();
       });
 
@@ -562,8 +561,8 @@ describe('useMigrationNextStep', () => {
           }),
       );
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
         result.current.goToNextStep();
       });
@@ -573,7 +572,7 @@ describe('useMigrationNextStep', () => {
       await act(async () => {
         settleRefetch(null);
       });
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -584,11 +583,11 @@ describe('useMigrationNextStep', () => {
       arriveUnanswered();
       mockRefetchLock.mockRejectedValueOnce(new Error('offline'));
 
-      const { result } = renderHook(() => useMigrationNextStep());
+      const { result } = await renderHook(() => useMigrationNextStep());
       await act(async () => {
         result.current.goToNextStep();
       });
-      act(() => {
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -597,12 +596,12 @@ describe('useMigrationNextStep', () => {
     });
 
     /** No answer is not a late receive: it asks again, whatever the receive record says. */
-    it('never hands an unanswered read to support', () => {
+    it('never hands an unanswered read to support', async () => {
       arriveUnanswered();
       makeReceiveSupportDue();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -610,11 +609,11 @@ describe('useMigrationNextStep', () => {
       expect(mockRefetchLock).toHaveBeenCalledTimes(1);
     });
 
-    it('walks a flow before the commit point as usual, since only the commit point asks', () => {
+    it('walks a flow before the commit point as usual, since only the commit point asks', async () => {
       mockFlow = ServerMigrationFlow.Unanswered;
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -622,11 +621,11 @@ describe('useMigrationNextStep', () => {
       expect(mockRefetchLock).not.toHaveBeenCalled();
     });
 
-    it('waits while the server is still being asked', () => {
+    it('waits while the server is still being asked', async () => {
       mockIsAtCommitPoint = true;
       mockLockLoading = true;
 
-      const { result } = renderHook(() => useMigrationNextStep());
+      const { result } = await renderHook(() => useMigrationNextStep());
 
       expect(result.current.loading).toBe(true);
     });
@@ -646,12 +645,12 @@ describe('useMigrationNextStep', () => {
       mockFlow = ServerMigrationFlow.Unrecognised;
     };
 
-    it('hands the tap to support instead of asking again', () => {
+    it('hands the tap to support instead of asking again', async () => {
       arriveUnrecognised();
       mockHasTransactions = true;
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.goToNextStep();
       });
 
@@ -664,11 +663,11 @@ describe('useMigrationNextStep', () => {
       expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
     });
 
-    it("hands the history step's continue over the same way", () => {
+    it("hands the history step's continue over the same way", async () => {
       arriveUnrecognised();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.continuePastHistory();
       });
 
@@ -679,11 +678,11 @@ describe('useMigrationNextStep', () => {
       expect(mockNavigateToCheckpoint).not.toHaveBeenCalled();
     });
 
-    it('replaces a skip guard with support rather than pushing it', () => {
+    it('replaces a skip guard with support rather than pushing it', async () => {
       arriveUnrecognised();
 
-      const { result } = renderHook(() => useMigrationNextStep());
-      act(() => {
+      const { result } = await renderHook(() => useMigrationNextStep());
+      await act(() => {
         result.current.replaceToNextStep();
       });
 

@@ -1,25 +1,24 @@
-import * as React from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-
-import { ListItem, makeStyles, Overlay, useTheme, Text } from '@rn-vui/themed';
-import { radius } from '@app/rne-theme/radius';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { CommonActions, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { useState } from 'react';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button/blink-icon-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { useAppConfig } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { testProps } from '@app/utils/testProps';
 import useLogout from '@app/hooks/use-logout';
 import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button/galoy-icon-button';
-import Modal from 'react-native-modal';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
-import { DefaultAccountId, AccountType } from '@app/types/wallet';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { AccountType, DefaultAccountId } from '@app/types/wallet';
+import { labelledTestProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
+import { CommonActions, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ListItem, makeStyles, Overlay, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { useState } from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import Modal from 'react-native-modal';
 
 export const ProfileScreen: React.FC<ProfileProps> = ({
   identifier,
@@ -152,14 +151,14 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
           </Text>
         </View>
         <View style={styles.actionButtons}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.confirm()}
             onPress={async () => {
               await handleLogout();
               setLogoutLoading(false);
             }}
           />
-          <GaloySecondaryButton title={LL.common.cancel()} onPress={closeModal} />
+          <BlinkSecondaryButton title={LL.common.cancel()} onPress={closeModal} />
         </View>
       </View>
     </Modal>
@@ -169,14 +168,14 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
     <>
       <TouchableOpacity
         onPress={() => handleProfileSwitch()}
-        {...testProps(LL.AccountScreen.switchAccount())}
+        {...labelledTestProps(LL.AccountScreen.switchAccount())}
       >
         <ListItem
           bottomDivider
           containerStyle={[styles.listStyle, isFirstItem && styles.firstItem]}
         >
           {isCurrentlyActive ? (
-            <GaloyIcon name="check-circle" size={20} color={colors.success} />
+            <BlinkIcon name="check-circle" size={20} color={colors.success} />
           ) : (
             <View style={styles.spacerStyle} />
           )}
@@ -191,7 +190,8 @@ export const ProfileScreen: React.FC<ProfileProps> = ({
           {logoutLoading ? (
             <ActivityIndicator size="small" color={colors.accent} />
           ) : (
-            <GaloyIconButton
+            <BlinkIconButton
+              accessibilityLabel={LL.common.close()}
               name="close"
               size="small"
               onPress={openModal}

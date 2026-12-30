@@ -2,13 +2,13 @@ import {
   getSelfCustodialDefaultCurrency,
   withSelfCustodialDefaultCurrency,
 } from '@app/store/persistent-state/self-custodial-default-currency';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { DefaultAccountId } from '@app/types/wallet';
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
 };
 
 describe('getSelfCustodialDefaultCurrency', () => {

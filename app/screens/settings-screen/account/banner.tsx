@@ -4,11 +4,8 @@
  * If the user isn't logged in, it shows Login or Create Account
  * Later on, this will support switching between accounts
  */
-import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
-import { TouchableWithoutFeedback } from 'react-native-gesture-handler';
 
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useEnhancedModePrompt } from '@app/components/enhanced-mode-prompt';
 import { useRestrictedRegion } from '@app/components/restricted-region';
 import { useSettingsScreenQuery } from '@app/graphql/generated';
@@ -17,15 +14,18 @@ import { AccountLevel, useLevel } from '@app/graphql/level-context';
 import { useAppConfig, useClipboard } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useLightningAddressGated } from '@app/self-custodial/hooks/use-lightning-address-gate';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { AccountType } from '@app/types/wallet';
+import { testProps } from '@app/utils/testProps';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Text, makeStyles, useTheme, Skeleton } from '@rn-vui/themed';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Skeleton, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { Pressable } from 'react-native-gesture-handler';
 
 export const AccountBanner: React.FC = () => {
   const { activeAccount } = useAccountRegistry();
@@ -41,7 +41,7 @@ const CustodialAccountBanner: React.FC = () => {
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -64,7 +64,7 @@ const CustodialAccountBanner: React.FC = () => {
   if (loading) return <Skeleton style={styles.outer} animation="pulse" />;
 
   return (
-    <TouchableWithoutFeedback
+    <Pressable
       onPress={() =>
         !isUserLoggedIn &&
         navigation.reset({
@@ -90,7 +90,7 @@ const CustodialAccountBanner: React.FC = () => {
           )}
         </View>
       </View>
-    </TouchableWithoutFeedback>
+    </Pressable>
   );
 };
 
@@ -155,18 +155,18 @@ const SelfCustodialAccountBanner: React.FC = () => {
           style={isRestrictedRegion && styles.gatedCopyIcon}
           {...testProps('account-banner-copy')}
         >
-          <GaloyIcon name="copy-paste" size={20} color={colors.accent} />
+          <BlinkIcon name="copy-paste" size={20} color={colors.accent} />
         </View>
       )}
     </TouchableOpacity>
   );
 };
 
-export const AccountIcon: React.FC<{ size: number }> = ({ size }) => {
+const AccountIcon: React.FC<{ size: number }> = ({ size }) => {
   const {
     theme: { colors },
   } = useTheme();
-  return <GaloyIcon name="user" size={size} backgroundColor={colors.neutral} />;
+  return <BlinkIcon name="user" size={size} backgroundColor={colors.neutral} />;
 };
 
 const useStyles = makeStyles((theme) => ({

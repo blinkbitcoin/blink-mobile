@@ -1,13 +1,12 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useLoginMethodAddition } from '@app/custodial/hooks/use-login-method-addition';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import {
   LoginMethodAddition,
-  LoginMethodAdditionParams,
+  type LoginMethodAdditionParams,
   LoginMethodAdditionResult,
 } from '@app/types/two-factor-enforcement';
+import { renderHook } from '@testing-library/react-native';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -73,8 +72,8 @@ const refused = (refusal: object) => ({
 /** Whether the screen and the session the addition began under are still there. */
 const mockIsOwnSession = jest.fn();
 
-const runAddition = (params: LoginMethodAdditionParams) => {
-  const { result } = renderHook(() => useLoginMethodAddition());
+const runAddition = async (params: LoginMethodAdditionParams) => {
+  const { result } = await renderHook(() => useLoginMethodAddition());
   return result.current.run({ params, totpCode: CODE, isOwnSession: mockIsOwnSession });
 };
 
@@ -166,7 +165,13 @@ describe('useLoginMethodAddition', () => {
         }),
       );
 
-      const running = runAddition(params);
+      /** Rendered first, so the switch lands while the removal is out. */
+      const { result } = await renderHook(() => useLoginMethodAddition());
+      const running = result.current.run({
+        params,
+        totpCode: CODE,
+        isOwnSession: mockIsOwnSession,
+      });
       mockIsOwnSession.mockReturnValue(false);
       finishRemoval(undefined);
 

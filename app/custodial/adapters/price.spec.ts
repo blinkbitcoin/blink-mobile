@@ -1,6 +1,5 @@
-import { describe, expect, it } from '@jest/globals';
-
 import { toPriceRatesFromRealtimePrice } from '@app/custodial/adapters/price';
+import { describe, expect, it } from '@jest/globals';
 
 describe('toPriceRatesFromRealtimePrice', () => {
   it('applies the offset to both legs', () => {

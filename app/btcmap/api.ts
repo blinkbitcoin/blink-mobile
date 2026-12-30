@@ -10,8 +10,8 @@ import {
   BTCMAP_REQUEST_TIMEOUT_MS,
   BTCMAP_SNAPSHOT_TIMEOUT_MS,
 } from './config';
-import { LatLng } from './geo';
-import {
+import type { LatLng } from './geo';
+import type {
   BtcMapNamedPlace,
   BtcMapPlace,
   BtcMapPlaceDetails,
@@ -148,7 +148,7 @@ const paymentUrl = (wire: BtcMapPlaceDetailsWire): string | undefined => {
   return undefined;
 };
 
-export const toPlaceDetails = (wire: BtcMapPlaceDetailsWire): BtcMapPlaceDetails => ({
+const toPlaceDetails = (wire: BtcMapPlaceDetailsWire): BtcMapPlaceDetails => ({
   id: wire.id,
   name: wire.name,
   address: wire.address,

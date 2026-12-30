@@ -1,9 +1,7 @@
-import React from 'react';
-import { View } from 'react-native';
-
-import { makeStyles } from '@rn-vui/themed';
-
 import { testProps } from '@app/utils/testProps';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 // Archive: Previously, hidden balances were displayed as <Text>****</Text>
 // (four asterisk characters). This was replaced with four solid filled circles

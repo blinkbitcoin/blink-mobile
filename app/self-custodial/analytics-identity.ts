@@ -1,6 +1,4 @@
 /* eslint-disable camelcase */
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import analytics from '@react-native-firebase/analytics';
 
 import {
   closeCrashReporting,
@@ -10,6 +8,15 @@ import {
   setCrashReportingOpen,
   toError,
 } from '@app/utils/error-reporting';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  getAnalytics,
+  resetAnalyticsData,
+  setAnalyticsCollectionEnabled,
+  setUserId,
+  setUserProperties,
+  setUserProperty,
+} from '@react-native-firebase/analytics';
 
 import { getTelemetryInstanceId } from './telemetry-instance-id';
 
@@ -110,12 +117,12 @@ const readLastSide = async (): Promise<Side | null> => {
  * self-custodial rows (and the per-install id they carry) back to `me.id`.
  */
 const separate = async () => {
-  const ga = analytics();
-  await ga.setUserId(null);
-  await ga.setUserProperties(CUSTODIAL_ONLY_PROPERTIES);
-  await ga.resetAnalyticsData();
+  const ga = getAnalytics();
+  await setUserId(ga, null);
+  await setUserProperties(ga, CUSTODIAL_ONLY_PROPERTIES);
+  await resetAnalyticsData(ga);
   /** Non-identifying, and lost with the reset; the new instance gets them back. */
-  await ga.setUserProperties(sharedProperties);
+  await setUserProperties(ga, sharedProperties);
 };
 
 /** Crash reports follow the same domains as GA4. Opening is three steps, so `runSteps`
@@ -143,11 +150,11 @@ const openCrashReportingSteps = (): Step[] => {
  *  without waiting in between, so it can run ahead of a queued transition; every later
  *  transition waits for it through `shutdownBarrier`. */
 const issueShutdown = (): Promise<unknown> => {
-  const ga = analytics();
+  const ga = getAnalytics();
   const shutdown = Promise.all([
-    ga.setUserId(null),
-    ga.setUserProperty('account_mode', null),
-    ga.setAnalyticsCollectionEnabled(false),
+    setUserId(ga, null),
+    setUserProperty(ga, 'account_mode', null),
+    setAnalyticsCollectionEnabled(ga, false),
     closeCrashReporting(),
   ]).catch(() => undefined);
   shutdownBarrier = Promise.all([shutdownBarrier, shutdown]);
@@ -155,39 +162,40 @@ const issueShutdown = (): Promise<unknown> => {
 };
 
 const stepsFor = (domain: AnalyticsDomain, enhancedId: string | null): Step[] => {
-  const ga = analytics();
+  const ga = getAnalytics();
   switch (domain) {
     case AnalyticsDomain.Anon:
     case AnalyticsDomain.Unset:
       /** An unset mode has not consented to anything, so it is as closed as Incognito
        *  until the mode sync settles one. */
       return [
-        () => ga.setUserId(null),
-        () => ga.setUserProperty('account_mode', null),
-        () => ga.setAnalyticsCollectionEnabled(false),
+        () => setUserId(ga, null),
+        () => setUserProperty(ga, 'account_mode', null),
+        () => setAnalyticsCollectionEnabled(ga, false),
         closeCrashReporting,
       ];
     case AnalyticsDomain.Enhanced:
       /** Identity before collection: the first automatic event already carries it. */
       return [
-        () => ga.setUserId(enhancedId),
-        () => ga.setUserProperty('account_mode', 'enhanced'),
-        () => ga.setAnalyticsCollectionEnabled(true),
+        () => setUserId(ga, enhancedId),
+        () => setUserProperty(ga, 'account_mode', 'enhanced'),
+        () => setAnalyticsCollectionEnabled(ga, true),
         ...openCrashReportingSteps(),
       ];
     case AnalyticsDomain.Custodial: {
       const identity = custodialIdentity;
+      const userId = identity?.userId;
       const identitySteps: Step[] = identity
         ? [
-            () => ga.setUserProperty('hasUsername', identity.hasUsername ? 'true' : 'false'),
-            () => ga.setUserProperty('accountLevel', identity.accountLevel),
-            ...(identity.userId ? [() => ga.setUserId(identity.userId ?? null)] : []),
+            () => setUserProperty(ga, 'hasUsername', identity.hasUsername ? 'true' : 'false'),
+            () => setUserProperty(ga, 'accountLevel', identity.accountLevel),
+            ...(userId ? [() => setUserId(ga, userId)] : []),
           ]
         : [];
       return [
         ...identitySteps,
-        () => ga.setUserProperty('account_mode', 'custodial'),
-        () => ga.setAnalyticsCollectionEnabled(true),
+        () => setUserProperty(ga, 'account_mode', 'custodial'),
+        () => setAnalyticsCollectionEnabled(ga, true),
         ...openCrashReportingSteps(),
       ];
     }
@@ -340,5 +348,5 @@ export const setCustodialIdentity = (identity: CustodialIdentity): void => {
 /** User properties that describe the app, not the person, kept on every side. */
 export const setSharedUserProperties = (properties: Record<string, string>): void => {
   sharedProperties = { ...sharedProperties, ...properties };
-  Promise.resolve(analytics().setUserProperties(properties)).catch(() => undefined);
+  Promise.resolve(setUserProperties(getAnalytics(), properties)).catch(() => undefined);
 };

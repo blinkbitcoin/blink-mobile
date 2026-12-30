@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readFileSync } from 'node:fs';
 
 /** The gate wraps the tabs inside PrimaryNavigator, which no spec renders: doing so
  *  would mean mocking dozens of screens and providers. Pinned at source level, the same

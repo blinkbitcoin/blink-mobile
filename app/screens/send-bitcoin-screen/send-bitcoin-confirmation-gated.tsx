@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { RouteProp } from '@react-navigation/native';
-
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { OfflineGate } from '@app/self-custodial/components';
+import type { RouteProp } from '@react-navigation/native';
+import type React from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import SendBitcoinConfirmationScreen from './send-bitcoin-confirmation-screen';
 import { SettledSendHoldProvider } from './settled-send-hold';

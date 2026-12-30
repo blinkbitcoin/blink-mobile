@@ -1,34 +1,34 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { Alert } from 'react-native';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { CodeInput } from '@app/components/code-input';
 import {
-  LoginMethodAdditionOutcome,
+  type LoginMethodAdditionOutcome,
   useLoginMethodAddition,
 } from '@app/custodial/hooks/use-login-method-addition';
 import { useCodeCheckHold } from '@app/hooks/use-code-check-hold';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useSessionGuard } from '@app/hooks/use-session-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   mapGqlErrorsToValidatePhoneCodeErrors,
   mapValidatePhoneCodeErrorsToMessage,
 } from '@app/screens/phone-auth-screen/phone-registration-validation-errors';
 import {
-  EmailOnboardingParams,
+  type EmailOnboardingParams,
   LoginMethod,
   LoginMethodAddition,
-  LoginMethodAdditionParams,
+  type LoginMethodAdditionParams,
   LoginMethodAdditionResult,
+  type LoginMethodRefusal,
   loginMethodOf,
-  LoginMethodRefusal,
   TotpStepUpErrorCode,
 } from '@app/types/two-factor-enforcement';
 import { logLoginMethodCodeFailed, logValidateAuthCodeFailure } from '@app/utils/analytics';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 
 type LoginMethodCodeCopy = {
   title: string;

@@ -1,7 +1,6 @@
-import * as React from 'react';
-import { PropsWithChildren } from 'react';
-
 import { gql } from '@apollo/client';
+import type * as React from 'react';
+import type { PropsWithChildren } from 'react';
 
 import { useLevelQuery } from './generated';
 import { useIsAuthed } from './is-authed-context';

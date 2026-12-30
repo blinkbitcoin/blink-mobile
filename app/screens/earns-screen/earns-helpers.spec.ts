@@ -1,12 +1,11 @@
+import { i18nObject } from '@app/i18n/i18n-util';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import {
   errorCodeAlertAlreadyShown,
   getQuizQuestionsContent,
   markErrorCodeAlertAsShown,
   skipRewardErrorCodes,
 } from '@app/screens/earns-screen/helpers';
-
-import { i18nObject } from '@app/i18n/i18n-util';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
 
 const expectedEnglishQuizSections = [
   {

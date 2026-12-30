@@ -1,11 +1,7 @@
-import { type Payment } from '@breeztech/breez-sdk-spark-react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
-import {
-  ConvertMoneyAmount,
-  PaymentSendExtraInfo,
-} from '@app/screens/send-bitcoin-screen/payment-details/index.types';
-import { toUsdMoneyAmount } from '@app/types/amounts';
+import { type ConvertMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
+import type { PaymentSendExtraInfo } from '@app/types/payment';
+import type { Payment } from '@breeztech/breez-sdk-spark-react-native';
 
 import { BalanceMovedError, QuoteMovedError } from '../sdk-error';
 

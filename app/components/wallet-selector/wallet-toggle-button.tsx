@@ -1,8 +1,12 @@
-import React from 'react';
-import { ActivityIndicator, StyleProp, TouchableHighlight, ViewStyle } from 'react-native';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import type React from 'react';
+import {
+  ActivityIndicator,
+  type StyleProp,
+  TouchableHighlight,
+  type ViewStyle,
+} from 'react-native';
 export type WalletToggleButtonProps = {
   loading: boolean;
   disabled: boolean;
@@ -34,7 +38,7 @@ export const WalletToggleButton: React.FC<WalletToggleButtonProps> = ({
       {loading ? (
         <ActivityIndicator color={colors.accent} />
       ) : (
-        <GaloyIcon name="transfer" color={colors.accent} size={25} />
+        <BlinkIcon name="transfer" color={colors.accent} size={25} />
       )}
     </TouchableHighlight>
   );

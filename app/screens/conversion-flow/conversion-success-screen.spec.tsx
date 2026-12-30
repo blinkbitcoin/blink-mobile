@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
-import { render, act } from '@testing-library/react-native';
-import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
-
 import { SUCCESS_SHORT_HOLD_MS, successScreenExitMs } from '@app/components/success-screen';
 import { PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
 import { useIntraLedgerConversion } from '@app/hooks/use-intra-ledger-conversion';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ConversionSuccessScreen } from '@app/screens/conversion-flow/conversion-success-screen';
+import { act, render } from '@testing-library/react-native';
+import { useState } from 'react';
+import { trigger as triggerHapticFeedback } from 'react-native-haptic-feedback';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -27,11 +26,6 @@ jest.mock('@react-navigation/native', () => {
     useRoute: () => ({ params: mockRouteParams }),
   };
 });
-
-jest.mock('react-native-haptic-feedback', () => ({
-  __esModule: true,
-  default: { trigger: jest.fn() },
-}));
 
 const mockBtcSend = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
@@ -69,17 +63,17 @@ describe('ConversionSuccessScreen', () => {
     jest.useRealTimers();
   });
 
-  const renderScreen = () =>
+  const renderScreen = async () =>
     render(
       <ContextForScreen>
         <ConversionSuccessScreen />
       </ContextForScreen>,
     );
 
-  it('returns to Home after the delay for a standalone conversion', () => {
-    renderScreen();
+  it('returns to Home after the delay for a standalone conversion', async () => {
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -87,12 +81,12 @@ describe('ConversionSuccessScreen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('hands off to the migration entry for a migration conversion', () => {
+  it('hands off to the migration entry for a migration conversion', async () => {
     mockRouteParams = { returnTo: 'migration' };
 
-    renderScreen();
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -100,12 +94,12 @@ describe('ConversionSuccessScreen', () => {
     expect(mockPopToTop).not.toHaveBeenCalled();
   });
 
-  it('rebuilds the settings path with Anon preselected for an Anon-switch conversion', () => {
+  it('rebuilds the settings path with Anon preselected for an Anon-switch conversion', async () => {
     mockRouteParams = { returnTo: 'modeSelection' };
 
-    renderScreen();
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY);
     });
 
@@ -134,7 +128,7 @@ describe('ConversionSuccessScreen', () => {
       data: { intraLedgerPaymentSend: { status: PaymentSendResult.Success, errors: [] } },
     });
     let convert = async () => {};
-    const { findByText } = render(
+    const { findByText } = await render(
       <ContextForScreen>
         <ConvertThenSucceed onReady={(execute) => (convert = execute)} />
       </ContextForScreen>,
@@ -146,15 +140,15 @@ describe('ConversionSuccessScreen', () => {
     await findByText('Transfer successful');
 
     const successBuzzes = jest
-      .mocked(ReactNativeHapticFeedback.trigger)
+      .mocked(triggerHapticFeedback)
       .mock.calls.filter(([type]) => type === 'notificationSuccess');
     expect(successBuzzes).toHaveLength(1);
   });
 
-  it('does not navigate before the delay elapses', () => {
-    renderScreen();
+  it('does not navigate before the delay elapses', async () => {
+    await renderScreen();
 
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(SUCCESS_DELAY - 1);
     });
 

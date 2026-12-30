@@ -1,10 +1,12 @@
-import { useCallback } from 'react';
-
 import { ConvertInputType } from '@app/components/transfer-amount-input';
 import { WalletCurrency } from '@app/graphql/generated';
-import { DisplayCurrency } from '@app/types/amounts';
 import { findBtcSuffixIndex, formatBtcWithSuffix } from '@app/screens/conversion-flow/btc-format';
-import { InputField, InputValues } from '@app/screens/conversion-flow/use-convert-money-details';
+import type {
+  InputField,
+  InputValues,
+} from '@app/screens/conversion-flow/use-convert-money-details';
+import type { DisplayCurrency } from '@app/types/amounts';
+import { useCallback } from 'react';
 
 type GetCurrencySymbol = (p: { currency: WalletCurrency | DisplayCurrency }) => string;
 

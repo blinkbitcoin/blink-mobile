@@ -1,16 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { getReadableVersion } from 'react-native-device-info';
-
 import ContactModal, { SupportChannels } from '@app/components/contact-modal/contact-modal';
 import { ErrorMsgBottomSheet } from '@app/components/error-msg-bottom-sheet';
 import { RichText } from '@app/components/rich-text';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { isIos } from '@app/utils/helper';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { getReadableVersion } from 'react-native-device-info';
 
 import { useDismissibleErrorMsg } from '../hooks/use-dismissible-error-msg';
 import { useReviewExits } from '../hooks/use-review-exits';
@@ -37,7 +37,7 @@ type Props = {
   reopenRequest: number;
   /** The daily limit could not be read, so nothing may go on until it is: Try again reads
    *  it again, and settles once that read has answered. */
-  onRetryLimits: (() => Promise<unknown> | void) | undefined;
+  onRetryLimits: (() => Promise<unknown> | undefined) | undefined;
   onRetry: (() => void) | undefined;
   onChangeAmount: () => void;
 };
@@ -79,7 +79,7 @@ export const AmountEntryErrorSheet: React.FC<Props> = ({
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { startOver } = useReviewExits();
   const { appConfig } = useAppConfig();
-  const bankName = appConfig.galoyInstance.name;
+  const bankName = appConfig.blinkInstance.name;
   const [isContactOpen, setIsContactOpen] = useState(false);
   // Asked for from the limit's link, and opened only once this sheet's window has gone:
   // React Native can't present one modal while another is still leaving.

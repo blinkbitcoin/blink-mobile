@@ -1,12 +1,11 @@
-import React from 'react';
-import { Linking } from 'react-native';
-import { render, fireEvent } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import { ContactSupportRow } from '@app/components/card-screen';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { Linking } from 'react-native';
 
 jest.mock('@app/config/feature-flags-context', () => ({
   useRemoteConfig: () => ({
@@ -21,7 +20,7 @@ jest.mock('react-native/Libraries/Linking/Linking', () => ({
   },
 }));
 
-const renderWithProviders = (component: React.ReactElement) => {
+const renderWithProviders = async (component: React.ReactElement) => {
   return render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">{component}</TypesafeI18n>
@@ -38,23 +37,23 @@ describe('ContactSupportRow', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays contact support title', () => {
-      const { getByText } = renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
+    it('displays contact support title', async () => {
+      const { getByText } = await renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
       expect(getByText('Contact Support')).toBeTruthy();
     });
 
-    it('displays the feedback email address as subtitle', () => {
-      const { getByText } = renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
+    it('displays the feedback email address as subtitle', async () => {
+      const { getByText } = await renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
       expect(getByText('support@blink.sv')).toBeTruthy();
     });
 
-    it('renders with custom right icon color', () => {
-      const { toJSON } = renderWithProviders(
+    it('renders with custom right icon color', async () => {
+      const { toJSON } = await renderWithProviders(
         <ContactSupportRow onPress={mockOnPress} rightIconColor="#FF0000" />,
       );
       expect(toJSON()).toBeTruthy();
@@ -62,43 +61,45 @@ describe('ContactSupportRow', () => {
   });
 
   describe('interaction', () => {
-    it('calls onPress when pressed', () => {
-      const { getByRole } = renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
+    it('calls onPress when pressed', async () => {
+      const { getByRole } = await renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
 
       const button = getByRole('button');
-      fireEvent.press(button);
+      await fireEvent.press(button);
 
       expect(mockOnPress).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onPress multiple times when pressed multiple times', () => {
-      const { getByRole } = renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
+    it('calls onPress multiple times when pressed multiple times', async () => {
+      const { getByRole } = await renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
 
       const button = getByRole('button');
-      fireEvent.press(button);
-      fireEvent.press(button);
-      fireEvent.press(button);
+      await fireEvent.press(button);
+      await fireEvent.press(button);
+      await fireEvent.press(button);
 
       expect(mockOnPress).toHaveBeenCalledTimes(3);
     });
 
-    it('opens mailto link by default when no onPress is provided', () => {
-      const { getByRole } = renderWithProviders(<ContactSupportRow />);
+    it('opens mailto link by default when no onPress is provided', async () => {
+      const { getByRole } = await renderWithProviders(<ContactSupportRow />);
 
-      fireEvent.press(getByRole('button'));
+      await fireEvent.press(getByRole('button'));
 
       expect(Linking.openURL).toHaveBeenCalledWith('mailto:support@blink.sv');
     });
   });
 
   describe('accessibility', () => {
-    it('has correct accessibility role', () => {
-      const { getByRole } = renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
+    it('has correct accessibility role', async () => {
+      const { getByRole } = await renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
       expect(getByRole('button')).toBeTruthy();
     });
 
-    it('has correct accessibility label with title and subtitle', () => {
-      const { getByLabelText } = renderWithProviders(<ContactSupportRow onPress={mockOnPress} />);
+    it('has correct accessibility label with title and subtitle', async () => {
+      const { getByLabelText } = await renderWithProviders(
+        <ContactSupportRow onPress={mockOnPress} />,
+      );
       expect(getByLabelText('Contact Support, support@blink.sv')).toBeTruthy();
     });
   });

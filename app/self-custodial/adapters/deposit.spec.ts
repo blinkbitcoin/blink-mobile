@@ -348,3 +348,201 @@ describe('parseDepositId', () => {
     expect(parseDepositId('abc:1.5')).toBeNull();
   });
 });
+
+describe('createListPendingDeposits — claim error mapping', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const listWithClaimError = async (claimError: {
+    reason: string;
+    message?: string;
+    requiredFeeSats?: number;
+  }) => {
+    mockListDeposits.mockResolvedValue([
+      {
+        txid: 'tx',
+        vout: 2,
+        amountSats: 1500,
+        isMature: true,
+        claimError,
+        hasRefund: false,
+      },
+    ]);
+    const result = await createListPendingDeposits(mockSdk)();
+    return result.deposits[0];
+  };
+
+  it('maps a missing UTXO to an error deposit with the missing_utxo reason', async () => {
+    const deposit = await listWithClaimError({ reason: 'missing_utxo', message: 'gone' });
+
+    expect(deposit).toEqual({
+      id: 'tx:2',
+      txid: 'tx',
+      vout: 2,
+      amount: expect.objectContaining({ amount: 1500, currency: 'BTC' }),
+      status: 'error',
+      errorReason: 'missing_utxo',
+      requiredFeeSats: undefined,
+      errorMessage: 'gone',
+    });
+  });
+
+  it('maps a below-dust deposit to the below_dust reason', async () => {
+    const deposit = await listWithClaimError({ reason: 'below_dust' });
+
+    expect(deposit.status).toBe('error');
+    expect(deposit.errorReason).toBe('below_dust');
+  });
+
+  it('maps any other claim error to the generic reason', async () => {
+    const deposit = await listWithClaimError({ reason: 'something_else', message: '?' });
+
+    expect(deposit.status).toBe('error');
+    expect(deposit.errorReason).toBe('generic');
+    expect(deposit.errorMessage).toBe('?');
+  });
+
+  it('reports refunded ahead of immaturity and claim errors', async () => {
+    mockListDeposits.mockResolvedValue([
+      {
+        txid: 'tx',
+        vout: 0,
+        amountSats: 1,
+        isMature: false,
+        claimError: { reason: 'below_dust' },
+        hasRefund: true,
+      },
+    ]);
+
+    const [deposit] = (await createListPendingDeposits(mockSdk)()).deposits;
+
+    expect(deposit.status).toBe('refunded');
+    expect(deposit.errorReason).toBe('below_dust');
+  });
+
+  it('describes a non-Error rejection in the list error', async () => {
+    mockListDeposits.mockRejectedValue('offline');
+
+    const result = await createListPendingDeposits(mockSdk)();
+
+    expect(result).toEqual({
+      deposits: [],
+      errors: [{ message: 'List deposits failed: offline' }],
+    });
+  });
+
+  it("passes an Error rejection's message through", async () => {
+    mockListDeposits.mockRejectedValue(new Error('SDK error'));
+
+    const result = await createListPendingDeposits(mockSdk)();
+
+    expect(result.errors).toEqual([{ message: 'SDK error' }]);
+  });
+});
+
+describe('createClaimDeposit — forwarded arguments and error messages', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('forwards the sdk, parsed outpoint and fee cap to the bridge', async () => {
+    mockClaimDeposit.mockResolvedValue(undefined);
+
+    await createClaimDeposit(mockSdk).claimDeposit({ depositId: 'a:b:7', maxFeeSats: 90 });
+
+    // The last colon splits, so a txid containing a colon is kept whole
+    expect(mockClaimDeposit).toHaveBeenCalledWith({
+      sdk: mockSdk,
+      txid: 'a:b',
+      vout: 7,
+      maxFeeSats: 90,
+    });
+  });
+
+  it('uses the Error message of a failed claim', async () => {
+    mockClaimDeposit.mockRejectedValue(new Error('claim failed'));
+
+    const result = await createClaimDeposit(mockSdk).claimDeposit({ depositId: 'abc:0' });
+
+    expect(result).toEqual({ status: 'failed', errors: [{ message: 'claim failed' }] });
+  });
+
+  it('describes a non-Error claim rejection', async () => {
+    mockClaimDeposit.mockRejectedValue(42);
+
+    const result = await createClaimDeposit(mockSdk).claimDeposit({ depositId: 'abc:0' });
+
+    expect(result).toEqual({
+      status: 'failed',
+      errors: [{ message: 'Claim failed: 42' }],
+    });
+  });
+
+  it('names the invalid deposit id', async () => {
+    const result = await createClaimDeposit(mockSdk).claimDeposit({ depositId: 'bad' });
+
+    expect(result).toEqual({
+      status: 'failed',
+      errors: [{ message: 'Invalid depositId: bad' }],
+    });
+  });
+
+  it('forwards the refund destination and fee rate to the bridge', async () => {
+    mockRefundDeposit.mockResolvedValue(undefined);
+
+    await createClaimDeposit(mockSdk).refundDeposit({
+      depositId: 'abc:3',
+      destinationAddress: 'bc1qdest',
+      feeRateSatPerVb: 4,
+    });
+
+    expect(mockRefundDeposit).toHaveBeenCalledWith({
+      sdk: mockSdk,
+      txid: 'abc',
+      vout: 3,
+      destinationAddress: 'bc1qdest',
+      feeRateSatPerVb: 4,
+    });
+  });
+
+  it('uses the Error message of a failed refund', async () => {
+    mockRefundDeposit.mockRejectedValue(new Error('refund broke'));
+
+    const result = await createClaimDeposit(mockSdk).refundDeposit({
+      depositId: 'abc:0',
+      destinationAddress: 'bc1q',
+      feeRateSatPerVb: 1,
+    });
+
+    expect(result).toEqual({ status: 'failed', errors: [{ message: 'refund broke' }] });
+  });
+
+  it('describes a non-Error refund rejection', async () => {
+    mockRefundDeposit.mockRejectedValue('nope');
+
+    const result = await createClaimDeposit(mockSdk).refundDeposit({
+      depositId: 'abc:0',
+      destinationAddress: 'bc1q',
+      feeRateSatPerVb: 1,
+    });
+
+    expect(result).toEqual({
+      status: 'failed',
+      errors: [{ message: 'Refund failed: nope' }],
+    });
+  });
+});
+
+describe('parseDepositId — bounds', () => {
+  it('returns null for a vout beyond the safe integer range', () => {
+    expect(parseDepositId('abc:9007199254740993')).toBeNull();
+  });
+
+  it('accepts the largest safe integer vout', () => {
+    expect(parseDepositId('abc:9007199254740991')).toEqual({
+      txid: 'abc',
+      vout: 9007199254740991,
+    });
+  });
+
+  it('returns null when the colon is the first character', () => {
+    expect(parseDepositId(':1')).toBeNull();
+  });
+});

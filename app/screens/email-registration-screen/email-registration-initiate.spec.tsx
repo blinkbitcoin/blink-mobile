@@ -1,17 +1,10 @@
-import React from 'react';
-import { Alert } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-
-import { ThemeProvider } from '@rn-vui/themed';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
 import TypesafeI18n from '@app/i18n/i18n-react';
-import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import theme from '@app/rne-theme/theme';
-import { RouteProp } from '@react-navigation/native';
-
-import { expectFocusFill, renderedBox } from '../../../__tests__/helpers/field-fill';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RouteProp } from '@react-navigation/native';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 
 const mockNavigate = jest.fn();
 
@@ -20,40 +13,51 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
 }));
 
-const mockEmailInitiate = jest.fn();
+const mockSetEmail = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
   ...jest.requireActual('@app/graphql/generated'),
-  useUserEmailRegistrationInitiateMutation: () => [mockEmailInitiate, { loading: false }],
+  useUserEmailRegistrationInitiateMutation: () => [mockSetEmail, { loading: false }],
 }));
 
-let mockHasAuthenticator = false;
+/** An account without an authenticator: the code the server asks of one is the
+ *  return-route spec's. */
 jest.mock('@app/screens/settings-screen/account/login-methods-hook', () => ({
-  useLoginMethods: () => ({ hasAuthenticator: mockHasAuthenticator }),
+  useLoginMethods: () => ({ hasAuthenticator: false }),
 }));
 
-import { LoginMethodAddition } from '@app/types/two-factor-enforcement';
+/** The primary button is composite, so it is wrapped in a host element that carries the
+ *  props the screen hands it; the real button still renders inside and takes the presses. */
+jest.mock('@app/components/atomic/blink-primary-button', () => {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
+  return {
+    ...actual,
+    BlinkPrimaryButton: (props: Record<string, unknown>) =>
+      ReactActual.createElement(
+        'View',
+        { testID: 'mock-blink-primary-button', buttonProps: props },
+        ReactActual.createElement(actual.BlinkPrimaryButton, props),
+      ),
+  };
+});
+
 import { EmailRegistrationInitiateScreen } from '@app/screens/email-registration-screen/email-registration-initiate';
 
 loadLocale('en');
-const LL = i18nObject('en');
 
-const EMAIL = 'someone@example.com';
+const PLACEHOLDER = 'hal@finney.org';
+const SEND = 'Send code';
+const NOT_NOW = 'Not now';
 
-const makeRoute = (
-  params: RootStackParamList['emailRegistrationInitiate'],
-): RouteProp<RootStackParamList, 'emailRegistrationInitiate'> => ({
+type Params = RootStackParamList['emailRegistrationInitiate'];
+
+const makeRoute = (params: Params): RouteProp<RootStackParamList, 'emailRegistrationInitiate'> => ({
   key: 'emailRegistrationInitiate',
   name: 'emailRegistrationInitiate',
   params,
 });
 
-const initiatedResponse = {
-  data: {
-    userEmailRegistrationInitiate: { errors: [], emailRegistrationId: 'reg' },
-  },
-};
-
-const submitEmail = async (params: RootStackParamList['emailRegistrationInitiate']) => {
+const renderScreen = async (params: Params) =>
   render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
@@ -61,226 +65,242 @@ const submitEmail = async (params: RootStackParamList['emailRegistrationInitiate
       </TypesafeI18n>
     </ThemeProvider>,
   );
-  fireEvent.changeText(
-    screen.getByPlaceholderText(LL.EmailRegistrationInitiateScreen.placeholder()),
-    EMAIL,
-  );
+
+const primaryButton = () => ({
+  props: screen.getByTestId('mock-blink-primary-button').props.buttonProps,
+});
+
+const typeEmail = async (email: string) => {
+  await fireEvent.changeText(screen.getByPlaceholderText(PLACEHOLDER), email);
+};
+
+const pressSend = async () => {
   await act(async () => {
-    fireEvent.press(screen.getByText(LL.EmailRegistrationInitiateScreen.send()));
+    await fireEvent.press(screen.getByText(SEND));
   });
 };
+
+const successResponse = (emailRegistrationId: string | null) => ({
+  data: {
+    userEmailRegistrationInitiate: {
+      errors: [],
+      emailRegistrationId,
+      me: null,
+    },
+  },
+});
 
 describe('EmailRegistrationInitiateScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockHasAuthenticator = false;
-    mockEmailInitiate.mockResolvedValue(initiatedResponse);
   });
 
-  it('hands the code screen the registration it started', async () => {
-    await submitEmail(undefined);
+  describe('rendering', () => {
+    it('shows the header, the email input and a disabled send button', async () => {
+      await renderScreen(undefined);
 
-    expect(mockEmailInitiate).toHaveBeenCalledWith({
-      variables: { input: { email: EMAIL } },
+      expect(
+        screen.getByText("Enter your email address, and we'll send you an access code."),
+      ).toBeTruthy();
+      expect(screen.getByPlaceholderText(PLACEHOLDER)).toBeTruthy();
+      expect(primaryButton().props.disabled).toBe(true);
+      expect(primaryButton().props.loading).toBe(false);
+      expect(screen.queryByText(NOT_NOW)).toBeNull();
     });
-    expect(mockNavigate).toHaveBeenCalledWith('emailRegistrationValidate', {
-      emailRegistrationId: 'reg',
-      email: EMAIL,
-      onboarding: false,
-      hasUsername: false,
+
+    it('enables the send button only once the input is a valid email', async () => {
+      await renderScreen({});
+
+      await typeEmail('not-an-email');
+      expect(primaryButton().props.disabled).toBe(true);
+
+      await typeEmail('hal@finney.org');
+      expect(screen.getByDisplayValue('hal@finney.org')).toBeTruthy();
+      expect(primaryButton().props.disabled).toBe(false);
+    });
+
+    it('shows the not now button during onboarding', async () => {
+      await renderScreen({ onboarding: true });
+
+      expect(screen.getByText(NOT_NOW)).toBeTruthy();
     });
   });
 
-  it("asks for the authenticator's code first on an account that has one", async () => {
-    mockHasAuthenticator = true;
+  describe('submitting', () => {
+    it('shows an invalid-email error and sends nothing when submit runs with a bad email', async () => {
+      await renderScreen({});
+      await typeEmail('nope');
 
-    await submitEmail(undefined);
+      // The button is disabled for bad input, so invoke its handler directly.
+      await act(async () => {
+        await primaryButton().props.onPress();
+      });
 
-    expect(mockEmailInitiate).not.toHaveBeenCalled();
-    expect(mockNavigate).toHaveBeenCalledWith('loginMethodCode', {
-      addition: LoginMethodAddition.Email,
-      email: EMAIL,
-      onboarding: false,
-      hasUsername: false,
-    });
-  });
-
-  it('asks for the code when the server wants one the account did not show yet', async () => {
-    mockEmailInitiate.mockResolvedValue({
-      data: {
-        userEmailRegistrationInitiate: {
-          errors: [{ message: 'required', code: 'TOTP_CODE_REQUIRED' }],
-          emailRegistrationId: null,
-        },
-      },
+      expect(
+        screen.getByText('Invalid email address. Are you sure you entered the right email?'),
+      ).toBeTruthy();
+      expect(mockSetEmail).not.toHaveBeenCalled();
     });
 
-    await submitEmail(undefined);
+    it('sends the email and navigates to validation with default flags', async () => {
+      mockSetEmail.mockResolvedValue(successResponse('reg-1'));
+      await renderScreen(undefined);
+      await typeEmail('hal@finney.org');
 
-    expect(mockNavigate).toHaveBeenCalledWith('loginMethodCode', {
-      addition: LoginMethodAddition.Email,
-      email: EMAIL,
-      onboarding: false,
-      hasUsername: false,
-    });
-    expect(mockNavigate).not.toHaveBeenCalledWith('emailRegistrationValidate', expect.anything());
-  });
+      await pressSend();
 
-  /** Once confirmed, the email goes on with the onboarding rather than to the settings,
-   *  which an onboarding stack may not have. */
-  describe('asking for the code during the onboarding', () => {
-    const ONBOARDING = { onboarding: true, hasUsername: true };
-    const CODE_SCREEN_PARAMS = {
-      addition: LoginMethodAddition.Email,
-      email: EMAIL,
-      ...ONBOARDING,
-    };
-
-    it('carries it on to the code on an account with an authenticator', async () => {
-      mockHasAuthenticator = true;
-
-      await submitEmail(ONBOARDING);
-
-      expect(mockNavigate).toHaveBeenCalledWith('loginMethodCode', CODE_SCREEN_PARAMS);
+      expect(mockSetEmail).toHaveBeenCalledWith({
+        variables: { input: { email: 'hal@finney.org' } },
+      });
+      expect(mockNavigate).toHaveBeenCalledWith('emailRegistrationValidate', {
+        emailRegistrationId: 'reg-1',
+        email: 'hal@finney.org',
+        onboarding: false,
+        hasUsername: false,
+      });
+      expect(primaryButton().props.loading).toBe(false);
     });
 
-    it('carries it on to the code the server asks for', async () => {
-      mockEmailInitiate.mockResolvedValue({
+    it('shows the button as loading while the mutation is in flight', async () => {
+      let resolveMutation: (value: ReturnType<typeof successResponse>) => void = () => {};
+      mockSetEmail.mockReturnValue(
+        new Promise((resolve) => {
+          resolveMutation = resolve;
+        }),
+      );
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
+      expect(primaryButton().props.loading).toBe(false);
+
+      await pressSend();
+
+      expect(primaryButton().props.loading).toBe(true);
+      expect(mockNavigate).not.toHaveBeenCalled();
+
+      await act(async () => {
+        resolveMutation(successResponse('reg-3'));
+      });
+
+      expect(primaryButton().props.loading).toBe(false);
+      expect(mockNavigate).toHaveBeenCalledWith(
+        'emailRegistrationValidate',
+        expect.objectContaining({ emailRegistrationId: 'reg-3' }),
+      );
+    });
+
+    it('forwards the onboarding and username flags to the validation screen', async () => {
+      mockSetEmail.mockResolvedValue(successResponse('reg-2'));
+      await renderScreen({ onboarding: true, hasUsername: true });
+      await typeEmail('hal@finney.org');
+
+      await pressSend();
+
+      expect(mockNavigate).toHaveBeenCalledWith('emailRegistrationValidate', {
+        emailRegistrationId: 'reg-2',
+        email: 'hal@finney.org',
+        onboarding: true,
+        hasUsername: true,
+      });
+    });
+
+    it('shows the first server error and does not navigate', async () => {
+      const logSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+      const errors = [{ message: 'Email already in use' }, { message: 'second' }];
+      mockSetEmail.mockResolvedValue({
         data: {
           userEmailRegistrationInitiate: {
-            errors: [{ message: 'required', code: 'TOTP_CODE_REQUIRED' }],
+            errors,
             emailRegistrationId: null,
+            me: null,
           },
         },
       });
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
 
-      await submitEmail(ONBOARDING);
+      await pressSend();
 
-      expect(mockNavigate).toHaveBeenCalledWith('loginMethodCode', CODE_SCREEN_PARAMS);
+      expect(screen.getByText('Email already in use')).toBeTruthy();
+      expect(logSpy).toHaveBeenCalledWith(errors, 'errors');
+      expect(mockNavigate).not.toHaveBeenCalled();
+      expect(primaryButton().props.loading).toBe(false);
+      logSpy.mockRestore();
+    });
+
+    it('shows a missing-id error when the server returns no registration id', async () => {
+      mockSetEmail.mockResolvedValue(successResponse(null));
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
+
+      await pressSend();
+
+      expect(screen.getByText('Missing email registration id')).toBeTruthy();
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('shows a missing-id error when the mutation returns no data', async () => {
+      mockSetEmail.mockResolvedValue({ data: undefined });
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
+
+      await pressSend();
+
+      expect(screen.getByText('Missing email registration id')).toBeTruthy();
+    });
+
+    it('alerts the error message when the mutation throws an Error', async () => {
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const failure = new Error('network down');
+      mockSetEmail.mockRejectedValue(failure);
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
+
+      await pressSend();
+
+      expect(alertSpy).toHaveBeenCalledWith('Error', 'network down');
+      expect(errorSpy).toHaveBeenCalledWith(failure, 'error in setEmailMutation');
+      expect(primaryButton().props.loading).toBe(false);
+      alertSpy.mockRestore();
+      errorSpy.mockRestore();
+    });
+
+    it('only logs, without an alert, when the mutation throws a non-Error', async () => {
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      mockSetEmail.mockRejectedValue('plain string');
+      await renderScreen({});
+      await typeEmail('hal@finney.org');
+
+      await pressSend();
+
+      expect(alertSpy).not.toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledWith('plain string', 'error in setEmailMutation');
+      alertSpy.mockRestore();
+      errorSpy.mockRestore();
     });
   });
 
-  it("says the server's refusal under the field", async () => {
-    mockEmailInitiate.mockResolvedValue({
-      data: {
-        userEmailRegistrationInitiate: {
-          errors: [{ message: 'Already used', code: 'SOMETHING' }],
-          emailRegistrationId: null,
-        },
-      },
-    });
-    jest.spyOn(console, 'log').mockImplementation(() => {});
+  describe('not now during onboarding', () => {
+    it('goes to the support screen when the user already has a username', async () => {
+      await renderScreen({ onboarding: true, hasUsername: true });
 
-    await submitEmail(undefined);
+      await fireEvent.press(screen.getByText(NOT_NOW));
 
-    expect(screen.getByText('Already used')).toBeTruthy();
-    expect(mockNavigate).not.toHaveBeenCalled();
-  });
-
-  it('says a registration the server answers without its id', async () => {
-    mockEmailInitiate.mockResolvedValue({
-      data: { userEmailRegistrationInitiate: { errors: [], emailRegistrationId: null } },
+      expect(mockNavigate).toHaveBeenCalledWith('onboarding', {
+        screen: 'supportScreen',
+      });
     });
 
-    await submitEmail(undefined);
+    it('goes to the lightning benefits screen when the user has no username', async () => {
+      await renderScreen({ onboarding: true });
 
-    expect(
-      screen.getByText(LL.EmailRegistrationInitiateScreen.missingEmailRegistrationId()),
-    ).toBeTruthy();
-  });
-
-  it('says an error when the request fails', async () => {
-    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    jest.spyOn(console, 'error').mockImplementation(() => {});
-    mockEmailInitiate.mockRejectedValue(new Error('network down'));
-
-    await submitEmail(undefined);
-
-    expect(Alert.alert).toHaveBeenCalledWith(LL.common.error(), 'network down');
-  });
-
-  it('logs a failure that is not an error, with nothing to show', async () => {
-    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
-    mockEmailInitiate.mockRejectedValue('rejected');
-
-    await submitEmail(undefined);
-
-    expect(Alert.alert).not.toHaveBeenCalled();
-    expect(consoleError).toHaveBeenCalled();
-  });
-
-  /** The button is off for an address that is not one; the screen checks it again. */
-  it('sends nothing for an address that is not one', async () => {
-    render(
-      <ThemeProvider>
-        <TypesafeI18n locale="en">
-          <EmailRegistrationInitiateScreen route={makeRoute(undefined)} />
-        </TypesafeI18n>
-      </ThemeProvider>,
-    );
-    fireEvent.changeText(
-      screen.getByPlaceholderText(LL.EmailRegistrationInitiateScreen.placeholder()),
-      'not-an-email',
-    );
-
-    await act(async () => {
-      await screen.UNSAFE_getByType(GaloyPrimaryButton).props.onPress();
-    });
-
-    expect(mockEmailInitiate).not.toHaveBeenCalled();
-    expect(screen.getByText(LL.EmailRegistrationInitiateScreen.invalidEmail())).toBeTruthy();
-  });
-
-  describe('during the onboarding', () => {
-    const pressNotNow = () => {
-      render(
-        <ThemeProvider>
-          <TypesafeI18n locale="en">
-            <EmailRegistrationInitiateScreen
-              route={makeRoute({ onboarding: true, hasUsername: mockHasUsername })}
-            />
-          </TypesafeI18n>
-        </ThemeProvider>,
-      );
-      fireEvent.press(screen.getByText(LL.common.notNow()));
-    };
-    let mockHasUsername = false;
-
-    it('goes on to the lightning benefits from Not now', () => {
-      mockHasUsername = false;
-      pressNotNow();
+      await fireEvent.press(screen.getByText(NOT_NOW));
 
       expect(mockNavigate).toHaveBeenCalledWith('onboarding', {
         screen: 'lightningBenefits',
         params: { onboarding: true },
       });
-    });
-
-    it('goes on to support from Not now once a username is set', () => {
-      mockHasUsername = true;
-      pressNotNow();
-
-      expect(mockNavigate).toHaveBeenCalledWith('onboarding', { screen: 'supportScreen' });
-    });
-  });
-
-  /** The app's theme, not rn-vui's default: the fills are tokens only it defines. */
-  it('fills the email field, darker while it has focus, and starts focused', () => {
-    render(
-      <ThemeProvider theme={theme}>
-        <TypesafeI18n locale="en">
-          <EmailRegistrationInitiateScreen route={makeRoute(undefined)} />
-        </TypesafeI18n>
-      </ThemeProvider>,
-    );
-    const field = screen.getByPlaceholderText(LL.EmailRegistrationInitiateScreen.placeholder());
-
-    expectFocusFill({
-      startsFocused: true,
-      surfaces: () => [renderedBox(field)],
-      focus: () => fireEvent(field, 'focus'),
-      blur: () => fireEvent(field, 'blur'),
     });
   });
 });

@@ -1,6 +1,5 @@
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import { openExternalUrl } from '@app/utils/external';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 const mempoolBaseUrl = (network: Network): string =>
   network === Network.Mainnet ? 'https://mempool.space/tx/' : 'https://mempool.space/testnet/tx/';

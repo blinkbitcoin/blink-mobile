@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 
 import { useAnonStableBalanceDeactivation } from '../hooks/use-anon-stable-balance-deactivation';
 import { useAutoConvertListener } from '../hooks/use-auto-convert-listener';

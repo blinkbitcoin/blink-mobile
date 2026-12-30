@@ -1,10 +1,10 @@
-import React from 'react';
 import { useNotificationSettingsQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
 
 import { NotificationCategories } from '../notifications-screen';
 import { SettingsRow } from '../row';
@@ -32,7 +32,7 @@ export const NotificationSetting: React.FC = () => {
   return (
     <SettingsRow
       title={`${LL.common.notifications()}: ${getStatusLabel()}`}
-      leftGaloyIcon="bell"
+      leftBlinkIcon="bell"
       action={() => navigate('notificationSettingsScreen')}
     />
   );

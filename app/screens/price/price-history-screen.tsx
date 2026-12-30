@@ -1,16 +1,15 @@
-import * as React from 'react';
-
 import { gql } from '@apollo/client';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { usePriceHistoryScreenQuery } from '@app/graphql/generated';
 import { useLevel } from '@app/graphql/level-context';
 import { useAppConfig } from '@app/hooks/use-app-config';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { isIos } from '@app/utils/helper';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles } from '@rn-vui/themed';
+import type * as React from 'react';
 
 import { PriceHistory } from '../../components/price-history';
 import { Screen } from '../../components/screen';
@@ -36,7 +35,7 @@ export const PriceHistoryScreen: React.FC = () => {
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { fiatUrl },
+      blinkInstance: { fiatUrl },
     },
   } = useAppConfig();
 
@@ -45,10 +44,7 @@ export const PriceHistoryScreen: React.FC = () => {
 
   const { isAtLeastLevelTwo } = useLevel();
 
-  const [urlWebView, setUrlWebView] = React.useState(fiatUrl);
-  React.useEffect(() => {
-    setUrlWebView(`${fiatUrl}?accountId=${accountId}`);
-  }, [accountId, fiatUrl]);
+  const urlWebView = `${fiatUrl}?accountId=${accountId}`;
 
   const styles = useStyles();
 
@@ -56,7 +52,7 @@ export const PriceHistoryScreen: React.FC = () => {
     <Screen preset="scroll" style={styles.screen}>
       <PriceHistory />
       {(isAtLeastLevelTwo || !isIos) && (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.PriceHistoryScreen.buyAndSell()}
           onPress={() =>
             navigate('webView', {

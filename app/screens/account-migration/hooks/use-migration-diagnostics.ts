@@ -1,6 +1,5 @@
-import { useMemo } from 'react';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { useMemo } from 'react';
 
 import { useMigrationSupportDetails } from './use-migration-support-details';
 

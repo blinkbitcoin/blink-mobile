@@ -1,13 +1,16 @@
 import { buildAddressSchema } from '@app/screens/card-screen/utils/address-schema';
 
-jest.mock(
-  '@app/utils/address-metadata',
-  () =>
-    jest.requireActual<
-      typeof import('../../../../__tests__/screens/card-screen/helpers/mock-address-metadata')
-    >('../../../../__tests__/screens/card-screen/helpers/mock-address-metadata')
-      .mockAddressMetadata,
-);
+import { getCountryMetadata } from '@app/utils/address-metadata';
+
+jest.mock('@app/utils/address-metadata', () => {
+  const { mockAddressMetadata } = jest.requireActual<
+    typeof import('../../../../__tests__/screens/card-screen/helpers/mock-address-metadata')
+  >('../../../../__tests__/screens/card-screen/helpers/mock-address-metadata');
+  return {
+    ...mockAddressMetadata,
+    getCountryMetadata: jest.fn(mockAddressMetadata.getCountryMetadata),
+  };
+});
 
 describe('buildAddressSchema', () => {
   describe('US (ACSZ)', () => {
@@ -24,8 +27,8 @@ describe('buildAddressSchema', () => {
       const schema = buildAddressSchema('US');
 
       expect(schema.fields.postalCode.pattern).toBeInstanceOf(RegExp);
-      expect(schema.fields.postalCode.pattern!.test('10001')).toBe(true);
-      expect(schema.fields.postalCode.pattern!.test('ABCDE')).toBe(false);
+      expect(schema.fields.postalCode.pattern?.test('10001')).toBe(true);
+      expect(schema.fields.postalCode.pattern?.test('ABCDE')).toBe(false);
     });
 
     it('returns state/zip name types', () => {
@@ -139,6 +142,22 @@ describe('buildAddressSchema', () => {
       const schema = buildAddressSchema('GB');
 
       expect(schema.fields.region.enum).toBeUndefined();
+    });
+  });
+
+  describe('metadata without a require string', () => {
+    it('makes no address field required except names and country', () => {
+      jest.mocked(getCountryMetadata).mockReturnValueOnce({ key: 'AQ', name: 'Antarctica' });
+
+      const schema = buildAddressSchema('AQ');
+
+      expect(getCountryMetadata).toHaveBeenLastCalledWith('AQ');
+      expect(schema.fields.line1.required).toBe(false);
+      expect(schema.fields.city.required).toBe(false);
+      expect(schema.fields.region.required).toBe(false);
+      expect(schema.fields.postalCode.required).toBe(false);
+      expect(schema.fields.firstName.required).toBe(true);
+      expect(schema.fields.countryCode.required).toBe(true);
     });
   });
 });

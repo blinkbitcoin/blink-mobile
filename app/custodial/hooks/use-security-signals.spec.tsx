@@ -1,10 +1,9 @@
-import { renderHook } from '@testing-library/react-native';
-
 import {
   custodialSecuritySignals,
   useCustodialSecuritySignals,
 } from '@app/custodial/hooks/use-security-signals';
 import { AccountType } from '@app/types/wallet';
+import { renderHook } from '@testing-library/react-native';
 
 const mockActiveAccount = jest.fn();
 const mockIsAuthed = jest.fn();
@@ -61,56 +60,56 @@ describe('useCustodialSecuritySignals', () => {
     });
   });
 
-  it('returns null for a self-custodial account', () => {
+  it('returns null for a self-custodial account', async () => {
     mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
 
-    const { result } = renderHook(() => useCustodialSecuritySignals());
+    const { result } = await renderHook(() => useCustodialSecuritySignals());
 
     expect(result.current).toBeNull();
   });
 
-  it('returns an empty list at level 0: device signals only, no dead Set rows', () => {
+  it('returns an empty list at level 0: device signals only, no dead Set rows', async () => {
     mockIsAtLeastLevelOne.mockReturnValue(false);
 
-    const { result } = renderHook(() => useCustodialSecuritySignals());
+    const { result } = await renderHook(() => useCustodialSecuritySignals());
 
     expect(result.current).toEqual([]);
   });
 
-  it('marks twoFactor done from me.totpEnabled', () => {
+  it('marks twoFactor done from me.totpEnabled', async () => {
     mockSettingsData.mockReturnValue({
       me: { totpEnabled: true, email: { address: null, verified: false } },
     });
 
-    const { result } = renderHook(() => useCustodialSecuritySignals());
+    const { result } = await renderHook(() => useCustodialSecuritySignals());
 
     expect(result.current?.find((s) => s.key === 'twoFactor')?.done).toBe(true);
   });
 
-  it('requires the email to be both present and verified', () => {
+  it('requires the email to be both present and verified', async () => {
     mockSettingsData.mockReturnValue({
       me: { totpEnabled: false, email: { address: 'a@b.c', verified: false } },
     });
 
-    const { result } = renderHook(() => useCustodialSecuritySignals());
+    const { result } = await renderHook(() => useCustodialSecuritySignals());
 
     expect(result.current?.find((s) => s.key === 'emailVerified')?.done).toBe(false);
   });
 
-  it('treats a verified email as done', () => {
+  it('treats a verified email as done', async () => {
     mockSettingsData.mockReturnValue({
       me: { totpEnabled: false, email: { address: 'a@b.c', verified: true } },
     });
 
-    const { result } = renderHook(() => useCustodialSecuritySignals());
+    const { result } = await renderHook(() => useCustodialSecuritySignals());
 
     expect(result.current?.find((s) => s.key === 'emailVerified')?.done).toBe(true);
   });
 
-  it('skips the query and reports both signals undone when unauthed', () => {
+  it('skips the query and reports both signals undone when unauthed', async () => {
     mockIsAuthed.mockReturnValue(false);
 
-    const { result } = renderHook(() => useCustodialSecuritySignals());
+    const { result } = await renderHook(() => useCustodialSecuritySignals());
 
     expect(mockSettingsData).not.toHaveBeenCalled();
     expect(result.current?.every((s) => !s.done)).toBe(true);

@@ -1,8 +1,7 @@
-import { Dispatch, SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
-
 import useDeviceLocation from '@app/hooks/use-device-location';
-import { ShippingAddress } from '@app/screens/card-screen/types';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
 import { getRegionsByCountry } from '@app/utils/address-metadata';
+import { type Dispatch, type SetStateAction, useCallback, useState } from 'react';
 
 const FALLBACK_COUNTRY = 'US';
 
@@ -30,21 +29,20 @@ export const useShippingAddressDraft = (
   const [draft, setDraft] = useState<ShippingAddress>(() =>
     emptyAddressIn(FALLBACK_COUNTRY, cardholder),
   );
-  const hasNameRef = useRef(cardholder !== null);
-  const isCountrySettledRef = useRef(false);
+  const [hasName, setHasName] = useState(cardholder !== null);
+  const [isCountrySettled, setIsCountrySettled] = useState(false);
 
   /** The cardholder can arrive after the first render, with the card data. It fills only
-   *  the name fields the member left empty. */
-  useEffect(() => {
-    if (hasNameRef.current || !cardholder) return;
-
-    hasNameRef.current = true;
+   *  the name fields the member left empty. Adopted while rendering, so no frame draws
+   *  the form without it. */
+  if (!hasName && cardholder) {
+    setHasName(true);
     setDraft((prev) => ({
       ...prev,
       firstName: prev.firstName || cardholder.firstName,
       lastName: prev.lastName || cardholder.lastName,
     }));
-  }, [cardholder]);
+  }
 
   /** Only a detection that finished and succeeded names a country. A failed one still
    *  answers the location hook's default, which says nothing of where the device is, so
@@ -56,20 +54,17 @@ export const useShippingAddressDraft = (
   /** The device location can resolve after the member starts the address. Once they edit
    *  it, the country stays theirs: a late result would pair the city or postal code they
    *  typed with another country's region. */
-  useEffect(() => {
-    if (isCountrySettledRef.current) return;
-    if (!detectedCountry) return;
-
-    isCountrySettledRef.current = true;
+  if (!isCountrySettled && detectedCountry) {
+    setIsCountrySettled(true);
     setDraft((prev) => ({
       ...prev,
       countryCode: detectedCountry,
       region: firstRegionOf(detectedCountry),
     }));
-  }, [detectedCountry]);
+  }
 
   const editDraft = useCallback<Dispatch<SetStateAction<ShippingAddress>>>((value) => {
-    isCountrySettledRef.current = true;
+    setIsCountrySettled(true);
     setDraft(value);
   }, []);
 

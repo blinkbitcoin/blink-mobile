@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   SetUsernameError,
   validateUsername,
@@ -11,10 +9,11 @@ import {
 } from '@app/self-custodial/bridge';
 import { lnurlDomainFor } from '@app/self-custodial/config';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
-import { BackupStatus, useBackupState } from '@app/self-custodial/providers/backup-state';
 import { measure, ScEvent } from '@app/self-custodial/measurement';
+import { BackupStatus, useBackupState } from '@app/self-custodial/providers/backup-state';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { classifySdkError, SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
+import { useState } from 'react';
 
 type UseRegisterLightningAddress = {
   lnAddress: string;

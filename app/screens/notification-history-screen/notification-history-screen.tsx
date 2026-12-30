@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { gql, useApolloClient } from '@apollo/client';
+import { gql } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import { Screen } from '@app/components/screen';
 import {
   StatefulNotificationsDocument,
@@ -11,7 +11,8 @@ import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
 import { useIsFocused } from '@react-navigation/native';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { FlatList, RefreshControl } from 'react-native-gesture-handler';
 import { Notification } from './notification';
 
@@ -78,6 +79,10 @@ export const NotificationHistoryScreen = () => {
   const [acknowledgeNotification] = useStatefulNotificationAcknowledgeMutation();
   const notifications = data?.me?.statefulNotificationsWithoutBulletinEnabled;
 
+  const handleRefresh = useCallback(async () => {
+    await refetch();
+  }, [refetch]);
+
   const unackIdsKey = useMemo(() => {
     const nodes = notifications?.nodes;
     if (!nodes?.length) return '';
@@ -132,6 +137,7 @@ export const NotificationHistoryScreen = () => {
       })
       .catch((error) => {
         if (cancelled) return;
+        // biome-ignore lint/suspicious/noConsole: intentional error reporting for a failed notification acknowledgement
         console.error(error);
       });
 
@@ -160,7 +166,7 @@ export const NotificationHistoryScreen = () => {
         refreshControl={
           <RefreshControl
             refreshing={loading && isFocused}
-            onRefresh={refetch}
+            onRefresh={handleRefresh}
             colors={[colors.accent]} // Android refresh indicator colors
             tintColor={colors.accent} // iOS refresh indicator color
           />
@@ -172,9 +178,7 @@ export const NotificationHistoryScreen = () => {
         onRefresh={refetch}
         refreshing={loading}
         ListEmptyComponent={
-          loading ? (
-            <></>
-          ) : (
+          loading ? undefined : (
             <Text style={styles.center}>{LL.NotificationHistory.noNotifications()}</Text>
           )
         }

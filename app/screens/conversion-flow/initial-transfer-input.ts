@@ -1,6 +1,6 @@
 import { ConvertInputType } from '@app/components/transfer-amount-input';
-import { WalletCurrency } from '@app/graphql/generated';
-import { type TransferInputCurrency } from '@app/store/persistent-state/last-transfer-choice';
+import type { WalletCurrency } from '@app/graphql/generated';
+import type { TransferInputCurrency } from '@app/store/persistent-state/last-transfer-choice';
 
 type InitialTransferInputParams = {
   lastInputCurrency: TransferInputCurrency | undefined;

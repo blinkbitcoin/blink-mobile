@@ -1,6 +1,29 @@
-import React, { PropsWithChildren, useCallback, useEffect, useRef, useState } from 'react';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
+import { CheckboxRow } from '@app/components/checkbox-row';
+import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
+import { SuccessBadge } from '@app/components/success-badge';
+import { SuccessGlow } from '@app/components/success-glow';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { toBtcMoneyAmount } from '@app/types/amounts';
+import { haptics } from '@app/utils/haptics';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import {
+  type PropsWithChildren,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   AccessibilityInfo,
+  type HostInstance,
   Modal,
   Platform,
   Pressable,
@@ -13,7 +36,7 @@ import Animated, {
   cancelAnimation,
   Easing,
   runOnJS,
-  SharedValue,
+  type SharedValue,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
@@ -22,23 +45,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
-
 import { Canvas, RadialGradient, Rect, vec } from '@shopify/react-native-skia';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
-import { CheckboxRow } from '@app/components/checkbox-row';
-import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
-import { SuccessBadge } from '@app/components/success-badge';
-import { SuccessGlow } from '@app/components/success-glow';
-import { useDisplayCurrency } from '@app/hooks/use-display-currency';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { fonts } from '@app/rne-theme/fonts';
-import { radius } from '@app/rne-theme/radius';
-import { toBtcMoneyAmount } from '@app/types/amounts';
-import { haptics } from '@app/utils/haptics';
 
 import type { ShownSplash } from './incoming-transaction-splash-provider';
 import { PendingHourglass } from './pending-hourglass';
@@ -177,14 +184,16 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
   /** iOS draws in the app's own window, already up. */
   const [windowShown, setWindowShown] = useState(Platform.OS !== 'android');
   const showWindow = useCallback(() => setWindowShown(true), []);
-  const amountRef = useRef<View>(null);
+  const amountRef = useRef<HostInstance>(null);
   const hasEntered = useRef(false);
   /** Animation callbacks land on the JS thread after the fact: an overlay dismissed
    *  mid-iris (backgrounded, locked) must not buzz or announce from beyond the grave. */
   const isMounted = useRef(true);
   /** The newest payment: a running entrance lands with it, whichever one it began with. */
   const latest = useRef(splash);
-  latest.current = splash;
+  useLayoutEffect(() => {
+    latest.current = splash;
+  }, [splash]);
   const phase = useRef<EntrancePhase>('iris');
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -205,9 +214,17 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
     () => () => {
       isMounted.current = false;
       if (settleTimer.current) clearTimeout(settleTimer.current);
-      [radius, ringRadius, content, pulse, amountGroup, detailGroup, controls].forEach((value) =>
-        cancelAnimation(value),
-      );
+      for (const value of [
+        radius,
+        ringRadius,
+        content,
+        pulse,
+        amountGroup,
+        detailGroup,
+        controls,
+      ]) {
+        cancelAnimation(value);
+      }
     },
     // Shared values keep one identity for the component's life.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -257,40 +274,37 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
 
   const playEntrance = useCallback(() => {
     'worklet';
-    badge.value = 1;
-    pulse.value = 0;
-    pulse.value = withTiming(1, { duration: PULSE_MS, easing: PULSE_EASING });
+    badge.set(1);
+    pulse.set(0);
+    pulse.set(withTiming(1, { duration: PULSE_MS, easing: PULSE_EASING }));
     const fadeUp = (step: number) =>
       withDelay(STAGGER_MS * step, withTiming(1, { duration: FADE_UP_MS, easing: FADE_UP_EASING }));
-    amountGroup.value = fadeUp(1);
-    detailGroup.value = fadeUp(2);
-    controls.value = fadeUp(3);
+    amountGroup.set(fadeUp(1));
+    detailGroup.set(fadeUp(2));
+    controls.set(fadeUp(3));
   }, [badge, pulse, amountGroup, detailGroup, controls]);
 
   const startIris = useCallback(() => {
     if (hasEntered.current) return;
     hasEntered.current = true;
-    radius.value = withTiming(
-      MIN_RADIUS,
-      { duration: IRIS_MS, easing: IRIS_EASING },
-      (finished) => {
+    radius.set(
+      withTiming(MIN_RADIUS, { duration: IRIS_MS, easing: IRIS_EASING }, (finished) => {
         if (!finished) return;
-        landed.value = 1;
+        landed.set(1);
         playEntrance();
         runOnJS(onImpact)();
-      },
+      }),
     );
   }, [radius, landed, playEntrance, onImpact]);
 
   /** The iris closes on the amount wherever it really sits: large fonts and long
    *  amounts move it. */
   const onAmountLayout = useCallback(() => {
-    // eslint-disable-next-line max-params -- measureInWindow's callback signature
-    amountRef.current?.measureInWindow((x, y, w, h) => {
+    amountRef.current?.measureInWindow((...[x, y, w, h]) => {
       const cx = x + w / 2;
       const cy = y + h / 2;
-      centerX.value = cx;
-      centerY.value = cy;
+      centerX.set(cx);
+      centerY.set(cy);
       setAnchor({ x: cx, y: cy });
       const farthestCorner = Math.max(
         Math.hypot(cx, cy),
@@ -298,7 +312,7 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
         Math.hypot(cx, height - cy),
         Math.hypot(width - cx, height - cy),
       );
-      if (!hasEntered.current) radius.value = farthestCorner + IRIS_OVERSHOOT;
+      if (!hasEntered.current) radius.set(farthestCorner + IRIS_OVERSHOOT);
       setMeasured(true);
     });
   }, [centerX, centerY, radius, width, height]);
@@ -319,6 +333,7 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
   useEffect(() => {
     if (splash.transaction.id === displayed.transaction.id) {
       // The same payment with newer data (a note that arrived late): no replay.
+      // oxlint-disable-next-line react/set-state-in-effect -- what is on screen lags the prop while a replacement fades the old payment out, so it is state this effect drives, not a value derived in render
       if (splash !== displayed) setDisplayed(splash);
       return;
     }
@@ -350,27 +365,27 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
       setDisplayed(latest.current);
     };
 
-    content.value = withTiming(0, { duration: REPLACE_FADE_MS }, (finished) => {
-      if (!finished) return;
-      badge.value = 0;
-      amountGroup.value = 0;
-      detailGroup.value = 0;
-      controls.value = 0;
-      content.value = 1;
-      runOnJS(showNext)();
-      ringOpacity.value = 1;
-      ringRadius.value = Math.hypot(width, height);
-      ringRadius.value = withTiming(
-        MIN_RADIUS,
-        { duration: REPLACE_RING_MS, easing: IRIS_EASING },
-        (done) => {
-          if (!done) return;
-          ringOpacity.value = 0;
-          playEntrance();
-          runOnJS(onImpact)();
-        },
-      );
-    });
+    content.set(
+      withTiming(0, { duration: REPLACE_FADE_MS }, (finished) => {
+        if (!finished) return;
+        badge.set(0);
+        amountGroup.set(0);
+        detailGroup.set(0);
+        controls.set(0);
+        content.set(1);
+        runOnJS(showNext)();
+        ringOpacity.set(1);
+        ringRadius.set(Math.hypot(width, height));
+        ringRadius.set(
+          withTiming(MIN_RADIUS, { duration: REPLACE_RING_MS, easing: IRIS_EASING }, (done) => {
+            if (!done) return;
+            ringOpacity.set(0);
+            playEntrance();
+            runOnJS(onImpact)();
+          }),
+        );
+      }),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [splash]);
 
@@ -571,14 +586,14 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
               />
             </View>
             <View style={styles.buttonGroup}>
-              <GaloyPrimaryButton
+              <BlinkPrimaryButton
                 title={LL.common.close()}
                 onPress={close}
                 buttonStyle={styles.closeButton}
                 titleStyle={styles.closeButtonTitle}
                 containerStyle={styles.fullWidth}
               />
-              <GaloySecondaryButton
+              <BlinkSecondaryButton
                 title={LL.IncomingTransactionSplash.details()}
                 onPress={() => interactive && onDetails({ optedOut })}
                 disabled={displayed.detailsPending === true}
@@ -589,7 +604,7 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
           </Animated.View>
 
           <Animated.View style={[styles.closeIcon, { top: insets.top + 14 }, controlsStyle]}>
-            <GaloyIconButton
+            <BlinkIconButton
               name="close"
               size="medium"
               iconOnly
@@ -682,7 +697,7 @@ const useStyles = makeStyles(({ colors }) => ({
   fullWidth: {
     alignSelf: 'stretch',
   },
-  // Same size as GaloyPrimaryButton's own styles, which a buttonStyle / titleStyle prop
+  // Same size as BlinkPrimaryButton's own styles, which a buttonStyle / titleStyle prop
   // replaces rather than merges: only the colours differ here. Bold is the face, not a
   // weight: a weight on Source Sans Pro draws Roboto Bold on Android.
   closeButton: {

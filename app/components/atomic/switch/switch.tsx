@@ -1,14 +1,13 @@
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, useTheme } from '@rn-vui/themed';
 import React from 'react';
-import { Pressable, ViewStyle } from 'react-native';
+import { Pressable, type ViewStyle } from 'react-native';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { useI18nContext } from '@app/i18n/i18n-react';
 
 const TRACK_WIDTH = 51;
 const TRACK_HEIGHT = 31;
@@ -43,14 +42,6 @@ export const Switch: React.FC<SwitchProps> = ({
   const progress = useSharedValue(value ? 1 : 0);
   const skipNextAnimationRef = React.useRef(false);
 
-  React.useEffect(() => {
-    if (skipNextAnimationRef.current) {
-      skipNextAnimationRef.current = false;
-      return;
-    }
-    progress.value = withTiming(value ? 1 : 0, { duration: ANIMATION_DURATION });
-  }, [value, progress]);
-
   const handlePress = () => {
     if (!disabled) {
       skipNextAnimationRef.current = true;
@@ -58,6 +49,14 @@ export const Switch: React.FC<SwitchProps> = ({
       onValueChange(!value);
     }
   };
+
+  React.useEffect(() => {
+    if (skipNextAnimationRef.current) {
+      skipNextAnimationRef.current = false;
+      return;
+    }
+    progress.value = withTiming(value ? 1 : 0, { duration: ANIMATION_DURATION });
+  }, [value, progress]);
 
   const animatedTrackStyle = useAnimatedStyle(() => {
     const backgroundColor = interpolateColor(

@@ -1,11 +1,10 @@
-import { it } from '@jest/globals';
-import React from 'react';
-import { render, act } from '@testing-library/react-native';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { CHIP_GLYPH_SIZE } from '@app/components/busy-state';
-import { CardApprovalWait } from '@app/screens/card-screen/onboarding/card-flow/use-card-application-approval';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CardProcessingScreen } from '@app/screens/card-screen/onboarding/card-flow/processing-screen';
+import type { CardApprovalWait } from '@app/screens/card-screen/onboarding/card-flow/use-card-application-approval';
+import { it } from '@jest/globals';
+import { act, render } from '@testing-library/react-native';
+import type React from 'react';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 type BusyStateProps = {
@@ -64,7 +63,7 @@ const lastBusyStateProps = (): BusyStateProps =>
 
 const renderScreen = async (approvalWait: CardApprovalWait) => {
   mockUseApproval.mockReturnValue(approvalWait);
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <CardProcessingScreen />
     </ContextForScreen>,
@@ -126,7 +125,7 @@ describe('CardProcessingScreen', () => {
   it('celebrates an approval on the approved screen, in its place', async () => {
     await renderScreen('approved');
 
-    act(() => lastBusyStateProps().onDone());
+    await act(() => lastBusyStateProps().onDone());
 
     expect(mockReplace).toHaveBeenCalledWith('cardOnboardingPreapprovedScreen');
     expect(mockPopTo).not.toHaveBeenCalled();
@@ -135,7 +134,7 @@ describe('CardProcessingScreen', () => {
   it('breaks a refusal on the declined screen, in its place', async () => {
     await renderScreen('declined');
 
-    act(() => lastBusyStateProps().onDone());
+    await act(() => lastBusyStateProps().onDone());
 
     expect(mockReplace).toHaveBeenCalledWith('cardOnboardingDeclinedScreen');
     expect(mockPopTo).not.toHaveBeenCalled();
@@ -146,7 +145,7 @@ describe('CardProcessingScreen', () => {
   it('goes back to the Home under it when the minute is up without an answer', async () => {
     await renderScreen('timedOut');
 
-    act(() => lastBusyStateProps().onDone());
+    await act(() => lastBusyStateProps().onDone());
 
     expect(mockPopTo).toHaveBeenCalledWith('Primary');
     expect(mockNavigate).not.toHaveBeenCalled();

@@ -1,4 +1,4 @@
-import { renderHook, act } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-native';
 import { View } from 'react-native';
 
 jest.mock('react-native-reanimated', () => ({
@@ -16,51 +16,51 @@ jest.mock('react-native-reanimated', () => ({
 import { useAlternatingSpin } from '@app/components/animations/alternating-spin';
 
 describe('useAlternatingSpin', () => {
-  it('returns triggerSpin and spinStyle', () => {
-    const { result } = renderHook(() => useAlternatingSpin());
+  it('returns triggerSpin and spinStyle', async () => {
+    const { result } = await renderHook(() => useAlternatingSpin());
 
     expect(typeof result.current.triggerSpin).toBe('function');
     expect(result.current.spinStyle).toBeDefined();
   });
 
-  it('triggerSpin does not throw', () => {
-    const { result } = renderHook(() => useAlternatingSpin());
+  it('triggerSpin does not throw', async () => {
+    const { result } = await renderHook(() => useAlternatingSpin());
 
-    expect(() => {
+    await expect(
       act(() => {
         result.current.triggerSpin();
-      });
-    }).not.toThrow();
+      }),
+    ).resolves.toBeUndefined();
   });
 
-  it('spinStyle contains transform with rotation', () => {
-    const { result } = renderHook(() => useAlternatingSpin());
+  it('spinStyle contains transform with rotation', async () => {
+    const { result } = await renderHook(() => useAlternatingSpin());
 
     expect(result.current.spinStyle).toHaveProperty('transform');
   });
 
-  it('accepts custom duration', () => {
-    const { result } = renderHook(() => useAlternatingSpin(500));
+  it('accepts custom duration', async () => {
+    const { result } = await renderHook(() => useAlternatingSpin(500));
 
     expect(typeof result.current.triggerSpin).toBe('function');
   });
 
-  it('triggerSpin is a function after rerender', () => {
-    const { result, rerender } = renderHook(() => useAlternatingSpin());
+  it('triggerSpin is a function after rerender', async () => {
+    const { result, rerender } = await renderHook(() => useAlternatingSpin());
 
-    rerender();
+    await rerender(undefined);
 
     expect(typeof result.current.triggerSpin).toBe('function');
   });
 
-  it('alternates direction on consecutive calls', () => {
-    const { result } = renderHook(() => useAlternatingSpin());
+  it('alternates direction on consecutive calls', async () => {
+    const { result } = await renderHook(() => useAlternatingSpin());
 
-    act(() => {
+    await act(() => {
       result.current.triggerSpin();
     });
 
-    act(() => {
+    await act(() => {
       result.current.triggerSpin();
     });
 

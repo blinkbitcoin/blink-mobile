@@ -1,11 +1,10 @@
-import React from 'react';
-import { Platform, Share } from 'react-native';
-import { act, renderHook } from '@testing-library/react-native';
-
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { useSetupKeyBackup } from '@app/screens/totp-screen/hooks/use-setup-key-backup';
+import { act, renderHook } from '@testing-library/react-native';
+import type React from 'react';
+import { Platform, Share } from 'react-native';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -22,9 +21,9 @@ jest.mock('@app/graphql/generated', () => ({
   useTotpRegistrationScreenQuery: () => ({ data: mockMe ? { me: mockMe } : undefined }),
 }));
 
-let mockGaloyInstance = { id: 'Main', name: 'Blink' };
+let mockBlinkInstance = { id: 'Main', name: 'Blink' };
 jest.mock('@app/hooks', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: mockGaloyInstance } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: mockBlinkInstance } }),
 }));
 
 const mockLogBackupOption = jest.fn();
@@ -56,7 +55,7 @@ const renderBackup = (secret = SECRET) =>
   renderHook(() => useSetupKeyBackup({ secret, userId: 'user-id' }), { wrapper });
 
 const saveWith = async (secret?: string) => {
-  const { result } = renderBackup(secret);
+  const { result } = await renderBackup(secret);
   await act(() => result.current.saveToPasswordManager());
 };
 
@@ -68,7 +67,7 @@ describe('useSetupKeyBackup', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockMe = { id: 'user-id', username: 'someone' };
-    mockGaloyInstance = { id: 'Main', name: 'Blink' };
+    mockBlinkInstance = { id: 'Main', name: 'Blink' };
     jest.replaceProperty(Platform, 'OS', 'android');
     mockSavePasswordCredential.mockResolvedValue({ success: true });
   });
@@ -79,8 +78,8 @@ describe('useSetupKeyBackup', () => {
 
   /** The password manager the user has answers the system sheet, as it does for the
    *  self-custodial backup. */
-  it("says the system's save sheet takes the key on Android", () => {
-    const { result } = renderBackup();
+  it("says the system's save sheet takes the key on Android", async () => {
+    const { result } = await renderBackup();
 
     expect(result.current.canRaiseSaveSheet).toBe(true);
   });
@@ -116,7 +115,7 @@ describe('useSetupKeyBackup', () => {
 
   /** A staging account's key is never taken for the production account's. */
   it('names the instance the account is on outside production', async () => {
-    mockGaloyInstance = { id: 'Staging', name: 'Staging' };
+    mockBlinkInstance = { id: 'Staging', name: 'Staging' };
 
     await saveWith();
 
@@ -187,7 +186,7 @@ describe('useSetupKeyBackup', () => {
    *  nothing. */
   it('throws on a credential error it does not know', async () => {
     mockSavePasswordCredential.mockResolvedValue({ success: false, error: 'bogus' });
-    const { result } = renderBackup();
+    const { result } = await renderBackup();
 
     await expect(result.current.saveToPasswordManager()).rejects.toThrow(
       'Unknown credential error: bogus',
@@ -201,7 +200,7 @@ describe('useSetupKeyBackup', () => {
         finish = resolve;
       }),
     );
-    const { result } = renderBackup();
+    const { result } = await renderBackup();
 
     await act(async () => {
       result.current.saveToPasswordManager();
@@ -219,14 +218,16 @@ describe('useSetupKeyBackup', () => {
       jest.replaceProperty(Platform, 'OS', 'ios');
     });
 
-    it("says the system's save sheet cannot take the key", () => {
-      const { result } = renderBackup();
+    it("says the system's save sheet cannot take the key", async () => {
+      const { result } = await renderBackup();
 
       expect(result.current.canRaiseSaveSheet).toBe(false);
     });
 
     it('hands the key, with its account, to the share sheet', async () => {
-      const share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+      const share = jest
+        .spyOn(Share, 'share')
+        .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
 
       await saveWith('ABCD EFGH IJKL');
 
@@ -251,10 +252,10 @@ describe('useSetupKeyBackup', () => {
     });
   });
 
-  it('reports a manual copy as the option used, and nothing more', () => {
-    const { result } = renderBackup();
+  it('reports a manual copy as the option used, and nothing more', async () => {
+    const { result } = await await renderBackup();
 
-    act(() => result.current.reportManualCopy());
+    await act(() => result.current.reportManualCopy());
 
     expect(mockLogBackupOption).toHaveBeenCalledWith({ option: 'manual_copy' });
   });

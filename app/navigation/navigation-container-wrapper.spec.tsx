@@ -1,11 +1,14 @@
 jest.mock('react-native-bootsplash', () => ({
   __esModule: true,
-  default: { hide: jest.fn() },
+  hide: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logScreenView: jest.fn(),
-}));
+const mockLogScreenView = jest.fn();
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logScreenView: mockLogScreenView,
+  })),
+);
 
 jest.mock('@react-native-firebase/app-check', () => ({
   __esModule: true,
@@ -31,15 +34,20 @@ let mockIsReady = true;
 let mockRootState: { index: number; routes: { name: string; params?: object }[] } | undefined;
 let mockOnReady: (() => void) | undefined;
 let mockOnStateChange: ((state: unknown) => void) | undefined;
-type LinkingSubscribe = (listener: (url: string) => void) => () => void;
-type LinkingOptions = {
-  subscribe?: LinkingSubscribe;
+type MockLinking = {
+  prefixes: string[];
+  config: { screens: unknown };
+  getInitialURL: () => Promise<string | null>;
+  subscribe: (listener: (url: string) => void) => () => void;
   getStateFromPath?: (path: string, options?: object) => unknown;
-  config?: object;
 };
-let mockLinking: LinkingOptions | undefined;
+let mockLinking: MockLinking | undefined;
+let mockTheme: unknown;
+let mockIsAuthed = true;
 let mockIsSelfCustodial = false;
 let mockIsCustodialAccountConfirmed = true;
+let mockThemeMode = 'light';
+const mockSetActiveAction = jest.fn();
 
 /** The navigationRef is module-level, so the container ref is stubbed. The stub APPLIES the
  *  reset to the stack it serves, as the real container does, so a second evaluation sees the
@@ -60,15 +68,18 @@ jest.mock('@react-navigation/native', () => ({
     onReady,
     onStateChange,
     linking,
+    theme,
   }: {
     children?: React.ReactNode;
     onReady?: () => void;
     onStateChange?: (state: unknown) => void;
-    linking?: LinkingOptions;
+    linking?: MockLinking;
+    theme?: unknown;
   }) => {
     mockOnReady = onReady;
     mockOnStateChange = onStateChange;
     mockLinking = linking;
+    mockTheme = theme;
     return children ?? null;
   },
 }));
@@ -108,7 +119,7 @@ jest.mock('@app/custodial/providers/two-factor-enforcement', () => {
 });
 
 jest.mock('@app/graphql/is-authed-context', () => ({
-  useIsAuthed: () => true,
+  useIsAuthed: () => mockIsAuthed,
 }));
 
 jest.mock('@app/hooks/use-active-wallet', () => ({
@@ -121,20 +132,16 @@ jest.mock('@app/hooks/use-is-custodial-account-confirmed', () => ({
 
 jest.mock('@app/components/actions', () => ({
   ...jest.requireActual('@app/components/actions'),
-  useActionsContext: () => ({ setActiveAction: jest.fn() }),
+  useActionsContext: () => ({ setActiveAction: mockSetActiveAction }),
 }));
 
 jest.mock('@rn-vui/themed', () => ({
   ...jest.requireActual('@rn-vui/themed'),
-  useTheme: () => ({ theme: { mode: 'light' } }),
+  useTheme: () => ({ theme: { mode: mockThemeMode } }),
 }));
 
-import * as React from 'react';
-import { Linking, Text } from 'react-native';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import RNBootSplash from 'react-native-bootsplash';
-
 import { Action } from '@app/components/actions';
+import { DEEP_LINK_SCREENS } from '@app/navigation/deep-link-screens';
 import {
   blockerEntryRoute,
   isMigrationDeeplink,
@@ -144,6 +151,11 @@ import {
 } from '@app/navigation/navigation-container-wrapper';
 import { MigrationSupportOrigin, MigrationSupportReason } from '@app/types/migration';
 import { AuthenticationScreenPurpose, PinScreenPurpose } from '@app/utils/enum';
+import { DarkTheme } from '@react-navigation/native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import type * as React from 'react';
+import { Linking, Text } from 'react-native';
+import { hide as hideBootSplash } from 'react-native-bootsplash';
 
 describe('processLinkForAction', () => {
   it('returns null when no action query parameter is present', () => {
@@ -251,11 +263,11 @@ describe("the lock's synchronous read", () => {
    * is still a commit behind: navigating on that stale one puts a live session on top of
    * the lock screen it just raised.
    */
-  it('answers a lock raised in the same tick, which the rendered value still misses', () => {
-    renderProbes();
-    unlock();
+  it('answers a lock raised in the same tick, which the rendered value still misses', async () => {
+    await renderProbes();
+    await unlock();
 
-    fireEvent.press(screen.getByTestId('lock-then-read'));
+    await fireEvent.press(screen.getByTestId('lock-then-read'));
 
     expect(syncRead).toBe(true);
     expect(renderedState).toBe(false);
@@ -264,15 +276,15 @@ describe("the lock's synchronous read", () => {
   /** It has to follow the lock down as well, or a caller asking after an answered lock
    *  would stop routing anywhere. The lock starts up, which is what the released read is
    *  measured against. */
-  it('follows the lock down once it has been answered', () => {
-    renderProbes();
+  it('follows the lock down once it has been answered', async () => {
+    await renderProbes();
 
-    fireEvent.press(screen.getByTestId('read-only'));
+    await fireEvent.press(screen.getByTestId('read-only'));
     expect(syncRead).toBe(true);
 
-    unlock();
+    await unlock();
 
-    fireEvent.press(screen.getByTestId('read-only'));
+    await fireEvent.press(screen.getByTestId('read-only'));
     expect(syncRead).toBe(false);
   });
 });
@@ -405,15 +417,15 @@ const STACK_AT_SETTINGS_PIN = {
   ],
 };
 
-const unlock = () => fireEvent.press(screen.getByTestId('lock-state'));
+const unlock = async () => fireEvent.press(screen.getByTestId('lock-state'));
 
 /** Moves the stack and tells the container, the way a real navigation would. */
-const navigateTo = (state: typeof mockRootState) => {
+const navigateTo = async (state: typeof mockRootState) => {
   mockRootState = state;
-  act(() => mockOnStateChange?.(state));
+  await act(() => mockOnStateChange?.(state));
 };
 
-const renderWrapper = (children: React.ReactNode) =>
+const renderWrapper = async (children: React.ReactNode) =>
   render(<NavigationContainerWrapper>{children}</NavigationContainerWrapper>);
 
 describe('NavigationContainerWrapper boot splash', () => {
@@ -435,20 +447,20 @@ describe('NavigationContainerWrapper boot splash', () => {
   /** A restricted custodial verdict replaces the whole session with the full-screen
    *  block, so revealing Home before the gate releases would flash it first. */
   it('defers hiding the boot splash until the gate releases', async () => {
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     /** The hide is wired from onReady, which the real container fires once mounted. */
     await waitFor(() => expect(mockOnReady).toBeDefined());
-    act(() => mockOnReady?.());
+    await act(() => mockOnReady?.());
 
     await waitFor(() => expect(mockWhenReleased).toHaveBeenCalled());
-    expect(RNBootSplash.hide).not.toHaveBeenCalled();
+    expect(hideBootSplash).not.toHaveBeenCalled();
 
     await act(async () => {
       releaseBootSplashGate();
     });
 
-    expect(RNBootSplash.hide).toHaveBeenCalledWith({ fade: true });
+    expect(hideBootSplash).toHaveBeenCalledWith({ fade: true });
   });
 });
 
@@ -478,7 +490,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_COLD_START_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
     expect(mockReset).not.toHaveBeenCalled();
@@ -488,14 +500,14 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
     expect(mockReset).not.toHaveBeenCalled();
 
     /** The resume unlock steps back, uncovering the screen that was underneath it. */
-    unlock();
-    navigateTo(STACK_WITH_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).toHaveBeenCalledWith(RESET_TO_PRIMARY);
   });
@@ -507,13 +519,13 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_BIOMETRICS;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    navigateTo(STACK_AT_BIOMETRIC_PIN_FALLBACK);
-    unlock();
-    navigateTo(STACK_AT_RESUME_BIOMETRICS);
+    await navigateTo(STACK_AT_BIOMETRIC_PIN_FALLBACK);
+    await unlock();
+    await navigateTo(STACK_AT_RESUME_BIOMETRICS);
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -525,7 +537,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_BLOCKER;
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK));
   });
@@ -544,7 +556,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
       ],
     };
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK));
   });
@@ -555,11 +567,11 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_COLD_START_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    navigateTo({ index: 0, routes: [{ name: 'getStarted' }] });
+    await navigateTo({ index: 0, routes: [{ name: 'getStarted' }] });
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -570,11 +582,11 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    navigateTo(STACK_AT_BLOCKER);
+    await navigateTo(STACK_AT_BLOCKER);
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -583,12 +595,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo(STACK_WITH_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).toHaveBeenCalledWith(RESET_TO_PRIMARY);
   });
@@ -600,11 +612,11 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    navigateTo(STACK_WITH_SCREEN_ABOVE);
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK);
   });
@@ -616,12 +628,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
     expect(mockReset).not.toHaveBeenCalled();
 
-    navigateTo(STACK_WITH_GATE_SCREEN_OVER_UNLOCK);
+    await navigateTo(STACK_WITH_GATE_SCREEN_OVER_UNLOCK);
 
     expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK);
     expect(screen.getByTestId('lock-state').props.children).toBe('locked');
@@ -633,11 +645,11 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    navigateTo(STACK_WITH_GATE_SCREEN_OVER_UNLOCK);
+    await navigateTo(STACK_WITH_GATE_SCREEN_OVER_UNLOCK);
 
     expect(mockReset).toHaveBeenCalledTimes(1);
     expect(mockReset.mock.calls[0][0].routes).toHaveLength(1);
@@ -649,10 +661,10 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_COLD_START_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
-    unlock();
-    navigateTo(STACK_WITH_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -661,7 +673,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
     const rerenderWrapper = () =>
       rerender(
         <NavigationContainerWrapper>
@@ -673,18 +685,18 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
 
     /** The kill-switch hides the gate, and the user gets on with the unlocked app. */
     mockBlockerVisible = false;
-    rerenderWrapper();
-    unlock();
-    navigateTo(STACK_AT_BLOCKER);
+    await rerenderWrapper();
+    await unlock();
+    await navigateTo(STACK_AT_BLOCKER);
 
     /** Re-armed later, with nothing above the blocker, so nothing is owed. */
     mockBlockerVisible = true;
-    rerenderWrapper();
+    await rerenderWrapper();
     expect(mockReset).not.toHaveBeenCalled();
 
     /** The migration deeplink the armed gate allows through opens. A deferral left over
      *  from the kill-switched round would pop it right back off. */
-    navigateTo({
+    await navigateTo({
       index: 1,
       routes: [{ name: 'Primary' }, { name: 'accountMigrationEntry' }],
     });
@@ -700,12 +712,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo({
+    await unlock();
+    await navigateTo({
       index: 2,
       routes: [{ name: 'Primary' }, { name: 'scanningQRCode' }, { name: 'accountMigrationEntry' }],
     });
@@ -723,12 +735,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
 
     expect(mockReset).toHaveBeenCalledWith({
       index: 1,
@@ -742,12 +754,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
 
     expect(mockReset.mock.calls[0][0].routes[1].params).toEqual(GATE_CONTACT_SUPPORT_ROUTE.params);
   });
@@ -760,13 +772,13 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
       routes: [{ name: 'Primary' }, GATE_CHECKPOINT_ROUTE],
     };
 
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
 
-    unlock();
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
 
     mockBlockerVisible = true;
-    rerender(
+    await rerender(
       <NavigationContainerWrapper>
         <UnlockProbe />
       </NavigationContainerWrapper>,
@@ -782,12 +794,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo({ index: 1, routes: [{ name: 'Primary' }, GATE_CHECKPOINT_ROUTE] });
+    await unlock();
+    await navigateTo({ index: 1, routes: [{ name: 'Primary' }, GATE_CHECKPOINT_ROUTE] });
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -798,15 +810,15 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
-    unlock();
-    navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_GATE_SCREEN_ABOVE);
     expect(mockReset).toHaveBeenCalledTimes(1);
 
-    navigateTo({
+    await navigateTo({
       index: 2,
       routes: [{ name: 'Primary' }, GATE_CONTACT_SUPPORT_ROUTE, { name: 'conversionDetails' }],
     });
@@ -818,18 +830,18 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = STACK_AT_RESUME_UNLOCK;
 
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
 
     mockBlockerVisible = false;
-    rerender(
+    await rerender(
       <NavigationContainerWrapper>
         <UnlockProbe />
       </NavigationContainerWrapper>,
     );
-    unlock();
-    navigateTo(STACK_WITH_SCREEN_ABOVE);
+    await unlock();
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
 
     expect(mockReset).not.toHaveBeenCalled();
   });
@@ -838,13 +850,13 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     /** Settings pushes the same route to SET a PIN while the app is already unlocked, so
      *  the purpose decides; reading the name alone would strand the reset behind it. */
     mockRootState = STACK_AT_SETTINGS_PIN;
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
 
-    unlock();
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
 
     mockBlockerVisible = true;
-    rerender(
+    await rerender(
       <NavigationContainerWrapper>
         <UnlockProbe />
       </NavigationContainerWrapper>,
@@ -865,7 +877,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
       ],
     };
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK));
   });
@@ -876,7 +888,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
      *  It routes through the unlock entry, which releases that lock on the way past. */
     mockBlockerVisible = true;
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK));
   });
@@ -886,12 +898,12 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
      *  the gate itself opened must not throw that screen away. */
     mockBlockerVisible = true;
 
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledTimes(1));
 
     mockRootState = STACK_WITH_SCREEN_ABOVE;
-    unlock();
+    await unlock();
 
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
     expect(mockReset).toHaveBeenCalledTimes(1);
@@ -899,13 +911,13 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
 
   it('leaves a stack with nothing above the blocker alone, rather than remounting it', async () => {
     mockRootState = STACK_AT_BLOCKER;
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
 
-    unlock();
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
 
     mockBlockerVisible = true;
-    rerender(
+    await rerender(
       <NavigationContainerWrapper>
         <UnlockProbe />
       </NavigationContainerWrapper>,
@@ -919,7 +931,7 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockRootState = undefined;
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(screen.getByTestId('child')).toBeTruthy());
     expect(mockReset).not.toHaveBeenCalled();
@@ -929,13 +941,13 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
     mockBlockerVisible = true;
     mockIsReady = false;
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(screen.getByTestId('child')).toBeTruthy());
     expect(mockReset).not.toHaveBeenCalled();
 
     mockIsReady = true;
-    act(() => mockOnReady?.());
+    await act(() => mockOnReady?.());
 
     expect(mockReset).toHaveBeenCalledWith(RESET_TO_UNLOCK);
   });
@@ -946,28 +958,397 @@ describe('NavigationContainerWrapper armed-gate reset', () => {
      *  drop on that same visibility, so neither fires here: payment deeplinks keep flowing. */
     mockBlockerVisible = false;
 
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(screen.getByTestId('child')).toBeTruthy());
-    act(() => mockOnReady?.());
+    await act(() => mockOnReady?.());
     expect(mockReset).not.toHaveBeenCalled();
   });
 
   it('resets to Primary (no re-prompt) when the gate arms after the app is already unlocked', async () => {
-    const { rerender } = renderWrapper(<UnlockProbe />);
+    const { rerender } = await renderWrapper(<UnlockProbe />);
 
-    unlock();
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
     expect(mockReset).not.toHaveBeenCalled();
 
     mockBlockerVisible = true;
-    rerender(
+    await rerender(
       <NavigationContainerWrapper>
         <UnlockProbe />
       </NavigationContainerWrapper>,
     );
 
     await waitFor(() => expect(mockReset).toHaveBeenCalledWith(RESET_TO_PRIMARY));
+  });
+});
+
+/** Locks and unlocks through the real AuthenticationContext, as the unlock screens and the
+ *  app-state listener do. */
+const LockProbe: React.FC = () => {
+  const { isAppLocked, setAppUnlocked, setAppLocked } = useAuthenticationContext();
+  return (
+    <>
+      <Text testID="lock-state">{isAppLocked ? 'locked' : 'unlocked'}</Text>
+      <Text testID="unlock" onPress={setAppUnlocked}>
+        unlock
+      </Text>
+      <Text testID="lock" onPress={setAppLocked}>
+        lock
+      </Text>
+    </>
+  );
+};
+
+const lockState = () => screen.getByTestId('lock-state').props.children;
+
+const resetSharedMocks = () => {
+  jest.clearAllMocks();
+  mockBlockerVisible = false;
+  mockIsReady = true;
+  mockOnReady = undefined;
+  mockOnStateChange = undefined;
+  mockLinking = undefined;
+  mockTheme = undefined;
+  mockIsAuthed = true;
+  mockIsSelfCustodial = false;
+  mockThemeMode = 'light';
+  mockRootState = STACK_AT_BLOCKER;
+  mockTwoFactorGateActive = false;
+  mockTwoFactorStartPreparing = false;
+  mockTwoFactorStartPending = false;
+  mockTwoFactorPromptOwed = true;
+};
+
+describe('NavigationContainerWrapper authentication context', () => {
+  beforeEach(resetSharedMocks);
+
+  it('starts locked, unlocks, and locks again', async () => {
+    await renderWrapper(<LockProbe />);
+
+    expect(lockState()).toBe('locked');
+
+    await fireEvent.press(screen.getByTestId('unlock'));
+    await waitFor(() => expect(lockState()).toBe('unlocked'));
+
+    await fireEvent.press(screen.getByTestId('lock'));
+    await waitFor(() => expect(lockState()).toBe('locked'));
+  });
+});
+
+describe('NavigationContainerWrapper theme', () => {
+  beforeEach(resetSharedMocks);
+
+  it('hands the container the dark theme in dark mode', async () => {
+    mockThemeMode = 'dark';
+    await renderWrapper(<Text>child</Text>);
+
+    expect(mockTheme).toBe(DarkTheme);
+  });
+
+  it('passes no theme in light mode', async () => {
+    await renderWrapper(<Text>child</Text>);
+
+    expect(mockTheme).toBeUndefined();
+  });
+});
+
+/* eslint-disable camelcase -- analytics takes snake_case event fields */
+describe('NavigationContainerWrapper screen analytics', () => {
+  beforeEach(resetSharedMocks);
+
+  const changeState = async (state: unknown) => act(() => mockOnStateChange?.(state));
+
+  it('logs the deepest focused route as a manual screen view', async () => {
+    await renderWrapper(<Text>child</Text>);
+
+    await changeState({
+      index: 0,
+      routes: [
+        {
+          name: 'Primary',
+          state: { index: 1, routes: [{ name: 'Home' }, { name: 'Earn' }] },
+        },
+      ],
+    });
+
+    expect(mockLogScreenView).toHaveBeenCalledTimes(1);
+    expect(mockLogScreenView).toHaveBeenCalledWith({
+      screen_name: 'Earn',
+      screen_class: 'Earn',
+      is_manual_log: true,
+    });
+  });
+
+  it('does not log the same screen twice in a row', async () => {
+    await renderWrapper(<Text>child</Text>);
+
+    await changeState({ index: 0, routes: [{ name: 'Primary' }] });
+    await changeState({ index: 0, routes: [{ name: 'Primary' }] });
+
+    expect(mockLogScreenView).toHaveBeenCalledTimes(1);
+
+    await changeState({ index: 1, routes: [{ name: 'Primary' }, { name: 'settings' }] });
+
+    expect(mockLogScreenView).toHaveBeenCalledTimes(2);
+    expect(mockLogScreenView).toHaveBeenLastCalledWith(
+      expect.objectContaining({ screen_name: 'settings' }),
+    );
+  });
+
+  it('logs Unknown for a missing state or a state without an index', async () => {
+    await renderWrapper(<Text>child</Text>);
+
+    await changeState(undefined);
+    expect(mockLogScreenView).toHaveBeenLastCalledWith(
+      expect.objectContaining({ screen_name: 'Unknown' }),
+    );
+
+    /** A nested partial state with no index reads as Unknown too. */
+    await changeState({ index: 0, routes: [{ name: 'Primary', state: { routes: [] } }] });
+    expect(mockLogScreenView).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not log a route with an empty name', async () => {
+    await renderWrapper(<Text>child</Text>);
+
+    await changeState({ index: 0, routes: [{ name: '' }] });
+
+    expect(mockLogScreenView).not.toHaveBeenCalled();
+  });
+});
+
+/* eslint-enable camelcase */
+
+describe('NavigationContainerWrapper linking', () => {
+  let openURLSpy: jest.SpyInstance;
+  let getInitialURLSpy: jest.SpyInstance;
+  let addEventListenerSpy: jest.SpyInstance;
+  const mockRemove = jest.fn();
+
+  beforeEach(() => {
+    resetSharedMocks();
+    openURLSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    getInitialURLSpy = jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(null);
+    addEventListenerSpy = jest
+      .spyOn(Linking, 'addEventListener')
+      .mockReturnValue({ remove: mockRemove } as unknown as ReturnType<
+        typeof Linking.addEventListener
+      >);
+  });
+
+  afterEach(() => {
+    openURLSpy.mockRestore();
+    getInitialURLSpy.mockRestore();
+    addEventListenerSpy.mockRestore();
+  });
+
+  /** The linking options of the latest render; the container mock captures them on
+   *  every render, so a missing value means the wrapper never rendered. */
+  const currentLinking = (): MockLinking => {
+    if (!mockLinking) throw new Error('NavigationContainer rendered no linking options');
+    return mockLinking;
+  };
+
+  /** Subscribes through the linking options of the latest render and returns the url
+   *  handler the wrapper registered with Linking. */
+  const subscribe = () => {
+    const listener = jest.fn();
+    const unsubscribe = currentLinking().subscribe(listener);
+    const calls = addEventListenerSpy.mock.calls;
+    const onReceiveURL = calls[calls.length - 1][1] as (event: { url: string }) => void;
+    return {
+      listener,
+      unsubscribe,
+      receive: async (url: string) => act(() => onReceiveURL({ url })),
+    };
+  };
+
+  const unlockApp = async () => {
+    await fireEvent.press(screen.getByTestId('unlock'));
+    await waitFor(() => expect(lockState()).toBe('unlocked'));
+  };
+
+  it('accepts the app prefixes plus the payment schemes, routed by the deep-link screens', async () => {
+    await renderWrapper(<LockProbe />);
+
+    expect(currentLinking().prefixes).toEqual(
+      expect.arrayContaining([
+        'bitcoin://',
+        'lightning://',
+        'lapp://',
+        'lnurlw://',
+        'lnurlp://',
+        'lnurl://',
+      ]),
+    );
+    expect(currentLinking().config.screens).toBe(DEEP_LINK_SCREENS);
+  });
+
+  it('holds the launch url back from the container and opens it once unlocked', async () => {
+    getInitialURLSpy.mockResolvedValue('lightning:lnbc1launch');
+    await renderWrapper(<LockProbe />);
+
+    let initial: string | null | undefined;
+    await act(async () => {
+      initial = await currentLinking().getInitialURL();
+    });
+
+    expect(initial).toBeNull();
+    expect(openURLSpy).not.toHaveBeenCalled();
+
+    await unlockApp();
+
+    await waitFor(() => expect(openURLSpy).toHaveBeenCalledWith('lightning:lnbc1launch'));
+    expect(openURLSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens nothing after unlock when the app was not launched from a url', async () => {
+    await renderWrapper(<LockProbe />);
+
+    await act(async () => {
+      await currentLinking().getInitialURL();
+    });
+    await unlockApp();
+
+    expect(openURLSpy).not.toHaveBeenCalled();
+  });
+
+  it('queues a url received while locked and opens it after the unlock', async () => {
+    await renderWrapper(<LockProbe />);
+    const { listener, receive } = subscribe();
+
+    await receive('https://app.blink.sv/scan');
+
+    expect(listener).not.toHaveBeenCalled();
+
+    await unlockApp();
+
+    await waitFor(() => expect(openURLSpy).toHaveBeenCalledWith('https://app.blink.sv/scan'));
+  });
+
+  it('hands a url straight to the container once unlocked, setting any action it carries', async () => {
+    await renderWrapper(<LockProbe />);
+    await unlockApp();
+    const { listener, receive } = subscribe();
+
+    await receive('https://app.blink.sv/scan?action=set-ln-address');
+
+    expect(listener).toHaveBeenCalledWith('https://app.blink.sv/scan?action=set-ln-address');
+    expect(mockSetActiveAction).toHaveBeenCalledWith(Action.SetLnAddress);
+  });
+
+  it('sets no action for a url without one', async () => {
+    await renderWrapper(<LockProbe />);
+    await unlockApp();
+    const { listener, receive } = subscribe();
+
+    await receive('https://app.blink.sv/scan');
+
+    expect(listener).toHaveBeenCalledWith('https://app.blink.sv/scan');
+    expect(mockSetActiveAction).not.toHaveBeenCalled();
+  });
+
+  it('ignores the telegram login callback entirely', async () => {
+    await renderWrapper(<LockProbe />);
+    await unlockApp();
+    const { listener, receive } = subscribe();
+
+    await receive('https://app.blink.sv/auth/passport-callback?code=1');
+
+    expect(listener).not.toHaveBeenCalled();
+    expect(openURLSpy).not.toHaveBeenCalled();
+  });
+
+  it('drops any deeplink but the migration entry while the blocker is visible', async () => {
+    mockBlockerVisible = true;
+    await renderWrapper(<LockProbe />);
+    await unlockApp();
+    const { listener, receive } = subscribe();
+
+    await receive('lightning:lnbc1exampleinvoice');
+    expect(listener).not.toHaveBeenCalled();
+
+    await receive('blink://account-migration');
+    expect(listener).toHaveBeenCalledWith('blink://account-migration');
+  });
+
+  it('lets a self-custodial wallet handle deeplinks without a custodial session', async () => {
+    mockIsAuthed = false;
+    mockIsSelfCustodial = true;
+    await renderWrapper(<LockProbe />);
+    await unlockApp();
+    const { listener, receive } = subscribe();
+
+    await receive('lightning:lnbc1selfcustodial');
+
+    expect(listener).toHaveBeenCalledWith('lightning:lnbc1selfcustodial');
+  });
+
+  it('keeps a url queued, unopened, while there is no wallet to handle it', async () => {
+    mockIsAuthed = false;
+    mockIsSelfCustodial = false;
+    await renderWrapper(<LockProbe />);
+    await unlockApp();
+    const { listener, receive } = subscribe();
+
+    await receive('lightning:lnbc1nowallet');
+
+    expect(listener).not.toHaveBeenCalled();
+    expect(openURLSpy).not.toHaveBeenCalled();
+  });
+
+  it('removes the Linking listener when unsubscribed', async () => {
+    await renderWrapper(<LockProbe />);
+    const { unsubscribe } = subscribe();
+
+    expect(addEventListenerSpy).toHaveBeenCalledWith('url', expect.any(Function));
+    unsubscribe();
+
+    expect(mockRemove).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('NavigationContainerWrapper stale retry', () => {
+  const consoleLogSpy = jest.spyOn(console, 'log');
+  beforeAll(() => consoleLogSpy.mockImplementation(() => {}));
+  afterAll(() => consoleLogSpy.mockRestore());
+
+  beforeEach(resetSharedMocks);
+
+  it('drops a deferral when a stale state-change callback retries after the kill-switch', async () => {
+    /** The container may still hold the callback from a render where the blocker showed.
+     *  The retry it fires finds the blocker hidden and spends the deferral without a reset. */
+    mockBlockerVisible = true;
+    mockRootState = STACK_AT_RESUME_UNLOCK;
+
+    const { rerender } = await renderWrapper(<UnlockProbe />);
+    const rerenderWrapper = () =>
+      rerender(
+        <NavigationContainerWrapper>
+          <UnlockProbe />
+        </NavigationContainerWrapper>,
+      );
+    await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
+    expect(mockReset).not.toHaveBeenCalled();
+
+    const staleOnStateChange = mockOnStateChange;
+    mockBlockerVisible = false;
+    await rerenderWrapper();
+
+    mockRootState = STACK_WITH_SCREEN_ABOVE;
+    await act(() => staleOnStateChange?.(STACK_WITH_SCREEN_ABOVE));
+    expect(mockReset).not.toHaveBeenCalled();
+
+    /** Re-arm while the container is not ready, so arming cannot touch the deferral, then
+     *  navigate: a deferral that survived would reset here. */
+    mockIsReady = false;
+    mockBlockerVisible = true;
+    await rerenderWrapper();
+    mockIsReady = true;
+    await navigateTo(STACK_WITH_SCREEN_ABOVE);
+
+    expect(mockReset).not.toHaveBeenCalled();
   });
 });
 
@@ -981,11 +1362,13 @@ const subscribeToLinks = () => {
   mockLinking?.subscribe?.(listener);
   const handler = jest.mocked(Linking.addEventListener).mock.calls.at(-1)?.[1];
   if (!handler) throw new Error('the wrapper registered no url handler');
-  return { listener, receive: (url: string) => act(() => handler({ url })) };
+  return { listener, receive: async (url: string) => act(() => handler({ url })) };
 };
 
-const rerenderWrapper = (rendered: ReturnType<typeof render>, children: React.ReactNode) =>
-  rendered.rerender(<NavigationContainerWrapper>{children}</NavigationContainerWrapper>);
+const rerenderWrapper = async (
+  rendered: Awaited<ReturnType<typeof render>>,
+  children: React.ReactNode,
+) => rendered.rerender(<NavigationContainerWrapper>{children}</NavigationContainerWrapper>);
 
 describe('NavigationContainerWrapper two-factor gate', () => {
   let consoleLogSpy: jest.SpyInstance;
@@ -994,58 +1377,46 @@ describe('NavigationContainerWrapper two-factor gate', () => {
   });
   afterAll(() => consoleLogSpy.mockRestore());
 
-  beforeEach(() => {
-    jest.clearAllMocks();
-    mockBlockerVisible = false;
-    mockTwoFactorGateActive = false;
-    mockTwoFactorStartPreparing = false;
-    mockTwoFactorStartPending = false;
-    mockTwoFactorPromptOwed = true;
-    mockIsReady = true;
-    mockOnReady = undefined;
-    mockOnStateChange = undefined;
-    mockLinking = undefined;
-    mockRootState = STACK_AT_BLOCKER;
-  });
+  beforeEach(resetSharedMocks);
 
   /** The gate stands in only for a start it is owed, which is pending meanwhile. */
-  const armGateOverPendingStart = (rendered: ReturnType<typeof render>) => {
+  const armGateOverPendingStart = async (rendered: Awaited<ReturnType<typeof render>>) => {
     mockTwoFactorStartPending = true;
-    armGate(rendered);
+    await armGate(rendered);
   };
 
   /** Renders with the lock already lowered, as it is for everything but a cold start. */
   const renderUnlocked = async () => {
-    const rendered = renderWrapper(<UnlockProbe />);
-    unlock();
+    const rendered = await renderWrapper(<UnlockProbe />);
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
     return rendered;
   };
 
-  const armGate = (rendered: ReturnType<typeof render>) => {
+  const armGate = async (rendered: Awaited<ReturnType<typeof render>>) => {
     mockTwoFactorGateActive = true;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
   };
 
   it('holds a payment link while a prompt holds the session start and opens it once the start is taken, letting the migration entry through meanwhile', async () => {
     mockTwoFactorStartPending = true;
     mockTwoFactorGateActive = true;
-    const rendered = renderWrapper(<UnlockProbe />);
-    unlock();
+    const rendered = await renderWrapper(<UnlockProbe />);
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     const { listener, receive } = subscribeToLinks();
 
-    receive(PAYMENT_DEEPLINK);
+    await receive(PAYMENT_DEEPLINK);
     expect(listener).not.toHaveBeenCalled();
     expect(Linking.openURL).not.toHaveBeenCalled();
 
-    receive(MIGRATION_DEEPLINK);
+    await receive(MIGRATION_DEEPLINK);
     expect(listener).toHaveBeenCalledWith(MIGRATION_DEEPLINK);
 
     mockTwoFactorStartPending = false;
     mockTwoFactorGateActive = false;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PAYMENT_DEEPLINK));
   });
@@ -1054,10 +1425,10 @@ describe('NavigationContainerWrapper two-factor gate', () => {
   it('holds a payment link while the countdown modal holds the session start', async () => {
     mockTwoFactorStartPending = true;
     const rendered = await renderUnlocked();
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     const { listener, receive } = subscribeToLinks();
 
-    receive(PAYMENT_DEEPLINK);
+    await receive(PAYMENT_DEEPLINK);
 
     expect(listener).not.toHaveBeenCalled();
     expect(Linking.openURL).not.toHaveBeenCalled();
@@ -1069,25 +1440,25 @@ describe('NavigationContainerWrapper two-factor gate', () => {
     mockTwoFactorStartPending = true;
     mockTwoFactorPromptOwed = false;
     const rendered = await renderUnlocked();
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     const { listener, receive } = subscribeToLinks();
 
-    receive(PAYMENT_DEEPLINK);
+    await receive(PAYMENT_DEEPLINK);
 
     expect(listener).toHaveBeenCalledWith(PAYMENT_DEEPLINK);
   });
 
   it('drops a payment link while the blocker is up, which never lets the home back', async () => {
     mockBlockerVisible = true;
-    const rendered = renderWrapper(<UnlockProbe />);
-    unlock();
+    const rendered = await renderWrapper(<UnlockProbe />);
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     const { listener, receive } = subscribeToLinks();
 
-    receive(PAYMENT_DEEPLINK);
+    await receive(PAYMENT_DEEPLINK);
     mockBlockerVisible = false;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
 
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
     expect(listener).not.toHaveBeenCalled();
@@ -1095,13 +1466,13 @@ describe('NavigationContainerWrapper two-factor gate', () => {
   });
 
   it('replays a queued migration link through the prompts, as it lets a live one through', async () => {
-    const rendered = renderWrapper(<UnlockProbe />);
+    const rendered = await renderWrapper(<UnlockProbe />);
     const { receive } = subscribeToLinks();
-    receive(MIGRATION_DEEPLINK);
+    await receive(MIGRATION_DEEPLINK);
     expect(Linking.openURL).not.toHaveBeenCalled();
 
-    armGateOverPendingStart(rendered);
-    unlock();
+    await armGateOverPendingStart(rendered);
+    await unlock();
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(MIGRATION_DEEPLINK));
   });
@@ -1111,15 +1482,15 @@ describe('NavigationContainerWrapper two-factor gate', () => {
   it("keeps holding a link the prompt held while the key's backup is open, after the prompt ends", async () => {
     mockTwoFactorStartPending = true;
     const rendered = await renderUnlocked();
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     const { receive } = subscribeToLinks();
-    receive(PAYMENT_DEEPLINK);
-    navigateTo({
+    await receive(PAYMENT_DEEPLINK);
+    await navigateTo({
       index: 1,
       routes: [{ name: 'Primary' }, { name: 'totpRegistrationBackup' }],
     });
     /** The unlock that covers the backup on a return from the background. */
-    navigateTo({
+    await navigateTo({
       index: 2,
       routes: [
         { name: 'Primary' },
@@ -1129,11 +1500,11 @@ describe('NavigationContainerWrapper two-factor gate', () => {
     });
 
     mockTwoFactorStartPending = false;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     await waitFor(() => expect(screen.getByTestId('lock-state')).toBeTruthy());
     expect(Linking.openURL).not.toHaveBeenCalled();
 
-    navigateTo(STACK_AT_BLOCKER);
+    await navigateTo(STACK_AT_BLOCKER);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PAYMENT_DEEPLINK));
   });
@@ -1142,17 +1513,17 @@ describe('NavigationContainerWrapper two-factor gate', () => {
    *  the key is kept: a fresh one waits for the backup to be left. */
   it("holds a link that arrives while the key's backup is open, and opens it once left", async () => {
     await renderUnlocked();
-    navigateTo({
+    await navigateTo({
       index: 1,
       routes: [{ name: 'Primary' }, { name: 'totpRegistrationBackup' }],
     });
     const { listener, receive } = subscribeToLinks();
 
-    receive(PAYMENT_DEEPLINK);
+    await receive(PAYMENT_DEEPLINK);
     expect(listener).not.toHaveBeenCalled();
     expect(Linking.openURL).not.toHaveBeenCalled();
 
-    navigateTo(STACK_AT_BLOCKER);
+    await navigateTo(STACK_AT_BLOCKER);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PAYMENT_DEEPLINK));
   });
@@ -1161,7 +1532,7 @@ describe('NavigationContainerWrapper two-factor gate', () => {
    *  link that popped it to the home first would leave the key with no backup. */
   it('holds a link that arrives while a code is checked, and opens it once the check is answered', async () => {
     await renderUnlocked();
-    navigateTo({
+    await navigateTo({
       index: 1,
       routes: [
         { name: 'Primary' },
@@ -1170,11 +1541,11 @@ describe('NavigationContainerWrapper two-factor gate', () => {
     });
     const { listener, receive } = subscribeToLinks();
 
-    receive(PAYMENT_DEEPLINK);
+    await receive(PAYMENT_DEEPLINK);
     expect(listener).not.toHaveBeenCalled();
     expect(Linking.openURL).not.toHaveBeenCalled();
 
-    navigateTo({
+    await navigateTo({
       index: 1,
       routes: [
         { name: 'Primary' },
@@ -1188,13 +1559,13 @@ describe('NavigationContainerWrapper two-factor gate', () => {
   /** Before a code is sent no authenticator is on, and a link costs only the progress. */
   it('opens a link that arrives on the code screen before a code is sent', async () => {
     await renderUnlocked();
-    navigateTo({
+    await navigateTo({
       index: 1,
       routes: [{ name: 'Primary' }, { name: 'totpRegistrationValidate' }],
     });
     const { listener, receive } = subscribeToLinks();
 
-    receive(PAYMENT_DEEPLINK);
+    await receive(PAYMENT_DEEPLINK);
 
     expect(listener).toHaveBeenCalledWith(PAYMENT_DEEPLINK);
   });
@@ -1203,18 +1574,18 @@ describe('NavigationContainerWrapper two-factor gate', () => {
    *  other, once, rather than going round between the queue and the listener. */
   it("holds the migration link while the key's backup is open, and opens it once left", async () => {
     await renderUnlocked();
-    navigateTo({
+    await navigateTo({
       index: 1,
       routes: [{ name: 'Primary' }, { name: 'totpRegistrationBackup' }],
     });
     const { listener, receive } = subscribeToLinks();
 
-    receive(MIGRATION_DEEPLINK);
+    await receive(MIGRATION_DEEPLINK);
     await act(async () => {});
     expect(listener).not.toHaveBeenCalled();
     expect(Linking.openURL).not.toHaveBeenCalled();
 
-    navigateTo(STACK_AT_BLOCKER);
+    await navigateTo(STACK_AT_BLOCKER);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(MIGRATION_DEEPLINK));
     expect(Linking.openURL).toHaveBeenCalledTimes(1);
@@ -1223,32 +1594,32 @@ describe('NavigationContainerWrapper two-factor gate', () => {
   /** The done screen takes the backup's place once the key is kept. */
   it("opens a link on the screen that follows the key's backup", async () => {
     await renderUnlocked();
-    navigateTo({
+    await navigateTo({
       index: 1,
       routes: [{ name: 'Primary' }, { name: 'totpRegistrationDone' }],
     });
     const { listener, receive } = subscribeToLinks();
 
-    receive(PAYMENT_DEEPLINK);
+    await receive(PAYMENT_DEEPLINK);
 
     expect(listener).toHaveBeenCalledWith(PAYMENT_DEEPLINK);
   });
 
   it("keeps a link that waited only for the unlock until the key's backup is left", async () => {
-    const rendered = renderWrapper(<UnlockProbe />);
+    const rendered = await renderWrapper(<UnlockProbe />);
     const { receive } = subscribeToLinks();
-    receive(PAYMENT_DEEPLINK);
-    navigateTo({
+    await receive(PAYMENT_DEEPLINK);
+    await navigateTo({
       index: 1,
       routes: [{ name: 'Primary' }, { name: 'totpRegistrationBackup' }],
     });
 
-    unlock();
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await unlock();
+    await rerenderWrapper(rendered, <UnlockProbe />);
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
     expect(Linking.openURL).not.toHaveBeenCalled();
 
-    navigateTo(STACK_AT_BLOCKER);
+    await navigateTo(STACK_AT_BLOCKER);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PAYMENT_DEEPLINK));
   });
@@ -1256,35 +1627,35 @@ describe('NavigationContainerWrapper two-factor gate', () => {
   /** A registration opened from the settings owes no prompt: a link that waited only
    *  for the unlock opens with it, as on any other screen. */
   it('opens a link that waited only for the unlock over an open registration', async () => {
-    const rendered = renderWrapper(<UnlockProbe />);
+    const rendered = await renderWrapper(<UnlockProbe />);
     const { receive } = subscribeToLinks();
-    receive(PAYMENT_DEEPLINK);
-    navigateTo({
+    await receive(PAYMENT_DEEPLINK);
+    await navigateTo({
       index: 1,
       routes: [{ name: 'Primary' }, { name: 'totpRegistrationInitiate' }],
     });
     expect(Linking.openURL).not.toHaveBeenCalled();
 
-    unlock();
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await unlock();
+    await rerenderWrapper(rendered, <UnlockProbe />);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PAYMENT_DEEPLINK));
   });
 
   it('holds a link while the session start is still being decided, and opens it once it is', async () => {
     mockTwoFactorStartPreparing = true;
-    const rendered = renderWrapper(<UnlockProbe />);
-    unlock();
+    const rendered = await renderWrapper(<UnlockProbe />);
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     const { listener, receive } = subscribeToLinks();
 
-    receive(PAYMENT_DEEPLINK);
+    await receive(PAYMENT_DEEPLINK);
     expect(listener).not.toHaveBeenCalled();
     expect(Linking.openURL).not.toHaveBeenCalled();
 
     mockTwoFactorStartPreparing = false;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PAYMENT_DEEPLINK));
   });
@@ -1316,24 +1687,22 @@ describe('NavigationContainerWrapper card links', () => {
     'card/onboarding/approved',
     '/card/onboarding',
   ];
-  CARD_PATHS.forEach((path) =>
-    it(`opens nothing at ${path} in non-custodial mode`, () => {
-      mockIsCustodialAccountConfirmed = false;
-      mockIsSelfCustodial = true;
-      renderWrapper(<Text>child</Text>);
+  it.each(CARD_PATHS)('opens nothing at %s in non-custodial mode', async (path) => {
+    mockIsCustodialAccountConfirmed = false;
+    mockIsSelfCustodial = true;
+    await renderWrapper(<Text>child</Text>);
 
-      expect(mockLinking?.getStateFromPath).toBeDefined();
-      expect(resolveLink(path)).toBeUndefined();
-    }),
-  );
+    expect(mockLinking?.getStateFromPath).toBeDefined();
+    expect(resolveLink(path)).toBeUndefined();
+  });
 
   /** Right after a switch to a self-custodial account, or with no mnemonic, the wallet
    *  is Unavailable and `isSelfCustodial` reads false while the outgoing custodial
    *  session can still be authed. Live and queued links both resolve here. */
-  it('opens nothing at a card link while the self-custodial wallet is unavailable', () => {
+  it('opens nothing at a card link while the self-custodial wallet is unavailable', async () => {
     mockIsCustodialAccountConfirmed = false;
     mockIsSelfCustodial = false;
-    renderWrapper(<Text>child</Text>);
+    await renderWrapper(<Text>child</Text>);
 
     expect(resolveLink('card/onboarding')).toBeUndefined();
   });
@@ -1341,39 +1710,39 @@ describe('NavigationContainerWrapper card links', () => {
   /** A persisted self-custodial selection that the loaded registry no longer holds
    *  reads as a custodial placeholder in `useActiveWallet`; the account is not known to
    *  be custodial, so the link stays closed. */
-  it('opens nothing at a card link when the selection matches no loaded account', () => {
+  it('opens nothing at a card link when the selection matches no loaded account', async () => {
     mockIsCustodialAccountConfirmed = false;
     mockIsSelfCustodial = false;
-    renderWrapper(<Text>child</Text>);
+    await renderWrapper(<Text>child</Text>);
 
     expect(resolveLink('card/onboarding')).toBeUndefined();
   });
 
-  it('opens the card link again once the account is confirmed custodial', () => {
+  it('opens the card link again once the account is confirmed custodial', async () => {
     mockIsCustodialAccountConfirmed = false;
-    const rendered = renderWrapper(<Text>child</Text>);
+    const rendered = await renderWrapper(<Text>child</Text>);
     expect(resolveLink('card/onboarding')).toBeUndefined();
 
     mockIsCustodialAccountConfirmed = true;
-    rerenderWrapper(rendered, <Text>child</Text>);
+    await rerenderWrapper(rendered, <Text>child</Text>);
 
     expect(resolveLink('card/onboarding')).toMatchObject({
       routes: [expect.objectContaining({ name: 'cardOnboardingWelcomeScreen' })],
     });
   });
 
-  it('still opens the links outside the card in non-custodial mode', () => {
+  it('still opens the links outside the card in non-custodial mode', async () => {
     mockIsCustodialAccountConfirmed = false;
     mockIsSelfCustodial = true;
-    renderWrapper(<Text>child</Text>);
+    await renderWrapper(<Text>child</Text>);
 
     expect(resolveLink('settings')).toMatchObject({
       routes: [expect.objectContaining({ name: 'settings' })],
     });
   });
 
-  it('opens the card links in custodial mode', () => {
-    renderWrapper(<Text>child</Text>);
+  it('opens the card links in custodial mode', async () => {
+    await renderWrapper(<Text>child</Text>);
 
     expect(resolveLink('card/onboarding')).toMatchObject({
       routes: [expect.objectContaining({ name: 'cardOnboardingWelcomeScreen' })],

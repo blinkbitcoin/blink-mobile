@@ -1,10 +1,6 @@
-import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
 import { CardStatusScreen } from '@app/screens/card-screen/card-status-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -19,6 +15,28 @@ jest.mock('@app/utils/helper', () => ({
   ...jest.requireActual('@app/utils/helper'),
   isIos: false,
 }));
+
+// The real layout still renders; the wrapper records the props the screen hands it.
+const mockCardStatusLayoutProps = jest.fn();
+
+jest.mock('@app/components/card-screen', () => {
+  const actual = jest.requireActual('@app/components/card-screen');
+  const ActualLayout = actual.CardStatusLayout;
+  return {
+    ...actual,
+    CardStatusLayout: (props: Record<string, unknown>) => {
+      mockCardStatusLayoutProps(props);
+      return <ActualLayout {...props} />;
+    },
+  };
+});
+
+// Props of the layout's latest render.
+const layoutProps = () => {
+  const call = mockCardStatusLayoutProps.mock.lastCall;
+  if (!call) throw new Error('CardStatusLayout was not rendered');
+  return call[0];
+};
 
 jest.mock('@app/hooks/use-card-holder', () => ({
   useCardHolder: () => ({
@@ -98,7 +116,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -110,7 +128,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('displays congratulations title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -122,7 +140,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('displays card activated subtitle', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -134,7 +152,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('displays order physical card button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -146,7 +164,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('displays the card holder name', async () => {
-    const { getAllByText } = render(
+    const { getAllByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -159,7 +177,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('displays the masked card number', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -171,7 +189,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('displays add to wallet button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -183,7 +201,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('adds the card to the wallet when the button is pressed', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -193,7 +211,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
 
     const button = getByText('Add to');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockAddToWallet).toHaveBeenCalledTimes(1);
@@ -201,7 +219,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('checks the wallet with the card from the route', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -215,7 +233,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   it('hides the add to wallet button when the wallet cannot take the card', async () => {
     mockUseAddToWallet.mockReturnValue(walletState({ canAddToWallet: false }));
 
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -231,7 +249,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
       params: { ...cardApprovedParams, showAddToWallet: false },
     });
 
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -245,7 +263,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   it('disables the add to wallet button while the card is being added', async () => {
     mockUseAddToWallet.mockReturnValue(walletState({ isAdding: true }));
 
-    const { getByLabelText } = render(
+    const { getByLabelText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -259,7 +277,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('navigates to correct screen when primary button is pressed', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -269,7 +287,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
 
     const button = getByText('Order physical card');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockDispatch).toHaveBeenCalledWith({
@@ -279,7 +297,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('displays all screen sections', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -294,7 +312,7 @@ describe('CardStatusScreen - Card Approved variant', () => {
   });
 
   it('add to wallet button has accessibility label', async () => {
-    const { getByLabelText } = render(
+    const { getByLabelText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -316,7 +334,7 @@ describe('CardStatusScreen - Physical Card Ordered variant', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -328,7 +346,7 @@ describe('CardStatusScreen - Physical Card Ordered variant', () => {
   });
 
   it('displays physical card on the way title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -340,7 +358,7 @@ describe('CardStatusScreen - Physical Card Ordered variant', () => {
   });
 
   it('displays order submitted subtitle', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -352,7 +370,7 @@ describe('CardStatusScreen - Physical Card Ordered variant', () => {
   });
 
   it('displays create PIN button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -364,7 +382,7 @@ describe('CardStatusScreen - Physical Card Ordered variant', () => {
   });
 
   it('navigates to correct screen when create PIN button is pressed', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -374,7 +392,7 @@ describe('CardStatusScreen - Physical Card Ordered variant', () => {
 
     const button = getByText('Create PIN');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockDispatch).toHaveBeenCalledWith({
@@ -394,7 +412,7 @@ describe('CardStatusScreen - custom icon color', () => {
   });
 
   it('renders with custom icon color', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -420,7 +438,7 @@ describe('CardStatusScreen - different navigation targets', () => {
       },
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -429,7 +447,7 @@ describe('CardStatusScreen - different navigation targets', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Order physical card'));
+      await fireEvent.press(getByText('Order physical card'));
     });
 
     expect(mockDispatch).toHaveBeenCalledWith({
@@ -446,7 +464,7 @@ describe('CardStatusScreen - different navigation targets', () => {
       },
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -455,7 +473,7 @@ describe('CardStatusScreen - different navigation targets', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Order physical card'));
+      await fireEvent.press(getByText('Order physical card'));
     });
 
     expect(mockDispatch).toHaveBeenCalledWith({
@@ -475,7 +493,7 @@ describe('CardStatusScreen - complete user flow', () => {
   });
 
   it('user can press add to wallet button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -484,7 +502,7 @@ describe('CardStatusScreen - complete user flow', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Add to'));
+      await fireEvent.press(getByText('Add to'));
     });
 
     expect(mockAddToWallet).toHaveBeenCalledTimes(1);
@@ -492,7 +510,7 @@ describe('CardStatusScreen - complete user flow', () => {
   });
 
   it('user can interact with primary action button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -501,7 +519,7 @@ describe('CardStatusScreen - complete user flow', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Order physical card'));
+      await fireEvent.press(getByText('Order physical card'));
     });
 
     expect(mockDispatch).toHaveBeenCalledWith({
@@ -511,7 +529,7 @@ describe('CardStatusScreen - complete user flow', () => {
   });
 
   it('primary button dispatches navigation, add to wallet does not', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -520,11 +538,11 @@ describe('CardStatusScreen - complete user flow', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Add to'));
+      await fireEvent.press(getByText('Add to'));
     });
 
     await act(async () => {
-      fireEvent.press(getByText('Order physical card'));
+      await fireEvent.press(getByText('Order physical card'));
     });
 
     expect(mockDispatch).toHaveBeenCalledTimes(1);
@@ -541,7 +559,7 @@ describe('CardStatusScreen - BlinkCard component', () => {
   });
 
   it('renders BlinkCard with correct props', async () => {
-    const { getAllByText, getByText } = render(
+    const { getAllByText, getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -555,7 +573,7 @@ describe('CardStatusScreen - BlinkCard component', () => {
   });
 
   it('displays card in non-frozen state', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -564,6 +582,96 @@ describe('CardStatusScreen - BlinkCard component', () => {
     await act(async () => {});
 
     expect(toJSON()).toBeTruthy();
+  });
+});
+
+describe('CardStatusScreen - props passed to the layout', () => {
+  beforeEach(() => {
+    loadLocale('en');
+    jest.clearAllMocks();
+  });
+
+  it('defaults to the green icon, the card and the wallet button', async () => {
+    mockUseRoute.mockReturnValue({ params: cardApprovedParams });
+
+    await render(
+      <ContextForScreen>
+        <CardStatusScreen />
+      </ContextForScreen>,
+    );
+
+    await act(async () => {});
+
+    expect(layoutProps()).toEqual(
+      expect.objectContaining({
+        title: 'Congratulations!',
+        iconName: 'approved',
+        iconColor: '#00A700',
+        showCard: true,
+        showAddToWallet: true,
+        cardNumber: '1111',
+        cardId: 'card-123',
+        validThruDate: '',
+        isFrozen: false,
+      }),
+    );
+  });
+
+  it('passes a custom icon color through', async () => {
+    mockUseRoute.mockReturnValue({ params: cardApprovedWithCustomColorParams });
+
+    await render(
+      <ContextForScreen>
+        <CardStatusScreen />
+      </ContextForScreen>,
+    );
+
+    await act(async () => {});
+
+    expect(layoutProps().iconColor).toBe('#FF5500');
+  });
+
+  it('hides the card and the wallet button and blanks missing card details', async () => {
+    mockUseRoute.mockReturnValue({
+      params: {
+        title: 'Card Account Closed',
+        subtitle: 'Your Visa card has been permanently closed.',
+        buttonLabel: 'Back to Home',
+        navigateTo: 'Primary',
+        iconName: 'info',
+        iconColor: 'red',
+        showCard: false,
+        showAddToWallet: false,
+      },
+    });
+
+    const { getByText, queryByText } = await render(
+      <ContextForScreen>
+        <CardStatusScreen />
+      </ContextForScreen>,
+    );
+
+    await act(async () => {});
+
+    expect(layoutProps()).toEqual(
+      expect.objectContaining({
+        showCard: false,
+        showAddToWallet: false,
+        cardNumber: '',
+        cardId: undefined,
+      }),
+    );
+    expect(getByText('Card Account Closed')).toBeTruthy();
+    expect(queryByText('Add to')).toBeNull();
+
+    await act(async () => {
+      await fireEvent.press(getByText('Back to Home'));
+    });
+
+    expect(mockDispatch).toHaveBeenCalledWith({
+      type: 'NAVIGATE',
+      payload: { name: 'Primary' },
+    });
   });
 });
 
@@ -580,7 +688,7 @@ describe('CardStatusScreen - the wallet as the main action', () => {
   });
 
   it("puts the route's action under the wallet button as text", async () => {
-    const rendered = render(
+    const rendered = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -588,12 +696,13 @@ describe('CardStatusScreen - the wallet as the main action', () => {
 
     await act(async () => {});
 
-    expect(rendered.UNSAFE_getByType(GaloySecondaryButton).props.title).toBe('Create PIN');
-    expect(rendered.UNSAFE_queryByType(GaloyPrimaryButton)).toBeNull();
+    expect(layoutProps().secondaryButtonLabel).toBe('Create PIN');
+    expect(layoutProps().buttonLabel).toBeUndefined();
+    expect(rendered.getByText('Create PIN')).toBeTruthy();
   });
 
   it('still navigates from the text action', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -601,7 +710,7 @@ describe('CardStatusScreen - the wallet as the main action', () => {
 
     await act(async () => {});
     await act(async () => {
-      fireEvent.press(getByText('Create PIN'));
+      await fireEvent.press(getByText('Create PIN'));
     });
 
     expect(mockDispatch).toHaveBeenCalledWith({
@@ -612,7 +721,7 @@ describe('CardStatusScreen - the wallet as the main action', () => {
 
   it('keeps the action as the main button when the wallet cannot take the card', async () => {
     mockUseAddToWallet.mockReturnValue(walletState({ canAddToWallet: false }));
-    const rendered = render(
+    const rendered = await render(
       <ContextForScreen>
         <CardStatusScreen />
       </ContextForScreen>,
@@ -620,7 +729,8 @@ describe('CardStatusScreen - the wallet as the main action', () => {
 
     await act(async () => {});
 
-    expect(rendered.UNSAFE_getByType(GaloyPrimaryButton).props.title).toBe('Create PIN');
-    expect(rendered.UNSAFE_queryByType(GaloySecondaryButton)).toBeNull();
+    expect(layoutProps().buttonLabel).toBe('Create PIN');
+    expect(layoutProps().secondaryButtonLabel).toBeUndefined();
+    expect(rendered.getByText('Create PIN')).toBeTruthy();
   });
 });

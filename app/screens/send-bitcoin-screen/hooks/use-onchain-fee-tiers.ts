@@ -1,21 +1,19 @@
-import { useCallback, useRef, useState } from 'react';
-
-import {
-  FeePolicy,
-  SdkError,
-  SdkError_Tags as SdkErrorTags,
-  type BreezSdkInterface,
-} from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   assertFeePolicyApplied,
   extractOnchainFees,
   prepareSend,
   sdkErrorTagOf,
 } from '@app/self-custodial/bridge';
-import { buildZeroTiers, FeeTierOption, FeeUnit, type FeeTierInfo } from '@app/types/fee-tiers';
+import { buildZeroTiers, type FeeTierInfo, FeeTierOption, FeeUnit } from '@app/types/fee-tiers';
 import { FEE_TIER_ETA_MINUTES } from '@app/types/payment';
 import { reportError } from '@app/utils/error-logging';
+import {
+  type BreezSdkInterface,
+  FeePolicy,
+  SdkError,
+  SdkError_Tags as SdkErrorTags,
+} from '@breeztech/breez-sdk-spark-react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useQuoteStatus } from './use-quote-status';
 
@@ -136,7 +134,11 @@ export const useOnchainFeeTiers = ({
 
   /** The inputs on screen now, so an answer for an amount since retyped is dropped. */
   const latestKeyRef = useRef(inputsKey);
-  latestKeyRef.current = inputsKey;
+  /** Kept in step after each commit rather than during render (refs are not written in
+   *  render); React runs it before the next press can ask for a quote. */
+  useEffect(() => {
+    latestKeyRef.current = inputsKey;
+  }, [inputsKey]);
 
   const error = hasFailed ? failureReason : null;
   /** True while any quote is out, the inputs' own or one they have since moved on from:

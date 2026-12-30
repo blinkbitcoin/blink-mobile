@@ -10,8 +10,8 @@
  * and a private-key tweak add - no full BIP32 library.
  */
 
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
 import * as secp256k1 from '@bitcoinerlab/secp256k1';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 import { mnemonicToSeed } from 'bip39';
 import Crypto from 'react-native-quick-crypto';
 

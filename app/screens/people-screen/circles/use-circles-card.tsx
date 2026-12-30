@@ -1,23 +1,22 @@
-import { forwardRef, useMemo, useRef } from 'react';
-import { View, Share as NativeShare } from 'react-native';
-import { LinearGradient } from 'react-native-linear-gradient';
-import Share from 'react-native-share';
-import { captureRef } from 'react-native-view-shot';
-
 import LogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
 import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
 import { Circle } from '@app/components/circle';
 import { getInviteLink } from '@app/config/appinfo';
-import { useCirclesQuery, WelcomeProfile } from '@app/graphql/generated';
+import { useCirclesQuery, type WelcomeProfile } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { logBreadcrumb } from '@app/utils/error-reporting';
-import theme from '@app/rne-theme/theme';
-import { makeStyles, Text, ThemeProvider, useTheme } from '@rn-vui/themed';
 import { fonts } from '@app/rne-theme/fonts';
+import theme from '@app/rne-theme/theme';
+import { logBreadcrumb } from '@app/utils/error-reporting';
+import { makeStyles, Text, ThemeProvider, useTheme } from '@rn-vui/themed';
+import { forwardRef, useMemo, useRef } from 'react';
+import { Share as NativeShare, View, type ViewInstance } from 'react-native';
+import { LinearGradient } from 'react-native-linear-gradient';
+import Share from 'react-native-share';
+import { captureRef } from 'react-native-view-shot';
 
 export const useCirclesCard = () => {
-  const shareImgRef = useRef<View | null>(null);
+  const shareImgRef = useRef<ViewInstance | null>(null);
   const { LL } = useI18nContext();
 
   const { data } = useCirclesQuery();
@@ -41,7 +40,7 @@ export const useCirclesCard = () => {
           />
         </ThemeProvider>
       );
-    return <></>;
+    return null;
   }, [username, welcomeProfile]);
 
   const share = async () => {
@@ -54,7 +53,7 @@ export const useCirclesCard = () => {
 
       if (!shareImgRef.current) return;
 
-      const uri = await captureRef(shareImgRef.current, {
+      const uri = await captureRef(shareImgRef, {
         format: 'jpg',
         quality: 1.0,
       });
@@ -72,7 +71,7 @@ export const useCirclesCard = () => {
       };
 
       await Share.open(shareOptions);
-    } catch (error) {
+    } catch {
       logBreadcrumb("User didn't share");
     }
   };
@@ -84,9 +83,8 @@ type ShareImageProps = {
   username: string;
   welcomeProfile: WelcomeProfile;
 };
-const ShareImageComponent: React.FC<ShareImageProps & React.RefAttributes<View>> =
-  // eslint-disable-next-line react/display-name
-  forwardRef(({ username, welcomeProfile }, ref) => {
+const ShareImageComponent: React.FC<ShareImageProps & React.RefAttributes<ViewInstance>> =
+  forwardRef(function ShareImageComponent({ username, welcomeProfile }, ref) {
     const styles = useStyles();
     const {
       theme: { colors, mode },
@@ -94,7 +92,7 @@ const ShareImageComponent: React.FC<ShareImageProps & React.RefAttributes<View>>
     const { LL } = useI18nContext();
 
     const appConfig = useAppConfig().appConfig;
-    const lnAddressHostname = appConfig.galoyInstance.lnAddressHostname;
+    const lnAddressHostname = appConfig.blinkInstance.lnAddressHostname;
     const lnAddress = `${username}@${lnAddressHostname}`;
 
     const Logo = mode === 'dark' ? LogoDarkMode : LogoLightMode;

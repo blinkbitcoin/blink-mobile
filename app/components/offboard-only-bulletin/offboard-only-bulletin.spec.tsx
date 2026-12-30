@@ -1,13 +1,10 @@
-import React from 'react';
-import { TouchableOpacity } from 'react-native';
-import { render } from '@testing-library/react-native';
-
-import { ThemeProvider } from '@rn-vui/themed';
+import { OffboardOnlyBulletin } from '@app/components/offboard-only-bulletin';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
-import { OffboardOnlyBulletin } from '@app/components/offboard-only-bulletin';
 import { WindDownStatus } from '@app/types/wind-down';
+import { ThemeProvider } from '@rn-vui/themed';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
 
 loadLocale('en');
 
@@ -40,8 +37,8 @@ const ERROR_SENTENCE =
   'If you believe your account has been affected in error, you can verify your current residence in the app.';
 
 describe('OffboardOnlyBulletin', () => {
-  it('renders the title and both server dates while the cutoff is still ahead', () => {
-    const { getByText } = renderBulletin();
+  it('renders the title and both server dates while the cutoff is still ahead', async () => {
+    const { getByText } = await renderBulletin();
 
     expect(getByText('Important')).toBeTruthy();
     expect(
@@ -51,8 +48,8 @@ describe('OffboardOnlyBulletin', () => {
     ).toBeTruthy();
   });
 
-  it('shows one date when the cutoff falls on the deadline day', () => {
-    const { getByText, queryByText } = renderBulletin({
+  it('shows one date when the cutoff falls on the deadline day', async () => {
+    const { getByText, queryByText } = await renderBulletin({
       receiveDisabledTimestamp: SEP_30_2026_EARLY_UTC,
     });
 
@@ -64,8 +61,8 @@ describe('OffboardOnlyBulletin', () => {
     expect(queryByText(/Receiving stops/)).toBeNull();
   });
 
-  it('shows one date when the cutoff falls after the deadline day', () => {
-    const { queryByText } = renderBulletin({
+  it('shows one date when the cutoff falls after the deadline day', async () => {
+    const { queryByText } = await renderBulletin({
       receiveDisabledTimestamp: OCT_1_2026_NOON_UTC,
     });
 
@@ -73,8 +70,8 @@ describe('OffboardOnlyBulletin', () => {
     expect(queryByText(/Receiving stops/)).toBeNull();
   });
 
-  it('says receiving is off once the server reports it disabled', () => {
-    const { getByText, queryByText } = renderBulletin({
+  it('says receiving is off once the server reports it disabled', async () => {
+    const { getByText, queryByText } = await renderBulletin({
       status: WindDownStatus.ReceiveDisabled,
     });
 
@@ -86,8 +83,8 @@ describe('OffboardOnlyBulletin', () => {
     expect(queryByText(/Receiving stops/)).toBeNull();
   });
 
-  it('says receiving is off for a closed account, never a past cutoff', () => {
-    const { getByText, queryByText } = renderBulletin({
+  it('says receiving is off for a closed account, never a past cutoff', async () => {
+    const { getByText, queryByText } = await renderBulletin({
       status: WindDownStatus.GatedClosed,
     });
 
@@ -99,9 +96,9 @@ describe('OffboardOnlyBulletin', () => {
     expect(queryByText(/Receiving stops/)).toBeNull();
   });
 
-  it('renders the dates in the backend timezone', () => {
+  it('renders the dates in the backend timezone', async () => {
     /** 23:30 UTC on Sep 29 is already Sep 30 in Dubai (UTC+4). */
-    const { getByText } = renderBulletin({
+    const { getByText } = await renderBulletin({
       deadlineTimestamp: Date.UTC(2026, 8, 29, 23, 30) / 1000,
       timezone: 'Asia/Dubai',
     });
@@ -109,15 +106,18 @@ describe('OffboardOnlyBulletin', () => {
     expect(getByText(/before September 30/)).toBeTruthy();
   });
 
-  it('is non-dismissible: renders no close control', () => {
-    const { queryByTestId } = renderBulletin();
+  it('is non-dismissible: renders no close control', async () => {
+    const { queryByTestId } = await renderBulletin();
 
     expect(queryByTestId('close')).toBeNull();
   });
 
-  it('is text-only: renders no button and no touchable container', () => {
-    const screen = renderBulletin();
+  it('is text-only: renders no button and no touchable container', async () => {
+    const screen = await renderBulletin();
 
-    expect(screen.UNSAFE_queryByType(TouchableOpacity)).toBeNull();
+    /** A TouchableOpacity renders as a host View carrying a click handler; none may be present. */
+    expect(
+      screen.container.queryAll((node) => typeof node.props.onClick === 'function'),
+    ).toHaveLength(0);
   });
 });

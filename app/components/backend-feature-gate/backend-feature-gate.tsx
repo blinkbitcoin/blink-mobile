@@ -1,14 +1,12 @@
-import React from 'react';
-import { View } from 'react-native';
-
-import { makeStyles, Text } from '@rn-vui/themed';
-
 import { BlinkServicesStatus, useBlinkServicesStatus } from '@app/graphql/blink-services-status';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useHasCustodialAccount } from '@app/hooks/use-has-custodial-account';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 import { Screen } from '../screen';
 

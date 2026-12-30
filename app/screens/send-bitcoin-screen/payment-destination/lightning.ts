@@ -1,8 +1,8 @@
-import { WalletCurrency } from '@app/graphql/generated';
-import { ZeroBtcMoneyAmount, toBtcMoneyAmount } from '@app/types/amounts';
+import type { WalletCurrency } from '@app/graphql/generated';
+import { toBtcMoneyAmount, ZeroBtcMoneyAmount } from '@app/types/amounts';
 import {
   InvalidLightningDestinationReason,
-  LightningPaymentDestination,
+  type LightningPaymentDestination,
 } from '@blinkbitcoin/blink-client';
 
 import {
@@ -10,11 +10,11 @@ import {
   createNoAmountLightningPaymentDetails,
 } from '../payment-details';
 import {
-  CreatePaymentDetailParams,
+  type CreatePaymentDetailParams,
   DestinationDirection,
   InvalidDestinationReason,
-  ParseDestinationResult,
-  PaymentDestination,
+  type ParseDestinationResult,
+  type PaymentDestination,
 } from './index.types';
 
 export const resolveLightningDestination = (
@@ -36,7 +36,7 @@ export const createLightningDestination = (
 ): PaymentDestination => {
   const { paymentRequest, amount, memo } = parsedLightningDestination;
 
-  let createPaymentDetail;
+  let createPaymentDetail: PaymentDestination['createPaymentDetail'];
 
   if (amount) {
     createPaymentDetail = <T extends WalletCurrency>({

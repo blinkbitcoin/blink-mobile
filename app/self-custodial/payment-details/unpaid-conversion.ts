@@ -1,11 +1,11 @@
 import {
+  type BreezSdkInterface,
   ConversionInfo_Tags as ConversionInfoTag,
   ConversionPurpose_Tags as ConversionPurposeTag,
+  type Payment,
   PaymentDetails,
   PaymentStatus,
   PaymentType,
-  type BreezSdkInterface,
-  type Payment,
 } from '@breeztech/breez-sdk-spark-react-native';
 
 import { listPayments } from '../bridge';

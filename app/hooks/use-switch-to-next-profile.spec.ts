@@ -1,10 +1,9 @@
-import { act, renderHook } from '@testing-library/react-native';
-import { it } from '@jest/globals';
-
 import {
   SwitchProfileOutcome,
   useSwitchToNextProfile,
 } from '@app/hooks/use-switch-to-next-profile';
+import { it } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockLogout = jest.fn();
 const mockSaveToken = jest.fn();
@@ -86,8 +85,8 @@ describe('useSwitchToNextProfile', () => {
     mockIsAppLocked = true;
     storeProfiles([profileA, profileB]);
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
-    let switchResult;
+    const { result } = await renderHook(() => useSwitchToNextProfile());
+    let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
       switchResult = await result.current.switchToNextProfile('tok-a');
     });
@@ -114,10 +113,10 @@ describe('useSwitchToNextProfile', () => {
       }),
     );
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
+    const { result } = await renderHook(() => useSwitchToNextProfile());
 
     let switchDone: Promise<SwitchProfileOutcome> | undefined;
-    act(() => {
+    await act(() => {
       switchDone = result.current.switchToNextProfile('tok-a');
     });
 
@@ -149,10 +148,10 @@ describe('useSwitchToNextProfile', () => {
       }),
     );
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
+    const { result } = await renderHook(() => useSwitchToNextProfile());
 
     let switchDone: Promise<SwitchProfileOutcome> | undefined;
-    act(() => {
+    await act(() => {
       switchDone = result.current.switchToNextProfile('tok-a');
     });
 
@@ -171,8 +170,8 @@ describe('useSwitchToNextProfile', () => {
   it("deactivates the old token before saving the next profile's token", async () => {
     storeProfiles([profileA, profileB]);
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
-    let switchResult;
+    const { result } = await renderHook(() => useSwitchToNextProfile());
+    let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
       switchResult = await result.current.switchToNextProfile('tok-a');
     });
@@ -198,8 +197,8 @@ describe('useSwitchToNextProfile', () => {
   it('still deactivates the old session when there is no next profile, but saves nothing', async () => {
     storeProfiles([profileA]);
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
-    let switchResult;
+    const { result } = await renderHook(() => useSwitchToNextProfile());
+    let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
       switchResult = await result.current.switchToNextProfile('tok-a');
     });
@@ -226,7 +225,7 @@ describe('useSwitchToNextProfile', () => {
     storeProfiles([profileA, profileB]);
     const leave = jest.fn();
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
+    const { result } = await renderHook(() => useSwitchToNextProfile());
     await act(async () => {
       await result.current.switchToNextProfile('tok-a', leave);
     });
@@ -251,8 +250,8 @@ describe('useSwitchToNextProfile', () => {
       err: new Error('keystore locked'),
     });
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
-    let switchResult;
+    const { result } = await renderHook(() => useSwitchToNextProfile());
+    let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
       switchResult = await result.current.switchToNextProfile('tok-a');
     });
@@ -273,8 +272,8 @@ describe('useSwitchToNextProfile', () => {
   it('treats an empty store as no next profile', async () => {
     mockReadSessionProfiles.mockResolvedValue({ status: 'absent' });
 
-    const { result } = renderHook(() => useSwitchToNextProfile());
-    let switchResult;
+    const { result } = await renderHook(() => useSwitchToNextProfile());
+    let switchResult: SwitchProfileOutcome | undefined;
     await act(async () => {
       switchResult = await result.current.switchToNextProfile('tok-a');
     });

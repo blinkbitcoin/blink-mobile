@@ -1,7 +1,6 @@
-import { Keyboard } from 'react-native';
-import { act, renderHook } from '@testing-library/react-native';
-
 import { useKeyboardVisible } from '@app/hooks/use-keyboard-visible';
+import { act, renderHook } from '@testing-library/react-native';
+import { Keyboard } from 'react-native';
 
 const mockIsIos = { current: true };
 
@@ -27,46 +26,46 @@ describe('useKeyboardVisible', () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-    Object.keys(listeners).forEach((event) => delete listeners[event]);
+    for (const event of Object.keys(listeners)) delete listeners[event];
   });
 
-  it('starts from whether the keyboard is already up', () => {
+  it('starts from whether the keyboard is already up', async () => {
     jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true);
 
-    const { result } = renderHook(() => useKeyboardVisible());
+    const { result } = await renderHook(() => useKeyboardVisible());
 
     expect(result.current).toBe(true);
   });
 
   /** iOS warns before the keyboard moves, so layout can move with it. */
-  it("follows the keyboard's will events on iOS", () => {
-    const { result } = renderHook(() => useKeyboardVisible());
+  it("follows the keyboard's will events on iOS", async () => {
+    const { result } = await renderHook(() => useKeyboardVisible());
 
-    act(() => listeners.keyboardWillShow());
+    await act(() => listeners.keyboardWillShow());
     expect(result.current).toBe(true);
 
-    act(() => listeners.keyboardWillHide());
+    await act(() => listeners.keyboardWillHide());
     expect(result.current).toBe(false);
     expect(listeners.keyboardDidShow).toBeUndefined();
   });
 
   /** Android has no will events, only did. */
-  it("follows the keyboard's did events on Android", () => {
+  it("follows the keyboard's did events on Android", async () => {
     mockIsIos.current = false;
-    const { result } = renderHook(() => useKeyboardVisible());
+    const { result } = await renderHook(() => useKeyboardVisible());
 
-    act(() => listeners.keyboardDidShow());
+    await act(() => listeners.keyboardDidShow());
     expect(result.current).toBe(true);
 
-    act(() => listeners.keyboardDidHide());
+    await act(() => listeners.keyboardDidHide());
     expect(result.current).toBe(false);
     expect(listeners.keyboardWillShow).toBeUndefined();
   });
 
-  it('stops listening once unmounted', () => {
-    const { unmount } = renderHook(() => useKeyboardVisible());
+  it('stops listening once unmounted', async () => {
+    const { unmount } = await renderHook(() => useKeyboardVisible());
 
-    unmount();
+    await unmount();
 
     expect(remove).toHaveBeenCalledTimes(2);
   });

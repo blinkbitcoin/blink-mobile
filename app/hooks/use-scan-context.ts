@@ -1,11 +1,10 @@
-import { useMemo } from 'react';
-
 import { createCustodialScanContext } from '@app/custodial/adapters/scan-context';
 import { useHomeUnauthedQuery, useScanningQrCodeScreenQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { createSelfCustodialScanContext } from '@app/self-custodial/adapters/scan-context';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
-import { type ScanContextAdapter } from '@app/types/scan-context';
+import type { ScanContextAdapter } from '@app/types/scan-context.types';
+import { useMemo } from 'react';
 
 import { useActiveWallet } from './use-active-wallet';
 import { useAppConfig } from './use-app-config';
@@ -15,7 +14,7 @@ export const useScanContext = (): ScanContextAdapter => {
   const { isSelfCustodial, wallets } = useActiveWallet();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
   const { data } = useScanningQrCodeScreenQuery({ skip: !isAuthed || isSelfCustodial });

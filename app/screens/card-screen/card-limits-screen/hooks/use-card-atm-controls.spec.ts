@@ -1,15 +1,16 @@
-import { it } from '@jest/globals';
-import { InMemoryCache } from '@apollo/client';
-import { act, renderHook } from '@testing-library/react-native';
-
+import type { InMemoryCache } from '@apollo/client';
+import { createCache } from '@app/graphql/cache';
 import {
   CardSpendingControlsDocument,
-  CardSpendingControlsQuery,
+  type CardSpendingControlsQuery,
   SpendingCategory,
   SpendingPeriod,
 } from '@app/graphql/generated';
-import { createCache } from '@app/graphql/cache';
 import { useCardAtmControls } from '@app/screens/card-screen/card-limits-screen/hooks/use-card-atm-controls';
+import { it } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
+
+import { graphQLErrors, networkFailure } from '../../../../../__tests__/helpers/apollo-errors';
 
 const mockUseControlsQuery = jest.fn();
 const mockUseLimitSetMutation = jest.fn();
@@ -36,8 +37,8 @@ jest.mock('@app/graphql/is-authed-context', () => ({
 }));
 
 jest.mock('@app/graphql/utils', () => ({
-  getErrorMessages: (errors: ReadonlyArray<{ message: string }>) =>
-    errors.map((e) => e.message).join(', '),
+  getErrorMessages: (error: { errors: readonly { message: string }[] }) =>
+    error.errors.map((e) => e.message).join(', '),
 }));
 
 jest.mock('@app/i18n/i18n-react', () => ({
@@ -92,8 +93,8 @@ const buildControls = ({
   spendingToggles = [],
 }: {
   cardId?: string;
-  spendingLimits?: ReadonlyArray<Limit>;
-  spendingToggles?: ReadonlyArray<Toggle>;
+  spendingLimits?: readonly Limit[];
+  spendingToggles?: readonly Toggle[];
 }): CardSpendingControlsQuery => ({
   __typename: 'Query',
   me: {
@@ -130,13 +131,6 @@ const deferred = <T>() => {
 
 const mockRefetch = jest.fn();
 
-/** A request lost on the network, the way Apollo throws it: an error carrying a truthy
- *  networkError, as opposed to a refusal it throws with the server's GraphQL errors. */
-const networkFailure = () =>
-  Object.assign(new Error('Network request failed'), {
-    networkError: new Error('offline'),
-  });
-
 const givenControls = (data: CardSpendingControlsQuery | undefined) =>
   mockUseControlsQuery.mockReturnValue({ data, loading: false, refetch: mockRefetch });
 
@@ -167,15 +161,15 @@ describe('useCardAtmControls', () => {
   });
 
   describe('reading the controls', () => {
-    it('asks for the controls only with a session', () => {
+    it('asks for the controls only with a session', async () => {
       mockIsAuthed.mockReturnValue(false);
-      renderHook(() => useCardAtmControls('card-1'));
+      await renderHook(() => useCardAtmControls('card-1'));
       expect(mockUseControlsQuery).toHaveBeenLastCalledWith(
         expect.objectContaining({ skip: true }),
       );
 
       mockIsAuthed.mockReturnValue(true);
-      renderHook(() => useCardAtmControls(''));
+      await renderHook(() => useCardAtmControls(''));
       expect(mockUseControlsQuery).toHaveBeenLastCalledWith(
         expect.objectContaining({
           skip: false,
@@ -185,49 +179,49 @@ describe('useCardAtmControls', () => {
       );
     });
 
-    it("reads the card's daily and monthly ATM limits", () => {
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+    it("reads the card's daily and monthly ATM limits", async () => {
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       expect(result.current.atmDailyLimitCents).toBe(20000);
       expect(result.current.atmMonthlyLimitCents).toBe(100000);
       expect(result.current.hasAtmControls).toBe(true);
     });
 
-    it('treats a card with no ATM rules as unlimited and allowed', () => {
+    it('treats a card with no ATM rules as unlimited and allowed', async () => {
       givenControls(controlsWithoutRules);
 
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       expect(result.current.atmDailyLimitCents).toBeNull();
       expect(result.current.atmMonthlyLimitCents).toBeNull();
       expect(result.current.isAtmEnabled).toBe(true);
     });
 
-    it('reads ATM withdrawals as off when the card turned them off', () => {
+    it('reads ATM withdrawals as off when the card turned them off', async () => {
       givenControls(controlsWithAtmDisabled);
 
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       expect(result.current.isAtmEnabled).toBe(false);
     });
 
-    it('has no controls for a card the account does not hold', () => {
+    it('has no controls for a card the account does not hold', async () => {
       givenControls(buildControls({ cardId: 'card-2', spendingToggles: [atmToggle(false)] }));
 
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       expect(result.current.hasAtmControls).toBe(false);
       expect(result.current.hasAtmControlsFailed).toBe(true);
     });
 
-    it('has no controls before they arrive, and has not failed either', () => {
+    it('has no controls before they arrive, and has not failed either', async () => {
       mockUseControlsQuery.mockReturnValue({
         data: undefined,
         loading: true,
         refetch: mockRefetch,
       });
 
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       expect(result.current.isAtmControlsLoading).toBe(true);
       expect(result.current.hasAtmControls).toBe(false);
@@ -236,7 +230,7 @@ describe('useCardAtmControls', () => {
 
     /** Never read as a card with no ATM rules: that would show withdrawals allowed and no
      *  limit as if they were saved. */
-    it('fails, rather than showing defaults, when the controls request fails', () => {
+    it('fails, rather than showing defaults, when the controls request fails', async () => {
       mockUseControlsQuery.mockReturnValue({
         data: undefined,
         loading: false,
@@ -244,7 +238,7 @@ describe('useCardAtmControls', () => {
         refetch: mockRefetch,
       });
 
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       expect(result.current.hasAtmControls).toBe(false);
       expect(result.current.isAtmControlsLoading).toBe(false);
@@ -253,25 +247,25 @@ describe('useCardAtmControls', () => {
 
     /** A read again with the card already held keeps the controls on screen, so a field
      *  being edited is not unmounted under the user. */
-    it('keeps the controls on screen while it reads them again', () => {
+    it('keeps the controls on screen while it reads them again', async () => {
       mockUseControlsQuery.mockReturnValue({
         data: controlsWithLimits,
         loading: true,
         refetch: mockRefetch,
       });
 
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       expect(result.current.hasAtmControls).toBe(true);
       expect(result.current.isAtmControlsLoading).toBe(false);
       expect(result.current.hasAtmControlsFailed).toBe(false);
     });
 
-    it('has not failed while there is no session to ask with', () => {
+    it('has not failed while there is no session to ask with', async () => {
       mockIsAuthed.mockReturnValue(false);
       givenControls(undefined);
 
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       expect(result.current.hasAtmControlsFailed).toBe(false);
       expect(result.current.isAtmControlsLoading).toBe(false);
@@ -280,9 +274,9 @@ describe('useCardAtmControls', () => {
     it('holds the controls back on retry until the server answers', async () => {
       const read = deferred<{ data: CardSpendingControlsQuery }>();
       mockRefetch.mockReturnValue(read.promise);
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
-      act(() => {
+      await act(() => {
         result.current.retryAtmControls();
       });
       expect(mockRefetch).toHaveBeenCalledTimes(1);
@@ -301,7 +295,7 @@ describe('useCardAtmControls', () => {
      *  confirm it failed: the failure stays, with its retry. */
     it('stays failed, with the card it held hidden, when the read fails', async () => {
       mockRefetch.mockRejectedValue(new Error('Network request failed'));
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.retryAtmControls();
@@ -319,9 +313,9 @@ describe('useCardAtmControls', () => {
         rejectOlder = reject;
       });
       mockRefetch.mockReturnValueOnce(olderRead).mockReturnValueOnce(newer.promise);
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
-      act(() => {
+      await act(() => {
         result.current.retryAtmControls();
         result.current.retryAtmControls();
       });
@@ -338,9 +332,9 @@ describe('useCardAtmControls', () => {
   });
 
   describe('writing answers into the cached card', () => {
-    it('puts a saved limit in place of the one for that period', () => {
+    it('puts a saved limit in place of the one for that period', async () => {
       const cache = cacheWith(controlsWithLimits);
-      renderHook(() => useCardAtmControls('card-1'));
+      await renderHook(() => useCardAtmControls('card-1'));
 
       cacheUpdateOf(mockUseLimitSetMutation)(cache, savedLimit);
 
@@ -350,18 +344,18 @@ describe('useCardAtmControls', () => {
       ]);
     });
 
-    it('drops a lifted limit and keeps the other one', () => {
+    it('drops a lifted limit and keeps the other one', async () => {
       const cache = cacheWith(controlsWithLimits);
-      renderHook(() => useCardAtmControls('card-1'));
+      await renderHook(() => useCardAtmControls('card-1'));
 
       cacheUpdateOf(mockUseLimitRemoveMutation)(cache, removedLimit);
 
       expect(cachedCard(cache)?.spendingLimits).toEqual([dailyLimit]);
     });
 
-    it('puts a saved switch in place of the previous one', () => {
+    it('puts a saved switch in place of the previous one', async () => {
       const cache = cacheWith(controlsWithAtmDisabled);
-      renderHook(() => useCardAtmControls('card-1'));
+      await renderHook(() => useCardAtmControls('card-1'));
 
       cacheUpdateOf(mockUseToggleSetMutation)(cache, {
         data: { cardSpendingToggleSet: { toggle: atmToggle(true) } },
@@ -370,9 +364,9 @@ describe('useCardAtmControls', () => {
       expect(cachedCard(cache)?.spendingToggles).toEqual([atmToggle(true)]);
     });
 
-    it('leaves the cache alone when the answer carries no control', () => {
+    it('leaves the cache alone when the answer carries no control', async () => {
       const cache = cacheWith(controlsWithLimits);
-      renderHook(() => useCardAtmControls('card-1'));
+      await renderHook(() => useCardAtmControls('card-1'));
 
       cacheUpdateOf(mockUseLimitSetMutation)(cache, { data: null });
       cacheUpdateOf(mockUseLimitRemoveMutation)(cache, { data: null });
@@ -382,9 +376,9 @@ describe('useCardAtmControls', () => {
       expect(cachedCard(cache)?.spendingToggles).toEqual([]);
     });
 
-    it('writes nothing when the card is not cached', () => {
+    it('writes nothing when the card is not cached', async () => {
       const cache = createCache();
-      renderHook(() => useCardAtmControls('card-1'));
+      await renderHook(() => useCardAtmControls('card-1'));
 
       cacheUpdateOf(mockUseLimitSetMutation)(cache, savedLimit);
 
@@ -394,7 +388,7 @@ describe('useCardAtmControls', () => {
 
   describe('ATM limits', () => {
     it('saves a new daily limit in cents and confirms it', async () => {
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit('350.5');
@@ -419,7 +413,7 @@ describe('useCardAtmControls', () => {
     });
 
     it('saves a new monthly limit for the monthly period', async () => {
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmMonthlyLimit('2000');
@@ -436,7 +430,7 @@ describe('useCardAtmControls', () => {
     });
 
     it('lifts the limit when its field is emptied', async () => {
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmMonthlyLimit('  ');
@@ -456,7 +450,7 @@ describe('useCardAtmControls', () => {
 
     it('leaves an empty field alone when there was no limit to lift', async () => {
       givenControls(controlsWithoutRules);
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit('');
@@ -467,7 +461,7 @@ describe('useCardAtmControls', () => {
     });
 
     it('leaves an unchanged amount alone', async () => {
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit('200');
@@ -478,7 +472,7 @@ describe('useCardAtmControls', () => {
     });
 
     it.each(['0', '0.00'])('refuses %s as a limit', async (dollars) => {
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit(dollars);
@@ -498,7 +492,7 @@ describe('useCardAtmControls', () => {
       ['more than two decimals', '100.505'],
       ['an amount beyond what the API takes', '21474836.48'],
     ])('saves nothing for %s and says why', async (_case, dollars) => {
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit(dollars);
@@ -513,7 +507,7 @@ describe('useCardAtmControls', () => {
     });
 
     it('takes a comma as the decimal separator', async () => {
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit('350,50');
@@ -529,9 +523,9 @@ describe('useCardAtmControls', () => {
     it('marks the period as saving until the server answers', async () => {
       const pendingSave = deferred<typeof savedLimit>();
       mockLimitSet.mockReturnValue(pendingSave.promise);
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
-      act(() => {
+      await act(() => {
         result.current.handleUpdateAtmMonthlyLimit('1500');
       });
 
@@ -546,10 +540,10 @@ describe('useCardAtmControls', () => {
 
     it("shows the server's errors and skips the confirmation", async () => {
       mockLimitSet.mockResolvedValue({
-        data: null,
-        errors: [{ message: 'Card not found' }, { message: 'Try again' }],
+        data: undefined,
+        error: graphQLErrors('Card not found', 'Try again'),
       });
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit('300');
@@ -566,10 +560,10 @@ describe('useCardAtmControls', () => {
      *  server holds and there is nothing to read again. */
     it('keeps the controls after the server refuses a save', async () => {
       mockLimitSet.mockResolvedValue({
-        data: null,
-        errors: [{ message: 'Card not found' }],
+        data: undefined,
+        error: graphQLErrors('Card not found'),
       });
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit('300');
@@ -581,7 +575,7 @@ describe('useCardAtmControls', () => {
 
     it('reports a failed update when the server sends nothing back', async () => {
       mockLimitRemove.mockResolvedValue({ data: null });
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit('');
@@ -595,7 +589,7 @@ describe('useCardAtmControls', () => {
 
     it('shows the network error when the request fails', async () => {
       mockLimitSet.mockRejectedValue(new Error('Network failure'));
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit('300');
@@ -613,7 +607,7 @@ describe('useCardAtmControls', () => {
       const read = deferred<{ data: CardSpendingControlsQuery }>();
       mockRefetch.mockReturnValue(read.promise);
       mockLimitRemove.mockRejectedValue(networkFailure());
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       let save: Promise<void> | undefined;
       await act(async () => {
@@ -636,7 +630,7 @@ describe('useCardAtmControls', () => {
 
     it('reads the controls again after a save answered with nothing', async () => {
       mockLimitRemove.mockResolvedValue({ data: null });
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmMonthlyLimit('');
@@ -650,7 +644,7 @@ describe('useCardAtmControls', () => {
      *  in hand and no network error: it did not land, so nothing is read again. */
     it('keeps the controls after a refusal thrown by the client', async () => {
       mockLimitSet.mockRejectedValue(new Error('Card not found'));
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit('300');
@@ -665,7 +659,7 @@ describe('useCardAtmControls', () => {
     it('saves nothing while the controls are held back', async () => {
       mockRefetch.mockReturnValue(new Promise(() => {}));
       mockLimitRemove.mockRejectedValue(networkFailure());
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
       const { handleUpdateAtmDailyLimit, handleToggleAtm } = result.current;
 
       await act(async () => {
@@ -681,7 +675,7 @@ describe('useCardAtmControls', () => {
     });
 
     it('reads nothing again after a save that worked', async () => {
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit('300');
@@ -692,7 +686,7 @@ describe('useCardAtmControls', () => {
 
     it('falls back to a generic message for a failure without one', async () => {
       mockLimitSet.mockRejectedValue('offline');
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleUpdateAtmDailyLimit('300');
@@ -706,7 +700,7 @@ describe('useCardAtmControls', () => {
 
   describe('ATM withdrawals switch', () => {
     it('turns ATM withdrawals off without a confirmation toast', async () => {
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleToggleAtm(false);
@@ -723,9 +717,9 @@ describe('useCardAtmControls', () => {
     it('holds the requested value while saving and keeps it once saved', async () => {
       const pendingSave = deferred<typeof savedToggle>();
       mockToggleSet.mockReturnValue(pendingSave.promise);
-      const { result, rerender } = renderHook(() => useCardAtmControls('card-1'));
+      const { result, rerender } = await renderHook(() => useCardAtmControls('card-1'));
 
-      act(() => {
+      await act(() => {
         result.current.handleToggleAtm(false);
       });
 
@@ -733,7 +727,7 @@ describe('useCardAtmControls', () => {
       expect(result.current.isTogglingAtm).toBe(true);
 
       givenControls(controlsWithAtmDisabled);
-      rerender({});
+      await rerender({});
       await act(async () => {
         pendingSave.resolve(savedToggle);
       });
@@ -744,7 +738,7 @@ describe('useCardAtmControls', () => {
 
     it('goes back to the saved value when saving fails', async () => {
       mockToggleSet.mockRejectedValue(new Error('Network failure'));
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleToggleAtm(false);
@@ -759,7 +753,7 @@ describe('useCardAtmControls', () => {
 
     it('reads the controls again after a switch lost on the network', async () => {
       mockToggleSet.mockRejectedValue(networkFailure());
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleToggleAtm(false);
@@ -771,7 +765,7 @@ describe('useCardAtmControls', () => {
 
     it('reports a failed switch when the server sends nothing back', async () => {
       mockToggleSet.mockResolvedValue({ data: null });
-      const { result } = renderHook(() => useCardAtmControls('card-1'));
+      const { result } = await renderHook(() => useCardAtmControls('card-1'));
 
       await act(async () => {
         await result.current.handleToggleAtm(false);

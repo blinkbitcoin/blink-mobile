@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
-import { View, TouchableOpacity, TouchableWithoutFeedback } from 'react-native';
-import ReactNativeModal from 'react-native-modal';
-import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { useI18nContext } from '@app/i18n/i18n-react';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
+import Modal from 'react-native-modal';
 import { CurrencyPill, useEqualPillWidth } from '../atomic/currency-pill';
 
 export type WalletValues = WalletCurrency | 'ALL';
@@ -56,11 +56,11 @@ export const WalletFilterDropdown: React.FC<{
       label: WalletCurrency.Usd,
       description: LL.common.dollar(),
     },
-  ] as const satisfies ReadonlyArray<{
+  ] as const satisfies readonly {
     value: WalletValues;
     label: string;
     description: string;
-  }>;
+  }[];
 
   const current = walletOptions.find((opt) => opt.value === (pendingSelection || selected));
   if (!current) return null;
@@ -85,12 +85,12 @@ export const WalletFilterDropdown: React.FC<{
           </View>
 
           <View style={styles.pickWalletIcon}>
-            <GaloyIcon name="caret-down" size={24} color={colors.textOnBackground} />
+            <BlinkIcon name="caret-down" size={24} color={colors.textOnBackground} />
           </View>
         </View>
       </TouchableWithoutFeedback>
 
-      <ReactNativeModal
+      <Modal
         style={styles.modal}
         animationInTiming={200}
         animationOutTiming={200}
@@ -123,7 +123,7 @@ export const WalletFilterDropdown: React.FC<{
             </TouchableOpacity>
           ))}
         </View>
-      </ReactNativeModal>
+      </Modal>
     </>
   );
 };

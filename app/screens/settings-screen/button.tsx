@@ -1,7 +1,7 @@
-import React from 'react';
 import { radius } from '@app/rne-theme/radius';
-import { testProps } from '@app/utils/testProps';
-import { Button, Skeleton, makeStyles } from '@rn-vui/themed';
+import { labelledTestProps } from '@app/utils/testProps';
+import { Button, makeStyles, Skeleton } from '@rn-vui/themed';
+import type React from 'react';
 
 type Props = {
   title: string;
@@ -18,7 +18,7 @@ export const SettingsButton: React.FC<Props> = ({ title, onPress, variant, loadi
   return (
     <Button
       title={title}
-      {...testProps(title)}
+      {...labelledTestProps(title)}
       onPress={onPress}
       titleStyle={styles.titleStyle}
       containerStyle={styles.containerStyle}

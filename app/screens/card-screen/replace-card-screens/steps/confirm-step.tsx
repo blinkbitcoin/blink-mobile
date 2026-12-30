@@ -1,12 +1,11 @@
-import React, { useMemo } from 'react';
-
-import { useTheme } from '@rn-vui/themed';
-
 import { InfoCard, InfoSection } from '@app/components/card-screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useCourierDelivery } from '@app/screens/card-screen/hooks';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useMemo } from 'react';
 
-import { Issue, IssueType } from './types';
+import { Issue, type IssueType } from './types';
 
 type ConfirmStepProps = {
   issueType: IssueType;

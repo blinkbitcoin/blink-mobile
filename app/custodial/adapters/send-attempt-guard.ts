@@ -1,4 +1,4 @@
-import { ApolloClient } from '@apollo/client';
+import type { ApolloClient } from '@apollo/client';
 import { isIdempotencyConflict } from '@app/graphql/is-idempotency-conflict';
 import { serverNowMs } from '@app/graphql/server-time';
 import type { SendAttemptGuard } from '@app/types/send-attempt';
@@ -16,7 +16,7 @@ const wait = (ms: number) =>
 
 /** The custodial send guard, reading the account, its history and the server's clock
  *  through the backend the client talks to. */
-export const createCustodialSendAttemptGuard = (client: ApolloClient<object>): SendAttemptGuard =>
+export const createCustodialSendAttemptGuard = (client: ApolloClient): SendAttemptGuard =>
   guardSendWith({
     accountId: () => readAccountId(client),
     network: () => readNetwork(client),

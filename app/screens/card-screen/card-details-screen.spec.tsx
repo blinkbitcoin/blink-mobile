@@ -1,9 +1,7 @@
-import React from 'react';
-import { render, fireEvent, act, within } from '@testing-library/react-native';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-
-import { CardDetailsScreen } from '@app/screens/card-screen/card-details-screen';
 import { CardStatus, CardType } from '@app/graphql/generated';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { CardDetailsScreen } from '@app/screens/card-screen/card-details-screen';
+import { act, fireEvent, render, within } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -177,7 +175,7 @@ describe('CardDetailsScreen', () => {
 
   describe('local auth gate', () => {
     it('authenticates through the biometric prompt', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -199,7 +197,7 @@ describe('CardDetailsScreen', () => {
       mockReadIsPinEnabled.mockResolvedValue({ status: 'yes' });
       mockIsSensorAvailable.mockResolvedValue(false);
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -223,7 +221,7 @@ describe('CardDetailsScreen', () => {
         },
       );
 
-      render(
+      await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -245,7 +243,7 @@ describe('CardDetailsScreen', () => {
         },
       );
 
-      render(
+      await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -261,7 +259,7 @@ describe('CardDetailsScreen', () => {
       mockReadIsPinEnabled.mockResolvedValue({ status: 'yes' });
       mockIsSensorAvailable.mockResolvedValue(false);
 
-      render(
+      await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -281,7 +279,7 @@ describe('CardDetailsScreen', () => {
       mockReadIsPinEnabled.mockResolvedValue({ status: 'no' });
       mockReadIsBiometricsEnabled.mockResolvedValue({ status: 'no' });
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -300,7 +298,7 @@ describe('CardDetailsScreen', () => {
     it('shows loading indicator when card is loading', async () => {
       setupMocks({ cardData: { loading: true, card: undefined } });
 
-      const { toJSON } = render(
+      const { toJSON } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -316,7 +314,7 @@ describe('CardDetailsScreen', () => {
     it('navigates back when no card', async () => {
       setupMocks({ cardData: { card: undefined, loading: false } });
 
-      render(
+      await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -330,7 +328,7 @@ describe('CardDetailsScreen', () => {
 
   describe('card data rendering', () => {
     it('renders masked card number', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -342,7 +340,7 @@ describe('CardDetailsScreen', () => {
     });
 
     it('displays placeholder for expiry date', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -354,7 +352,7 @@ describe('CardDetailsScreen', () => {
     });
 
     it('displays placeholder for CVV', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -366,7 +364,7 @@ describe('CardDetailsScreen', () => {
     });
 
     it('displays placeholder for cardholder name', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -381,7 +379,7 @@ describe('CardDetailsScreen', () => {
 
   describe('card information section', () => {
     it('displays card information title', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -393,7 +391,7 @@ describe('CardDetailsScreen', () => {
     });
 
     it('displays formatted card type', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -407,7 +405,7 @@ describe('CardDetailsScreen', () => {
     it('displays physical card type', async () => {
       setupMocks({ cardData: { card: { ...activeCard, cardType: CardType.Physical } } });
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -419,7 +417,7 @@ describe('CardDetailsScreen', () => {
     });
 
     it('displays active status', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -433,7 +431,7 @@ describe('CardDetailsScreen', () => {
     it('displays frozen status for locked card', async () => {
       setupMocks({ cardData: { card: lockedCard } });
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -445,7 +443,7 @@ describe('CardDetailsScreen', () => {
     });
 
     it('displays formatted issued date', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -457,7 +455,7 @@ describe('CardDetailsScreen', () => {
     });
 
     it('displays network as Visa', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -471,7 +469,7 @@ describe('CardDetailsScreen', () => {
 
   describe('warning section', () => {
     it('displays keep details safe warning', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -483,7 +481,7 @@ describe('CardDetailsScreen', () => {
     });
 
     it('displays security warning text', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -501,7 +499,7 @@ describe('CardDetailsScreen', () => {
 
   describe('copy interactions', () => {
     it('does not copy the last four before the full card number arrives', async () => {
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -512,14 +510,14 @@ describe('CardDetailsScreen', () => {
       expect(within(getByTestId('card-number-field')).getByText('—')).toBeTruthy();
 
       await act(async () => {
-        fireEvent.press(getByTestId('card-number-field'));
+        await fireEvent.press(getByTestId('card-number-field'));
       });
 
       expect(mockCopyToClipboard).not.toHaveBeenCalled();
     });
 
     it('initializes clipboard with 60s auto-clear', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -533,7 +531,7 @@ describe('CardDetailsScreen', () => {
 
   describe('card secrets', () => {
     const renderDetails = async () => {
-      const screen = render(
+      const screen = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -582,10 +580,10 @@ describe('CardDetailsScreen', () => {
       const { getByTestId } = await renderDetails();
 
       await act(async () => {
-        fireEvent.press(getByTestId('card-number-field'));
-        fireEvent.press(getByTestId('card-expiry-field'));
-        fireEvent.press(getByTestId('card-cvv-field'));
-        fireEvent.press(getByTestId('card-holder-field'));
+        await fireEvent.press(getByTestId('card-number-field'));
+        await fireEvent.press(getByTestId('card-expiry-field'));
+        await fireEvent.press(getByTestId('card-cvv-field'));
+        await fireEvent.press(getByTestId('card-holder-field'));
       });
 
       const copied = mockCopyToClipboard.mock.calls.map(([params]) => params.content);
@@ -607,7 +605,7 @@ describe('CardDetailsScreen', () => {
 
       const { getByTestId } = await renderDetails();
       await act(async () => {
-        fireEvent.press(getByTestId('card-expiry-field'));
+        await fireEvent.press(getByTestId('card-expiry-field'));
       });
 
       expect(mockCopyToClipboard).not.toHaveBeenCalled();
@@ -627,13 +625,13 @@ describe('CardDetailsScreen', () => {
 
       expect(getByText('Unexpected error occurred')).toBeTruthy();
       await act(async () => {
-        fireEvent.press(getByTestId('card-number-field'));
+        await fireEvent.press(getByTestId('card-number-field'));
       });
       expect(mockCopyToClipboard).not.toHaveBeenCalled();
 
       mockFetchSecrets.mockClear();
       await act(async () => {
-        fireEvent.press(getByText('Try Again'));
+        await fireEvent.press(getByText('Try Again'));
       });
 
       expect(mockFetchSecrets).toHaveBeenCalledWith('card-1');
@@ -642,7 +640,7 @@ describe('CardDetailsScreen', () => {
 
   describe('screen protection', () => {
     const renderDetails = async () => {
-      const screen = render(
+      const screen = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -687,7 +685,7 @@ describe('CardDetailsScreen', () => {
 
   describe('field labels', () => {
     it('displays all field labels', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -704,7 +702,7 @@ describe('CardDetailsScreen', () => {
 
   describe('info row labels', () => {
     it('displays all info row labels', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -721,7 +719,7 @@ describe('CardDetailsScreen', () => {
 
   describe('header settings button', () => {
     it('sets headerRight option on mount', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,
@@ -735,13 +733,30 @@ describe('CardDetailsScreen', () => {
         }),
       );
     });
+
+    it('navigates to the card settings when the header button is pressed', async () => {
+      await render(
+        <ContextForScreen>
+          <CardDetailsScreen />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {});
+
+      const { headerRight } = mockSetOptions.mock.calls[0][0];
+      const header = await render(<ContextForScreen>{headerRight()}</ContextForScreen>);
+      // The settings icon is the only thing in the header button; the press reaches its touchable
+      await fireEvent.press(header.getByTestId('icon-settings'));
+
+      expect(mockNavigate).toHaveBeenCalledWith('cardSettingsScreen');
+    });
   });
 
   describe('frozen card rendering', () => {
     it('renders frozen card overlay', async () => {
       setupMocks({ cardData: { card: lockedCard } });
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardDetailsScreen />
         </ContextForScreen>,

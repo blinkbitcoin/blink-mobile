@@ -1,5 +1,6 @@
+import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, BackHandler, View } from 'react-native';
+import { AccessibilityInfo, AppState, BackHandler, type HostInstance } from 'react-native';
 import {
   cancelAnimation,
   Easing,
@@ -8,8 +9,6 @@ import {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-
-import { useNavigation } from '@react-navigation/native';
 
 import { SENT_BADGE_END_MS, sentHeroGrowth } from '../send-hero';
 
@@ -37,7 +36,7 @@ const BACKWARD_ACTIONS = ['GO_BACK', 'POP'];
 
 type Frame = { x: number; y: number; width: number; height: number };
 
-const measureInWindow = (view: View | null): Promise<Frame | undefined> =>
+const measureInWindow = (view: HostInstance | null): Promise<Frame | undefined> =>
   new Promise((resolve) => {
     if (!view) {
       resolve(undefined);
@@ -69,10 +68,14 @@ export const useSentTransition = ({ onHoldEnd }: { onHoldEnd?: () => void } = {}
   const navigation = useNavigation();
 
   const onHoldEndRef = useRef(onHoldEnd);
-  onHoldEndRef.current = onHoldEnd;
+  /** Kept in step after each render rather than during it (refs are not written in
+   *  render); the hold's timer reads it long after. */
+  useEffect(() => {
+    onHoldEndRef.current = onHoldEnd;
+  });
 
-  const stageRef = useRef<View>(null);
-  const heroRef = useRef<View>(null);
+  const stageRef = useRef<HostInstance>(null);
+  const heroRef = useRef<HostInstance>(null);
 
   const [isSent, setIsSent] = useState(false);
   const [glowFrame, setGlowFrame] = useState<SentGlowFrame>();
@@ -89,7 +92,8 @@ export const useSentTransition = ({ onHoldEnd }: { onHoldEnd?: () => void } = {}
   const [isScreenReaderOn, setIsScreenReaderOn] = useState(false);
   /** Receipt and Close take touches and focus only once they start to fade in, not while
    *  they sit invisible over the slot the slider left. */
-  const [areActionsLive, setAreActionsLive] = useState(false);
+  const [hasActionsDelayPassed, setHasActionsDelayPassed] = useState(false);
+  const areActionsLive = sentPlay > 0 && (isAtEnd || hasActionsDelayPassed);
   /** Set the moment a landed payment is accepted, before Sent has measured or drawn
    *  anything: from then on the sender leaves through Receipt, Close or the hold only. */
   const isSettledRef = useRef(false);
@@ -113,15 +117,15 @@ export const useSentTransition = ({ onHoldEnd }: { onHoldEnd?: () => void } = {}
   const actionsProgress = useSharedValue(0);
 
   const detailsStyle = useAnimatedStyle(
-    () => ({ opacity: 1 - detailsProgress.value }),
+    () => ({ opacity: 1 - detailsProgress.get() }),
     [detailsProgress],
   );
   const actionsStyle = useAnimatedStyle(
-    () => ({ opacity: actionsProgress.value }),
+    () => ({ opacity: actionsProgress.get() }),
     [actionsProgress],
   );
   const heroStyle = useAnimatedStyle(
-    () => ({ transform: [{ translateY: heroTravel.value * heroProgress.value }] }),
+    () => ({ transform: [{ translateY: heroTravel.get() * heroProgress.get() }] }),
     [heroTravel, heroProgress],
   );
 
@@ -149,16 +153,10 @@ export const useSentTransition = ({ onHoldEnd }: { onHoldEnd?: () => void } = {}
     navigation.setOptions({ gestureEnabled: false });
   }, [isSettled, navigation]);
 
+  /** Derived above rather than reset here: only the delay itself is waited on. */
   useEffect(() => {
-    if (!sentPlay) {
-      setAreActionsLive(false);
-      return;
-    }
-    if (isAtEnd) {
-      setAreActionsLive(true);
-      return;
-    }
-    const timer = setTimeout(() => setAreActionsLive(true), ACTIONS_DELAY_MS);
+    if (!sentPlay || isAtEnd) return;
+    const timer = setTimeout(() => setHasActionsDelayPassed(true), ACTIONS_DELAY_MS);
     return () => clearTimeout(timer);
   }, [sentPlay, isAtEnd]);
 
@@ -177,7 +175,7 @@ export const useSentTransition = ({ onHoldEnd }: { onHoldEnd?: () => void } = {}
          *  screen's. */
         const centerInStage = stage.height / 2;
         const heroCenterWhenSent = hero.y - stage.y + (hero.height + sentHeroGrowth(amounts)) / 2;
-        heroTravel.value = centerInStage - heroCenterWhenSent;
+        heroTravel.set(centerInStage - heroCenterWhenSent);
         setGlowFrame({
           centerX: stage.width / 2,
           centerY: centerInStage,
@@ -201,17 +199,23 @@ export const useSentTransition = ({ onHoldEnd }: { onHoldEnd?: () => void } = {}
 
     setIsSent(true);
     setSentPlay(playId);
-    detailsProgress.value = withTiming(1, {
-      duration: DETAILS_FADE_MS,
-      easing: Easing.out(Easing.quad),
-    });
-    heroProgress.value = withTiming(1, {
-      duration: HERO_MOVE_MS,
-      easing: Easing.inOut(Easing.cubic),
-    });
-    actionsProgress.value = withDelay(
-      ACTIONS_DELAY_MS,
-      withTiming(1, { duration: ACTIONS_FADE_MS, easing: Easing.out(Easing.quad) }),
+    detailsProgress.set(
+      withTiming(1, {
+        duration: DETAILS_FADE_MS,
+        easing: Easing.out(Easing.quad),
+      }),
+    );
+    heroProgress.set(
+      withTiming(1, {
+        duration: HERO_MOVE_MS,
+        easing: Easing.inOut(Easing.cubic),
+      }),
+    );
+    actionsProgress.set(
+      withDelay(
+        ACTIONS_DELAY_MS,
+        withTiming(1, { duration: ACTIONS_FADE_MS, easing: Easing.out(Easing.quad) }),
+      ),
     );
   }, [measure, detailsProgress, heroProgress, actionsProgress]);
 
@@ -229,7 +233,7 @@ export const useSentTransition = ({ onHoldEnd }: { onHoldEnd?: () => void } = {}
     playStartedAtRef.current = Date.now() - SENT_TIMELINE_MS;
     for (const progress of [detailsProgress, heroProgress, glowProgress, actionsProgress]) {
       cancelAnimation(progress);
-      progress.value = 1;
+      progress.set(1);
     }
     setIsSent(true);
     setIsAtEnd(true);
@@ -245,10 +249,12 @@ export const useSentTransition = ({ onHoldEnd }: { onHoldEnd?: () => void } = {}
   useEffect(() => {
     if (!sentPlay || isAtEnd) return;
     playStartedAtRef.current = Date.now();
-    glowProgress.value = withTiming(1, {
-      duration: GLOW_BLOOM_MS,
-      easing: Easing.out(Easing.quad),
-    });
+    glowProgress.set(
+      withTiming(1, {
+        duration: GLOW_BLOOM_MS,
+        easing: Easing.out(Easing.quad),
+      }),
+    );
   }, [sentPlay, isAtEnd, glowProgress]);
 
   const canBeSeen = useCallback(

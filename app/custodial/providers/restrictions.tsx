@@ -1,4 +1,16 @@
-import React, {
+import { type ErrorLike, gql, NetworkStatus } from '@apollo/client';
+import {
+  type CustodialRestrictionsQuery,
+  useCustodialRestrictionsQuery,
+} from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { useBackoffRetry } from '@app/hooks/use-backoff-retry';
+import { type RestrictionVerdict, RestrictionVerdictStatus } from '@app/types/account';
+import { AccountType } from '@app/types/wallet';
+import { logError } from '@app/utils/log-error';
+import type React from 'react';
+import {
   createContext,
   useCallback,
   useContext,
@@ -7,17 +19,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-
 import { AppState } from 'react-native';
-
-import { ApolloError, gql } from '@apollo/client';
-import { CustodialRestrictionsQuery, useCustodialRestrictionsQuery } from '@app/graphql/generated';
-import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { useBackoffRetry } from '@app/hooks/use-backoff-retry';
-import { RestrictionVerdict, RestrictionVerdictStatus } from '@app/types/account';
-import { AccountType } from '@app/types/wallet';
-import { logError } from '@app/utils/log-error';
 
 gql`
   query custodialRestrictions {
@@ -83,7 +85,7 @@ export const useCustodialRestrictions = (): CustodialRestrictionsContextType =>
  * error in its result, so a copy is reported instead. The name and message carry over,
  * since they are what decides how the report is classified.
  */
-const toReportedError = (error: ApolloError | undefined): Error => {
+const toReportedError = (error: ErrorLike | undefined): Error => {
   if (!error) return new Error('restrictions query settled without a verdict');
   const reportedError = new Error(error.message);
   reportedError.name = error.name;
@@ -94,7 +96,7 @@ type VerdictInputs = {
   isEnabled: boolean;
   data: CustodialRestrictionsQuery | undefined;
   loading: boolean;
-  error: ApolloError | undefined;
+  error: ErrorLike | undefined;
   haveRetriesRunOut: boolean;
 };
 
@@ -130,11 +132,12 @@ const toVerdict = ({
 const useRetryUntilAnswered = (isUnanswered: boolean, refetch: () => Promise<unknown>): boolean => {
   const { schedule, reset } = useBackoffRetry(RESTRICTION_RETRY_DELAYS_MS);
   const [haveRetriesRunOut, setHaveRetriesRunOut] = useState(false);
+  /** An answer gives the next unanswered question the whole budget again. */
+  if (!isUnanswered && haveRetriesRunOut) setHaveRetriesRunOut(false);
 
   useEffect(() => {
     if (!isUnanswered) {
       reset();
-      setHaveRetriesRunOut(false);
       return undefined;
     }
 
@@ -172,7 +175,7 @@ export const CustodialRestrictionsProvider: React.FC<React.PropsWithChildren> = 
   const isSelfCustodialAccount = activeAccount?.type === AccountType.SelfCustodial;
   const isEnabled = isAuthed && !isSelfCustodialAccount;
 
-  const { data, loading, error, refetch, startPolling, stopPolling } =
+  const { data, loading, error, networkStatus, refetch, startPolling, stopPolling } =
     useCustodialRestrictionsQuery({
       skip: !isEnabled,
       /** The verdict follows the account's current standing, and the app re-asks on
@@ -183,7 +186,15 @@ export const CustodialRestrictionsProvider: React.FC<React.PropsWithChildren> = 
 
   const hasFailed = Boolean(error);
   const hasAnswer = Boolean(data);
-  const isUnanswered = hasFailed && !hasAnswer;
+  /** Apollo Client 4 drops the error from the result while a refetch of it is in flight.
+   *  Read as is, every retry would look like an answer arriving, reset the backoff and
+   *  start the budget over, so the retries would never run out. A refetch keeps the
+   *  outcome the last settled request left; a fresh load (a new session's client) does not. */
+  const isRefetching = networkStatus === NetworkStatus.refetch;
+  const isUnansweredNow = hasFailed && !hasAnswer;
+  const [wasUnanswered, setWasUnanswered] = useState(isUnansweredNow);
+  if (!isRefetching && wasUnanswered !== isUnansweredNow) setWasUnanswered(isUnansweredNow);
+  const isUnanswered = isRefetching ? wasUnanswered : isUnansweredNow;
   const haveRetriesRunOut = useRetryUntilAnswered(isUnanswered, refetch);
 
   const verdict = useMemo(

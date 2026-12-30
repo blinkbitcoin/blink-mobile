@@ -1,6 +1,5 @@
-import { useCallback } from 'react';
-
 import { usePersistentStateContext } from '@app/store/persistent-state';
+import { useCallback } from 'react';
 
 type AmountSliderHintReturn = {
   /** "Slide to select amount" still shows under the slider. */

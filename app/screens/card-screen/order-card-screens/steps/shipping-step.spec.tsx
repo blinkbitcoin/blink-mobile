@@ -1,33 +1,26 @@
+import { ShippingStep } from '@app/screens/card-screen/order-card-screens/steps/shipping-step';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import React from 'react';
 import { Text as RNText, View } from 'react-native';
-import { render, fireEvent, within } from '@testing-library/react-native';
 
-import { ShippingStep } from '@app/screens/card-screen/order-card-screens/steps/shipping-step';
-import { ShippingAddress } from '@app/screens/card-screen/types';
-
-jest.mock('@rn-vui/themed', () => ({
-  Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
-  useTheme: () => ({
-    theme: {
-      colors: {
-        textOnBackground: '#000000',
-        accent: '#3B82F6',
-        textMuted: '#666666',
-        neutral: '#E0E0E0',
-        transparent: 'transparent',
-        success: '#00C853',
-      },
-    },
-  }),
-  makeStyles: () => () => ({
-    section: {},
-    sectionTitle: {},
-    settingsGroupContainer: {},
-    dividerStyle: {},
-    checkboxFormGroup: {},
-    deliveryCard: {},
-  }),
-}));
+jest.mock('@rn-vui/themed', () => {
+  const colors = {
+    textOnBackground: '#000000',
+    textSecondary: '#393939',
+    accent: '#3B82F6',
+    textMuted: '#666666',
+    neutral: '#E0E0E0',
+    transparent: 'transparent',
+    success: '#00C853',
+  };
+  return {
+    Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
+    useTheme: () => ({ theme: { colors } }),
+    makeStyles: (factory: (theme: { colors: typeof colors }) => Record<string, object>) => () =>
+      factory({ colors }),
+  };
+});
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
@@ -73,7 +66,7 @@ jest.mock('@app/screens/card-screen/hooks', () => ({
 jest.mock('@app/screens/card-screen/utils', () => ({
   addressToLines: jest.requireActual<
     typeof import('../../../../../__tests__/screens/card-screen/helpers/mock-address-utils')
-  >('../../helpers/mock-address-utils').mockAddressToLines,
+  >('../../../../../__tests__/screens/card-screen/helpers/mock-address-utils').mockAddressToLines,
 }));
 
 jest.mock('@app/screens/card-screen/kyc-address-choice', () => ({
@@ -170,23 +163,23 @@ describe('ShippingStep', () => {
   beforeEach(jest.clearAllMocks);
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<ShippingStep {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<ShippingStep {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
     /** The tip comes first: where the card goes, and an address other than home. */
-    it('opens with the privacy tip, above the address', () => {
-      const tree = JSON.stringify(render(<ShippingStep {...defaultProps} />).toJSON());
+    it('opens with the privacy tip, above the address', async () => {
+      const tree = JSON.stringify((await render(<ShippingStep {...defaultProps} />)).toJSON());
 
       expect(tree.indexOf('privacy-tip-card')).toBeGreaterThan(-1);
       expect(tree.indexOf('privacy-tip-card')).toBeLessThan(tree.indexOf('kyc-address-choice'));
     });
 
     /** The first physical card ships by courier, free (D124, D129). */
-    it('offers the courier, with its business days and the free first card', () => {
-      const { getByText, getByTestId } = render(<ShippingStep {...defaultProps} />);
+    it('offers the courier, with its business days and the free first card', async () => {
+      const { getByText, getByTestId } = await render(<ShippingStep {...defaultProps} />);
 
       expect(getByText('Courier delivery')).toBeTruthy();
       expect(getByText('3-7 business days')).toBeTruthy();
@@ -195,8 +188,8 @@ describe('ShippingStep', () => {
 
     /** The design drops the tracking, signature, packaging and card-features bullets
      *  and the Important box: Rain's rules are checked on the address, not recited. */
-    it('shows none of the old bullets nor the Important box', () => {
-      const { queryByTestId } = render(<ShippingStep {...defaultProps} />);
+    it('shows none of the old bullets nor the Important box', async () => {
+      const { queryByTestId } = await render(<ShippingStep {...defaultProps} />);
 
       expect(queryByTestId('info-card')).toBeNull();
     });
@@ -204,37 +197,70 @@ describe('ShippingStep', () => {
 
   /** The KYC address is a choice, unticked by default (D42, D123). */
   describe('the KYC address', () => {
-    it('is offered as it is, unticked', () => {
-      const { getByTestId } = render(<ShippingStep {...defaultProps} />);
+    it('is offered as it is, unticked', async () => {
+      const { getByTestId } = await render(<ShippingStep {...defaultProps} />);
 
       const choice = getByTestId('kyc-address-choice');
       expect(choice.props.accessibilityState).toEqual({ checked: false });
       expect(choice.props.accessibilityHint).toBe('123 Main Street');
     });
 
-    it('shows the choice ticked once the member picks it', () => {
-      const { getByTestId } = render(<ShippingStep {...defaultProps} useKycAddress />);
+    it('shows the choice ticked once the member picks it', async () => {
+      const { getByTestId } = await render(<ShippingStep {...defaultProps} useKycAddress />);
 
       expect(getByTestId('kyc-address-choice').props.accessibilityState).toEqual({
         checked: true,
       });
     });
 
-    it('toggles from the choice', () => {
-      const { getByTestId } = render(<ShippingStep {...defaultProps} />);
+    it('toggles from the choice', async () => {
+      const { getByTestId } = await render(<ShippingStep {...defaultProps} />);
 
-      fireEvent(getByTestId('kyc-address-choice'), 'touchEnd');
+      await fireEvent(getByTestId('kyc-address-choice'), 'touchEnd');
 
       expect(defaultProps.onToggleUseKycAddress).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('the address form', () => {
-    it('sits under the KYC choice, filled with the new address', () => {
-      const { getByTestId } = render(<ShippingStep {...defaultProps} />);
+    it('sits under the KYC choice, filled with the new address', async () => {
+      const { getByTestId } = await render(<ShippingStep {...defaultProps} />);
 
       const form = within(getByTestId('kyc-address-choice')).getByTestId('shipping-address-form');
       expect(within(form).getByText('456 Office Park')).toBeTruthy();
+    });
+  });
+
+  describe('form validity', () => {
+    it('passes the validity callback through to the address form', async () => {
+      const onFormValidityChange = jest.fn();
+
+      await render(<ShippingStep {...defaultProps} onFormValidityChange={onFormValidityChange} />);
+
+      expect(onFormValidityChange).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('layout styles', () => {
+    it('styles the section titles in the theme secondary text', async () => {
+      const { getByText } = await render(<ShippingStep {...defaultProps} />);
+
+      expect(getByText('Delivery').props.style).toEqual(
+        expect.objectContaining({ color: '#393939', fontSize: 14 }),
+      );
+    });
+
+    it('rounds the delivery card', async () => {
+      await render(<ShippingStep {...defaultProps} />);
+
+      const deliveryCards = screen.container.queryAll(
+        (node) =>
+          node.type === 'View' &&
+          JSON.stringify(node.props.style) ===
+            JSON.stringify({ borderRadius: 12, overflow: 'hidden' }),
+      );
+      expect(deliveryCards).toHaveLength(1);
+      expect(within(deliveryCards[0]).getByTestId('option-row')).toBeTruthy();
     });
   });
 });

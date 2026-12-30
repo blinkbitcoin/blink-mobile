@@ -1,18 +1,18 @@
-import React, { useEffect, useMemo } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-
-import { radius } from '@app/rne-theme/radius';
 import { Screen } from '@app/components/screen';
 import { SuccessBadge } from '@app/components/success-badge';
 import { useAccessibilityAnnouncement } from '@app/hooks/use-accessibility-announcement';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { haptics } from '@app/utils/haptics';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useMemo } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 import { useLnurlWithdrawRedemption } from './hooks';
 

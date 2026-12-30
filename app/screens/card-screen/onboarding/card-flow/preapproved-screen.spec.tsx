@@ -1,11 +1,9 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { render, fireEvent, act } from '@testing-library/react-native';
-import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
-
 import { CardPreapprovedScreen } from '@app/screens/card-screen/onboarding/card-flow/preapproved-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import { trigger } from 'react-native-haptic-feedback';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 /** The burst itself is covered by the confetti spec; here only its presence matters. */
@@ -33,7 +31,7 @@ describe('CardPreapprovedScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -45,7 +43,7 @@ describe('CardPreapprovedScreen', () => {
   });
 
   it('says the card is ready and that it can be activated now', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -58,7 +56,7 @@ describe('CardPreapprovedScreen', () => {
   });
 
   it("sets the subtitle as the design's secondary paragraph", async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -78,7 +76,7 @@ describe('CardPreapprovedScreen', () => {
   });
 
   it('displays continue button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -90,7 +88,7 @@ describe('CardPreapprovedScreen', () => {
   });
 
   it('celebrates the approval with confetti', async () => {
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -102,7 +100,7 @@ describe('CardPreapprovedScreen', () => {
   });
 
   it('celebrates the approval with one small haptic', async () => {
-    const { rerender } = render(
+    const { rerender } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -110,7 +108,7 @@ describe('CardPreapprovedScreen', () => {
 
     await act(async () => {});
 
-    rerender(
+    await rerender(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -118,15 +116,12 @@ describe('CardPreapprovedScreen', () => {
 
     await act(async () => {});
 
-    expect(ReactNativeHapticFeedback.trigger).toHaveBeenCalledTimes(1);
-    expect(ReactNativeHapticFeedback.trigger).toHaveBeenCalledWith(
-      'notificationSuccess',
-      expect.anything(),
-    );
+    expect(trigger).toHaveBeenCalledTimes(1);
+    expect(trigger).toHaveBeenCalledWith('notificationSuccess', expect.anything());
   });
 
   it('goes back to the Home under it on Close, rather than stacking another', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <CardPreapprovedScreen />
       </ContextForScreen>,
@@ -136,7 +131,7 @@ describe('CardPreapprovedScreen', () => {
 
     const button = getByText('Close');
     await act(async () => {
-      fireEvent.press(button);
+      await fireEvent.press(button);
     });
 
     expect(mockPopTo).toHaveBeenCalledWith('Primary');

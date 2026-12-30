@@ -1,11 +1,10 @@
-import React from 'react';
-import { Alert } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-
-import { ThemeProvider } from '@rn-vui/themed';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 
 /** The screen's width, as the window reports it. */
 const mockWindow = { width: 360, height: 800, scale: 2, fontScale: 1 };
@@ -28,7 +27,7 @@ jest.mock('@react-navigation/native', () => ({
 let mockInstanceName = 'Blink';
 jest.mock('@app/hooks', () => ({
   ...jest.requireActual('@app/hooks'),
-  useAppConfig: () => ({ appConfig: { galoyInstance: { name: mockInstanceName } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { name: mockInstanceName } } }),
 }));
 
 /** The account, as the screen's query returns it: none while it is read, and an error
@@ -100,7 +99,7 @@ const initiatedResponse = {
 };
 
 const renderScreen = async () => {
-  render(
+  await render(
     <ThemeProvider>
       <TypesafeI18n locale="en">
         <TotpRegistrationInitiateScreen />
@@ -130,7 +129,7 @@ describe('TotpRegistrationInitiateScreen', () => {
     mockRouteParams = { offersOnboarding: true };
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.learnHow()));
+    await fireEvent.press(screen.getByText(LL.AuthenticatorOnboarding.learnHow()));
 
     expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationIntro', {
       isOpenedFromSetupKey: true,
@@ -148,7 +147,7 @@ describe('TotpRegistrationInitiateScreen', () => {
   it('hands the code screen the registration it started and its setup key', async () => {
     await renderScreen();
 
-    fireEvent.press(screen.getByText(LL.common.next()));
+    await fireEvent.press(screen.getByText(LL.common.next()));
 
     expect(mockNavigate).toHaveBeenCalledWith('totpRegistrationValidate', {
       totpRegistrationId: 'reg',
@@ -249,7 +248,7 @@ describe('TotpRegistrationInitiateScreen', () => {
         value: 'otpauth://totp/Blink:someone?secret=SECRET&issuer=Blink',
       }),
     );
-    fireEvent.press(screen.getByText(LL.common.next()));
+    await fireEvent.press(screen.getByText(LL.common.next()));
     expect(mockNavigate).toHaveBeenCalledWith(
       'totpRegistrationValidate',
       expect.objectContaining({ secret: 'SECRET' }),
@@ -305,7 +304,7 @@ describe('TotpRegistrationInitiateScreen', () => {
       await renderScreen();
 
       await act(async () => {
-        fireEvent.press(screen.getByText(LL.common.tryAgain()));
+        await fireEvent.press(screen.getByText(LL.common.tryAgain()));
       });
 
       expect(mockTotpInitiate).toHaveBeenCalledTimes(2);
@@ -334,7 +333,7 @@ describe('TotpRegistrationInitiateScreen', () => {
       await renderScreen();
 
       await act(async () => {
-        fireEvent.press(screen.getByText(LL.common.tryAgain()));
+        await fireEvent.press(screen.getByText(LL.common.tryAgain()));
       });
 
       expect(mockRereadAccount).toHaveBeenCalledTimes(1);
@@ -347,7 +346,7 @@ describe('TotpRegistrationInitiateScreen', () => {
       await renderScreen();
 
       await act(async () => {
-        fireEvent.press(screen.getByText(LL.common.tryAgain()));
+        await fireEvent.press(screen.getByText(LL.common.tryAgain()));
       });
 
       expect(screen.getByText(LL.common.tryAgain())).toBeTruthy();

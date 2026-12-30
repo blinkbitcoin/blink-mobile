@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { IconNamesType } from '../atomic/galoy-icon';
+import type { IconNamesType } from '../atomic/blink-icon';
 
 export type TestBulletin = {
   id: string;
@@ -16,7 +16,9 @@ export type TestBulletin = {
 let bulletins: TestBulletin[] = [];
 const listeners = new Set<() => void>();
 
-const notify = () => listeners.forEach((l) => l());
+const notify = () => {
+  for (const listener of listeners) listener();
+};
 
 export const testBulletinsStore = {
   add: (bulletin: TestBulletin) => {

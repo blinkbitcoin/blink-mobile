@@ -1,15 +1,14 @@
-import React, { useSyncExternalStore } from 'react';
-import { Text } from 'react-native';
-import { act, render } from '@testing-library/react-native';
+import { WalletCurrency } from '@app/graphql/generated';
+import TypesafeI18n from '@app/i18n/i18n-react';
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { dark, light } from '@app/rne-theme/colors';
+import { InsufficientBalanceScreen } from '@app/screens/card-screen/onboarding/investment-flow';
 import { createNavigationContainerRef, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createTheme, ThemeProvider } from '@rn-vui/themed';
-
-import { WalletCurrency } from '@app/graphql/generated';
-import { InsufficientBalanceScreen } from '@app/screens/card-screen/onboarding/investment-flow';
-import TypesafeI18n from '@app/i18n/i18n-react';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { light, dark } from '@app/rne-theme/colors';
+import { act, render } from '@testing-library/react-native';
+import { useSyncExternalStore } from 'react';
+import { Text } from 'react-native';
 
 jest.mock('@react-native-community/blur', () => ({
   BlurView: 'BlurView',
@@ -51,7 +50,7 @@ const landDeposit = () => {
     shortfallUsd: 0,
     hasEnoughBalance: true,
   };
-  listeners.forEach((listener) => listener());
+  for (const listener of listeners) listener();
 };
 
 jest.mock('@app/screens/card-screen/onboarding/investment-flow/use-investment-funding', () => ({
@@ -73,7 +72,7 @@ const ReceiveStub = () => <Text>receive screen</Text>;
 const theme = createTheme({ lightColors: light, darkColors: dark, mode: 'light' });
 
 const renderStack = async () => {
-  const utils = render(
+  const utils = await render(
     <ThemeProvider theme={theme}>
       <TypesafeI18n locale="en">
         <NavigationContainer ref={navigationRef}>

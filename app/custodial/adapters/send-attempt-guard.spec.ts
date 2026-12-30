@@ -1,4 +1,4 @@
-import { ApolloClient } from '@apollo/client';
+import type { ApolloClient } from '@apollo/client';
 import { createCustodialSendAttemptGuard } from '@app/custodial/adapters/send-attempt-guard';
 
 const mockGuardSendWith = jest.fn();
@@ -39,7 +39,7 @@ jest.mock('@app/graphql/server-time', () => ({
 }));
 
 describe('createCustodialSendAttemptGuard', () => {
-  const client = { name: 'client' } as unknown as ApolloClient<object>;
+  const client = { name: 'client' } as unknown as ApolloClient;
 
   const deps = () => {
     createCustodialSendAttemptGuard(client);

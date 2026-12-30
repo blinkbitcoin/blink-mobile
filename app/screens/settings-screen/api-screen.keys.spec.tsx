@@ -1,14 +1,10 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import Modal from 'react-native-modal';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-
 import { Scope } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ApiScreen } from '@app/screens/settings-screen/api-screen';
-import { RevokeApiKeyModal } from '@app/screens/settings-screen/api/revoke-api-key-modal';
 import { toastShow } from '@app/utils/toast';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -58,6 +54,42 @@ jest.mock('@app/utils/toast', () => ({
   toastShow: jest.fn(),
 }));
 
+/** Test Renderer only exposes host elements, so the props a component receives never
+ *  show up in the tree. This keeps the real component rendering, inside a host element
+ *  that carries those props for the helpers below to read. A function declaration so the
+ *  hoisted jest.mock factories can use it. */
+function mockPropsProbe<P extends object>(Component: React.ComponentType<P>, name: string) {
+  const ReactActual = jest.requireActual<typeof import('react')>('react');
+  return (props: P) =>
+    ReactActual.createElement(
+      'PropsProbe',
+      { probe: name, probedProps: props },
+      ReactActual.createElement(Component, props),
+    );
+}
+
+jest.mock('react-native-modal', () => {
+  const actual = jest.requireActual('react-native-modal');
+  const Modal = mockPropsProbe(actual.default, 'ReactNativeModal');
+  return { __esModule: true, ...actual, default: Modal, ReactNativeModal: Modal };
+});
+
+jest.mock('@app/screens/settings-screen/api/revoke-api-key-modal', () => {
+  const actual = jest.requireActual('@app/screens/settings-screen/api/revoke-api-key-modal');
+  return { ...actual, RevokeApiKeyModal: mockPropsProbe(actual.RevokeApiKeyModal, 'RevokeModal') };
+});
+
+/** The props of the one mounted instance of the probed component. */
+const probedProps = (name: string) => {
+  const all = screen.container
+    .queryAll((node) => node.type === 'PropsProbe' && node.props.probe === name)
+    .map((node) => node.props.probedProps);
+  if (all.length !== 1) throw new Error(`expected one ${name}, found ${all.length}`);
+  return all[0];
+};
+const modalProps = () => probedProps('ReactNativeModal');
+const revokeModalProps = () => probedProps('RevokeModal');
+
 loadLocale('en');
 const LL = i18nObject('en');
 
@@ -87,7 +119,7 @@ const deferRevoke = () => {
 
 const openRevokeModal = async (name = 'BTCPay') => {
   await screen.findByText(name);
-  fireEvent.press(screen.getByTestId(`${name}-right`));
+  await fireEvent.press(screen.getByTestId(`${name}-right`));
   await screen.findByText(LL.ApiScreen.revokeTitle());
 };
 
@@ -98,7 +130,7 @@ describe('ApiScreen', () => {
   });
 
   it('renders an active key with scopes and expiry', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -112,7 +144,7 @@ describe('ApiScreen', () => {
   it('renders expiry date for keys that expire', async () => {
     apiKeysQueryMock.mockReturnValue(makeQueryResult([makeApiKey({ expiresAt: 1897776000 })]));
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -132,13 +164,13 @@ describe('ApiScreen', () => {
       ]),
     );
 
-    renderScreen();
-    fireEvent.press(await screen.findByTestId(INACTIVE_TOGGLE));
+    await renderScreen();
+    await fireEvent.press(await screen.findByTestId(INACTIVE_TOGGLE));
 
     expect(await screen.findByText(new RegExp(LL.ApiScreen.revoked()))).toBeTruthy();
     expect(screen.getByText(/Expired/)).toBeTruthy();
 
-    fireEvent.press(screen.getByTestId('Old key-right'));
+    await fireEvent.press(screen.getByTestId('Old key-right'));
     expect(screen.queryByText(LL.ApiScreen.revokeTitle())).toBeNull();
   });
 
@@ -149,8 +181,8 @@ describe('ApiScreen', () => {
       ]),
     );
 
-    renderScreen();
-    fireEvent.press(await screen.findByTestId(INACTIVE_TOGGLE));
+    await renderScreen();
+    await fireEvent.press(await screen.findByTestId(INACTIVE_TOGGLE));
 
     expect(await screen.findByText(`Read, Receive · ${LL.ApiScreen.expiredNoDate()}`)).toBeTruthy();
   });
@@ -167,8 +199,8 @@ describe('ApiScreen', () => {
       ]),
     );
 
-    renderScreen();
-    fireEvent.press(await screen.findByTestId(INACTIVE_TOGGLE));
+    await renderScreen();
+    await fireEvent.press(await screen.findByTestId(INACTIVE_TOGGLE));
 
     const expectedDate = new Date(1897776000 * 1000).toLocaleDateString();
     expect(
@@ -179,7 +211,7 @@ describe('ApiScreen', () => {
   it('keeps the create row available while the key list is loading', async () => {
     apiKeysQueryMock.mockReturnValue({ loading: true, error: undefined, data: undefined });
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -191,7 +223,7 @@ describe('ApiScreen', () => {
   it('shows the empty state and the create row when there are no keys', async () => {
     apiKeysQueryMock.mockReturnValue(makeQueryResult([]));
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -202,7 +234,7 @@ describe('ApiScreen', () => {
   });
 
   it("asks before revoking in a modal, with the key's name", async () => {
-    renderScreen();
+    await renderScreen();
 
     await openRevokeModal();
 
@@ -212,22 +244,22 @@ describe('ApiScreen', () => {
   });
 
   it('revokes nothing when going back from the modal', async () => {
-    renderScreen();
+    await renderScreen();
     await openRevokeModal();
 
-    fireEvent.press(screen.getByText(LL.ApiScreen.revokeGoBack()));
+    await fireEvent.press(screen.getByText(LL.ApiScreen.revokeGoBack()));
 
-    expect(screen.UNSAFE_getByType(Modal).props.isVisible).toBe(false);
+    expect(modalProps().isVisible).toBe(false);
     // the name stays put while the modal fades out
     expect(screen.getByText(LL.ApiScreen.revokeBody({ name: 'BTCPay' }))).toBeTruthy();
     expect(apiKeyRevokeMock).not.toHaveBeenCalled();
   });
 
   it('revokes a key after confirming in the modal', async () => {
-    renderScreen();
+    await renderScreen();
     await openRevokeModal();
 
-    fireEvent.press(screen.getByText(LL.ApiScreen.revoke()));
+    await fireEvent.press(screen.getByText(LL.ApiScreen.revoke()));
 
     await waitFor(() =>
       expect(apiKeyRevokeMock).toHaveBeenCalledWith({
@@ -247,9 +279,9 @@ describe('ApiScreen', () => {
   it('keeps the modal open and its actions disabled while a revoke is in flight', async () => {
     const finishRevoke = deferRevoke();
 
-    renderScreen();
+    await renderScreen();
     await openRevokeModal();
-    fireEvent.press(screen.getByText(LL.ApiScreen.revoke()));
+    await fireEvent.press(screen.getByText(LL.ApiScreen.revoke()));
     await waitFor(() => expect(apiKeyRevokeMock).toHaveBeenCalledTimes(1));
 
     const goBack = screen.getByTestId(LL.ApiScreen.revokeGoBack());
@@ -257,17 +289,18 @@ describe('ApiScreen', () => {
     expect(goBack.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
     expect(closeIcon.props.accessibilityState).toEqual({ disabled: true });
 
-    fireEvent.press(goBack);
-    fireEvent.press(closeIcon);
-    act(() => {
-      screen.UNSAFE_getByType(Modal).props.onBackdropPress();
-      screen.UNSAFE_getByType(Modal).props.onBackButtonPress();
+    await fireEvent.press(goBack);
+    await fireEvent.press(closeIcon);
+    await act(() => {
+      // Passed props only: react-native-modal's own no-op defaults stand in for absent ones.
+      modalProps().onBackdropPress?.();
+      modalProps().onBackButtonPress?.();
     });
-    expect(screen.UNSAFE_getByType(Modal).props.isVisible).toBe(true);
+    expect(modalProps().isVisible).toBe(true);
 
     finishRevoke();
 
-    await waitFor(() => expect(screen.UNSAFE_getByType(Modal).props.isVisible).toBe(false));
+    await waitFor(() => expect(modalProps().isVisible).toBe(false));
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ type: 'success', message: LL.ApiScreen.revokeSuccess() }),
     );
@@ -276,9 +309,9 @@ describe('ApiScreen', () => {
   it('sends one revoke when it is confirmed twice before the first lands', async () => {
     const finishRevoke = deferRevoke();
 
-    renderScreen();
+    await renderScreen();
     await openRevokeModal();
-    const { onRevoke, apiKey } = screen.UNSAFE_getByType(RevokeApiKeyModal).props;
+    const { onRevoke, apiKey } = revokeModalProps();
     await act(async () => {
       onRevoke(apiKey);
       onRevoke(apiKey);
@@ -287,7 +320,7 @@ describe('ApiScreen', () => {
     expect(apiKeyRevokeMock).toHaveBeenCalledTimes(1);
 
     finishRevoke();
-    await waitFor(() => expect(screen.UNSAFE_getByType(Modal).props.isVisible).toBe(false));
+    await waitFor(() => expect(modalProps().isVisible).toBe(false));
     expect(toastShow).toHaveBeenCalledTimes(1);
   });
 
@@ -300,28 +333,28 @@ describe('ApiScreen', () => {
     );
     const finishRevoke = deferRevoke();
 
-    renderScreen();
+    await renderScreen();
     await openRevokeModal('Shop A');
-    fireEvent.press(screen.getByText(LL.ApiScreen.revoke()));
+    await fireEvent.press(screen.getByText(LL.ApiScreen.revoke()));
     await waitFor(() => expect(apiKeyRevokeMock).toHaveBeenCalledTimes(1));
 
-    act(() => screen.UNSAFE_getByType(RevokeApiKeyModal).props.onClose());
-    fireEvent.press(screen.getByTestId('Shop B-right'));
-    expect(screen.UNSAFE_getByType(RevokeApiKeyModal).props.apiKey.id).toBe('key-b');
+    await act(() => revokeModalProps().onClose());
+    await fireEvent.press(screen.getByTestId('Shop B-right'));
+    expect(revokeModalProps().apiKey.id).toBe('key-b');
 
     finishRevoke();
 
     await waitFor(() => expect(toastShow).toHaveBeenCalledTimes(1));
-    expect(screen.UNSAFE_getByType(RevokeApiKeyModal).props.apiKey.id).toBe('key-b');
-    expect(screen.UNSAFE_getByType(Modal).props.isVisible).toBe(true);
+    expect(revokeModalProps().apiKey.id).toBe('key-b');
+    expect(modalProps().isVisible).toBe(true);
   });
 
   it('shows an error toast when revoking fails', async () => {
     apiKeyRevokeMock.mockRejectedValueOnce(new Error('boom'));
 
-    renderScreen();
+    await renderScreen();
     await openRevokeModal();
-    fireEvent.press(screen.getByText(LL.ApiScreen.revoke()));
+    await fireEvent.press(screen.getByText(LL.ApiScreen.revoke()));
 
     await waitFor(() =>
       expect(toastShow).toHaveBeenCalledWith(
@@ -340,7 +373,7 @@ describe('ApiScreen', () => {
       data: undefined,
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <ApiScreen />
       </ContextForScreen>,
@@ -373,7 +406,7 @@ describe('ApiScreen', () => {
     });
 
     it('lists only active keys, with the inactive ones collapsed under a count', async () => {
-      renderScreen();
+      await renderScreen();
 
       expect(await screen.findByText(activeKey.name)).toBeTruthy();
       expect(screen.getByText(LL.ApiScreen.inactiveKeys({ count: 2 }))).toBeTruthy();
@@ -382,25 +415,25 @@ describe('ApiScreen', () => {
     });
 
     it('expands newest first and collapses again', async () => {
-      renderScreen();
+      await renderScreen();
 
       const toggle = await screen.findByTestId(INACTIVE_TOGGLE);
       expect(toggle.props.accessibilityState).toEqual({ expanded: false });
 
-      fireEvent.press(toggle);
+      await fireEvent.press(toggle);
       expect(screen.getByTestId(INACTIVE_TOGGLE).props.accessibilityState).toEqual({
         expanded: true,
       });
       const names = screen.getAllByText(/^Old (test|bot)$/).map((node) => node.props.children);
       expect(names).toEqual([revokedKey.name, expiredKey.name]);
 
-      fireEvent.press(screen.getByTestId(INACTIVE_TOGGLE));
+      await fireEvent.press(screen.getByTestId(INACTIVE_TOGGLE));
       expect(screen.queryByText(revokedKey.name)).toBeNull();
     });
 
     it('draws inactive keys at full opacity', async () => {
-      renderScreen();
-      fireEvent.press(await screen.findByTestId(INACTIVE_TOGGLE));
+      await renderScreen();
+      await fireEvent.press(await screen.findByTestId(INACTIVE_TOGGLE));
 
       let node = screen.getByText(revokedKey.name).parent;
       while (node) {
@@ -412,7 +445,7 @@ describe('ApiScreen', () => {
     it('drops the empty state when every key is inactive', async () => {
       apiKeysQueryMock.mockReturnValue(makeQueryResult([revokedKey, expiredKey]));
 
-      renderScreen();
+      await renderScreen();
 
       expect(await screen.findByTestId(INACTIVE_TOGGLE)).toBeTruthy();
       expect(screen.queryByText(LL.ApiScreen.noKeys())).toBeNull();
@@ -422,7 +455,7 @@ describe('ApiScreen', () => {
     it('hides the section when there are no inactive keys', async () => {
       apiKeysQueryMock.mockReturnValue(makeQueryResult([activeKey]));
 
-      renderScreen();
+      await renderScreen();
 
       expect(await screen.findByText(activeKey.name)).toBeTruthy();
       expect(screen.queryByTestId(INACTIVE_TOGGLE)).toBeNull();
@@ -435,20 +468,20 @@ describe('ApiScreen', () => {
         data: undefined,
       });
 
-      renderScreen();
+      await renderScreen();
 
       expect(await screen.findByText(LL.ApiScreen.createKey())).toBeTruthy();
       expect(screen.queryByTestId(INACTIVE_TOGGLE)).toBeNull();
     });
 
     it("moves a key into the section once it's revoked", async () => {
-      const { rerender } = renderScreen();
+      const { rerender } = await renderScreen();
       await screen.findByText(activeKey.name);
 
       apiKeysQueryMock.mockReturnValue(
         makeQueryResult([expiredKey, { ...activeKey, revoked: true }, revokedKey]),
       );
-      rerender(
+      await rerender(
         <ContextForScreen>
           <ApiScreen />
         </ContextForScreen>,

@@ -1,6 +1,6 @@
-import { LinkingOptions } from '@react-navigation/native';
+import type { LinkingOptions } from '@react-navigation/native';
 
-import { RootStackParamList } from './stack-param-lists';
+import type { RootStackParamList } from './stack-param-lists';
 
 /**
  * The deep-linkable routes. Kept in its own module so the set can be asserted

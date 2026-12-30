@@ -1,5 +1,6 @@
 # Development Environment
-Developing the Blink  Mobile app for the Galoy Backend can be done in a variety of ways but the officially supported method is via [Nix Flake](../flake.nix) at the root of the repository.
+
+Developing the Blink Mobile app for the Galoy Backend can be done in a variety of ways but the officially supported method is via [Nix Flake](../flake.nix) at the root of the repository.
 
 ## Prerequisites
 
@@ -59,7 +60,6 @@ On a machine with access, `pod install` adds the `BlinkMeaConfig` and `meawallet
 To run the application on Android:
 
 1. **Start the Metro Development Server**:
-
    - Run `yarn start` in one terminal window. If `yarn start` fails on the first run, restart the command as it's a known issue.
 
 1. **Start the Emulator**:
@@ -88,7 +88,6 @@ To run the application on iOS:
    - Make sure you have an XCode Simulator Runtime. You probably have it if you had XCode installed previously but you can verify it by running `open -a simulator`. If it fails, you probably don't have it and you can download it using `xcodes` as well [see step](#xcode-and-simulator-setup-using-xcodes).
 
 1. **Start the Metro Development Server**:
-
    - Run `yarn start` in one terminal window.
 
 1. **Run the Application**:

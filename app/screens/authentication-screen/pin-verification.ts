@@ -1,5 +1,5 @@
 import { recordAppError } from '@app/utils/error-reporting';
-import KeyStoreWrapper, { PinFailureState } from '@app/utils/storage/secureStorage';
+import KeyStoreWrapper, { type PinFailureState } from '@app/utils/storage/secureStorage';
 
 import { clampLockedUntil, lockoutMsForFailures, remainingLockoutMs } from './pin-lockout';
 

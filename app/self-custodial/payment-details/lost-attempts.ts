@@ -8,14 +8,13 @@
 import type { ConvertDirection } from '@app/types/payment';
 import { destinationKeyOf } from '@app/utils/send-destination-key';
 import { withTimeout } from '@app/utils/with-timeout';
-
-import type { ExpectedDelivery } from './lost-send';
 import {
   holdsAnAttempt,
   loadLostAttempts,
   removeLostAttempts,
   saveLostAttempts,
 } from '../storage/lost-attempts';
+import type { ExpectedDelivery } from './lost-send';
 
 /**
  * The attempts of a send that threw after dispatch, or was in flight when the app closed,
@@ -85,8 +84,8 @@ export type LostConversion = {
   startedAtMs: number;
   lastAttemptAtMs: number;
   walletClockSec: number;
-  knownPaymentIds: ReadonlyArray<string>;
-  expectedDeliveries: ReadonlyArray<ExpectedDelivery>;
+  knownPaymentIds: readonly string[];
+  expectedDeliveries: readonly ExpectedDelivery[];
 };
 
 /**
@@ -114,7 +113,7 @@ export type LostAttempts = {
   lostSend?: LostSend;
   unresolvedSend?: UnresolvedSend;
   lostConversion?: LostConversion;
-  foundUserTransfers?: ReadonlyArray<FoundUserTransfer>;
+  foundUserTransfers?: readonly FoundUserTransfer[];
 };
 
 /**
@@ -297,6 +296,8 @@ const persistWalletAttempts = (
   /** Nothing is recorded before the read has answered, since no send goes out before. */
   const restore = (stored: Map<string, LostAttempts>) => {
     stored.forEach((attempts, destination) => {
+      /* istanbul ignore else -- nothing is held before the read answers (no send goes out
+         first), so the check only guards an attempt held already from being replaced */
       if (!held.has(destination)) held.set(destination, attempts);
     });
     storedRead = 'read';
@@ -372,9 +373,9 @@ const persistWalletAttempts = (
   const inFlight = new Map<string, { attempt: (current: LostAttempts) => LostAttempts }>();
   const toStore = (): Map<string, LostAttempts> => {
     const stored = new Map(held);
-    inFlight.forEach(({ attempt }, destination) =>
-      stored.set(destination, attempt(held.get(destination) ?? {})),
-    );
+    for (const [destination, { attempt }] of inFlight) {
+      stored.set(destination, attempt(held.get(destination) ?? {}));
+    }
     return stored;
   };
 
@@ -563,6 +564,8 @@ export const lostAttemptsFor = (destination: string): LostAttemptsHandle => {
       const result = queueBehindEarlierSends(send);
       pending.set(sendKey, result);
       const forget = () => {
+        /* istanbul ignore else -- only this forget removes its entry, and no other send
+           takes the key while it is there, so the check only guards against that changing */
         if (pending.get(sendKey) === result) pending.delete(sendKey);
       };
       result.then(forget, forget);
@@ -629,8 +632,8 @@ const withoutIdentities = (lost: LostSend, settled: LostSend): LostSend | undefi
 /** What the attempts still lost were asked for, and nothing of the ones settled. */
 const requestsStillLost = (
   requestedAs: Record<string, RequestedAs> | undefined,
-  paymentHashes: ReadonlyArray<string>,
-  sparkInvoices: ReadonlyArray<string>,
+  paymentHashes: readonly string[],
+  sparkInvoices: readonly string[],
 ): Record<string, RequestedAs> | undefined => {
   if (!requestedAs) return undefined;
   const remaining = new Set([

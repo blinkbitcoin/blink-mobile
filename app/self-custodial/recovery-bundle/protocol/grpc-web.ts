@@ -28,7 +28,7 @@ export class GrpcWebError extends Error {
   }
 }
 
-const frameRequest = (message: Uint8Array): Uint8Array => {
+const frameRequest = (message: Uint8Array): Uint8Array<ArrayBuffer> => {
   const framed = new Uint8Array(5 + message.length);
   framed[0] = 0;
   new DataView(framed.buffer).setUint32(1, message.length, false);

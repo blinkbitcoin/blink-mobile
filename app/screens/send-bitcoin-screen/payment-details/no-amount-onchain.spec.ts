@@ -1,12 +1,11 @@
 import { PayoutSpeed, WalletCurrency } from '@app/graphql/generated';
-import * as PaymentDetails from '@app/screens/send-bitcoin-screen/payment-details/onchain';
 import {
   type ConvertMoneyAmount,
   OnchainFeeQuote,
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import * as PaymentDetails from '@app/screens/send-bitcoin-screen/payment-details/onchain';
 
 import {
-  testAmount,
   btcSendingWalletDescriptor,
   convertMoneyAmountMock,
   createGetFeeMocks,
@@ -14,6 +13,7 @@ import {
   expectCannotGetFee,
   expectCannotSendPayment,
   expectDestinationSpecifiedMemoCannotSetMemo,
+  testAmount,
   usdSendingWalletDescriptor,
   zeroAmount,
 } from '../../../../__tests__/payment-details/helpers';

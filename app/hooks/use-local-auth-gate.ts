@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
-import { StackActions, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import BiometricWrapper from '@app/utils/biometricAuthentication';
 import { PinScreenPurpose } from '@app/utils/enum';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { toastShow } from '@app/utils/toast';
+import { StackActions, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /**
  * Why the gate could not authenticate:
@@ -92,11 +90,16 @@ export const useLocalAuthGate = ({
   const [authenticated, setAuthenticated] = useState(false);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const descriptionRef = useRef(description);
-  descriptionRef.current = description;
   const onFailureRef = useRef(onFailure);
-  onFailureRef.current = onFailure;
   const requiredRef = useRef(required);
-  requiredRef.current = required;
+
+  /** Keeps the refs on the latest props for the async gate below. A layout
+   *  effect runs synchronously at commit, before the mount effect reads them. */
+  useLayoutEffect(() => {
+    descriptionRef.current = description;
+    onFailureRef.current = onFailure;
+    requiredRef.current = required;
+  });
 
   useEffect(() => {
     /** The challenge resolves through closures that can outlive this screen — the

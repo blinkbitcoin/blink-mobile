@@ -1,20 +1,19 @@
-import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { ExpirationTimeModal } from '@app/components/expiration-time-chooser/expiration-time-modal';
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-import { Invoice, InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { fonts } from '@app/rne-theme/fonts';
+import { Invoice, type InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import {
-  DepositFeesInformation,
-  FormattedDepositFeeTier,
+  type DepositFeesInformation,
+  type FormattedDepositFeeTier,
   formatDepositFeeTiers,
 } from '@app/utils/deposit-fees';
-import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 type FeesInformation = {
   deposit: DepositFeesInformation;
@@ -96,7 +95,7 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
   if (shouldShowAutoConvertMinWarning && autoConvertMinSats !== undefined) {
     stackedMessages.push(
       <View key="auto-convert-min" style={styles.depositFeeContainer}>
-        <GaloyIcon name="warning" size={16} color={colors.textSecondary} />
+        <BlinkIcon name="warning" size={16} color={colors.textSecondary} />
         <Text style={styles.depositFeeText}>
           {LL.ReceiveScreen.autoConvertMinAmount({
             minSats: autoConvertMinSats,
@@ -126,7 +125,7 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
             {LL.common.expirationTime()}
             {formattedTime ? `: ${formattedTime}` : ''}
           </Text>
-          <GaloyIcon name="caret-down" size={12} color={colors.textSecondary} />
+          <BlinkIcon name="caret-down" size={12} color={colors.textSecondary} />
         </Pressable>
         <ExpirationTimeModal
           value={expirationTime}
@@ -144,7 +143,7 @@ export const ContextualInfo: React.FC<ContextualInfoProps> = ({
 
     return (
       <View style={styles.depositFeeContainer}>
-        <GaloyIcon name="warning" size={16} color={colors.textSecondary} />
+        <BlinkIcon name="warning" size={16} color={colors.textSecondary} />
         <Text style={styles.depositFeeText}>{depositFeeText(LL, tiers)}</Text>
       </View>
     );

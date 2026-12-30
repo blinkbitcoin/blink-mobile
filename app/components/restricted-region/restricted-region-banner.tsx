@@ -1,12 +1,12 @@
-import * as React from 'react';
-import { View } from 'react-native';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 
 import { radius } from '@app/rne-theme/radius';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text } from '@rn-vui/themed';
-import { fonts } from '@app/rne-theme/fonts';
+import type * as React from 'react';
+import { View } from 'react-native';
 
 import { RestrictedRegionBody } from './restricted-region-body';
 

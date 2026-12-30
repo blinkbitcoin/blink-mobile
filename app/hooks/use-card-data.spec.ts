@@ -1,10 +1,16 @@
-import React, { PropsWithChildren } from 'react';
-import { act, renderHook } from '@testing-library/react-hooks';
-
-import { QueryHookOptions, useQuery } from '@apollo/client';
-import { MockedProvider, MockedResponse } from '@apollo/client/testing';
-import { CardDocument, CardQuery, CardQueryVariables } from '@app/graphql/generated';
+import { useQuery } from '@apollo/client/react';
+import type { MockedResponse } from '@apollo/client/testing';
+import { MockedProvider } from '@apollo/client/testing/react';
+import {
+  ApplicationStatus,
+  CardDocument,
+  type CardQuery,
+  type CardQueryVariables,
+  CardType,
+} from '@app/graphql/generated';
 import { useCardData } from '@app/hooks/use-card-data';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import React, { type PropsWithChildren } from 'react';
 
 const mockUseIsAuthed = jest.fn();
 jest.mock('@app/graphql/is-authed-context', () => ({
@@ -44,7 +50,7 @@ describe('useCardData', () => {
     mockUseIsAuthed.mockReturnValue(true);
   });
 
-  it('returns card data when authenticated', () => {
+  it('returns card data when authenticated', async () => {
     mockUseCardQuery.mockReturnValue({
       data: mockData,
       loading: false,
@@ -52,7 +58,7 @@ describe('useCardData', () => {
       refetch: jest.fn(),
     });
 
-    const { result } = renderHook(() => useCardData());
+    const { result } = await renderHook(() => useCardData());
 
     expect(result.current.card).toEqual(mockCard);
     expect(result.current.cards).toEqual([mockCard]);
@@ -61,7 +67,7 @@ describe('useCardData', () => {
     expect(result.current.error).toBeUndefined();
   });
 
-  it('returns loading state', () => {
+  it('returns loading state', async () => {
     mockUseCardQuery.mockReturnValue({
       data: undefined,
       loading: true,
@@ -69,14 +75,14 @@ describe('useCardData', () => {
       refetch: jest.fn(),
     });
 
-    const { result } = renderHook(() => useCardData());
+    const { result } = await renderHook(() => useCardData());
 
     expect(result.current.card).toBeUndefined();
     expect(result.current.hasLoaded).toBe(false);
     expect(result.current.loading).toBe(true);
   });
 
-  it('returns error state', () => {
+  it('returns error state', async () => {
     const mockError = new Error('Network error');
     mockUseCardQuery.mockReturnValue({
       data: undefined,
@@ -85,13 +91,13 @@ describe('useCardData', () => {
       refetch: jest.fn(),
     });
 
-    const { result } = renderHook(() => useCardData());
+    const { result } = await renderHook(() => useCardData());
 
     expect(result.current.error).toBe(mockError);
     expect(result.current.hasLoaded).toBe(false);
   });
 
-  it('returns undefined card when data is null', () => {
+  it('returns undefined card when data is null', async () => {
     mockUseCardQuery.mockReturnValue({
       data: { me: null },
       loading: false,
@@ -99,13 +105,13 @@ describe('useCardData', () => {
       refetch: jest.fn(),
     });
 
-    const { result } = renderHook(() => useCardData());
+    const { result } = await renderHook(() => useCardData());
 
     expect(result.current.card).toBeUndefined();
     expect(result.current.hasLoaded).toBe(true);
   });
 
-  it('skips query when not authenticated', () => {
+  it('skips query when not authenticated', async () => {
     mockUseIsAuthed.mockReturnValue(false);
     mockUseCardQuery.mockReturnValue({
       data: undefined,
@@ -114,12 +120,12 @@ describe('useCardData', () => {
       refetch: jest.fn(),
     });
 
-    renderHook(() => useCardData());
+    await renderHook(() => useCardData());
 
     expect(mockUseCardQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
   });
 
-  it('skips the query when the skip option is passed even while authenticated', () => {
+  it('skips the query when the skip option is passed even while authenticated', async () => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseCardQuery.mockReturnValue({
       data: undefined,
@@ -128,12 +134,12 @@ describe('useCardData', () => {
       refetch: jest.fn(),
     });
 
-    renderHook(() => useCardData({ skip: true }));
+    await renderHook(() => useCardData({ skip: true }));
 
     expect(mockUseCardQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
   });
 
-  it('uses network-only fetch policy', () => {
+  it('uses network-only fetch policy', async () => {
     mockUseCardQuery.mockReturnValue({
       data: undefined,
       loading: true,
@@ -141,14 +147,14 @@ describe('useCardData', () => {
       refetch: jest.fn(),
     });
 
-    renderHook(() => useCardData());
+    await renderHook(() => useCardData());
 
     expect(mockUseCardQuery).toHaveBeenCalledWith(
       expect.objectContaining({ fetchPolicy: 'network-only' }),
     );
   });
 
-  it('returns refetch function', () => {
+  it('returns refetch function', async () => {
     const mockRefetch = jest.fn();
     mockUseCardQuery.mockReturnValue({
       data: mockData,
@@ -157,12 +163,12 @@ describe('useCardData', () => {
       refetch: mockRefetch,
     });
 
-    const { result } = renderHook(() => useCardData());
+    const { result } = await renderHook(() => useCardData());
 
     expect(result.current.refetch).toBe(mockRefetch);
   });
 
-  it('returns first card from array', () => {
+  it('returns first card from array', async () => {
     const secondCard = { ...mockCard, id: 'card-2', lastFour: '9999' };
     mockUseCardQuery.mockReturnValue({
       data: {
@@ -179,9 +185,118 @@ describe('useCardData', () => {
       refetch: jest.fn(),
     });
 
-    const { result } = renderHook(() => useCardData());
+    const { result } = await renderHook(() => useCardData());
 
     expect(result.current.card?.id).toBe('card-1');
+  });
+
+  it('queries network-only first and cache-first after, unskipped while authenticated', async () => {
+    mockUseCardQuery.mockReturnValue({
+      data: undefined,
+      loading: true,
+      refetch: jest.fn(),
+    });
+
+    await renderHook(() => useCardData());
+
+    expect(mockUseCardQuery).toHaveBeenCalledWith({
+      skip: false,
+      fetchPolicy: 'network-only',
+      nextFetchPolicy: 'cache-first',
+    });
+  });
+
+  it('reports no physical card and no application while data is missing', async () => {
+    mockUseCardQuery.mockReturnValue({
+      data: undefined,
+      loading: true,
+      refetch: jest.fn(),
+    });
+
+    const { result } = await renderHook(() => useCardData());
+
+    expect(result.current.hasPhysicalCard).toBe(false);
+    expect(result.current.applicationId).toBeNull();
+  });
+
+  it('reports no physical card when every card is virtual', async () => {
+    mockUseCardQuery.mockReturnValue({
+      data: mockData,
+      loading: false,
+      refetch: jest.fn(),
+    });
+
+    const { result } = await renderHook(() => useCardData());
+
+    expect(result.current.hasPhysicalCard).toBe(false);
+  });
+
+  it('reports a physical card when any card is physical, even if it is not the first', async () => {
+    const physicalCard = { ...mockCard, id: 'card-2', cardType: CardType.Physical };
+    mockUseCardQuery.mockReturnValue({
+      data: {
+        me: {
+          ...mockData.me,
+          defaultAccount: {
+            ...mockData.me.defaultAccount,
+            cards: [mockCard, physicalCard],
+          },
+        },
+      },
+      loading: false,
+      refetch: jest.fn(),
+    });
+
+    const { result } = await renderHook(() => useCardData());
+
+    expect(result.current.card?.id).toBe('card-1');
+    expect(result.current.hasPhysicalCard).toBe(true);
+  });
+
+  it('returns the id of the first approved card application', async () => {
+    mockUseCardQuery.mockReturnValue({
+      data: {
+        me: {
+          ...mockData.me,
+          defaultAccount: {
+            ...mockData.me.defaultAccount,
+            cardConsumerApplications: [
+              { id: 'app-pending', applicationStatus: ApplicationStatus.Pending },
+              { id: 'app-approved', applicationStatus: ApplicationStatus.Approved },
+              { id: 'app-approved-2', applicationStatus: ApplicationStatus.Approved },
+            ],
+          },
+        },
+      },
+      loading: false,
+      refetch: jest.fn(),
+    });
+
+    const { result } = await renderHook(() => useCardData());
+
+    expect(result.current.applicationId).toBe('app-approved');
+  });
+
+  it('returns a null application id when no application is approved', async () => {
+    mockUseCardQuery.mockReturnValue({
+      data: {
+        me: {
+          ...mockData.me,
+          defaultAccount: {
+            ...mockData.me.defaultAccount,
+            cardConsumerApplications: [
+              { id: 'app-denied', applicationStatus: ApplicationStatus.Denied },
+            ],
+          },
+        },
+      },
+      loading: false,
+      refetch: jest.fn(),
+    });
+
+    const { result } = await renderHook(() => useCardData());
+
+    expect(result.current.applicationId).toBeNull();
   });
 });
 
@@ -210,14 +325,14 @@ describe('useCardData against the Apollo client', () => {
   beforeEach(() => {
     mockUseIsAuthed.mockReturnValue(true);
     mockUseCardQuery.mockImplementation(
-      (options: QueryHookOptions<CardQuery, CardQueryVariables>) =>
+      (options: useQuery.Options<CardQuery, CardQueryVariables>) =>
         useQuery<CardQuery, CardQueryVariables>(CardDocument, options),
     );
   });
 
   it('keeps the last answer and stays loaded when a later lookup fails', async () => {
-    const { result, waitFor } = renderHook(() => useCardData(), { wrapper });
-    await waitFor(() => result.current.hasLoaded);
+    const { result } = await renderHook(() => useCardData(), { wrapper });
+    await waitFor(() => expect(result.current.hasLoaded).toBe(true));
 
     await act(async () => {
       await result.current.refetch().catch(() => undefined);

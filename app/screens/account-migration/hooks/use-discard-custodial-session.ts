@@ -1,8 +1,7 @@
-import { useCallback } from 'react';
-
 import { useAppConfig } from '@app/hooks/use-app-config';
 import useLogout from '@app/hooks/use-logout';
 import { usePersistentStateContext } from '@app/store/persistent-state';
+import { useCallback } from 'react';
 
 type DiscardCustodialSessionArgs = {
   /** False once the account was closed: `markAccountForDeletion` deletes the Kratos identity
@@ -23,23 +22,23 @@ type DiscardCustodialSessionArgs = {
  */
 export const useDiscardCustodialSession = () => {
   const {
-    persistentState: { galoyAuthToken },
+    persistentState: { blinkAuthToken },
   } = usePersistentStateContext();
   const { saveToken } = useAppConfig();
   const { logout } = useLogout();
 
   const discardCustodialSession = useCallback(
     async ({ isSessionAlive }: DiscardCustodialSessionArgs): Promise<void> => {
-      if (galoyAuthToken) {
+      if (blinkAuthToken) {
         await logout({
           stateToDefault: false,
-          token: galoyAuthToken,
+          token: blinkAuthToken,
           isValidToken: isSessionAlive,
         });
       }
       await saveToken('');
     },
-    [galoyAuthToken, logout, saveToken],
+    [blinkAuthToken, logout, saveToken],
   );
 
   return { discardCustodialSession };

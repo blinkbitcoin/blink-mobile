@@ -1,15 +1,13 @@
-import React from 'react';
-import { View } from 'react-native';
-
 import { ModalTooltip } from '@app/components/modal-tooltip/modal-tooltip';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
-import { IntraledgerPaymentDestination } from '@blinkbitcoin/blink-client';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { IntraledgerPaymentDestination } from '@blinkbitcoin/blink-client';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { View } from 'react-native';
 
 import { InvalidDestinationReason } from './payment-destination/index.types';
-import { DestinationState, SendBitcoinDestinationState } from './send-bitcoin-reducer';
+import { DestinationState, type SendBitcoinDestinationState } from './send-bitcoin-reducer';
 
 const createToLnAddress = (lnDomain: string) => {
   return (handle: string) => {
@@ -66,7 +64,7 @@ const destinationStateToInformation = (
           error: translate.SendBitcoinDestinationScreen.usernameDoesNotExist({
             lnAddress: toLnAddress(
               (
-                sendBitcoinReducerState?.invalidDestination
+                sendBitcoinReducerState.invalidDestination
                   .invalidPaymentDestination as IntraledgerPaymentDestination
               ).handle,
             ),
@@ -81,7 +79,7 @@ const destinationStateToInformation = (
           error: translate.SendBitcoinDestinationScreen.destinationUnverifiable({
             lnAddress: toLnAddress(
               (
-                sendBitcoinReducerState?.invalidDestination
+                sendBitcoinReducerState.invalidDestination
                   .invalidPaymentDestination as IntraledgerPaymentDestination
               ).handle,
             ),
@@ -165,7 +163,7 @@ export const DestinationInformation = ({
   const {
     theme: { colors },
   } = useTheme();
-  const { lnAddressHostname, name } = appConfig.galoyInstance;
+  const { lnAddressHostname, name } = appConfig.blinkInstance;
   const bankDetails = { lnDomain: lnAddressHostname, bankName: name };
   const information = destinationStateToInformation(destinationState, LL, bankDetails);
 

@@ -125,36 +125,44 @@ blink-mobile/
 
 ## Entry Points
 
-| File | Purpose |
-|------|---------|
-| `index.js` | React Native entry point, registers `App` component |
-| `app/app.tsx` | Root React component with provider tree |
-| `app/navigation/root-navigator.tsx` | Main navigation structure |
+| File                                | Purpose                                             |
+| ----------------------------------- | --------------------------------------------------- |
+| `index.js`                          | React Native entry point, registers `App` component |
+| `app/app.tsx`                       | Root React component with provider tree             |
+| `app/navigation/root-navigator.tsx` | Main navigation structure                           |
 
 ## Critical Directories
 
 ### `/app/graphql/` - API Layer
+
 The GraphQL directory contains the entire data layer:
+
 - `client.tsx`: Apollo Client setup with WebSocket, caching, auth
 - `generated.ts`: 10,469 lines of auto-generated types and hooks
 - 192 queries, 50 mutations, 1 subscription
 
 ### `/app/screens/` - User Interface
+
 30 screen directories organized by feature:
+
 - Authentication flow (login, registration, PIN)
 - Bitcoin operations (send, receive, convert)
 - Social features (contacts, circles)
 - Settings and configuration
 
 ### `/app/components/` - Reusable UI
+
 55 component directories with shared UI elements:
+
 - Input components (amount, currency, code)
 - Display components (balance, transactions)
 - Modal components (actions, confirmations)
 - Navigation components (headers, tabs)
 
 ### `/app/i18n/` - Internationalization
+
 28 supported languages with type-safe translations:
+
 - English as base language
 - Complete translations for major languages
 - typesafe-i18n for compile-time safety
@@ -162,22 +170,24 @@ The GraphQL directory contains the entire data layer:
 ## Platform-Specific Code
 
 ### iOS (`/ios/`)
+
 - Native module: `GaloyApp`
 - Build system: CocoaPods + Xcode
 - Deployment: Fastlane with Match for code signing
 
 ### Android (`/android/`)
+
 - Native module: `com.galoyapp`
 - Build system: Gradle
 - Deployment: Fastlane
 
 ## Test Structure
 
-| Directory | Type | Framework |
-|-----------|------|-----------|
-| `__tests__/` | Unit tests | Jest + Testing Library |
-| `e2e/detox/` | E2E tests | Detox |
-| `e2e/` (root) | E2E tests | WebDriverIO + Appium |
+| Directory     | Type       | Framework              |
+| ------------- | ---------- | ---------------------- |
+| `__tests__/`  | Unit tests | Jest + Testing Library |
+| `e2e/detox/`  | E2E tests  | Detox                  |
+| `e2e/` (root) | E2E tests  | WebDriverIO + Appium   |
 
 ## `app/btcmap/` — merchant data for the map
 
@@ -187,22 +197,22 @@ Everything the app draws it reads from there. The one thing it sends back is a
 proposal for a place that is missing; nothing in the app edits or verifies a
 place that already exists.
 
-| File | Role |
-|------|------|
-| `config.ts` | Endpoints, page size, sync interval, cursor safety margins |
-| `api.ts` | CDN snapshot, incremental `updated_since` sync, per-place details |
-| `storage.ts` | The offline snapshot, chunked across AsyncStorage rows |
-| `use-places.ts` | Cache-first place list, gated on the `btcMapPlacesEnabled` kill switch |
-| `use-place-details.ts` | Per-place detail fetch, on tap |
-| `use-place-names.ts` | Names for the labels drawn under the pins, per settled viewport |
-| `use-place-search.ts` | Named places around the current view, for the search list |
-| `search.ts` | Accent-folded name matching and nearest-first ranking |
-| `categories.ts` | Icon → filter category buckets, and the filter itself |
-| `submission.ts` | Shape and validation for a place someone is adding, plus how its coordinates read |
-| `use-place-submission.ts` | The `btcMapPlaceSubmit` mutation, retried under one `submissionId` per attempt |
-| `opening-hours.ts` | Partial OSM `opening_hours` reader → open / closed / unknown |
-| `verification.ts` | Survey freshness and boost state |
-| `icons.ts`, `urls.ts`, `geo.ts` | Marker glyph resolution, link shaping, distance |
+| File                            | Role                                                                              |
+| ------------------------------- | --------------------------------------------------------------------------------- |
+| `config.ts`                     | Endpoints, page size, sync interval, cursor safety margins                        |
+| `api.ts`                        | CDN snapshot, incremental `updated_since` sync, per-place details                 |
+| `storage.ts`                    | The offline snapshot, chunked across AsyncStorage rows                            |
+| `use-places.ts`                 | Cache-first place list, gated on the `btcMapPlacesEnabled` kill switch            |
+| `use-place-details.ts`          | Per-place detail fetch, on tap                                                    |
+| `use-place-names.ts`            | Names for the labels drawn under the pins, per settled viewport                   |
+| `use-place-search.ts`           | Named places around the current view, for the search list                         |
+| `search.ts`                     | Accent-folded name matching and nearest-first ranking                             |
+| `categories.ts`                 | Icon → filter category buckets, and the filter itself                             |
+| `submission.ts`                 | Shape and validation for a place someone is adding, plus how its coordinates read |
+| `use-place-submission.ts`       | The `btcMapPlaceSubmit` mutation, retried under one `submissionId` per attempt    |
+| `opening-hours.ts`              | Partial OSM `opening_hours` reader → open / closed / unknown                      |
+| `verification.ts`               | Survey freshness and boost state                                                  |
+| `icons.ts`, `urls.ts`, `geo.ts` | Marker glyph resolution, link shaping, distance                                   |
 
 The place list (~29k rows, ~2.4 MB serialised) is seeded from the CDN snapshot
 on a cold start and refreshed by an incremental API sync at most hourly. It is

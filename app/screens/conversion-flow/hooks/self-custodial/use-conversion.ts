@@ -1,21 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { type TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { measure, ScEvent } from '@app/self-custodial/measurement';
-import { type MoneyAmount, type WalletOrDisplayCurrency } from '@app/types/amounts';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
 import {
   ConvertErrorCode,
-  PaymentResultStatus,
   type ConvertParams,
   type ConvertQuote,
   type PaymentError,
+  PaymentResultStatus,
 } from '@app/types/payment';
 import { reportError } from '@app/utils/error-logging';
 import { haptics } from '@app/utils/haptics';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildConvertParams } from '../../build-convert-params';
 
@@ -78,27 +77,54 @@ export const useSelfCustodialConversion = ({
   }, [enabled, convertMoneyAmount, moneyAmount, fromCurrency]);
 
   const [snapshotParams, setSnapshotParams] = useState<ConvertParams | null>(null);
+  const [shownQuoteParams, setShownQuoteParams] = useState<ConvertParams | null>(null);
 
-  useEffect(() => {
+  /** A change to what is being converted unpins the snapshot, adjusted during render by
+   *  comparing against the inputs the snapshot was taken for. */
+  const [snapshotInputs, setSnapshotInputs] = useState({
+    enabled,
+    fromCurrency,
+    amount: moneyAmount.amount,
+    currencyCode: moneyAmount.currencyCode,
+  });
+  /* Object.is matches the dependency comparison of the effect this replaced (NaN, +0/-0). */
+  if (
+    !Object.is(snapshotInputs.enabled, enabled) ||
+    !Object.is(snapshotInputs.fromCurrency, fromCurrency) ||
+    !Object.is(snapshotInputs.amount, moneyAmount.amount) ||
+    !Object.is(snapshotInputs.currencyCode, moneyAmount.currencyCode)
+  ) {
+    setSnapshotInputs({
+      enabled,
+      fromCurrency,
+      amount: moneyAmount.amount,
+      currencyCode: moneyAmount.currencyCode,
+    });
     setSnapshotParams(null);
-  }, [enabled, fromCurrency, moneyAmount.amount, moneyAmount.currencyCode]);
+  }
 
   const quoteParams = snapshotParams ?? liveQuoteParams;
 
   const { isQuoting, hasQuoteError, quote, feeText } = useConversionQuote(quoteParams);
 
+  /** Once a quote is in, pin the params it was fetched for so later live changes (a price
+   *  tick) do not re-quote underneath the user. */
+  if (quote && !snapshotParams && liveQuoteParams) {
+    setSnapshotParams(liveQuoteParams);
+    setShownQuoteParams(liveQuoteParams);
+  }
+
+  /** The quote the user is shown and confirms against is the snapshot, taken once per
+   *  amount; quotes fetched to check an amount as it is typed, or to price the Stable
+   *  Balance toggle, are never shown as a swap and are not counted. A requote re-pins the
+   *  same amount and is not a new one shown. */
   useEffect(() => {
-    if (quote && !snapshotParams && liveQuoteParams) {
-      setSnapshotParams(liveQuoteParams);
-      /** The quote the user is shown and confirms against is the snapshot, taken once per
-       *  amount; quotes fetched to check an amount as it is typed, or to price the Stable
-       *  Balance toggle, are never shown as a swap and are not counted. */
-      measure(ScEvent.SwapQuoteShown, {
-        direction: liveQuoteParams.direction,
-        source: 'manual',
-      });
-    }
-  }, [quote, snapshotParams, liveQuoteParams]);
+    if (!shownQuoteParams) return;
+    measure(ScEvent.SwapQuoteShown, {
+      direction: shownQuoteParams.direction,
+      source: 'manual',
+    });
+  }, [shownQuoteParams]);
 
   const liveQuoteParamsRef = useRef(liveQuoteParams);
   useEffect(() => {

@@ -1,25 +1,25 @@
-import React from 'react';
-import { Image, Platform, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
-import { HeaderHeightContext } from '@react-navigation/elements';
-import { ThemeProvider } from '@rn-vui/themed';
-
+import {
+  defaultHeaderBack,
+  HeaderBackExtentContext,
+  HeaderBackOverlay,
+  headerBackControl,
+  InvisibleBackButton,
+  suppressedHeaderBack,
+} from '@app/components/header-back-control/header-back-control';
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { fonts } from '@app/rne-theme/fonts';
 import theme from '@app/rne-theme/theme';
+import { HeaderHeightContext } from '@react-navigation/elements';
 import {
-  HeaderBackExtentContext,
-  headerBackControl,
-  HeaderBackOverlay,
-  InvisibleBackButton,
-} from '@app/components/header-back-control/header-back-control';
-
-import {
-  DefaultTheme as navigationDefaultTheme,
   ThemeProvider as NavigationThemeProvider,
+  DefaultTheme as navigationDefaultTheme,
 } from '@react-navigation/native';
-import { NativeStackHeaderBackProps } from '@react-navigation/native-stack';
+import type { NativeStackHeaderBackProps } from '@react-navigation/native-stack';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import React from 'react';
+import { Platform, type StyleProp, StyleSheet, Text, type ViewStyle } from 'react-native';
 
 /* Guards the contract documented on headerBackControl: what `headerLeft` receives must
  * be a render function that calls no hooks of its own (#4176). */
@@ -53,7 +53,7 @@ const originalPlatformOS = Platform.OS;
 const headerProps: NativeStackHeaderBackProps = { canGoBack: true };
 
 const backButtonStyle = (button: { props: { style?: StyleProp<ViewStyle> } }) =>
-  StyleSheet.flatten(button.props.style);
+  StyleSheet.flatten(button.props.style) ?? {};
 
 /* HeaderBackButton reads react-navigation's own theme, which normally comes from the
  * NavigationContainer the header lives in. */
@@ -63,7 +63,7 @@ const withProviders = (element: React.ReactNode) => (
   </NavigationThemeProvider>
 );
 
-const renderHeaderLeft = (element: React.ReactNode) => render(withProviders(element));
+const renderHeaderLeft = async (element: React.ReactNode) => render(withProviders(element));
 
 /* Stands in for native-stack's useHeaderConfigProps: it calls hooks of its own and then
  * invokes `headerLeft` inline in the same body, which is what makes a hook called by the
@@ -97,9 +97,9 @@ describe('headerBackControl', () => {
   });
 
   it('goes back when the themed button is pressed', async () => {
-    const { getByLabelText } = renderHeaderLeft(headerBackControl()(headerProps));
+    const { getByLabelText } = await renderHeaderLeft(headerBackControl()(headerProps));
 
-    fireEvent.press(getByLabelText(BACK_BUTTON_LABEL));
+    await fireEvent.press(getByLabelText(BACK_BUTTON_LABEL));
 
     // HeaderBackButton defers its onPress to the next frame.
     await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
@@ -107,9 +107,9 @@ describe('headerBackControl', () => {
 
   it("runs the screen's own way out, instead of going back, when it hands one", async () => {
     const onPress = jest.fn();
-    const { getByLabelText } = renderHeaderLeft(headerBackControl({ onPress })(headerProps));
+    const { getByLabelText } = await renderHeaderLeft(headerBackControl({ onPress })(headerProps));
 
-    fireEvent.press(getByLabelText(BACK_BUTTON_LABEL));
+    await fireEvent.press(getByLabelText(BACK_BUTTON_LABEL));
 
     await waitFor(() => expect(onPress).toHaveBeenCalledTimes(1));
     expect(mockGoBack).not.toHaveBeenCalled();
@@ -118,18 +118,18 @@ describe('headerBackControl', () => {
   /* The crash #4176 fixed: the KYC webview (webview.tsx) and the account-delete flow
    * (delete.tsx) both hand `setOptions` a headerLeft that calls no hooks, so whatever this
    * control puts there first must not call any either. */
-  it('survives a screen replacing the header with a hookless render', () => {
-    const { rerender } = render(
+  it('survives a screen replacing the header with a hookless render', async () => {
+    const { rerender } = await render(
       withProviders(<HeaderConfigHost headerLeft={headerBackControl()} />),
     );
 
-    expect(() =>
+    await expect(
       rerender(withProviders(<HeaderConfigHost headerLeft={() => null} />)),
-    ).not.toThrow();
+    ).resolves.not.toThrow();
   });
 
-  it('keeps going back allowed when the route carries no canGoBack param', () => {
-    const { getByLabelText } = renderHeaderLeft(
+  it('keeps going back allowed when the route carries no canGoBack param', async () => {
+    const { getByLabelText } = await renderHeaderLeft(
       headerBackControl({ canGoBack: undefined })(headerProps),
     );
 
@@ -138,20 +138,20 @@ describe('headerBackControl', () => {
 
   /* The onboarding screens flip this through setParams while the screen stays mounted
    * (root-navigator.tsx:993, :1001), so the header has to swap controls mid-life. */
-  it('drops the back button when the route turns canGoBack off', () => {
-    const { queryByLabelText, rerender } = render(
+  it('drops the back button when the route turns canGoBack off', async () => {
+    const { queryByLabelText, rerender } = await render(
       withProviders(<HeaderConfigHost headerLeft={headerBackControl()} />),
     );
 
-    rerender(
+    await rerender(
       withProviders(<HeaderConfigHost headerLeft={headerBackControl({ canGoBack: false })} />),
     );
 
     expect(queryByLabelText(BACK_BUTTON_LABEL)).toBeNull();
   });
 
-  it("passes the header's own props through to the button", () => {
-    const { getByLabelText } = renderHeaderLeft(
+  it("passes the header's own props through to the button", async () => {
+    const { getByLabelText } = await renderHeaderLeft(
       headerBackControl()({ ...headerProps, label: 'Settings' }),
     );
 
@@ -161,27 +161,29 @@ describe('headerBackControl', () => {
 
   /* With no tint from the header, HeaderBackButton passes an undefined tint to its icon,
    * which drops the icon's own default and draws the raw black glyph. */
-  it('tints the arrow with the theme foreground when the header gives no tint', () => {
-    const rendered = renderHeaderLeft(headerBackControl()(headerProps));
+  it('tints the arrow with the theme foreground when the header gives no tint', async () => {
+    const rendered = await renderHeaderLeft(headerBackControl()(headerProps));
 
-    expect(rendered.UNSAFE_getByType(Image).props.tintColor).toBe(
+    expect(rendered.container.queryAll((node) => node.type === 'Image')[0].props.tintColor).toBe(
       theme.lightColors?.textOnBackground,
     );
   });
 
-  it('keeps the tint a header supplies', () => {
-    const rendered = renderHeaderLeft(
+  it('keeps the tint a header supplies', async () => {
+    const rendered = await renderHeaderLeft(
       headerBackControl()({ ...headerProps, tintColor: '#123456' }),
     );
 
-    expect(rendered.UNSAFE_getByType(Image).props.tintColor).toBe('#123456');
+    expect(rendered.container.queryAll((node) => node.type === 'Image')[0].props.tintColor).toBe(
+      '#123456',
+    );
   });
 
   /* headerBackTitleStyle only reaches the native back item, which this control replaces,
    * so the label HeaderBackButton draws has to name the face itself. It also renders
    * hidden copies to measure, so every one is checked. */
-  it('draws the iOS back label in the regular face', () => {
-    const { getAllByText } = renderHeaderLeft(
+  it('draws the iOS back label in the regular face', async () => {
+    const { getAllByText } = await renderHeaderLeft(
       headerBackControl()({ ...headerProps, label: 'Settings' }),
     );
 
@@ -200,8 +202,23 @@ describe('headerBackControl', () => {
     expect((element as React.ReactElement).type).toBe(InvisibleBackButton);
   });
 
-  it('keeps the placeholder out of the accessibility tree', () => {
-    const { queryByLabelText } = renderHeaderLeft(
+  /** Built once at module level, so every navigator hands `headerLeft` the same identity. */
+  describe('the shared controls', () => {
+    it('goes back through the default one', async () => {
+      const { getByLabelText } = await renderHeaderLeft(defaultHeaderBack(headerProps));
+
+      expect(getByLabelText(BACK_BUTTON_LABEL)).toBeTruthy();
+    });
+
+    it('renders the invisible placeholder through the suppressed one', () => {
+      const element = suppressedHeaderBack(headerProps);
+
+      expect((element as React.ReactElement).type).toBe(InvisibleBackButton);
+    });
+  });
+
+  it('keeps the placeholder out of the accessibility tree', async () => {
+    const { queryByLabelText } = await renderHeaderLeft(
       headerBackControl({ canGoBack: false })(headerProps),
     );
 
@@ -211,8 +228,8 @@ describe('headerBackControl', () => {
 
   /** The query above passes on either platform's prop alone, so it can't tell that one is
    *  missing. Each screen reader reads only its own, so each is asserted by name. */
-  it('hides the placeholder from VoiceOver and from TalkBack, each by its own prop', () => {
-    const { getByLabelText } = renderHeaderLeft(
+  it('hides the placeholder from VoiceOver and from TalkBack, each by its own prop', async () => {
+    const { getByLabelText } = await renderHeaderLeft(
       headerBackControl({ canGoBack: false })(headerProps),
     );
 
@@ -230,18 +247,18 @@ describe('headerBackControl', () => {
   /* Both cases assert the correction this component owns, not the final on-screen
    * position: HeaderBackButton's own platform styles are frozen when its module loads,
    * so they stay on the iOS branch whatever this test does to Platform. */
-  it('adds no inset correction on iOS', () => {
-    const { getByLabelText } = renderHeaderLeft(headerBackControl()(headerProps));
+  it('adds no inset correction on iOS', async () => {
+    const { getByLabelText } = await renderHeaderLeft(headerBackControl()(headerProps));
 
     expect(backButtonStyle(getByLabelText(BACK_BUTTON_LABEL))).toMatchObject({
       marginLeft: 0,
     });
   });
 
-  it('pulls the button left on Android, where the native header adds its own inset', () => {
+  it('pulls the button left on Android, where the native header adds its own inset', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
 
-    const { getByLabelText } = renderHeaderLeft(headerBackControl()(headerProps));
+    const { getByLabelText } = await renderHeaderLeft(headerBackControl()(headerProps));
 
     // -10 for the native inset only: the touch box below grows right, never by a
     // negative margin, and the title follows it with no margin of its own.
@@ -254,10 +271,10 @@ describe('headerBackControl', () => {
   /** The Android press is a borderless 40dp ripple clipped to the button's box. In the
    *  default ~30dp box it showed as a rounded square; the 48dp header touch box shows
    *  the whole circle. */
-  it('gives the Android button the header touch box, which the press ripple fits in', () => {
+  it('gives the Android button the header touch box, which the press ripple fits in', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
 
-    const { getByLabelText } = renderHeaderLeft(headerBackControl()(headerProps));
+    const { getByLabelText } = await renderHeaderLeft(headerBackControl()(headerProps));
 
     expect(backButtonStyle(getByLabelText(BACK_BUTTON_LABEL))).toMatchObject({
       width: 48,
@@ -265,8 +282,8 @@ describe('headerBackControl', () => {
     });
   });
 
-  it('leaves the iOS button its own size, where the press is a fade, not a ripple', () => {
-    const { getByLabelText } = renderHeaderLeft(headerBackControl()(headerProps));
+  it('leaves the iOS button its own size, where the press is a fade, not a ripple', async () => {
+    const { getByLabelText } = await renderHeaderLeft(headerBackControl()(headerProps));
 
     const style = backButtonStyle(getByLabelText(BACK_BUTTON_LABEL));
     expect(style.width).toBeUndefined();
@@ -306,39 +323,39 @@ describe('HeaderBackOverlay', () => {
     setPlatform(originalPlatformOS);
   });
 
-  it("hands the screen the native header's height on Android: status bar plus 56", () => {
+  it("hands the screen the native header's height on Android: status bar plus 56", async () => {
     setPlatform('android');
-    const { getByTestId } = renderOverlay();
+    const { getByTestId } = await renderOverlay();
 
     expect(getByTestId(SCREEN_TEST_ID).props.children).toBe(TOP_INSET + 56);
   });
 
-  it("hands the screen the native header's height on iOS: status bar plus 44", () => {
+  it("hands the screen the native header's height on iOS: status bar plus 44", async () => {
     setPlatform('ios');
-    const { getByTestId } = renderOverlay();
+    const { getByTestId } = await renderOverlay();
 
     expect(getByTestId(SCREEN_TEST_ID).props.children).toBe(TOP_INSET + 44);
   });
 
   it('draws the default back control, which goes back when pressed', async () => {
-    const { getByLabelText } = renderOverlay();
+    const { getByLabelText } = await renderOverlay();
 
-    fireEvent.press(getByLabelText(BACK_BUTTON_LABEL));
+    await fireEvent.press(getByLabelText(BACK_BUTTON_LABEL));
 
     await waitFor(() => expect(mockGoBack).toHaveBeenCalledTimes(1));
   });
 
   /** native-stack hands headerLeft the back title, which iOS draws beside the arrow. */
-  it('gives the iOS control the back label native-stack gives it', () => {
+  it('gives the iOS control the back label native-stack gives it', async () => {
     setPlatform('ios');
-    const { getAllByText } = renderOverlay();
+    const { getAllByText } = await renderOverlay();
 
     expect(getAllByText('Back').length).toBeGreaterThan(0);
   });
 
-  it("puts the row on the native header's leading inset, under the status bar", () => {
+  it("puts the row on the native header's leading inset, under the status bar", async () => {
     setPlatform('android');
-    const { getByLabelText } = renderOverlay();
+    const { getByLabelText } = await renderOverlay();
 
     const ancestors = [];
     for (let at = getByLabelText(BACK_BUTTON_LABEL).parent; at; at = at.parent) {
@@ -354,10 +371,10 @@ describe('HeaderBackOverlay', () => {
 
   /** Turned on its side, a phone can put a cutout or its navigation bar at either side.
    *  The screen's content keeps inside both, so the row does as well. */
-  it('keeps the row inside the side insets of a phone turned on its side', () => {
+  it('keeps the row inside the side insets of a phone turned on its side', async () => {
     mockInsets = { top: 0, bottom: 21, left: 32, right: 48 };
     try {
-      const { getByLabelText } = renderOverlay();
+      const { getByLabelText } = await renderOverlay();
 
       const ancestors = [];
       for (let at = getByLabelText(BACK_BUTTON_LABEL).parent; at; at = at.parent) {
@@ -376,8 +393,8 @@ describe('HeaderBackOverlay', () => {
   });
 
   /** A native header takes every touch in its band; here only the arrow does. */
-  it("lets every touch but the arrow's through to the screen", () => {
-    const { getByLabelText } = renderOverlay();
+  it("lets every touch but the arrow's through to the screen", async () => {
+    const { getByLabelText } = await renderOverlay();
 
     const passThrough = [];
     for (let at = getByLabelText(BACK_BUTTON_LABEL).parent; at; at = at.parent) {
@@ -392,8 +409,8 @@ describe('HeaderBackOverlay', () => {
 
   /** Rendered before the screen, so a screen reader meets it first, as it does the native
    *  header; raised over it, so it draws on top. */
-  it('comes before the screen in reading order and draws over it', () => {
-    const { toJSON } = renderOverlay();
+  it('comes before the screen in reading order and draws over it', async () => {
+    const { toJSON } = await renderOverlay();
 
     const container = toJSON() as {
       children: { props: { style?: StyleProp<ViewStyle>; testID?: string } }[];
@@ -428,13 +445,18 @@ describe('HeaderBackExtentContext', () => {
 
   /** The view the overlay measures: the nearest one above the control that listens for
    *  its layout. */
-  const measuredBox = (button: ReturnType<ReturnType<typeof render>['getByLabelText']>) => {
+  const measuredBox = (
+    button: ReturnType<Awaited<ReturnType<typeof render>>['getByLabelText']>,
+  ) => {
     for (let at = button.parent; at; at = at.parent) if (at.props.onLayout) return at;
     throw new Error('no measured box above the back control');
   };
 
-  const layOut = (view: ReturnType<ReturnType<typeof render>['getByLabelText']>, width: number) =>
-    fireEvent(view, 'layout', {
+  const layOut = async (
+    view: ReturnType<Awaited<ReturnType<typeof render>>['getByLabelText']>,
+    width: number,
+  ) =>
+    await fireEvent(view, 'layout', {
       nativeEvent: { layout: { x: 0, y: 0, width, height: 48 } },
     });
 
@@ -445,48 +467,48 @@ describe('HeaderBackExtentContext', () => {
     });
   });
 
-  it('reads 0 outside an overlay', () => {
-    const { getByTestId } = render(<ExtentReadout />);
+  it('reads 0 outside an overlay', async () => {
+    const { getByTestId } = await render(<ExtentReadout />);
 
     expect(getByTestId(EXTENT_TEST_ID).props.children).toBe(0);
   });
 
-  it('reads 0 until the control has been laid out', () => {
-    const { getByTestId } = renderOverlay();
+  it('reads 0 until the control has been laid out', async () => {
+    const { getByTestId } = await renderOverlay();
 
     expect(getByTestId(EXTENT_TEST_ID).props.children).toBe(0);
   });
 
   /** The 48 touch box, less the -10 that pulls it onto the arrow's spot, past the
    *  toolbar's 16 inset: the far edge of the box sits 54 in. */
-  it("reaches the far edge of the control past Android's 16 inset", () => {
+  it("reaches the far edge of the control past Android's 16 inset", async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
-    const { getByLabelText, getByTestId } = renderOverlay();
+    const { getByLabelText, getByTestId } = await renderOverlay();
 
-    layOut(measuredBox(getByLabelText(BACK_BUTTON_LABEL)), 48 - 10);
+    await layOut(measuredBox(getByLabelText(BACK_BUTTON_LABEL)), 48 - 10);
 
     expect(getByTestId(EXTENT_TEST_ID).props.children).toBe(54);
   });
 
   /** iOS draws the back label beside the arrow, so its reach follows the label's length. */
-  it("takes in the iOS back label past the navigation bar's 8 inset", () => {
+  it("takes in the iOS back label past the navigation bar's 8 inset", async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'ios' });
-    const { getByLabelText, getByTestId } = renderOverlay();
+    const { getByLabelText, getByTestId } = await renderOverlay();
 
-    layOut(measuredBox(getByLabelText(BACK_BUTTON_LABEL)), 70);
+    await layOut(measuredBox(getByLabelText(BACK_BUTTON_LABEL)), 70);
 
     expect(getByTestId(EXTENT_TEST_ID).props.children).toBe(78);
   });
 
   /** The reach counts from the safe area's edge, as the screen's side padding does, so a
    *  side inset moves the control and the content in step and leaves the reach as it is. */
-  it('reaches as far past a side inset as it does without one', () => {
+  it('reaches as far past a side inset as it does without one', async () => {
     Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
     mockInsets = { top: 0, bottom: 21, left: 32, right: 0 };
     try {
-      const { getByLabelText, getByTestId } = renderOverlay();
+      const { getByLabelText, getByTestId } = await renderOverlay();
 
-      layOut(measuredBox(getByLabelText(BACK_BUTTON_LABEL)), 48 - 10);
+      await layOut(measuredBox(getByLabelText(BACK_BUTTON_LABEL)), 48 - 10);
 
       expect(getByTestId(EXTENT_TEST_ID).props.children).toBe(54);
     } finally {
@@ -494,8 +516,8 @@ describe('HeaderBackExtentContext', () => {
     }
   });
 
-  it('lets touches past the measured box through as well', () => {
-    const { getByLabelText } = renderOverlay();
+  it('lets touches past the measured box through as well', async () => {
+    const { getByLabelText } = await renderOverlay();
 
     expect(measuredBox(getByLabelText(BACK_BUTTON_LABEL)).props.pointerEvents).toBe('box-none');
   });

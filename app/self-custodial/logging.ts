@@ -1,4 +1,8 @@
-import { RecordAppErrorOptions, logBreadcrumb, recordAppError } from '@app/utils/error-reporting';
+import {
+  logBreadcrumb,
+  type RecordAppErrorOptions,
+  recordAppError,
+} from '@app/utils/error-reporting';
 
 export const recordErrorOnce = (
   dedupKey: string,
@@ -40,7 +44,7 @@ const sdkErrorDedupKey = (msg: string): string => msg.replace(/\d+/g, '#').slice
  * masked wherever they appear. Error text in tuple form (`NetworkError("…")`) is not a
  * field and survives, minus any identifier inside it.
  */
-const SDK_LOG_REDACTIONS: ReadonlyArray<readonly [RegExp, string]> = [
+const SDK_LOG_REDACTIONS: readonly (readonly [RegExp, string])[] = [
   [/\b(https?|wss?):\/\/([^/\s"'),?#]+)[^\s"'),]*/gi, '$1://$2/…'],
   [/(\b\w+: (?:Some\()?)"(?:[^"\\]|\\.)*"/g, '$1"…"'],
   [/\[\s*\d{1,3}(?:\s*,\s*\d{1,3}){7,}\s*\]/g, '[…]'],
@@ -68,13 +72,17 @@ export const scrubSdkLogLine = (line: string): string =>
  * text, which still says whether it was a connectivity failure.
  */
 const logDispatch: Record<SdkLogLevel, (msg: string) => void> = {
+  // biome-ignore lint/suspicious/noConsole: intentional SDK log forwarding to the device console
   [SdkLogLevel.Debug]: (msg) => console.debug(msg),
+  // biome-ignore lint/suspicious/noConsole: intentional SDK log forwarding to the device console
   [SdkLogLevel.Info]: (msg) => console.debug(msg),
   [SdkLogLevel.Warn]: (msg) => {
+    // biome-ignore lint/suspicious/noConsole: intentional SDK log forwarding to the device console
     console.warn(msg);
     logBreadcrumb(scrubSdkLogLine(msg));
   },
   [SdkLogLevel.Error]: (msg) => {
+    // biome-ignore lint/suspicious/noConsole: intentional SDK log forwarding to the device console
     console.error(msg);
     const scrubbed = scrubSdkLogLine(msg);
     recordAppError(new Error(scrubbed), {

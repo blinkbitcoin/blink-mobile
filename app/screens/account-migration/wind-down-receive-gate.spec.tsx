@@ -1,8 +1,7 @@
-import React from 'react';
-import { Text } from 'react-native';
-import { render } from '@testing-library/react-native';
-
 import { WindDownReceiveGate } from '@app/screens/account-migration/wind-down-receive-gate';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { Text } from 'react-native';
 
 let mockReceiveBlocked = false;
 
@@ -37,8 +36,8 @@ describe('WindDownReceiveGate', () => {
     mockCanGoBack = true;
   });
 
-  it('renders children while receiving stays open, without navigating', () => {
-    const { getByTestId } = render(
+  it('renders children while receiving stays open, without navigating', async () => {
+    const { getByTestId } = await render(
       <WindDownReceiveGate>
         <Child />
       </WindDownReceiveGate>,
@@ -51,13 +50,13 @@ describe('WindDownReceiveGate', () => {
 
   /** The cutoff can fall within a session: the gate decides from the status as it is
    *  now, asked for once on every visit. */
-  it('asks for the status as it is now when it mounts, once', () => {
-    const { rerender } = render(
+  it('asks for the status as it is now when it mounts, once', async () => {
+    const { rerender } = await render(
       <WindDownReceiveGate>
         <Child />
       </WindDownReceiveGate>,
     );
-    rerender(
+    await rerender(
       <WindDownReceiveGate>
         <Child />
       </WindDownReceiveGate>,
@@ -66,10 +65,10 @@ describe('WindDownReceiveGate', () => {
     expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
-  it('never mounts the screen and bounces back once receiving is blocked', () => {
+  it('never mounts the screen and bounces back once receiving is blocked', async () => {
     mockReceiveBlocked = true;
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <WindDownReceiveGate>
         <Child />
       </WindDownReceiveGate>,
@@ -80,11 +79,11 @@ describe('WindDownReceiveGate', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('falls back to the primary stack when there is no screen to go back to', () => {
+  it('falls back to the primary stack when there is no screen to go back to', async () => {
     mockReceiveBlocked = true;
     mockCanGoBack = false;
 
-    const { queryByTestId } = render(
+    const { queryByTestId } = await render(
       <WindDownReceiveGate>
         <Child />
       </WindDownReceiveGate>,

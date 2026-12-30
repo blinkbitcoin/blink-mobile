@@ -1,4 +1,6 @@
-import React, { useEffect } from 'react';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect } from 'react';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -10,8 +12,6 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-
-import { makeStyles } from '@rn-vui/themed';
 
 import { BusyStateChip } from './busy-state-chip';
 import { BusyStateConnector } from './busy-state-connector';

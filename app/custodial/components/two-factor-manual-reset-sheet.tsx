@@ -1,16 +1,14 @@
-import React from 'react';
-import { View } from 'react-native';
-import Modal from 'react-native-modal';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { RichText } from '@app/components/rich-text';
 import { useContactSupport } from '@app/hooks/use-contact-support';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
+import Modal from 'react-native-modal';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type TwoFactorManualResetSheetProps = {
   isVisible: boolean;
@@ -51,7 +49,7 @@ export const TwoFactorManualResetSheet: React.FC<TwoFactorManualResetSheetProps>
     >
       <View style={styles.sheet}>
         <View style={styles.handle} />
-        <GaloyIcon name="info" size={32} color={colors.accent} />
+        <BlinkIcon name="info" size={32} color={colors.accent} />
         <Text type="h2" bold style={styles.title}>
           {LL.TwoFactorTurnOff.manualResetTitle()}
         </Text>
@@ -60,7 +58,7 @@ export const TwoFactorManualResetSheet: React.FC<TwoFactorManualResetSheetProps>
           tags={{ support: { style: styles.supportLink, onPress: openSupport } }}
           style={styles.body}
         />
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.common.close()}
           onPress={onClose}
           containerStyle={styles.closeButton}

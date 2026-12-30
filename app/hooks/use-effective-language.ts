@@ -1,5 +1,3 @@
-import { useCallback } from 'react';
-
 import { useLanguageQuery, useUserUpdateLanguageMutation } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { usePersistentStateContext } from '@app/store/persistent-state';
@@ -13,6 +11,7 @@ import {
 } from '@app/store/persistent-state/self-custodial-language';
 import { AccountType } from '@app/types/wallet';
 import { languageWrites } from '@app/utils/language-writes';
+import { useCallback } from 'react';
 
 import { useAccountRegistry } from './use-account-registry';
 

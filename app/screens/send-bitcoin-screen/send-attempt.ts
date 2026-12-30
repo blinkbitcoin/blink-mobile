@@ -1,7 +1,7 @@
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import type { SendAttempt, SendAttemptRequest } from '@app/types/send-attempt';
 
-import { PaymentDetail } from './payment-details/index.types';
+import type { PaymentDetail } from './payment-details/index.types';
 
 /** The send as the guard needs it, short of the key the send hook mints for it. */
 export type SendAttemptDraft = Omit<SendAttempt, 'idempotencyKey'>;

@@ -1,57 +1,59 @@
-import debounce from 'lodash.debounce';
-import React from 'react';
+import { useApolloClient } from '@apollo/client/react';
 import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  LayoutChangeEvent,
-  Pressable,
-  View,
-} from 'react-native';
-import MapView, { Region } from 'react-native-maps';
-import { PermissionStatus, RESULTS, request } from 'react-native-permissions';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { useApolloClient } from '@apollo/client';
-import {
-  BtcMapPlace,
-  LatLng,
-  PlaceCategory,
-  PlaceSubmission,
+  type BtcMapPlace,
+  type LatLng,
+  type PlaceCategory,
+  type PlaceSubmission,
   placesInCategories,
   useBtcMapPlaceNames,
   useBtcMapPlaces,
   useSubmitBtcMapPlace,
 } from '@app/btcmap';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { updateMapLastCoords } from '@app/graphql/client-only-query';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useLevel } from '@app/graphql/level-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { LOCATION_PERMISSION, getUserRegion } from '@app/screens/map-screen/functions';
+import { useBottomTabBarStyle } from '@app/navigation/bottom-tab-bar-style';
+import type { PrimaryStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
+import { getUserRegion, LOCATION_PERMISSION } from '@app/screens/map-screen/functions';
 import { AccountType } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
 import { toastShow } from '@app/utils/toast';
 import { generateSecureRandomUUID } from '@app/utils/uuid';
-import { useBottomTabBarStyle } from '@app/navigation/bottom-tab-bar-style';
-import { fonts } from '@app/rne-theme/fonts';
-import { PrimaryStackParamList } from '@app/navigation/stack-param-lists';
-import { BottomTabBarHeightContext, BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import {
+  BottomTabBarHeightContext,
+  type BottomTabNavigationProp,
+} from '@react-navigation/bottom-tabs';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { isIOS } from '@rn-vui/base';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import debounce from 'lodash.debounce';
+import React from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  type LayoutChangeEvent,
+  Pressable,
+  View,
+} from 'react-native';
+import MapView, { type Region } from 'react-native-maps';
+import { type PermissionStatus, RESULTS, request } from 'react-native-permissions';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AddPlacePanel } from './add-place-panel';
 import { CategoryFilterSheet } from './category-filter-sheet';
-import { ClusterMarker, ClusterMarkerData } from './cluster-marker';
-import { Viewport, placeLabels } from './label-collision';
+import { ClusterMarker, type ClusterMarkerData } from './cluster-marker';
+import { placeLabels, type Viewport } from './label-collision';
 import LocationButtonCopy from './location-button-copy';
 import { MAP_CONTROL_INSET, searchBarBottom } from './map-layout';
 import { MapSearchBar } from './map-search-bar';
 import MapStyles from './map-styles.json';
-import { OpenSettingsElement, OpenSettingsModal } from './open-settings-modal';
 import { truncateLabel } from './marker-layout';
+import { type OpenSettingsElement, OpenSettingsModal } from './open-settings-modal';
 import { PinnedPlaceMarker } from './pinned-place-marker';
 import { PlaceLabelMarker } from './place-label-marker';
 import { PlaceLocator } from './place-locator';
@@ -591,7 +593,7 @@ export default function MapComponent({
                 onPress={startAddingPlace}
                 accessibilityRole="button"
               >
-                <GaloyIcon name="plus" size={16} color={colors.accent} />
+                <BlinkIcon name="plus" size={16} color={colors.accent} />
                 <Text style={styles.addPlaceText}>{LL.MapScreen.addPlace()}</Text>
               </Pressable>
             )}
@@ -612,7 +614,7 @@ export default function MapComponent({
 
         {hasError && (
           <Pressable style={styles.statusPill} onPress={refresh}>
-            <GaloyIcon name="warning" size={16} color={colors.error} />
+            <BlinkIcon name="warning" size={16} color={colors.error} />
             <Text style={styles.statusText}>{LL.MapScreen.placesError()}</Text>
             <Text style={styles.retryText}>{LL.common.tryAgain()}</Text>
           </Pressable>

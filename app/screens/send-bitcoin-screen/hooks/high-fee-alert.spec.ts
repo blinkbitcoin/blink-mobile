@@ -3,11 +3,11 @@ import {
   isHighFee,
   shouldWarnAboutHighFee,
 } from '@app/screens/send-bitcoin-screen/hooks/high-fee-alert';
-import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import type {
   ConvertMoneyAmount,
   PaymentDetail,
 } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 
 /** Prices a cent at ten sats, so a cents fee and a sats fee stay tellable apart. */
 const SATS_PER_CENT = 10;

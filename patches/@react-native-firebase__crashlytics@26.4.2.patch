@@ -1,0 +1,57 @@
+diff --git a/android/src/main/java/io/invertase/firebase/crashlytics/NativeRNFBTurboCrashlytics.java b/android/src/main/java/io/invertase/firebase/crashlytics/NativeRNFBTurboCrashlytics.java
+index a449e81ac8e54c8657972bda72f8f0842eb40550..20a4e72bd7da32b9a33e433d3156808f1b095891 100644
+--- a/android/src/main/java/io/invertase/firebase/crashlytics/NativeRNFBTurboCrashlytics.java
++++ b/android/src/main/java/io/invertase/firebase/crashlytics/NativeRNFBTurboCrashlytics.java
+@@ -177,6 +177,13 @@ public class NativeRNFBTurboCrashlytics extends NativeRNFBTurboCrashlyticsSpec {
+   public void setCrashlyticsCollectionEnabled(boolean enabled, Promise promise) {
+     ReactNativeFirebasePreferences.getSharedInstance()
+         .setBooleanValue(Constants.KEY_CRASHLYTICS_AUTO_COLLECTION_ENABLED, enabled);
++    // blink: apply the switch to the SDK in this process too. Upstream only stores the
++    // preference, which the init provider hands to the SDK at the next launch, so a fatal
++    // after a switch to Incognito was still sent. Read back through the init provider so
++    // the debug-build override still wins.
++    FirebaseCrashlytics.getInstance()
++        .setCrashlyticsCollectionEnabled(
++            ReactNativeFirebaseCrashlyticsInitProvider.isCrashlyticsCollectionEnabled());
+     promise.resolve(null);
+   }
+ 
+diff --git a/ios/RNFBCrashlytics/RNFBCrashlyticsModule.mm b/ios/RNFBCrashlytics/RNFBCrashlyticsModule.mm
+index 2500cfd869ef158e605912feb358bde187a3f039..e050c77ad9c30f0e0fd79ede048e269dbb2ad948 100644
+--- a/ios/RNFBCrashlytics/RNFBCrashlyticsModule.mm
++++ b/ios/RNFBCrashlytics/RNFBCrashlyticsModule.mm
+@@ -122,14 +122,19 @@ - (void)didCrashOnPreviousExecution:(RCTPromiseResolveBlock)resolve
+   resolve([NSNumber numberWithBool:didCrash]);
+ }
+ 
++// blink: gated like Android's log, so nothing is written while collection is off.
+ - (void)log:(NSString *)message {
+-  [[FIRCrashlytics crashlytics] log:message];
++  if ([RNFBCrashlyticsInitProvider isCrashlyticsCollectionEnabled]) {
++    [[FIRCrashlytics crashlytics] log:message];
++  }
+ }
+ 
+ - (void)logPromise:(NSString *)message
+            resolve:(RCTPromiseResolveBlock)resolve
+             reject:(RCTPromiseRejectBlock)reject {
+-  [[FIRCrashlytics crashlytics] log:message];
++  if ([RNFBCrashlyticsInitProvider isCrashlyticsCollectionEnabled]) {
++    [[FIRCrashlytics crashlytics] log:message];
++  }
+   resolve([NSNull null]);
+ }
+ 
+@@ -189,6 +194,12 @@ - (void)setCrashlyticsCollectionEnabled:(BOOL)enabled
+                                  reject:(RCTPromiseRejectBlock)reject {
+   [[RNFBPreferences shared] setBooleanValue:@"crashlytics_auto_collection_enabled"
+                                   boolValue:enabled];
++  // blink: hand the switch to the SDK now, not only at the next launch's init provider.
++  // The SDK persists it at once, and its report manager reads it at the next launch to
++  // decide whether a fatal from this one is sent or held. Read back through the init
++  // provider so the debug-build override still wins.
++  [[FIRCrashlytics crashlytics]
++      setCrashlyticsCollectionEnabled:[RNFBCrashlyticsInitProvider isCrashlyticsCollectionEnabled]];
+   resolve([NSNull null]);
+ }
+ 

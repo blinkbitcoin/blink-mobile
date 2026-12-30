@@ -1,11 +1,9 @@
-import { useEffect } from 'react';
-
-import { useIsFocused } from '@react-navigation/native';
-
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { reportError } from '@app/utils/error-logging';
+import { useIsFocused } from '@react-navigation/native';
+import { useEffect } from 'react';
 
-import { MigrationCheckpoint } from '../utils/migration-checkpoint-storage';
+import type { MigrationCheckpoint } from '../utils/migration-checkpoint-storage';
 
 import { useMigrationCheckpointState } from './use-migration-checkpoint-state';
 

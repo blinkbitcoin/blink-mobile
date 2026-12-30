@@ -1,14 +1,13 @@
-import * as React from 'react';
-import { Platform, View } from 'react-native';
-import ReactNativeModal from 'react-native-modal';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { timing } from '@app/rne-theme/timing';
-import { ListItem, makeStyles, useTheme, Text } from '@rn-vui/themed';
-import { GaloyIcon } from '../atomic/galoy-icon';
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { timing } from '@app/rne-theme/timing';
+import { ListItem, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { Platform, View } from 'react-native';
+import Modal from 'react-native-modal';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BlinkIcon } from '../atomic/blink-icon';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
 
 export type ExpirationTimeModalProps = {
   value?: string | number;
@@ -60,7 +59,7 @@ export const ExpirationTimeModal: React.FC<ExpirationTimeModalProps> = ({
   const expirationList = walletCurrency === 'USD' ? usdExpirationList : btcExpirationList;
 
   return (
-    <ReactNativeModal
+    <Modal
       isVisible={isOpen}
       coverScreen={true}
       style={styles.modal}
@@ -74,16 +73,22 @@ export const ExpirationTimeModal: React.FC<ExpirationTimeModalProps> = ({
       >
         <View style={styles.headerContainer}>
           <Text type={'h1'}>{LL.common.expirationTime()}</Text>
-          <GaloyIconButton iconOnly={true} size={'medium'} name="close" onPress={close} />
+          <BlinkIconButton
+            accessibilityLabel={LL.common.close()}
+            iconOnly={true}
+            size={'medium'}
+            name="close"
+            onPress={close}
+          />
         </View>
-        {expirationList.map(({ name, minutes }, index) => (
+        {expirationList.map(({ name, minutes }) => (
           <ListItem
-            key={index}
+            key={minutes}
             onPress={() => (onSetExpirationTime ? onSetExpirationTime(minutes) : null)}
             bottomDivider
           >
             {value === minutes ? (
-              <GaloyIcon name="check-circle" size={18} color={colors.success} />
+              <BlinkIcon name="check-circle" size={18} color={colors.success} />
             ) : (
               <View style={styles.emptySpacer} />
             )}
@@ -93,7 +98,7 @@ export const ExpirationTimeModal: React.FC<ExpirationTimeModalProps> = ({
           </ListItem>
         ))}
       </View>
-    </ReactNativeModal>
+    </Modal>
   );
 };
 

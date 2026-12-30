@@ -14,10 +14,12 @@ const mockRecordAppError = jest.fn();
 // expected/dedupKey classification is asserted directly, and because
 // recordAppError's module-level dedup set would swallow repeat asserts
 // across tests. crashlytics stays mocked for the requireActual import below.
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: jest.fn(),
-  recordError: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: jest.fn(),
+    recordError: jest.fn(),
+  })),
+);
 
 jest.mock('@app/utils/error-reporting', () => ({
   ...jest.requireActual('@app/utils/error-reporting'),

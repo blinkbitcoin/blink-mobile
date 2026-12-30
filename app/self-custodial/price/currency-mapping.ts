@@ -1,6 +1,5 @@
-import { type FiatCurrency } from '@breeztech/breez-sdk-spark-react-native';
-
-import { type DisplayCurrencyEntry } from '@app/types/currency';
+import type { DisplayCurrencyEntry } from '@app/types/currency';
+import type { FiatCurrency } from '@breeztech/breez-sdk-spark-react-native';
 
 /**
  * Translates the Breez SDK's currency metadata into the app's own shape, so a

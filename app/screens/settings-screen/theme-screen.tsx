@@ -1,12 +1,11 @@
-import * as React from 'react';
-import { View } from 'react-native';
-
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
 import { MenuSelect, MenuSelectItem } from '@app/components/menu-select';
 import { useEffectiveTheme } from '@app/hooks/use-effective-theme';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { type ThemePreference } from '@app/store/persistent-state/theme-preference';
+import type { ThemePreference } from '@app/store/persistent-state/theme-preference';
 import { makeStyles } from '@rn-vui/themed';
+import type * as React from 'react';
+import { View } from 'react-native';
 
 import { Screen } from '../../components/screen';
 
@@ -50,7 +49,7 @@ export const ThemeScreen: React.FC = () => {
         ))}
       </MenuSelect>
       <View style={styles.info}>
-        <GaloyInfo>{LL.ThemeScreen.info()}</GaloyInfo>
+        <BlinkInfo>{LL.ThemeScreen.info()}</BlinkInfo>
       </View>
     </Screen>
   );

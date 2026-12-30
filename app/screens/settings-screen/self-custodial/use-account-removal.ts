@@ -1,16 +1,15 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { type NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { CONTACT_EMAIL_ADDRESS } from '@app/config';
 import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { type RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   type DeleteAccountOutcome,
   useDeleteAccount,
 } from '@app/self-custodial/hooks/use-delete-account';
 import { toastShow } from '@app/utils/toast';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { useAccountDeleteContext } from '../account/account-delete-context';
 
@@ -134,7 +133,9 @@ export const useAccountRemoval = (): UseAccountRemovalResult => {
 
   /** The fallback fires a render or more after it was armed, so it calls the latest
    *  removal rather than the one it closed over. */
-  runPendingRemovalRef.current = runPendingRemoval;
+  useEffect(() => {
+    runPendingRemovalRef.current = runPendingRemoval;
+  }, [runPendingRemoval]);
 
   return { requestRemoval, cancelRemoval, runPendingRemoval };
 };

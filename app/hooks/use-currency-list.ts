@@ -1,15 +1,14 @@
-import { useMemo } from 'react';
-
 import { createCustodialCurrencyList } from '@app/custodial/adapters/currency';
 import { useCurrencyListQuery } from '@app/graphql/generated';
 import { createSelfCustodialCurrencyList } from '@app/self-custodial/adapters/currency';
 import { useFiatRates } from '@app/self-custodial/providers/fiat-rates';
 import {
+  type DisplayCurrencyEntry,
   mergeCurrencyLists,
   noCurrencyListSource,
-  type DisplayCurrencyEntry,
 } from '@app/types/currency';
 import { AccountType } from '@app/types/wallet';
+import { useMemo } from 'react';
 
 import { useAccountRegistry } from './use-account-registry';
 

@@ -16,9 +16,11 @@ jest.mock('@app/self-custodial/analytics-identity', () => ({
   onEnhancedIdentityApplied: () => () => undefined,
 }));
 
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logEvent: (...args: unknown[]) => mockLogEvent(...args),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logEvent: (...args: unknown[]) => mockLogEvent(...args),
+  })),
+);
 
 describe('self-custodial analytics helpers', () => {
   beforeEach(() => {

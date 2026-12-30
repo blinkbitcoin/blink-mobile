@@ -1,11 +1,10 @@
-import React, { useCallback } from 'react';
-
 import { SUCCESS_SHORT_HOLD_MS, SuccessScreen } from '@app/components/success-screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { AccountMode } from '@app/types/account';
-import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback } from 'react';
 
 export const ModeSwitchSuccessScreen = () => {
   const navigation =

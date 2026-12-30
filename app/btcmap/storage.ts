@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { BtcMapPlace, BtcMapSnapshot } from './types';
+import type { BtcMapPlace, BtcMapSnapshot } from './types';
 
 const META_KEY = 'btcMapPlacesMeta';
 const CHUNK_KEY_PREFIX = 'btcMapPlacesChunk';

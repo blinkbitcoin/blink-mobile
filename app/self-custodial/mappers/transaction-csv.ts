@@ -1,15 +1,14 @@
+import { WalletCurrency } from '@app/graphql/generated';
+import { tokenBaseUnitsToCents } from '@app/utils/amounts';
+import { toNumber } from '@app/utils/helper';
 import {
+  type Payment,
   PaymentDetails,
   PaymentDetails_Tags as PaymentDetailsTags,
   PaymentMethod,
   PaymentStatus,
   PaymentType as SdkPaymentType,
-  type Payment,
 } from '@breeztech/breez-sdk-spark-react-native';
-
-import { WalletCurrency } from '@app/graphql/generated';
-import { tokenBaseUnitsToCents } from '@app/utils/amounts';
-import { toNumber } from '@app/utils/helper';
 
 import { extractMemo, hasConversion, mapCurrency } from './transaction';
 
@@ -200,7 +199,7 @@ const toCsvRow = (
 };
 
 export const buildTransactionsCsv = (
-  payments: ReadonlyArray<Payment>,
+  payments: readonly Payment[],
   ctx: { identityPubkey: string; vocabulary?: CsvTypeVocabulary },
 ): string => {
   /** Empty in, empty out — the hook treats "" as "nothing to share", matching the
@@ -210,5 +209,5 @@ export const buildTransactionsCsv = (
   const lines = payments.map((payment) =>
     toCsvRow(payment, ctx.identityPubkey, vocabulary).map(escapeCsvField).join(','),
   );
-  return [CSV_HEADER.join(','), ...lines].join('\n') + '\n';
+  return `${[CSV_HEADER.join(','), ...lines].join('\n')}\n`;
 };

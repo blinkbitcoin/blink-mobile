@@ -1,5 +1,3 @@
-import { signUpWithPassword } from 'react-native-credentials-manager';
-
 import {
   CredentialError,
   isSetupKeyCredential,
@@ -7,6 +5,7 @@ import {
   savePasswordCredential,
   setupKeyCredentialName,
 } from '@app/utils/credential-manager';
+import { signUpWithPassword } from 'react-native-credentials-manager';
 
 describe('savePasswordCredential', () => {
   beforeEach(() => {

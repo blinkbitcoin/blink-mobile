@@ -1,12 +1,12 @@
-import { ApolloClient, gql } from '@apollo/client';
+import { type ApolloClient, gql } from '@apollo/client';
 import {
-  Network,
+  type Network,
   SendAttemptAccountDocument,
-  SendAttemptAccountQuery,
+  type SendAttemptAccountQuery,
   SendAttemptKnownTransactionsDocument,
-  SendAttemptKnownTransactionsQuery,
+  type SendAttemptKnownTransactionsQuery,
   SendAttemptNetworkDocument,
-  SendAttemptNetworkQuery,
+  type SendAttemptNetworkQuery,
 } from '@app/graphql/generated';
 
 import type { KnownTransactions } from './guard';
@@ -46,7 +46,7 @@ gql`
 `;
 
 /** The signed-in account, as the app already holds it, asked for only when it does not. */
-export const readAccountId = async (client: ApolloClient<object>): Promise<string | undefined> => {
+export const readAccountId = async (client: ApolloClient): Promise<string | undefined> => {
   try {
     const { data } = await client.query<SendAttemptAccountQuery>({
       query: SendAttemptAccountDocument,
@@ -59,7 +59,7 @@ export const readAccountId = async (client: ApolloClient<object>): Promise<strin
 };
 
 /** The network the backend runs on, which an invoice's payment hash is read for. */
-export const readNetwork = async (client: ApolloClient<object>): Promise<Network | undefined> => {
+export const readNetwork = async (client: ApolloClient): Promise<Network | undefined> => {
   try {
     const { data } = await client.query<SendAttemptNetworkQuery>({
       query: SendAttemptNetworkDocument,
@@ -75,7 +75,7 @@ const NONE_KNOWN: KnownTransactions = { ids: [] };
 
 /** The account's latest transactions as the app holds them now, without asking: none
  *  when it holds none. */
-export const readKnownTransactions = (client: ApolloClient<object>): KnownTransactions => {
+export const readKnownTransactions = (client: ApolloClient): KnownTransactions => {
   try {
     const data = client.readQuery<SendAttemptKnownTransactionsQuery>({
       query: SendAttemptKnownTransactionsDocument,

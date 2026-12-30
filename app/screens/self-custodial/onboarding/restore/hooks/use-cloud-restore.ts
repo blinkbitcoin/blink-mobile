@@ -1,5 +1,3 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
 import { getCloudBackupFilenamePrefix } from '@app/config/appinfo';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -15,6 +13,7 @@ import {
   parseEncryptedBackupPayload,
 } from '@app/utils/backup-payload';
 import { reportError } from '@app/utils/error-logging';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePlatformCloudBackup } from '../../hooks/use-platform-cloud-backup';
 
@@ -58,8 +57,6 @@ const RestoreErrorContext = {
   Decrypt: 'Backup decrypt',
 } as const;
 
-type RestoreErrorContext = (typeof RestoreErrorContext)[keyof typeof RestoreErrorContext];
-
 export const useCloudRestore = () => {
   const { LL } = useI18nContext();
   const { appConfig } = useAppConfig();
@@ -72,7 +69,7 @@ export const useCloudRestore = () => {
   const { requestRestore, status: restoreStatus } = useRestoreWallet();
 
   const [step, setStep] = useState<CloudStep>(CloudStep.Loading);
-  const [entries, setEntries] = useState<ReadonlyArray<CloudBackupEntry>>([]);
+  const [entries, setEntries] = useState<readonly CloudBackupEntry[]>([]);
   const [backupContent, setBackupContent] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -118,7 +115,7 @@ export const useCloudRestore = () => {
   /** `offered` is what the screen falls back to after the handoff, so it is kept before
    *  the password step too: a password-protected backup goes to the terms all the same. */
   const proceedWithBackup = useCallback(
-    async (content: string, offered: ReadonlyArray<CloudBackupEntry>) => {
+    async (content: string, offered: readonly CloudBackupEntry[]) => {
       setEntries(offered);
       if (isEncryptedBackup(content)) {
         setBackupContent(content);
@@ -168,7 +165,7 @@ export const useCloudRestore = () => {
     setErrorMessage(null);
 
     try {
-      const prefix = getCloudBackupFilenamePrefix(appConfig.galoyInstance.name);
+      const prefix = getCloudBackupFilenamePrefix(appConfig.blinkInstance.name);
       const listResult = await listBackups(prefix);
       if (!listResult.success) {
         showFailure(listResult.reason);
@@ -199,7 +196,7 @@ export const useCloudRestore = () => {
         return;
       }
 
-      const outcomes: ReadonlyArray<FileOutcome> = await Promise.all(
+      const outcomes: readonly FileOutcome[] = await Promise.all(
         files.map(async (file): Promise<FileOutcome> => {
           try {
             const result = await downloadById(file.id, token);
@@ -250,7 +247,7 @@ export const useCloudRestore = () => {
       setStep(CloudStep.Error);
     }
   }, [
-    appConfig.galoyInstance.name,
+    appConfig.blinkInstance.name,
     listBackups,
     downloadById,
     proceedWithBackup,

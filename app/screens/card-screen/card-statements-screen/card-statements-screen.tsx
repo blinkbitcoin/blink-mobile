@@ -1,17 +1,16 @@
-import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
+import { ContactSupportRow, InfoCard, StatementItem } from '@app/components/card-screen';
 import { Screen } from '@app/components/screen';
 import { YearSelector } from '@app/components/year-selector';
-import { ContactSupportRow, InfoCard, StatementItem } from '@app/components/card-screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { staticSurface } from '@app/rne-theme/surfaces';
-
-import { useStatementsData } from './hooks';
-import { groupTitleGap } from '@app/rne-theme/tokens';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { useStatementsData } from './hooks';
 
 export const CardStatementsScreen: React.FC = () => {
   const styles = useStyles();

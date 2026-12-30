@@ -1,6 +1,5 @@
+import { type DisplayCurrencyEntry, mergeCurrencyLists } from '@app/types/currency';
 import { describe, expect, it } from '@jest/globals';
-
-import { mergeCurrencyLists, type DisplayCurrencyEntry } from '@app/types/currency';
 
 /** Breez's bundled list carries the raw ISO 4217 name column, which is inconsistent:
  *  "US Dollar" is qualified, "Naira" is not. */

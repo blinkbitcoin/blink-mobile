@@ -1,13 +1,13 @@
-import axios, { isAxiosError } from 'axios';
-import React, { useCallback, useState } from 'react';
-
 import { CodeInput } from '@app/components/code-input';
 import { useAppConfig, useSaveSessionProfile } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import analytics from '@react-native-firebase/analytics';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { getAnalytics, logLogin } from '@react-native-firebase/analytics';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import axios, { isAxiosError } from 'axios';
+import type React from 'react';
+import { useCallback, useState } from 'react';
 
 type Props = {
   route: RouteProp<RootStackParamList, 'totpLoginValidate'>;
@@ -25,7 +25,7 @@ export const TotpLoginValidateScreen: React.FC<Props> = ({ route }) => {
 
   const {
     appConfig: {
-      galoyInstance: { authUrl },
+      blinkInstance: { authUrl },
     },
   } = useAppConfig();
 
@@ -49,7 +49,7 @@ export const TotpLoginValidateScreen: React.FC<Props> = ({ route }) => {
 
         const success = response.status === 200;
         if (success) {
-          analytics().logLogin({
+          logLogin(getAnalytics(), {
             method: 'email-2fa',
           });
 
@@ -60,6 +60,7 @@ export const TotpLoginValidateScreen: React.FC<Props> = ({ route }) => {
           return null;
         }
       } catch (err) {
+        // biome-ignore-start lint/suspicious/noConsole: deliberate diagnostics for a failed 2FA login (error, message, payload, status, headers); the spec pins this output
         console.error(err, 'error axios');
         if (isAxiosError(err)) {
           console.log(err.message); // Gives you the basic error message
@@ -71,6 +72,7 @@ export const TotpLoginValidateScreen: React.FC<Props> = ({ route }) => {
           if (!err.response) {
             console.log(err.request);
           }
+          // biome-ignore-end lint/suspicious/noConsole: end of the 2FA login diagnostics
 
           if (err.response?.data?.error) {
             setErrorMessage(err.response?.data?.error);

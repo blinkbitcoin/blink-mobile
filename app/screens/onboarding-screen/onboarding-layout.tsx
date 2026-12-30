@@ -1,12 +1,11 @@
-import * as React from 'react';
-import { View, FlatList } from 'react-native';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { FlatList, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type OnboardingLayoutProps = {
   title?: string;
@@ -38,7 +37,8 @@ export const OnboardingLayout: React.FC<OnboardingLayoutProps> = ({
   } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useStyles(insets);
-  const hasDescriptions = Boolean(descriptions?.length);
+  const descriptionItems = descriptions?.length ? descriptions : undefined;
+  const hasDescriptions = Boolean(descriptionItems);
 
   return (
     <Screen style={styles.screenStyle}>
@@ -51,10 +51,10 @@ export const OnboardingLayout: React.FC<OnboardingLayoutProps> = ({
           )}
 
           <View style={styles.descriptionList}>
-            {hasDescriptions && (
+            {descriptionItems && (
               <FlatList
                 accessibilityRole="list"
-                data={descriptions!}
+                data={descriptionItems}
                 keyExtractor={(_, i) => String(i)}
                 scrollEnabled={false}
                 renderItem={({ item }) => (
@@ -78,18 +78,18 @@ export const OnboardingLayout: React.FC<OnboardingLayoutProps> = ({
 
         {iconName && (
           <View style={styles.iconWrapper}>
-            <GaloyIcon name={iconName} color={colors.accent} size={110} />
+            <BlinkIcon name={iconName} color={colors.accent} size={110} />
           </View>
         )}
 
         <View style={styles.bottom}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={primaryLabel}
             onPress={onPrimaryAction}
             loading={primaryLoading}
           />
           {secondaryLabel && onSecondaryAction && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={secondaryLabel}
               onPress={onSecondaryAction}
               loading={secondaryLoading}

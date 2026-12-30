@@ -1,9 +1,8 @@
-import React from 'react';
-import { View, Linking } from 'react-native';
-import { makeStyles, Text } from '@rn-vui/themed';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
 import { fonts } from '@app/rne-theme/fonts';
+import { labelledTestProps } from '@app/utils/testProps';
+import { makeStyles, Text } from '@rn-vui/themed';
+import { Linking, View } from 'react-native';
 
 type TTextWithUrl = {
   text: string;
@@ -32,6 +31,7 @@ export const FieldWithEvent = ({ title, value, subValue }: FieldWithEventProps) 
   };
 
   const textData = handleTextWithUrl(value);
+  const { url } = textData;
 
   return (
     <View style={styles.successActionFieldContainer}>
@@ -45,15 +45,15 @@ export const FieldWithEvent = ({ title, value, subValue }: FieldWithEventProps) 
               {textData.text}
             </Text>
           )}
-          {textData.url && (
+          {url && (
             <Text
-              {...testProps(LL.ScanningQRCodeScreen.openLinkTitle())}
+              {...labelledTestProps(LL.ScanningQRCodeScreen.openLinkTitle())}
               style={[styles.inputStyle, styles.inputUrl]}
-              onPress={() => Linking.openURL(textData.url!)}
+              onPress={() => Linking.openURL(url)}
               type={'p3'}
               bold
             >
-              {textData.url}
+              {url}
             </Text>
           )}
           {subValue && (

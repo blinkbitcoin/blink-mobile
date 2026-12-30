@@ -1,8 +1,7 @@
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join, relative } from 'path';
-import * as ts from 'typescript';
-
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { radius } from '@app/rne-theme/radius';
+import { parseSync, types as t } from '@babel/core';
 
 /**
  * Cards, inputs, non-pill buttons, banners, toasts and list rows take their corners from
@@ -23,21 +22,24 @@ type RadiusHits = { offScale: number; token: number; popup: number };
 
 const emptyHits = (): RadiusHits => ({ offScale: 0, token: 0, popup: 0 });
 
-const statementsOf = (node: ts.Node): readonly ts.Statement[] | undefined => {
-  if (ts.isSourceFile(node) || ts.isModuleBlock(node) || ts.isBlock(node)) {
-    return node.statements;
-  }
-  if (ts.isCaseClause(node) || ts.isDefaultClause(node)) return node.statements;
+/**
+ * Parsed with Babel (through @babel/core, already a dependency): TypeScript 7 ships no
+ * compiler API to walk the source with, as main's TypeScript 5 spec does. The scan is the
+ * same: lexical scopes per block, simple consts followed, comments ignored.
+ */
+const statementsOf = (node: t.Node): readonly t.Statement[] | undefined => {
+  if (t.isProgram(node) || t.isBlockStatement(node) || t.isTSModuleBlock(node)) return node.body;
+  if (t.isSwitchCase(node)) return node.consequent;
   return undefined;
 };
 
-const unwrap = (expr: ts.Expression): ts.Expression => {
+const unwrap = (expr: t.Node): t.Node => {
   if (
-    ts.isParenthesizedExpression(expr) ||
-    ts.isAsExpression(expr) ||
-    ts.isSatisfiesExpression(expr) ||
-    ts.isNonNullExpression(expr) ||
-    ts.isTypeAssertionExpression(expr)
+    t.isParenthesizedExpression(expr) ||
+    t.isTSAsExpression(expr) ||
+    t.isTSSatisfiesExpression(expr) ||
+    t.isTSNonNullExpression(expr) ||
+    t.isTSTypeAssertion(expr)
   ) {
     return unwrap(expr.expression);
   }
@@ -47,12 +49,11 @@ const unwrap = (expr: ts.Expression): ts.Expression => {
 const numericBinding = (value: number): Binding =>
   value === 8 || value === 10 ? 'off-scale' : 'other';
 
-const radiusMember = (expr: ts.PropertyAccessExpression): Binding => {
-  if (!ts.isIdentifier(expr.expression) || expr.expression.text !== 'radius') {
-    return 'other';
-  }
-  if (expr.name.text === 'default') return 'token';
-  if (expr.name.text === 'popup') return 'popup';
+const radiusMember = (expr: t.MemberExpression): Binding => {
+  if (!t.isIdentifier(expr.object) || expr.object.name !== 'radius') return 'other';
+  if (expr.computed || !t.isIdentifier(expr.property)) return 'other';
+  if (expr.property.name === 'default') return 'token';
+  if (expr.property.name === 'popup') return 'popup';
   return 'other';
 };
 
@@ -64,62 +65,58 @@ const lookup = (name: string, scopes: Scope[]): Binding => {
   return 'other';
 };
 
-const directBinding = (expr: ts.Expression): Binding | undefined => {
+const directBinding = (expr: t.Node): Binding | undefined => {
   const value = unwrap(expr);
-  if (ts.isNumericLiteral(value)) return numericBinding(Number(value.text));
-  if (ts.isPropertyAccessExpression(value)) {
+  if (t.isNumericLiteral(value)) return numericBinding(value.value);
+  if (t.isMemberExpression(value)) {
     const member = radiusMember(value);
     return member === 'other' ? undefined : member;
   }
   return undefined;
 };
 
-const variableDeclarations = (node: ts.Node): readonly ts.VariableDeclaration[] =>
-  (statementsOf(node) ?? []).flatMap((statement) =>
-    ts.isVariableStatement(statement) ? [...statement.declarationList.declarations] : [],
-  );
+type NamedDeclaration = t.VariableDeclarator & { id: t.Identifier; init: t.Expression };
 
-const bindBlock = (node: ts.Node, scope: Scope, parents: Scope[]) => {
-  const declarations = variableDeclarations(node).filter(
-    (
-      declaration,
-    ): declaration is ts.VariableDeclaration & {
-      name: ts.Identifier;
-      initializer: ts.Expression;
-    } => ts.isIdentifier(declaration.name) && declaration.initializer !== undefined,
-  );
-  declarations.forEach((declaration) => {
-    const binding = directBinding(declaration.initializer);
-    if (binding) scope.set(declaration.name.text, binding);
-  });
-  declarations.forEach((declaration) => {
-    const initializer = unwrap(declaration.initializer);
-    if (!ts.isIdentifier(initializer)) return;
-    scope.set(declaration.name.text, lookup(initializer.text, [...parents, scope]));
-  });
+/** `export const` too: TypeScript counts an exported variable statement as one. */
+const variableDeclarations = (node: t.Node): NamedDeclaration[] =>
+  (statementsOf(node) ?? [])
+    .map((statement) => (t.isExportNamedDeclaration(statement) ? statement.declaration : statement))
+    .flatMap((statement) => (t.isVariableDeclaration(statement) ? statement.declarations : []))
+    .filter(
+      (declaration): declaration is NamedDeclaration =>
+        t.isIdentifier(declaration.id) && declaration.init != null,
+    );
+
+const bindBlock = (node: t.Node, scope: Scope, parents: Scope[]) => {
+  const declarations = variableDeclarations(node);
+  for (const declaration of declarations) {
+    const binding = directBinding(declaration.init);
+    if (binding) scope.set(declaration.id.name, binding);
+  }
+  for (const declaration of declarations) {
+    const init = unwrap(declaration.init);
+    if (t.isIdentifier(init)) {
+      scope.set(declaration.id.name, lookup(init.name, [...parents, scope]));
+    }
+  }
 };
 
-const resolveExpression = (expr: ts.Expression, scopes: Scope[]): Binding => {
+const resolveExpression = (expr: t.Node, scopes: Scope[]): Binding => {
   const value = unwrap(expr);
-  if (ts.isNumericLiteral(value)) return numericBinding(Number(value.text));
-  if (ts.isIdentifier(value)) return lookup(value.text, scopes);
-  if (ts.isPropertyAccessExpression(value)) return radiusMember(value);
+  if (t.isNumericLiteral(value)) return numericBinding(value.value);
+  if (t.isIdentifier(value)) return lookup(value.name, scopes);
+  if (t.isMemberExpression(value)) return radiusMember(value);
   return 'other';
 };
 
-const isValueJoin = (kind: ts.SyntaxKind) =>
-  kind === ts.SyntaxKind.AmpersandAmpersandToken ||
-  kind === ts.SyntaxKind.BarBarToken ||
-  kind === ts.SyntaxKind.QuestionQuestionToken;
-
-const noteRadius = (expr: ts.Expression, scopes: Scope[], hits: RadiusHits) => {
+const noteRadius = (expr: t.Node, scopes: Scope[], hits: RadiusHits) => {
   const value = unwrap(expr);
-  if (ts.isConditionalExpression(value)) {
-    noteRadius(value.whenTrue, scopes, hits);
-    noteRadius(value.whenFalse, scopes, hits);
+  if (t.isConditionalExpression(value)) {
+    noteRadius(value.consequent, scopes, hits);
+    noteRadius(value.alternate, scopes, hits);
     return;
   }
-  if (ts.isBinaryExpression(value) && isValueJoin(value.operatorToken.kind)) {
+  if (t.isLogicalExpression(value)) {
     noteRadius(value.left, scopes, hits);
     noteRadius(value.right, scopes, hits);
     return;
@@ -130,40 +127,50 @@ const noteRadius = (expr: ts.Expression, scopes: Scope[], hits: RadiusHits) => {
   if (binding === 'popup') hits.popup += 1;
 };
 
-const propertyName = (name: ts.PropertyName): string | undefined => {
-  if (ts.isIdentifier(name) || ts.isStringLiteral(name)) return name.text;
+/** A plain `key: value` property; shorthand and computed keys name no radius. */
+const propertyName = (property: t.ObjectProperty): string | undefined => {
+  if (property.computed || property.shorthand) return undefined;
+  if (t.isIdentifier(property.key)) return property.key.name;
+  if (t.isStringLiteral(property.key)) return property.key.value;
   return undefined;
 };
 
-const visitNode = (node: ts.Node, scopes: Scope[], hits: RadiusHits) => {
+const childrenOf = (node: t.Node): t.Node[] =>
+  (t.VISITOR_KEYS[node.type] ?? []).flatMap((key) => {
+    const child = (node as unknown as Record<string, unknown>)[key];
+    const list = Array.isArray(child) ? child : [child];
+    return list.filter((item): item is t.Node => t.isNode(item));
+  });
+
+const visitNode = (node: t.Node, scopes: Scope[], hits: RadiusHits) => {
   const statements = statementsOf(node);
   if (statements) {
     const scope: Scope = new Map();
     bindBlock(node, scope, scopes);
     const next = [...scopes, scope];
-    statements.forEach((statement) => visitNode(statement, next, hits));
+    for (const statement of statements) visitNode(statement, next, hits);
     return;
   }
-  if (ts.isPropertyAssignment(node)) {
-    const name = propertyName(node.name);
+  if (t.isObjectProperty(node)) {
+    const name = propertyName(node);
     if (name !== undefined && RADIUS_PROPERTY.test(name)) {
-      noteRadius(node.initializer, scopes, hits);
+      noteRadius(node.value, scopes, hits);
       return;
     }
   }
-  ts.forEachChild(node, (child) => visitNode(child, scopes, hits));
+  for (const child of childrenOf(node)) visitNode(child, scopes, hits);
 };
 
 const scanSource = (source: string): RadiusHits => {
-  const file = ts.createSourceFile(
-    'radius-policy.tsx',
-    source,
-    ts.ScriptTarget.Latest,
-    true,
-    ts.ScriptKind.TSX,
-  );
+  const file = parseSync(source, {
+    filename: 'radius-policy.tsx',
+    babelrc: false,
+    configFile: false,
+    parserOpts: { plugins: ['typescript', 'jsx'] },
+  });
+  if (!file) throw new Error('radius-policy.tsx did not parse');
   const hits = emptyHits();
-  visitNode(file, [], hits);
+  visitNode(file.program, [], hits);
   return hits;
 };
 
@@ -174,11 +181,9 @@ const scanFile = (file: string): RadiusHits => scanSource(readFileSync(file, 'ut
 const EXCEPTIONS: Record<string, number> = {
   'app/components/amount-badge/amount-badge.tsx': 1,
   'app/components/atomic/currency-pill/currency-pill.tsx': 1,
-  'app/components/atomic/galoy-currency-bubble-text/galoy-currency-bubble-text.tsx': 1,
-  'app/components/atomic/galoy-icon-button/galoy-icon-button.tsx': 1,
+  'app/components/atomic/blink-icon-button/blink-icon-button.tsx': 1,
   'app/components/circle/circle.tsx': 1,
   'app/components/currency-input/currency-input.tsx': 1,
-  'app/components/currency-tag/currency-tag.tsx': 1,
   'app/components/map-component/place-sheet.tsx': 1,
   'app/components/wallet-filter-dropdown/wallet-filter-dropdown.tsx': 1,
   'app/screens/send-bitcoin-screen/send-bitcoin-destination-screen.tsx': 1,
@@ -192,11 +197,8 @@ const TOKEN_CORNERS: Record<string, number> = {
   'app/components/action-field/action-field.tsx': 1,
   'app/components/amount-input-screen/amount-input-screen-ui.tsx': 6,
   'app/components/amount-input/amount-input-button.tsx': 1,
-  'app/components/atomic/galoy-button-field/galoy-button-field.tsx': 1,
-  'app/components/atomic/galoy-error-box/galoy-error-box.tsx': 1,
-  'app/components/atomic/galoy-info/galoy-info.tsx': 2,
-  'app/components/atomic/galoy-input/galoy-redesigned-input.tsx': 1,
-  'app/components/button-group/button-group.tsx': 1,
+  'app/components/atomic/blink-error-box/blink-error-box.tsx': 1,
+  'app/components/atomic/blink-info/blink-info.tsx': 2,
   'app/components/card-screen/card-action-buttons.tsx': 1,
   'app/components/card-screen/card-balance-section.tsx': 1,
   'app/components/card-screen/card-transactions-section.tsx': 1,
@@ -210,8 +212,7 @@ const TOKEN_CORNERS: Record<string, number> = {
   'app/components/card-screen/statement-item.tsx': 1,
   'app/components/code-input/code-input.tsx': 1,
   'app/components/currency-keyboard/currency-keyboard.tsx': 1,
-  'app/components/expiration-time-chooser/expiration-time-button.tsx': 1,
-  'app/components/galoy-toast/galoy-toast.tsx': 1,
+  'app/components/blink-toast/blink-toast.tsx': 1,
   'app/components/icon-text-button/icon-text-button.tsx': 1,
   'app/components/info-banner/info-banner.tsx': 1,
   'app/components/invite-modal/invite-modal.tsx': 1,
@@ -263,7 +264,7 @@ const TOKEN_CORNERS: Record<string, number> = {
   'app/screens/card-screen/replace-card-screens/steps/shared-styles.ts': 1,
   'app/screens/email-login-screen/email-login-initiate.tsx': 1,
   'app/screens/email-registration-screen/email-registration-initiate.tsx': 1,
-  'app/screens/galoy-address-screen/address-component.tsx': 1,
+  'app/screens/blink-address-screen/address-component.tsx': 1,
   'app/screens/home-screen/home-screen.tsx': 3,
   'app/screens/lightning-address-screen/set-lightning-address-screen.tsx': 1,
   'app/screens/people-screen/circles/circles-card-people-home.tsx': 1,
@@ -310,9 +311,9 @@ const POPUP_CORNERS: Record<string, number> = {
   'app/components/may-challenge/modal.tsx': 1,
   'app/components/set-default-account-modal/set-default-account-modal.tsx': 1,
   'app/components/stablesats-modal/stablesats-modal.tsx': 1,
-  'app/screens/galoy-address-screen/address-explainer-modal.tsx': 1,
-  'app/screens/galoy-address-screen/paycode-explainer-modal.tsx': 1,
-  'app/screens/galoy-address-screen/pos-explainer-modal.tsx': 1,
+  'app/screens/blink-address-screen/address-explainer-modal.tsx': 1,
+  'app/screens/blink-address-screen/paycode-explainer-modal.tsx': 1,
+  'app/screens/blink-address-screen/pos-explainer-modal.tsx': 1,
   'app/screens/send-bitcoin-screen/confirm-destination-modal.tsx': 1,
   'app/screens/settings-screen/account/multi-account/profile.tsx': 1,
   'app/screens/settings-screen/account/settings/delete.tsx': 1,
@@ -322,7 +323,8 @@ const sourceFiles = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return sourceFiles(path);
-    return /\.tsx?$/.test(name) ? [path] : [];
+    // Our specs sit beside their modules in app/; they are not style source.
+    return /\.tsx?$/.test(name) && !/\.spec\.tsx?$/.test(name) ? [path] : [];
   });
 
 const styleSource = (body: string) => `const styles = { ${body} }`;
@@ -380,10 +382,10 @@ describe('radius', () => {
 
   it('uses 8 or 10 only on the documented pills, tags and badges', () => {
     const counts: Record<string, number> = {};
-    sourceFiles(APP_DIR).forEach((file) => {
+    for (const file of sourceFiles(APP_DIR)) {
       const hits = scanFile(file).offScale;
       if (hits) counts[relative(REPO_ROOT, file)] = hits;
-    });
+    }
 
     expect(counts).toEqual(EXCEPTIONS);
   });

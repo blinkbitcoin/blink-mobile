@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
-
-import { WalletCurrency, Wallet } from '@app/graphql/generated';
 import { ConvertInputType } from '@app/components/transfer-amount-input';
+
+import { type Wallet, WalletCurrency } from '@app/graphql/generated';
+import type { InputValues } from '@app/screens/conversion-flow/use-convert-money-details';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
-import { InputValues } from '@app/screens/conversion-flow/use-convert-money-details';
+import { useState } from 'react';
 
 type WalletFragment = Pick<Wallet, 'id' | 'balance' | 'walletCurrency'>;
 
@@ -36,11 +36,23 @@ export const useSyncedInputValues = ({
     ...initialCurrencyInput,
   });
 
-  useEffect(() => {
+  // Re-sync the input currencies whenever either wallet (or its currency) changes, including on mount.
+  const walletSources = [
+    fromWallet,
+    fromWallet?.walletCurrency,
+    toWallet,
+    toWallet?.walletCurrency,
+  ] as const;
+  const [prevWalletSources, setPrevWalletSources] = useState<typeof walletSources | null>(null);
+  if (
+    prevWalletSources === null ||
+    walletSources.some((value, index) => !Object.is(value, prevWalletSources[index]))
+  ) {
+    setPrevWalletSources(walletSources);
     if (fromWallet && toWallet) {
+      const fromCurrency = fromWallet.walletCurrency;
+      const toCurrency = toWallet.walletCurrency;
       setInputValues((prev) => {
-        const fromCurrency = fromWallet.walletCurrency;
-        const toCurrency = toWallet.walletCurrency;
         const fromAmount =
           fromCurrency === WalletCurrency.Btc
             ? toBtcMoneyAmount(prev.fromInput.amount.amount)
@@ -65,7 +77,7 @@ export const useSyncedInputValues = ({
         };
       });
     }
-  }, [fromWallet, fromWallet?.walletCurrency, toWallet, toWallet?.walletCurrency]);
+  }
 
   return { inputValues, setInputValues };
 };

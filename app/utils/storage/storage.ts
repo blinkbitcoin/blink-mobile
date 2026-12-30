@@ -153,6 +153,7 @@ export const remove = async (key: string): Promise<void> => {
   try {
     await AsyncStorage.removeItem(key);
   } catch (err) {
+    // biome-ignore lint/suspicious/noConsole: intentional error report for a failed AsyncStorage remove/clear; storage.spec asserts it
     console.error(err);
   }
 };
@@ -174,6 +175,7 @@ export const clear = async (): Promise<void> => {
   try {
     await AsyncStorage.clear();
   } catch (err) {
+    // biome-ignore lint/suspicious/noConsole: intentional error report for a failed AsyncStorage remove/clear; storage.spec asserts it
     console.error(err);
   }
 };

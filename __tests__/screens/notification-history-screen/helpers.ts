@@ -1,4 +1,4 @@
-import { Icon } from '@app/graphql/generated';
+import type { Icon } from '@app/graphql/generated';
 
 /**
  * An icon the backend can send but the app ships no asset for.

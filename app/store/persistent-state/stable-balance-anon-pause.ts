@@ -1,4 +1,4 @@
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 /**
  * Marks Stable Balance as switched off by Anon Mode rather than by the user, so leaving

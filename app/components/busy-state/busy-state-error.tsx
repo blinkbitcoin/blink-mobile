@@ -1,12 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { AccessibilityInfo, LayoutChangeEvent, View } from 'react-native';
-
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, type LayoutChangeEvent, View } from 'react-native';
 
 import { BusyStateBody } from './busy-state-body';
 import { BusyStateChip } from './busy-state-chip';
@@ -82,7 +81,7 @@ export const BusyStateErrorView: React.FC<{ error: BusyStateError }> = ({ error 
       <BusyStateBody
         pictogram={
           <BusyStateChip
-            icon={<GaloyIcon name="alert" size={CHIP_GLYPH_SIZE} color={colors.error} />}
+            icon={<BlinkIcon name="alert" size={CHIP_GLYPH_SIZE} color={colors.error} />}
           />
         }
         title={title}
@@ -100,7 +99,7 @@ export const BusyStateErrorView: React.FC<{ error: BusyStateError }> = ({ error 
         >
           {actions.map(({ key, title: label, onPress }, index) =>
             index === 0 ? (
-              <GaloyPrimaryButton
+              <BlinkPrimaryButton
                 key={key}
                 title={label}
                 onPress={onPress}
@@ -108,7 +107,7 @@ export const BusyStateErrorView: React.FC<{ error: BusyStateError }> = ({ error 
                 testID={`busy-state-${key}`}
               />
             ) : (
-              <GaloySecondaryButton
+              <BlinkSecondaryButton
                 key={key}
                 title={label}
                 onPress={onPress}
@@ -136,7 +135,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingTop: BUTTONS_TOP_PADDING,
     paddingBottom: SCREEN_PADDING,
     paddingHorizontal: SCREEN_PADDING,
-    backgroundColor: colors.white,
+    backgroundColor: colors.backgroundDefault,
   },
   button: {
     width: '100%',

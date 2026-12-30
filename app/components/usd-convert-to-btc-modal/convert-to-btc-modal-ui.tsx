@@ -1,11 +1,10 @@
-import * as React from 'react';
-import { View } from 'react-native';
-
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { UsdMoneyAmount } from '@app/types/amounts';
+import type { UsdMoneyAmount } from '@app/types/amounts';
 import { makeStyles, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { View } from 'react-native';
 
 import CustomModal from '../custom-modal/custom-modal';
 
@@ -40,7 +39,7 @@ export const ConvertToBtcModalUI: React.FC<Props> = ({
     <CustomModal
       isVisible={isVisible}
       toggleModal={toggleModal}
-      image={<GaloyIcon name="warning" size={80} color={colors.accent} />}
+      image={<BlinkIcon name="warning" size={80} color={colors.accent} />}
       title={LL.ConvertDollarToBitcoinModal.title()}
       titleMaxWidth="100%"
       body={
@@ -48,7 +47,7 @@ export const ConvertToBtcModalUI: React.FC<Props> = ({
           <UsdConvertAmountRows usdWalletBalance={usdWalletBalance} />
           {errorMessage ? (
             <View style={styles.errorContainer}>
-              <GaloyErrorBox errorMessage={errorMessage} />
+              <BlinkErrorBox errorMessage={errorMessage} />
             </View>
           ) : null}
         </>

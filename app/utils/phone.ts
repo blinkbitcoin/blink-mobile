@@ -1,7 +1,8 @@
-import parsePhoneNumber, {
-  CountryCode,
+import {
+  type CountryCode,
   isValidPhoneNumber,
-  PhoneNumber,
+  type PhoneNumber,
+  parsePhoneNumberFromString,
 } from 'libphonenumber-js/mobile';
 
 export const parseValidPhoneNumber = (
@@ -13,11 +14,11 @@ export const parseValidPhoneNumber = (
      * extract: false stops libphonenumber from pulling a phone number out of
      * surrounding text, e.g. lightning addresses like 0777491011@bitzed.xyz
      */
-    const parsed = parsePhoneNumber(input, {
+    const parsed = parsePhoneNumberFromString(input, {
       defaultCountry: countryCode,
       extract: false,
     });
-    if (parsed && parsed.isValid()) {
+    if (parsed?.isValid()) {
       return parsed;
     }
   } catch {
@@ -36,7 +37,7 @@ export const sanitizePhoneNumber = (input: string): string => {
 export const isPhoneNumber = (phoneNumber: string): boolean => {
   try {
     if (isValidPhoneNumber(phoneNumber)) return true;
-    const parsed = parsePhoneNumber(phoneNumber, { extract: false });
+    const parsed = parsePhoneNumberFromString(phoneNumber, { extract: false });
     return parsed?.isValid() ?? false;
   } catch {
     return false;

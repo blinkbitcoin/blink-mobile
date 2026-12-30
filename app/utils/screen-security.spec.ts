@@ -18,7 +18,7 @@ jest.mock('@app/utils/error-logging', () => ({
 const loadModule = (): typeof import('@app/utils/screen-security') => {
   let mod: typeof import('@app/utils/screen-security') | undefined;
   jest.isolateModules(() => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    // oxlint-disable-next-line typescript/no-require-imports -- a fresh module instance (reset the screen count and queue) needs require inside isolateModules
     mod = require('@app/utils/screen-security');
   });
   if (!mod) throw new Error('failed to load screen-security module');

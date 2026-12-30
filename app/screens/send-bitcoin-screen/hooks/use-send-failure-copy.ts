@@ -1,12 +1,10 @@
-import { useCallback } from 'react';
-
+import { useTranslateSdkError } from '@app/hooks/use-translate-sdk-error';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { useTranslateSdkError } from '@app/self-custodial/hooks/use-translate-sdk-error';
-import { isSelfCustodialErrorCode, SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
+import { isSelfCustodialErrorCode, SelfCustodialErrorCode } from '@app/types/sdk-error-code';
 import { logBreadcrumb } from '@app/utils/error-reporting';
-
-import { SendAttemptRefusal } from '../send-attempt';
+import { useCallback } from 'react';
 import { useSendAllErrorCopy } from '../send-all-error';
+import { SendAttemptRefusal } from '../send-attempt';
 import { IDEMPOTENCY_KEY_UNAVAILABLE } from '../use-send-payment';
 
 /** Failures that name their own cause: classified as raised before the send. Only the

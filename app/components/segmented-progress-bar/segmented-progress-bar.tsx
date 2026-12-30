@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, View } from 'react-native';
-
 import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, View } from 'react-native';
 
 const ANIMATION_DURATION = 120;
 
@@ -13,9 +13,8 @@ type SegmentProps = {
 const Segment: React.FC<SegmentProps> = ({ isFilled, fillColor }) => {
   const styles = useStyles();
   const fillTarget = isFilled ? 1 : 0;
-  const fillAnimationRef = useRef<Animated.Value | null>(null);
-  if (!fillAnimationRef.current) fillAnimationRef.current = new Animated.Value(fillTarget);
-  const fillAnimation = fillAnimationRef.current;
+  /** Created once, at the width the segment mounts with; later targets animate it. */
+  const [fillAnimation] = useState(() => new Animated.Value(fillTarget));
   const drivenTo = useRef(fillTarget);
 
   const fillWidth = useMemo(
@@ -79,6 +78,7 @@ export const SegmentedProgressBar: React.FC<SegmentedProgressBarProps> = ({
         const isSegmentFilled = index < unitsFilled;
 
         return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional units with no identity of their own; a different key would change reconciliation and restart segment animations
           <Segment key={`segment-${index}`} isFilled={isSegmentFilled} fillColor={fillColor} />
         );
       })}

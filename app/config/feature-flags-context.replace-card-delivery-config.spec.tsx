@@ -1,38 +1,43 @@
-import React from 'react';
-import { render, waitFor } from '@testing-library/react-native';
-import { Text } from 'react-native';
-
 import {
-  FeatureFlagContextProvider,
   defaultRemoteConfig,
+  FeatureFlagContextProvider,
   useRemoteConfig,
 } from '@app/config/feature-flags-context';
+import { render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import { Text } from 'react-native';
 
 const DELIVERY_KEY = 'replaceCardDeliveryConfig';
 
 /** What the console holds for the delivery key, as Firebase hands it back. */
 const mockDeliveryJson: { current: string } = { current: '' };
-jest.mock('@react-native-firebase/remote-config', () => {
-  const instance = {
-    setDefaults: jest.fn(),
-    setConfigSettings: jest.fn(),
-    getValue: (key: string) => ({
-      getSource: () => 'remote',
-      asString: () => (key === DELIVERY_KEY ? mockDeliveryJson.current : ''),
-      asBoolean: () => false,
-      asNumber: () => 0,
-    }),
-    fetchAndActivate: jest.fn(async () => true),
-  };
-  return { __esModule: true, default: () => instance };
-});
+jest.mock('@react-native-firebase/remote-config', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced(
+    'getRemoteConfig',
+    (() => {
+      const instance = {
+        setDefaults: jest.fn(),
+        setConfigSettings: jest.fn(),
+        getValue: (key: string) => ({
+          getSource: () => 'remote',
+          asString: () => (key === DELIVERY_KEY ? mockDeliveryJson.current : ''),
+          asBoolean: () => false,
+          asNumber: () => 0,
+        }),
+        ensureInitialized: jest.fn(async () => undefined),
+        fetchAndActivate: jest.fn(async () => true),
+      };
+      return { __esModule: true, default: () => instance };
+    })(),
+  ),
+);
 
 jest.mock('@app/graphql/level-context', () => ({
   useLevel: () => ({ currentLevel: 'ZERO' }),
 }));
 
 jest.mock('@app/hooks/use-app-config', () => ({
-  useAppConfig: () => ({ appConfig: { galoyInstance: { id: 'Main' } } }),
+  useAppConfig: () => ({ appConfig: { blinkInstance: { id: 'Main' } } }),
 }));
 
 jest.mock('@app/hooks/use-has-custodial-account', () => ({
@@ -54,7 +59,7 @@ const DeliveryProbe: React.FC = () => {
 };
 
 const readDelivery = async () => {
-  const view = render(
+  const view = await render(
     <FeatureFlagContextProvider>
       <DeliveryProbe />
     </FeatureFlagContextProvider>,

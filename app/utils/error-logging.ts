@@ -1,4 +1,4 @@
-import { RecordAppErrorOptions, recordAppError } from '@app/utils/error-reporting';
+import { type RecordAppErrorOptions, recordAppError } from '@app/utils/error-reporting';
 
 export const reportError = (
   operation: string,

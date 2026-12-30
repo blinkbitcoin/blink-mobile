@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-
 import { MigrationSupportReason, PendingDepositCheckStatus } from '@app/types/migration';
 import { WindDownStatus } from '@app/types/wind-down';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useCustodialPendingDeposits } from './use-custodial-pending-deposits';
 import { useCustodialWindDown } from './use-custodial-wind-down';
@@ -110,6 +109,7 @@ export const usePendingDepositHold = ({
   useEffect(() => {
     if (!isDepositPending) return;
     latestRefreshRef.current += 1;
+    // oxlint-disable-next-line react/set-state-in-effect -- lands with retiring the refresh still out (the ref bump above), which may not be written during render; moving only the state would let a stale refresh settle the figures for the new deposit
     setHasSeenDeposit(true);
     setFigureRefresh(FigureRefresh.Idle);
   }, [isDepositPending]);
@@ -119,6 +119,7 @@ export const usePendingDepositHold = ({
   useEffect(() => {
     if (!isCommitRefusedForDeposit) return;
     latestRefreshRef.current += 1;
+    // oxlint-disable-next-line react/set-state-in-effect -- marks the deposit check this effect sends (a network request driven by the transfer screen's refusal, with no event here to move it into), and retires the refresh still out through the ref
     setHasSeenDeposit(true);
     setFigureRefresh(FigureRefresh.Idle);
     setIsRefusalCheckOut(true);
@@ -132,6 +133,7 @@ export const usePendingDepositHold = ({
     if (!shouldRefreshFigures) return;
     latestRefreshRef.current += 1;
     const refreshId = latestRefreshRef.current;
+    // oxlint-disable-next-line react/set-state-in-effect -- marks the figure read this effect sends (a network request that starts once the deposit clears, with no event to move it into)
     setFigureRefresh(FigureRefresh.Running);
     refreshFigures().then((isRefreshed) => {
       if (refreshId !== latestRefreshRef.current) return;

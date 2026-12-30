@@ -1,13 +1,10 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-
-import { i18nObject } from '@app/i18n/i18n-util';
 import { HEADER_ICON_TOUCH_SIZE } from '@app/components/header-no-glass';
+import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { ViewBackupPhraseScreen } from '@app/screens/self-custodial/onboarding/manual-backup/view-backup-phrase-screen';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import {
   ContextForScreen,
@@ -151,7 +148,7 @@ describe('ViewBackupPhraseScreen', () => {
       const registration = deferred<void>();
       mockLeaseReady = registration.promise;
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <ViewBackupPhraseScreen />
         </ContextForScreen>,
@@ -170,7 +167,7 @@ describe('ViewBackupPhraseScreen', () => {
       const registration = deferred<void>();
       mockLeaseReady = registration.promise;
 
-      const { queryByText, findByTestId } = render(
+      const { queryByText, findByTestId } = await render(
         <ContextForScreen>
           <ViewBackupPhraseScreen />
         </ContextForScreen>,
@@ -193,7 +190,7 @@ describe('ViewBackupPhraseScreen', () => {
       const registration = deferred<void>();
       mockLeaseReady = registration.promise;
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <ViewBackupPhraseScreen />
         </ContextForScreen>,
@@ -224,10 +221,10 @@ describe('ViewBackupPhraseScreen', () => {
         onSuccess();
       });
 
-      const { getByText, rerender } = render(renderInMode('light'));
+      const { getByText, rerender } = await render(renderInMode('light'));
       await waitFor(() => expect(getByText('youth')).toBeTruthy());
 
-      rerender(renderInMode('dark'));
+      await rerender(renderInMode('dark'));
       await act(async () => {});
 
       // The gate did re-activate: the first lease was handed back for a new one.
@@ -239,7 +236,7 @@ describe('ViewBackupPhraseScreen', () => {
     it('still accepts a pin challenge that was on screen when the theme flipped', async () => {
       mockReadIsPinEnabled.mockResolvedValue({ status: 'yes' });
 
-      const { getByText, rerender } = render(renderInMode('light'));
+      const { getByText, rerender } = await render(renderInMode('light'));
       await waitFor(() =>
         expect(mockPush).toHaveBeenCalledWith(
           'pin',
@@ -247,7 +244,7 @@ describe('ViewBackupPhraseScreen', () => {
         ),
       );
 
-      rerender(renderInMode('dark'));
+      await rerender(renderInMode('dark'));
       await act(async () => {});
       expect(mockReleaseScreenSecurity).toHaveBeenCalledTimes(1);
 
@@ -259,7 +256,7 @@ describe('ViewBackupPhraseScreen', () => {
   });
 
   it('renders all 12 words once the mnemonic loads', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -272,7 +269,7 @@ describe('ViewBackupPhraseScreen', () => {
   });
 
   it('shows the Copy button in the header and the spark-compatible wallet link', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -281,12 +278,12 @@ describe('ViewBackupPhraseScreen', () => {
     await waitFor(() => expect(getByText('youth')).toBeTruthy());
     expect(getByText(LL.BackupScreen.ManualBackup.Phrase.sparkCompatibleLink())).toBeTruthy();
 
-    const { getByText: getHeaderText } = renderHeaderRight();
+    const { getByText: getHeaderText } = await renderHeaderRight();
     expect(getHeaderText(LL.BackupScreen.ManualBackup.Phrase.copy())).toBeTruthy();
   });
 
   it('announces the Copy button by its visible label, not the test id', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -294,7 +291,7 @@ describe('ViewBackupPhraseScreen', () => {
 
     await waitFor(() => expect(getByText('youth')).toBeTruthy());
 
-    const { getByTestId } = renderHeaderRight();
+    const { getByTestId } = await renderHeaderRight();
     const button = getByTestId('backup-phrase-copy');
     // `testProps` sets accessibilityLabel to the test id; the explicit
     // accessibilityLabel after the spread must win.
@@ -310,7 +307,7 @@ describe('ViewBackupPhraseScreen', () => {
   });
 
   it('renders the do-not-share warning card', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -321,15 +318,15 @@ describe('ViewBackupPhraseScreen', () => {
   });
 
   it('copies the full mnemonic to the clipboard', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
     );
 
     await waitFor(() => expect(getByText('youth')).toBeTruthy());
-    const { getByText: getHeaderText } = renderHeaderRight();
-    fireEvent.press(getHeaderText(LL.BackupScreen.ManualBackup.Phrase.copy()));
+    const { getByText: getHeaderText } = await renderHeaderRight();
+    await fireEvent.press(getHeaderText(LL.BackupScreen.ManualBackup.Phrase.copy()));
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -340,20 +337,20 @@ describe('ViewBackupPhraseScreen', () => {
   });
 
   it('opens the spark-compatible link from the info banner', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
     );
 
     await waitFor(() => expect(getByText('youth')).toBeTruthy());
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.sparkCompatibleLink()));
+    await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.sparkCompatibleLink()));
 
     expect(mockOpenExternalUrl).toHaveBeenCalledWith('https://spark.example');
   });
 
   it('renders the Test your backup CTA', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -364,14 +361,14 @@ describe('ViewBackupPhraseScreen', () => {
   });
 
   it('navigates to confirm with challenges and the dynamic success message', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
     );
 
     await waitFor(() => expect(getByText('youth')).toBeTruthy());
-    fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.testBackup()));
+    await fireEvent.press(getByText(LL.BackupScreen.ManualBackup.Phrase.testBackup()));
 
     expect(mockNavigate).toHaveBeenCalledWith(
       'selfCustodialBackupPhraseConfirm',
@@ -388,7 +385,7 @@ describe('ViewBackupPhraseScreen', () => {
   });
 
   it('does not prompt for biometrics when the setting is disabled', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -404,7 +401,7 @@ describe('ViewBackupPhraseScreen', () => {
       onSuccess();
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -426,7 +423,7 @@ describe('ViewBackupPhraseScreen', () => {
       },
     );
 
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -445,7 +442,7 @@ describe('ViewBackupPhraseScreen', () => {
       // user has not responded to the prompt yet
     });
 
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -463,7 +460,7 @@ describe('ViewBackupPhraseScreen', () => {
       // user has not responded to the prompt yet
     });
 
-    render(
+    await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -486,7 +483,7 @@ describe('ViewBackupPhraseScreen', () => {
       },
     );
 
-    render(
+    await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -502,7 +499,7 @@ describe('ViewBackupPhraseScreen', () => {
       onSuccess();
     });
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <ViewBackupPhraseScreen />
       </ContextForScreen>,
@@ -510,8 +507,8 @@ describe('ViewBackupPhraseScreen', () => {
 
     await waitFor(() => expect(getByText('youth')).toBeTruthy());
 
-    const { getByText: getHeaderText } = renderHeaderRight();
-    fireEvent.press(getHeaderText(LL.BackupScreen.ManualBackup.Phrase.copy()));
+    const { getByText: getHeaderText } = await renderHeaderRight();
+    await fireEvent.press(getHeaderText(LL.BackupScreen.ManualBackup.Phrase.copy()));
 
     expect(mockCopyToClipboard).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -526,7 +523,7 @@ describe('ViewBackupPhraseScreen', () => {
        *  challenge at all. */
       mockReadIsPinEnabled.mockResolvedValue({ status: 'yes' });
 
-      const { getByText, queryByText } = render(
+      const { getByText, queryByText } = await render(
         <ContextForScreen>
           <ViewBackupPhraseScreen />
         </ContextForScreen>,
@@ -558,7 +555,7 @@ describe('ViewBackupPhraseScreen', () => {
         },
       );
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <ViewBackupPhraseScreen />
         </ContextForScreen>,
@@ -588,7 +585,7 @@ describe('ViewBackupPhraseScreen', () => {
       mockReadIsBiometricsEnabled.mockResolvedValue({ status: 'yes' });
       mockIsSensorAvailable.mockResolvedValue(false);
 
-      const { queryByText } = render(
+      const { queryByText } = await render(
         <ContextForScreen>
           <ViewBackupPhraseScreen />
         </ContextForScreen>,

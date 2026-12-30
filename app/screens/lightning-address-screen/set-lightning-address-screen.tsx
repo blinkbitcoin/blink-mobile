@@ -1,28 +1,27 @@
-import React, { useState, useCallback } from 'react';
-import { View, TextInput, Keyboard, Modal } from 'react-native';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
 import { gql } from '@apollo/client';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { Screen } from '@app/components/screen';
-import { validateUsername, SetUsernameError } from '@app/components/set-lightning-address-modal';
+import { SetUsernameError, validateUsername } from '@app/components/set-lightning-address-modal';
 import { SuccessScreen } from '@app/components/success-screen';
-
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { useAppConfig } from '@app/hooks';
 import {
-  useUserUpdateUsernameMutation,
   MyUserIdDocument,
-  MyUserIdQuery,
+  type MyUserIdQuery,
+  useUserUpdateUsernameMutation,
 } from '@app/graphql/generated';
+import { useAppConfig } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { Keyboard, Modal, TextInput, View } from 'react-native';
 
 gql`
   mutation userUpdateUsername($input: UserUpdateUsernameInput!) {
@@ -64,7 +63,7 @@ export const SetLightningAddressScreen: React.FC<{
 
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname, name: bankName },
+      blinkInstance: { lnAddressHostname, name: bankName },
     },
   } = useAppConfig();
 
@@ -205,18 +204,18 @@ export const SetLightningAddressScreen: React.FC<{
           <Text type={'p1'}>{`@${lnAddressHostname}`}</Text>
         </View>
 
-        {errorMessage && <GaloyErrorBox errorMessage={errorMessage} />}
+        {errorMessage && <BlinkErrorBox errorMessage={errorMessage} />}
       </View>
 
       <View style={styles.bottom}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.SetAddressModal.setLightningAddress()}
           loading={loading}
           disabled={!username}
           onPress={onSetLightningAddress}
         />
         {onboarding && (
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={LL.common.notNow()}
             onPress={navigateSupportAllowBack}
             containerStyle={styles.secondaryButtonContainer}

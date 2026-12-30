@@ -1,8 +1,6 @@
-import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { CardAddToMobileWalletScreen } from '@app/screens/card-screen/card-add-to-mobile-wallet-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -62,7 +60,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
   describe('rendering', () => {
     it('renders without crashing', async () => {
-      const { toJSON } = render(
+      const { toJSON } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -74,7 +72,7 @@ describe('CardAddToMobileWalletScreen', () => {
     });
 
     it('displays add your card title', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -86,7 +84,7 @@ describe('CardAddToMobileWalletScreen', () => {
     });
 
     it('displays add your card description', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -102,7 +100,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
   describe('card display', () => {
     it('displays the card holder name on the card', async () => {
-      const { getAllByText } = render(
+      const { getAllByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -115,7 +113,7 @@ describe('CardAddToMobileWalletScreen', () => {
     });
 
     it('displays the masked card number', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -129,7 +127,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
   describe('add to wallet button', () => {
     const renderScreen = async () => {
-      const screen = render(
+      const screen = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -162,7 +160,7 @@ describe('CardAddToMobileWalletScreen', () => {
       const { getByText } = await renderScreen();
 
       await act(async () => {
-        fireEvent.press(getByText('Add to'));
+        await fireEvent.press(getByText('Add to'));
       });
 
       expect(mockAddToWallet).toHaveBeenCalledTimes(1);
@@ -180,7 +178,7 @@ describe('CardAddToMobileWalletScreen', () => {
   });
 
   it('shows the card and the button only, with no benefits list', async () => {
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <CardAddToMobileWalletScreen />
       </ContextForScreen>,
@@ -194,7 +192,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
   describe('hero section', () => {
     it('displays hero section with icon', async () => {
-      const { toJSON } = render(
+      const { toJSON } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,
@@ -209,7 +207,7 @@ describe('CardAddToMobileWalletScreen', () => {
 
   describe('complete user flow', () => {
     it('displays all screen sections', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <CardAddToMobileWalletScreen />
         </ContextForScreen>,

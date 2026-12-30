@@ -1,13 +1,11 @@
-import React from 'react';
-import { AccessibilityInfo, BackHandler, Text as RNText, StyleSheet } from 'react-native';
-import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-
-import { ThemeProvider } from '@rn-vui/themed';
-
 import TypesafeI18n from '@app/i18n/i18n-react';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
+import type React from 'react';
+import { AccessibilityInfo, BackHandler, StyleSheet, Text } from 'react-native';
 
 // Not a wholesale stub: react-native-gesture-handler reaches into reanimated's
 // `createAnimatedComponent` at import time, and `Screen` imports gesture-handler,
@@ -28,7 +26,7 @@ jest.mock('react-native-reanimated', () => ({
 // No navigator here: focus is mount. The sibling `.stack.spec` covers blur.
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
-  useFocusEffect: (callback: () => void | (() => void)) =>
+  useFocusEffect: (callback: () => undefined | (() => void)) =>
     jest.requireActual<typeof import('react')>('react').useEffect(callback, [callback]),
 }));
 
@@ -40,12 +38,16 @@ jest.mock('react-native-svg', () => ({
 
 // eslint-disable-next-line import/first
 import {
+  type BusyCompletion,
+  type BusyStateError,
   BusyStateScreen,
   MIN_VISIBLE_MS,
   SIGNAL_MS,
-  type BusyCompletion,
-  type BusyStateError,
 } from '@app/components/busy-state';
+
+/** React Native 0.88 hands each back listener the press event. */
+type BackPressHandler = Parameters<typeof BackHandler.addEventListener>[1];
+const BACK_PRESS = { type: 'hardwareBackPress', timeStamp: 0 };
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -64,8 +66,8 @@ const screenFor = (overrides: Overrides) => (
   <ThemeProvider theme={theme}>
     <TypesafeI18n locale="en">
       <BusyStateScreen
-        icon1={<RNText>icon1</RNText>}
-        icon2={<RNText>icon2</RNText>}
+        icon1={<Text>icon1</Text>}
+        icon2={<Text>icon2</Text>}
         title={TITLE}
         // An explicit `body: undefined` means "no body", not "the default".
         body={'body' in overrides ? overrides.body : BODY}
@@ -77,8 +79,8 @@ const screenFor = (overrides: Overrides) => (
   </ThemeProvider>
 );
 
-const advance = (ms: number) =>
-  act(() => {
+const advance = async (ms: number) =>
+  await act(() => {
     jest.advanceTimersByTime(ms);
   });
 
@@ -91,15 +93,17 @@ describe('BusyStateScreen', () => {
     jest.useRealTimers();
   });
 
-  it('renders the title and the body', () => {
-    const { getByText } = render(screenFor({ completion: { kind: 'timed' }, onDone: jest.fn() }));
+  it('renders the title and the body', async () => {
+    const { getByText } = await render(
+      screenFor({ completion: { kind: 'timed' }, onDone: jest.fn() }),
+    );
 
     expect(getByText(TITLE)).toBeTruthy();
     expect(getByText(BODY)).toBeTruthy();
   });
 
-  it('renders the title alone when no body is given', () => {
-    const { getByText, queryByTestId } = render(
+  it('renders the title alone when no body is given', async () => {
+    const { getByText, queryByTestId } = await render(
       screenFor({ completion: { kind: 'timed' }, onDone: jest.fn(), body: undefined }),
     );
 
@@ -107,81 +111,83 @@ describe('BusyStateScreen', () => {
     expect(queryByTestId('busy-state-body')).toBeNull();
   });
 
-  it('labels the busy copy by its title, with no test ID as a label', () => {
-    render(screenFor({ completion: { kind: 'timed' }, onDone: jest.fn() }));
+  it('labels the busy copy by its title, with no test ID as a label', async () => {
+    await render(screenFor({ completion: { kind: 'timed' }, onDone: jest.fn() }));
 
     expect(screen.getByRole('progressbar', { name: TITLE })).toBeTruthy();
     expect(screen.queryAllByLabelText(/busy-state/)).toHaveLength(0);
   });
 
-  it('scrolls the busy copy rather than running off the screen', () => {
-    render(screenFor({ completion: { kind: 'timed' }, onDone: jest.fn() }));
+  it('scrolls the busy copy rather than running off the screen', async () => {
+    await render(screenFor({ completion: { kind: 'timed' }, onDone: jest.fn() }));
 
     expect(
       StyleSheet.flatten(screen.getByTestId('busy-state-scroll').props.contentContainerStyle),
     ).toMatchObject({ flexGrow: 1, paddingTop: 0, paddingBottom: 20 });
   });
 
-  it('holds a timed completion for the full signal duration', () => {
+  it('holds a timed completion for the full signal duration', async () => {
     const onDone = jest.fn();
-    render(screenFor({ completion: { kind: 'timed' }, onDone }));
+    await render(screenFor({ completion: { kind: 'timed' }, onDone }));
 
-    advance(SIGNAL_MS - 1);
+    await advance(SIGNAL_MS - 1);
     expect(onDone).not.toHaveBeenCalled();
 
-    advance(1);
+    await advance(1);
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('honours a shorter explicit hold but never goes below the floor', () => {
+  it('honours a shorter explicit hold but never goes below the floor', async () => {
     const onDone = jest.fn();
-    render(screenFor({ completion: { kind: 'timed', durationMs: 10 }, onDone }));
+    await render(screenFor({ completion: { kind: 'timed', durationMs: 10 }, onDone }));
 
-    advance(MIN_VISIBLE_MS - 1);
+    await advance(MIN_VISIBLE_MS - 1);
     expect(onDone).not.toHaveBeenCalled();
 
-    advance(1);
+    await advance(1);
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('does not flash when the work is already finished at mount', () => {
+  it('does not flash when the work is already finished at mount', async () => {
     const onDone = jest.fn();
-    render(screenFor({ completion: { kind: 'pending', done: true }, onDone }));
+    await render(screenFor({ completion: { kind: 'pending', done: true }, onDone }));
 
-    advance(MIN_VISIBLE_MS - 1);
+    await advance(MIN_VISIBLE_MS - 1);
     expect(onDone).not.toHaveBeenCalled();
 
-    advance(1);
+    await advance(1);
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('waits for pending work that outlasts the floor', () => {
+  it('waits for pending work that outlasts the floor', async () => {
     const onDone = jest.fn();
-    const { rerender } = render(
+    const { rerender } = await render(
       screenFor({ completion: { kind: 'pending', done: false }, onDone }),
     );
 
-    advance(MIN_VISIBLE_MS + 5000);
+    await advance(MIN_VISIBLE_MS + 5000);
     expect(onDone).not.toHaveBeenCalled();
 
-    act(() => {
-      rerender(screenFor({ completion: { kind: 'pending', done: true }, onDone }));
+    await act(async () => {
+      await rerender(screenFor({ completion: { kind: 'pending', done: true }, onDone }));
     });
 
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onDone at most once', () => {
+  it('calls onDone at most once', async () => {
     const onDone = jest.fn();
-    const { rerender } = render(screenFor({ completion: { kind: 'pending', done: true }, onDone }));
+    const { rerender } = await render(
+      screenFor({ completion: { kind: 'pending', done: true }, onDone }),
+    );
 
-    advance(MIN_VISIBLE_MS);
+    await advance(MIN_VISIBLE_MS);
     expect(onDone).toHaveBeenCalledTimes(1);
 
-    act(() => {
-      rerender(screenFor({ completion: { kind: 'pending', done: true }, onDone }));
+    await act(async () => {
+      await rerender(screenFor({ completion: { kind: 'pending', done: true }, onDone }));
     });
-    advance(SIGNAL_MS);
+    await advance(SIGNAL_MS);
 
     expect(onDone).toHaveBeenCalledTimes(1);
   });
@@ -194,8 +200,8 @@ describe('BusyStateScreen', () => {
         error,
       });
 
-    it('replaces the busy copy with the error title and body', () => {
-      const { getByText, queryByText } = render(
+    it('replaces the busy copy with the error title and body', async () => {
+      const { getByText, queryByText } = await render(
         failing({
           title: 'Something went wrong',
           body: 'No connection',
@@ -208,8 +214,8 @@ describe('BusyStateScreen', () => {
       expect(queryByText(TITLE)).toBeNull();
     });
 
-    it('shows one button per handler, in the order Try Again, Back, Close', () => {
-      const { getAllByTestId, queryByTestId } = render(
+    it('shows one button per handler, in the order Try Again, Back, Close', async () => {
+      const { getAllByTestId, queryByTestId } = await render(
         failing({ title: 'Failed', onRetry: jest.fn(), onClose: jest.fn() }),
       );
 
@@ -227,34 +233,34 @@ describe('BusyStateScreen', () => {
       expect([trapped, withBack, withClose]).toHaveLength(3);
     });
 
-    it('announces the error title and body to screen readers', () => {
+    it('announces the error title and body to screen readers', async () => {
       const announce = jest
         .spyOn(AccessibilityInfo, 'announceForAccessibility')
         .mockImplementation(() => undefined);
 
-      render(failing({ title: 'Failed', body: 'No connection', onBack: jest.fn() }));
+      await render(failing({ title: 'Failed', body: 'No connection', onBack: jest.fn() }));
 
       expect(announce).toHaveBeenCalledWith('Failed. No connection');
       announce.mockRestore();
     });
 
-    it('labels the buttons from the shared copy and calls their handlers', () => {
+    it('labels the buttons from the shared copy and calls their handlers', async () => {
       const onRetry = jest.fn();
       const onBack = jest.fn();
       const onClose = jest.fn();
-      const { getByText } = render(failing({ title: 'Failed', onRetry, onBack, onClose }));
+      const { getByText } = await render(failing({ title: 'Failed', onRetry, onBack, onClose }));
 
-      fireEvent.press(getByText(LL.common.tryAgain()));
-      fireEvent.press(getByText(LL.common.back()));
-      fireEvent.press(getByText(LL.common.close()));
+      await fireEvent.press(getByText(LL.common.tryAgain()));
+      await fireEvent.press(getByText(LL.common.back()));
+      await fireEvent.press(getByText(LL.common.close()));
 
       expect(onRetry).toHaveBeenCalledTimes(1);
       expect(onBack).toHaveBeenCalledTimes(1);
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 
-    it('names each button by its localized title, not its test ID', () => {
-      render(
+    it('names each button by its localized title, not its test ID', async () => {
+      await render(
         failing({
           title: 'Failed',
           onRetry: jest.fn(),
@@ -276,8 +282,8 @@ describe('BusyStateScreen', () => {
       ]);
     });
 
-    it('reads the alert from its copy, with no test ID as a label', () => {
-      render(failing({ title: 'Failed', body: 'No connection', onBack: jest.fn() }));
+    it('reads the alert from its copy, with no test ID as a label', async () => {
+      await render(failing({ title: 'Failed', body: 'No connection', onBack: jest.fn() }));
 
       const alert = screen.getByRole('alert');
       expect(alert.props.accessibilityLabel).toBeUndefined();
@@ -286,10 +292,10 @@ describe('BusyStateScreen', () => {
       expect(screen.queryAllByLabelText(/busy-state/)).toHaveLength(0);
     });
 
-    it('scrolls long copy clear of all three buttons', () => {
+    it('scrolls long copy clear of all three buttons', async () => {
       const BUTTONS_HEIGHT = 190;
       const longBody = 'No connection. '.repeat(80);
-      render(
+      await render(
         failing({
           title: 'Failed',
           body: longBody,
@@ -307,7 +313,7 @@ describe('BusyStateScreen', () => {
       // Nothing to reserve before the button bar has been laid out.
       expect(contentInset()).toMatchObject({ paddingTop: 0, paddingBottom: 20 });
 
-      fireEvent(screen.getByTestId('busy-state-actions'), 'layout', {
+      await fireEvent(screen.getByTestId('busy-state-actions'), 'layout', {
         nativeEvent: { layout: { x: 0, y: 0, width: 360, height: BUTTONS_HEIGHT } },
       });
 
@@ -322,9 +328,9 @@ describe('BusyStateScreen', () => {
       expect(screen.getByText(longBody)).toBeTruthy();
     });
 
-    it('holds onDone back while the error shows', () => {
+    it('holds onDone back while the error shows', async () => {
       const onDone = jest.fn();
-      render(
+      await render(
         screenFor({
           completion: { kind: 'pending', done: true },
           onDone,
@@ -332,51 +338,51 @@ describe('BusyStateScreen', () => {
         }),
       );
 
-      advance(SIGNAL_MS);
+      await advance(SIGNAL_MS);
       expect(onDone).not.toHaveBeenCalled();
     });
 
-    it('starts a fresh attempt, floor included, when the error clears', () => {
+    it('starts a fresh attempt, floor included, when the error clears', async () => {
       const onDone = jest.fn();
-      const { rerender } = render(
+      const { rerender } = await render(
         screenFor({
           completion: { kind: 'pending', done: false },
           onDone,
           error: { title: 'Failed', onRetry: jest.fn(), onBack: jest.fn() },
         }),
       );
-      advance(SIGNAL_MS);
+      await advance(SIGNAL_MS);
 
-      act(() => {
-        rerender(screenFor({ completion: { kind: 'pending', done: true }, onDone }));
+      await act(async () => {
+        await rerender(screenFor({ completion: { kind: 'pending', done: true }, onDone }));
       });
 
-      advance(MIN_VISIBLE_MS - 1);
+      await advance(MIN_VISIBLE_MS - 1);
       expect(onDone).not.toHaveBeenCalled();
 
-      advance(1);
+      await advance(1);
       expect(onDone).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('Android hardware back', () => {
-    it('is swallowed while busy and routed to onBack on error', () => {
-      const listeners: Array<() => boolean | null | undefined> = [];
+    it('is swallowed while busy and routed to onBack on error', async () => {
+      const listeners: BackPressHandler[] = [];
       jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
         listeners.push(handler);
         return { remove: () => listeners.splice(listeners.indexOf(handler), 1) };
       });
 
       const onBack = jest.fn();
-      const { rerender } = render(
+      const { rerender } = await render(
         screenFor({ completion: { kind: 'pending', done: false }, onDone: jest.fn() }),
       );
 
-      expect(listeners[listeners.length - 1]()).toBe(true);
+      expect(listeners[listeners.length - 1](BACK_PRESS)).toBe(true);
       expect(onBack).not.toHaveBeenCalled();
 
-      act(() => {
-        rerender(
+      await act(async () => {
+        await rerender(
           screenFor({
             completion: { kind: 'pending', done: false },
             onDone: jest.fn(),
@@ -385,19 +391,19 @@ describe('BusyStateScreen', () => {
         );
       });
 
-      expect(listeners[listeners.length - 1]()).toBe(true);
+      expect(listeners[listeners.length - 1](BACK_PRESS)).toBe(true);
       expect(onBack).toHaveBeenCalledTimes(1);
     });
 
-    it('falls back to onClose on an error without onBack', () => {
-      const listeners: Array<() => boolean | null | undefined> = [];
+    it('falls back to onClose on an error without onBack', async () => {
+      const listeners: BackPressHandler[] = [];
       jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
         listeners.push(handler);
         return { remove: () => listeners.splice(listeners.indexOf(handler), 1) };
       });
 
       const onClose = jest.fn();
-      render(
+      await render(
         screenFor({
           completion: { kind: 'pending', done: false },
           onDone: jest.fn(),
@@ -405,7 +411,7 @@ describe('BusyStateScreen', () => {
         }),
       );
 
-      expect(listeners[listeners.length - 1]()).toBe(true);
+      expect(listeners[listeners.length - 1](BACK_PRESS)).toBe(true);
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });

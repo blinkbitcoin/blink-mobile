@@ -1,11 +1,9 @@
-import { useEffect } from 'react';
-
-import { useApolloClient } from '@apollo/client';
-import messaging from '@react-native-firebase/messaging';
-import { useIsFocused } from '@react-navigation/native';
-
+import { useApolloClient } from '@apollo/client/react';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { addDeviceToken, requestNotificationPermission } from '@app/utils/notifications';
+import { AuthorizationStatus } from '@react-native-firebase/messaging';
+import { useIsFocused } from '@react-navigation/native';
+import { useEffect } from 'react';
 
 const WAIT_TIME_TO_PROMPT_USER = 5000;
 
@@ -19,10 +17,7 @@ export const useNotificationPermission = () => {
 
     const timeout = setTimeout(async () => {
       const result = await requestNotificationPermission();
-      if (
-        result === messaging.AuthorizationStatus.PROVISIONAL ||
-        result === messaging.AuthorizationStatus.AUTHORIZED
-      ) {
+      if (result === AuthorizationStatus.PROVISIONAL || result === AuthorizationStatus.AUTHORIZED) {
         await addDeviceToken(client);
       }
     }, WAIT_TIME_TO_PROMPT_USER);

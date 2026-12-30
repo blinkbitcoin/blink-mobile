@@ -1,19 +1,17 @@
-import React from 'react';
-import { Pressable, Text } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import {
-  createNavigationContainerRef,
-  NavigationContainer,
-  NavigationState,
-  useNavigation,
-} from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-
 import {
   homeAfterSendAction,
   useHomeOnBackWhileSending,
 } from '@app/screens/send-bitcoin-screen/hooks/use-home-on-back-after-send';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import {
+  createNavigationContainerRef,
+  NavigationContainer,
+  type NavigationState,
+  useNavigation,
+} from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Pressable, Text } from 'react-native';
 
 /**
  * A second spec for the hook, on the app's own nesting: the root stack, `Primary`'s tabs,
@@ -83,7 +81,7 @@ const renderSend = async ({
   isSendInFlight: boolean;
   leaveBy?: 'go-back' | 'sent-close';
 }) => {
-  render(
+  await render(
     <NavigationContainer ref={navigationRef}>
       <Root.Navigator initialRouteName="Primary">
         <Root.Screen name="Primary" component={PrimaryTabs} />
@@ -110,14 +108,13 @@ const renderSend = async ({
   await act(async () => {
     navigationRef.navigate('sendBitcoinConfirmation', { isSendInFlight });
   });
-  await act(async () => {
-    fireEvent.press(screen.getByTestId(leaveBy));
-  });
+  await fireEvent.press(screen.getByTestId(leaveBy));
 };
 
 /** The root routes, the selected tab, and the screen on top of that tab's own stack. */
 const where = () => {
   const root = navigationRef.getRootState();
+  if (!root) throw new Error('the navigator has not mounted');
   const primary = root.routes[0].state as NavigationState | undefined;
   const tab = primary?.routes[primary.index];
   const tabStack = tab?.state as NavigationState | undefined;

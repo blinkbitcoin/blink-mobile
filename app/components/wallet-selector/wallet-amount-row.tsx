@@ -1,13 +1,18 @@
-import React from 'react';
-import { IconNode } from '@rn-vui/base';
-import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { LayoutChangeEvent, StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
-
 import { CurrencyPill } from '@app/components/atomic/currency-pill';
-import { WalletCurrency } from '@app/graphql/generated';
 import { APPROXIMATE_PREFIX } from '@app/config';
-import type { InputRef } from '@app/types/themed-input';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { fonts } from '@app/rne-theme/fonts';
+import type { InputRef } from '@app/types/themed-input.types';
+import type { IconNode } from '@rn-vui/base';
+import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import {
+  type LayoutChangeEvent,
+  type StyleProp,
+  TouchableOpacity,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 export type WalletAmountRowProps = {
   inputRef: React.RefObject<InputRef | null>;

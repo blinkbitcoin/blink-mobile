@@ -107,11 +107,11 @@ internal: a flow that wants this look uses the component, it does not rebuild it
 
 ```ts
 type BusyStateAnimationProps = {
-  icon1: React.ReactNode
-  icon2: React.ReactNode
+  icon1: React.ReactNode;
+  icon2: React.ReactNode;
   /** Fires once the entrance timeline has settled. */
-  onEntranceComplete?: () => void
-}
+  onEntranceComplete?: () => void;
+};
 ```
 
 ### `<BusyStateScreen />` — the full screen
@@ -119,30 +119,30 @@ type BusyStateAnimationProps = {
 ```ts
 type BusyCompletion =
   /** Real async work: ends when `done` flips true, never before MIN_VISIBLE_MS. */
-  | { kind: "pending"; done: boolean }
+  | { kind: 'pending'; done: boolean }
   /** Pure signal, no observable work: holds for `durationMs` (default SIGNAL_MS). */
-  | { kind: "timed"; durationMs?: number }
+  | { kind: 'timed'; durationMs?: number };
 
 type BusyStateError = {
-  title: string
-  body?: string
-  onRetry?: () => void // "Try Again"
+  title: string;
+  body?: string;
+  onRetry?: () => void; // "Try Again"
 } & (
   | { onBack: () => void; onClose?: () => void } // "Back" (+ "Close")
   | { onBack?: () => void; onClose: () => void } // "Close" (+ "Back")
-)
+);
 
 type BusyStateScreenProps = {
-  icon1: React.ReactNode
-  icon2: React.ReactNode
-  title: string
-  body?: string
-  completion: BusyCompletion
+  icon1: React.ReactNode;
+  icon2: React.ReactNode;
+  title: string;
+  body?: string;
+  completion: BusyCompletion;
   /** Called once, after the floor has elapsed and the work has finished. */
-  onDone: () => void
+  onDone: () => void;
   /** Set when the work failed. Clear it to retry. */
-  error?: BusyStateError
-}
+  error?: BusyStateError;
+};
 ```
 
 ### Route options

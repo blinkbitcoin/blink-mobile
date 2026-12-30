@@ -1,7 +1,8 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { useEmailRemoval } from '@app/custodial/hooks/use-email-removal';
 import { SettingsScreenDocument } from '@app/graphql/generated';
+import { renderHook } from '@testing-library/react-native';
+
+import { networkFailure } from '../../../__tests__/helpers/apollo-errors';
 
 const EMAIL = 'someone@example.com';
 
@@ -21,16 +22,15 @@ const emailDeleted = (errors: unknown[] = []) => ({
 });
 
 /** A request that may have reached the server, with no answer back. */
-const lostAnswer = () =>
-  Object.assign(new Error('network down'), { networkError: new Error('offline') });
+const lostAnswer = () => networkFailure('network down');
 
 /** The account as the server reads it back. */
 const accountRead = (email: string | null, id = '1') => ({
   data: { me: { id, email: email ? { address: email } : null } },
 });
 
-const removeEmail = () => {
-  const { result } = renderHook(() => useEmailRemoval());
+const removeEmail = async () => {
+  const { result } = await renderHook(() => useEmailRemoval());
   return result.current.remove();
 };
 

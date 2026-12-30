@@ -1,7 +1,6 @@
-import React from 'react';
-import { act, fireEvent, render } from '@testing-library/react-native';
-
 import { DeleteAccountConfirmModal } from '@app/screens/settings-screen/self-custodial/delete-account-confirm-modal';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
@@ -79,54 +78,59 @@ jest.mock('@app/components/custom-modal/custom-modal', () => {
 
 describe('DeleteAccountConfirmModal', () => {
   beforeEach(() => {
-    Object.keys(lastModalProps).forEach(
-      (k) => delete lastModalProps[k as keyof typeof lastModalProps],
-    );
+    for (const k of Object.keys(lastModalProps)) {
+      delete lastModalProps[k as keyof typeof lastModalProps];
+    }
   });
 
-  it('does not render when isVisible is false', () => {
-    const { queryByTestId } = render(
+  it('does not render when isVisible is false', async () => {
+    const { queryByTestId } = await render(
       <DeleteAccountConfirmModal isVisible={false} onClose={() => {}} onConfirm={() => {}} />,
     );
 
     expect(queryByTestId('custom-modal')).toBeNull();
   });
 
-  it('renders the centered title without left alignment', () => {
-    render(<DeleteAccountConfirmModal isVisible={true} onClose={() => {}} onConfirm={() => {}} />);
+  it('renders the centered title without left alignment', async () => {
+    await render(
+      <DeleteAccountConfirmModal isVisible={true} onClose={() => {}} onConfirm={() => {}} />,
+    );
 
     expect(lastModalProps.title).toBe('Confirm account removal');
   });
 
-  it("starts with the confirm button disabled until 'delete' is typed", () => {
-    const { getByTestId } = render(
+  it("starts with the confirm button disabled until 'delete' is typed", async () => {
+    const { getByTestId } = await render(
       <DeleteAccountConfirmModal isVisible={true} onClose={() => {}} onConfirm={() => {}} />,
     );
 
     expect(lastModalProps.primaryButtonDisabled).toBe(true);
 
-    fireEvent.changeText(getByTestId('self-custodial-danger-zone-delete-input'), 'delete');
+    await fireEvent.changeText(getByTestId('self-custodial-danger-zone-delete-input'), 'delete');
 
     expect(lastModalProps.primaryButtonDisabled).toBe(false);
   });
 
-  it('ignores casing and surrounding whitespace when matching the keyword', () => {
-    const { getByTestId } = render(
+  it('ignores casing and surrounding whitespace when matching the keyword', async () => {
+    const { getByTestId } = await render(
       <DeleteAccountConfirmModal isVisible={true} onClose={() => {}} onConfirm={() => {}} />,
     );
 
-    fireEvent.changeText(getByTestId('self-custodial-danger-zone-delete-input'), '  DELETE  ');
+    await fireEvent.changeText(
+      getByTestId('self-custodial-danger-zone-delete-input'),
+      '  DELETE  ',
+    );
 
     expect(lastModalProps.primaryButtonDisabled).toBe(false);
   });
 
   it('calls onConfirm when the primary button fires after a valid input', async () => {
     const onConfirm = jest.fn().mockResolvedValue(undefined);
-    const { getByTestId } = render(
+    const { getByTestId } = await render(
       <DeleteAccountConfirmModal isVisible={true} onClose={() => {}} onConfirm={onConfirm} />,
     );
 
-    fireEvent.changeText(getByTestId('self-custodial-danger-zone-delete-input'), 'delete');
+    await fireEvent.changeText(getByTestId('self-custodial-danger-zone-delete-input'), 'delete');
     await act(async () => {
       await lastModalProps.primaryButtonOnPress?.();
     });
@@ -134,27 +138,31 @@ describe('DeleteAccountConfirmModal', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onClose when the secondary button fires', () => {
+  it('calls onClose when the secondary button fires', async () => {
     const onClose = jest.fn();
-    render(<DeleteAccountConfirmModal isVisible={true} onClose={onClose} onConfirm={() => {}} />);
+    await render(
+      <DeleteAccountConfirmModal isVisible={true} onClose={onClose} onConfirm={() => {}} />,
+    );
 
     lastModalProps.secondaryButtonOnPress?.();
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onClose when the modal is dismissed via toggle', () => {
+  it('calls onClose when the modal is dismissed via toggle', async () => {
     const onClose = jest.fn();
-    render(<DeleteAccountConfirmModal isVisible={true} onClose={onClose} onConfirm={() => {}} />);
+    await render(
+      <DeleteAccountConfirmModal isVisible={true} onClose={onClose} onConfirm={() => {}} />,
+    );
 
     lastModalProps.toggleModal?.();
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('passes onModalHide through so removal can wait for the modal to close', () => {
+  it('passes onModalHide through so removal can wait for the modal to close', async () => {
     const onModalHide = jest.fn();
-    render(
+    await render(
       <DeleteAccountConfirmModal
         isVisible={true}
         onClose={() => {}}

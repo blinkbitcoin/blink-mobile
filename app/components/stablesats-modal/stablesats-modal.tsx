@@ -1,18 +1,16 @@
-import * as React from 'react';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
 import { Image, Linking, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Modal from 'react-native-modal';
 
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { WalletCurrency } from '@app/graphql/generated';
-import { useI18nContext } from '@app/i18n/i18n-react';
-
 import StablesatsImage from '../../assets/images/stable-sats.png';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '../atomic/blink-secondary-button';
 import { CurrencyPill } from '../atomic/currency-pill';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '../atomic/galoy-secondary-button';
 import CustomModal from '../custom-modal/custom-modal';
 
 const STABLESATS_LINK = 'https://www.stablesats.com';
@@ -80,10 +78,10 @@ const CustodialStablesatsModal: React.FC<InternalProps> = ({ isVisible, toggleMo
           </View>
           <View style={styles.cardActionsContainer}>
             <View style={styles.marginBottom}>
-              <GaloyPrimaryButton title={LL.common.backHome()} onPress={toggleModal} />
+              <BlinkPrimaryButton title={LL.common.backHome()} onPress={toggleModal} />
             </View>
 
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.StablesatsModal.learnMore()}
               onPress={() => Linking.openURL(STABLESATS_LINK)}
             />

@@ -1,9 +1,8 @@
-import { useCallback } from 'react';
-
 import { useRemoteConfig } from '@app/config/feature-flags-context';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { toastShow } from '@app/utils/toast';
+import { useCallback } from 'react';
 
 type SplashSettings = {
   enabled: boolean;

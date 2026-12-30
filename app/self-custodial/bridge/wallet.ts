@@ -1,17 +1,16 @@
+import { reportError } from '@app/utils/error-logging';
 import {
+  type BreezSdkInterface,
+  defaultExternalSigners,
   GetPaymentRequest,
+  type Network,
+  type Payment,
   PaymentType,
   RegisterLightningAddressRequest,
   SdkError_Tags as SdkErrorTags,
   SyncWalletRequest,
-  defaultExternalSigners,
-  type BreezSdkInterface,
-  type Network,
-  type Payment,
   type SyncWalletResponse,
 } from '@breeztech/breez-sdk-spark-react-native';
-
-import { reportError } from '@app/utils/error-logging';
 
 /** defaultExternalSigners is typed with the bare signer interfaces, which omit the
  *  uniffi lifecycle method, though the concrete objects always carry it. */

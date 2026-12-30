@@ -1,23 +1,23 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import {
-  BtcMoneyAmount,
+  type BtcMoneyAmount,
   DisplayCurrency,
-  UsdMoneyAmount,
   greaterThan,
   isNonZeroMoneyAmount,
   moneyAmountIsCurrencyType,
   toBtcMoneyAmount,
   toDisplayAmount,
   toUsdMoneyAmount,
+  type UsdMoneyAmount,
 } from '@app/types/amounts';
 import { PaymentType } from '@blinkbitcoin/blink-client';
 
 import {
   AmountInvalidReason,
-  AmountStatus,
-  ConvertMoneyAmount,
+  type AmountStatus,
+  type ConvertMoneyAmount,
   LimitType,
-  PaymentDetail,
+  type PaymentDetail,
 } from './index.types';
 
 /**

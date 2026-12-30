@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
-import { getReadableVersion } from 'react-native-device-info';
-
 import ContactModal, { SupportChannels } from '@app/components/contact-modal/contact-modal';
 import { DisabledFeature } from '@app/components/disabled-feature';
 import { useEnhancedModePrompt } from '@app/components/enhanced-mode-prompt';
 import { useAppConfig } from '@app/hooks';
-import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { isIos } from '@app/utils/helper';
+import type React from 'react';
+import { useState } from 'react';
+import { getReadableVersion } from 'react-native-device-info';
 
 import { SettingsRow } from '../row';
 
@@ -17,7 +17,7 @@ export const NeedHelpSetting: React.FC = () => {
   const { promptEnhancedMode } = useEnhancedModePrompt();
 
   const { appConfig } = useAppConfig();
-  const bankName = appConfig.galoyInstance.name;
+  const bankName = appConfig.blinkInstance.name;
 
   const [isModalVisible, setIsModalVisible] = useState(false);
   const toggleModal = () => setIsModalVisible((x) => !x);
@@ -39,7 +39,7 @@ export const NeedHelpSetting: React.FC = () => {
         onDisabledPress={promptEnhancedMode}
         accessibilityLabel={LL.support.contactUs()}
       >
-        <SettingsRow title={LL.support.contactUs()} leftGaloyIcon="headset" action={toggleModal} />
+        <SettingsRow title={LL.support.contactUs()} leftBlinkIcon="headset" action={toggleModal} />
       </DisabledFeature>
       <ContactModal
         isVisible={isModalVisible}

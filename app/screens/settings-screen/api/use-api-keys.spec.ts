@@ -1,14 +1,13 @@
-import { renderHook } from '@testing-library/react-native';
-
 import { Scope } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import {
-  ApiKeyItem,
+  type ApiKeyItem,
   apiKeyStatus,
   formatScopes,
   useApiKeysList,
 } from '@app/screens/settings-screen/api/use-api-keys';
+import { renderHook } from '@testing-library/react-native';
 
 const mockUseApiKeysQuery = jest.fn();
 jest.mock('@app/graphql/generated', () => {
@@ -57,23 +56,23 @@ describe('useApiKeysList', () => {
     mockUseApiKeysQuery.mockReturnValue(queryResult([]));
   });
 
-  it('always revalidates against the network so dashboard-side changes show up', () => {
-    renderHook(() => useApiKeysList());
+  it('always revalidates against the network so dashboard-side changes show up', async () => {
+    await renderHook(() => useApiKeysList());
 
     expect(mockUseApiKeysQuery).toHaveBeenCalledWith(
       expect.objectContaining({ skip: false, fetchPolicy: 'cache-and-network' }),
     );
   });
 
-  it('skips the query when unauthenticated', () => {
+  it('skips the query when unauthenticated', async () => {
     mockIsAuthed = false;
 
-    renderHook(() => useApiKeysList());
+    await renderHook(() => useApiKeysList());
 
     expect(mockUseApiKeysQuery).toHaveBeenCalledWith(expect.objectContaining({ skip: true }));
   });
 
-  it('splits active keys from revoked and expired ones, newest first in each', () => {
+  it('splits active keys from revoked and expired ones, newest first in each', async () => {
     mockUseApiKeysQuery.mockReturnValue(
       queryResult([
         makeApiKey({ id: 'revoked-new', revoked: true, createdAt: 1700000400 }),
@@ -83,35 +82,35 @@ describe('useApiKeysList', () => {
       ]),
     );
 
-    const { result } = renderHook(() => useApiKeysList());
+    const { result } = await renderHook(() => useApiKeysList());
 
     expect(result.current.activeKeys.map((k) => k.id)).toEqual(['active-new', 'active-old']);
     expect(result.current.inactiveKeys.map((k) => k.id)).toEqual(['revoked-new', 'expired-old']);
   });
 
-  it('reports loading while the first fetch is in flight', () => {
+  it('reports loading while the first fetch is in flight', async () => {
     mockUseApiKeysQuery.mockReturnValue(queryResult(undefined, { loading: true }));
 
-    const { result } = renderHook(() => useApiKeysList());
+    const { result } = await renderHook(() => useApiKeysList());
 
     expect(result.current.loading).toBe(true);
     expect(result.current.activeKeys).toEqual([]);
     expect(result.current.inactiveKeys).toEqual([]);
   });
 
-  it('keeps showing cached keys instead of a loading state during a background refresh', () => {
+  it('keeps showing cached keys instead of a loading state during a background refresh', async () => {
     mockUseApiKeysQuery.mockReturnValue(queryResult([makeApiKey()], { loading: true }));
 
-    const { result } = renderHook(() => useApiKeysList());
+    const { result } = await renderHook(() => useApiKeysList());
 
     expect(result.current.loading).toBe(false);
     expect(result.current.activeKeys).toHaveLength(1);
   });
 
-  it('reports errors', () => {
+  it('reports errors', async () => {
     mockUseApiKeysQuery.mockReturnValue(queryResult(undefined, { error: new Error('boom') }));
 
-    const { result } = renderHook(() => useApiKeysList());
+    const { result } = await renderHook(() => useApiKeysList());
 
     expect(result.current.hasError).toBe(true);
   });

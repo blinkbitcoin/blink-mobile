@@ -1,5 +1,8 @@
-import React, { useEffect } from 'react';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect } from 'react';
 import Animated, {
+  createAnimatedComponent,
   Easing,
   useAnimatedProps,
   useAnimatedStyle,
@@ -9,9 +12,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { useTheme } from '@rn-vui/themed';
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
+const AnimatedPath = createAnimatedComponent(Path);
 
 const VIEWBOX_SIZE = 49;
 const STROKE_WIDTH = 3.00321;

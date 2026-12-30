@@ -1,4 +1,4 @@
-import remoteConfigInstance from '@react-native-firebase/remote-config';
+import { getRemoteConfig, getValue } from '@react-native-firebase/remote-config';
 
 import { logError } from './log-error';
 
@@ -37,11 +37,7 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 export const getRemoteConfigList = <T>(key: string, fallback: T[]): T[] => {
-  const parsed = tryParseJson<unknown>(
-    remoteConfigInstance().getValue(key).asString(),
-    fallback,
-    key,
-  );
+  const parsed = tryParseJson<unknown>(getValue(getRemoteConfig(), key).asString(), fallback, key);
   if (Array.isArray(parsed)) return parsed as T[];
   if (parsed !== fallback) {
     logError({
@@ -83,7 +79,7 @@ export const getRemoteConfigStringList = (key: string, fallback: string[]): stri
  * which is not a misconfiguration, so only a set-but-unusable value is reported.
  */
 export const getRemoteConfigPositiveNumber = (key: string, fallback: number): number => {
-  const value = remoteConfigInstance().getValue(key);
+  const value = getValue(getRemoteConfig(), key);
   const parsed = value.asNumber();
   if (Number.isFinite(parsed) && parsed > 0) return parsed;
 
@@ -99,11 +95,7 @@ export const getRemoteConfigPositiveNumber = (key: string, fallback: number): nu
 };
 
 export const getRemoteConfigObject = <T extends object>(key: string, fallback: T): T => {
-  const parsed = tryParseJson<unknown>(
-    remoteConfigInstance().getValue(key).asString(),
-    fallback,
-    key,
-  );
+  const parsed = tryParseJson<unknown>(getValue(getRemoteConfig(), key).asString(), fallback, key);
   if (isPlainObject(parsed)) return parsed as T;
   if (parsed !== fallback) {
     logError({

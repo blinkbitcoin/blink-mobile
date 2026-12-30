@@ -1,7 +1,7 @@
 import {
-  VerificationState,
   formatSurveyDate,
   isBoosted,
+  VerificationState,
   verificationStateAt,
 } from '@app/btcmap/verification';
 

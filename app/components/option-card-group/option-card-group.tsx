@@ -1,13 +1,10 @@
-import React from 'react';
-import { Pressable, View } from 'react-native';
-
-import { makeStyles, Text } from '@rn-vui/themed';
-
+import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
-import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text } from '@rn-vui/themed';
+import { Pressable, View } from 'react-native';
 
-import { GaloyIcon, IconNamesType } from '../atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
 const DEFAULT_ICON_SIZE = 20;
 
@@ -50,7 +47,7 @@ export const OptionCardGroup = <Key extends string>({
             {...cardTestProps}
           >
             <View style={styles.iconContainer}>
-              <GaloyIcon name={option.icon} size={option.iconSize ?? DEFAULT_ICON_SIZE} />
+              <BlinkIcon name={option.icon} size={option.iconSize ?? DEFAULT_ICON_SIZE} />
             </View>
             <Text style={styles.cardTitle}>{option.title}</Text>
             <Text style={styles.cardDescription}>{option.description}</Text>

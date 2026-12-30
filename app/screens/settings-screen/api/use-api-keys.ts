@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client';
 
-import { ApiKeysQuery, Scope, useApiKeysQuery } from '@app/graphql/generated';
+import { type ApiKeysQuery, Scope, useApiKeysQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 
 gql`
   query apiKeys {

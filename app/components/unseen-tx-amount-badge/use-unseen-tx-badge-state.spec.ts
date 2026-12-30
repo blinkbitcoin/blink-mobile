@@ -1,13 +1,18 @@
-import { renderHook } from '@testing-library/react-native';
-
-import { TransactionFragment, TxDirection, TxStatus, WalletCurrency } from '@app/graphql/generated';
 import { useUnseenTxBadgeState } from '@app/components/unseen-tx-amount-badge/use-unseen-tx-badge-state';
+
 import {
-  NormalizedTransaction,
+  type TransactionFragment,
+  TxDirection,
+  TxStatus,
+  WalletCurrency,
+} from '@app/graphql/generated';
+import {
+  type NormalizedTransaction,
   PaymentType,
   TransactionDirection,
   TransactionStatus,
 } from '@app/types/transaction';
+import { renderHook } from '@testing-library/react-native';
 
 const mockSeenState = jest.fn();
 const mockAmountBadge = jest.fn();
@@ -80,7 +85,9 @@ const makeCustodialFragment = (
   ...overrides,
 });
 
-const renderBadgeState = (overrides: Partial<Parameters<typeof useUnseenTxBadgeState>[0]> = {}) =>
+const renderBadgeState = async (
+  overrides: Partial<Parameters<typeof useUnseenTxBadgeState>[0]> = {},
+) =>
   renderHook(() =>
     useUnseenTxBadgeState({
       isSelfCustodial: false,
@@ -113,8 +120,8 @@ describe('useUnseenTxBadgeState', () => {
   });
 
   describe('custodial account', () => {
-    it('feeds the badge with the transactions from the home query', () => {
-      renderBadgeState({
+    it('feeds the badge with the transactions from the home query', async () => {
+      await renderBadgeState({
         pendingIncomingTransactions: [
           makeCustodialFragment('pending', { status: TxStatus.Pending }),
         ],
@@ -125,8 +132,8 @@ describe('useUnseenTxBadgeState', () => {
       expect(transactions.map((tx: { id: string }) => tx.id)).toEqual(['pending', 'settled']);
     });
 
-    it('leaves out an incoming transaction that is still pending', () => {
-      renderBadgeState({
+    it('leaves out an incoming transaction that is still pending', async () => {
+      await renderBadgeState({
         transactionEdges: [
           { node: makeCustodialFragment('settled') },
           {
@@ -139,20 +146,20 @@ describe('useUnseenTxBadgeState', () => {
       expect(transactions.map((tx: { id: string }) => tx.id)).toEqual(['settled']);
     });
 
-    it('keeps an outgoing transaction that is still pending', () => {
+    it('keeps an outgoing transaction that is still pending', async () => {
       const pendingSend = makeCustodialFragment('pending-send', {
         status: TxStatus.Pending,
         direction: TxDirection.Send,
       });
 
-      renderBadgeState({ transactionEdges: [{ node: pendingSend }] });
+      await renderBadgeState({ transactionEdges: [{ node: pendingSend }] });
 
       const [{ transactions }] = mockSeenState.mock.calls[0];
       expect(transactions.map((tx: { id: string }) => tx.id)).toEqual(['pending-send']);
     });
 
-    it('keys the seen state by the custodial account', () => {
-      renderBadgeState();
+    it('keys the seen state by the custodial account', async () => {
+      await renderBadgeState();
 
       expect(mockSeenState).toHaveBeenCalledWith({
         accountId: CUSTODIAL_ACCOUNT_ID,
@@ -161,19 +168,19 @@ describe('useUnseenTxBadgeState', () => {
       });
     });
 
-    it('never maps self-custodial transactions', () => {
-      renderBadgeState({ selfCustodialTransactions: [makeSelfCustodialTransaction()] });
+    it('never maps self-custodial transactions', async () => {
+      await renderBadgeState({ selfCustodialTransactions: [makeSelfCustodialTransaction()] });
 
       expect(mockFragments).toHaveBeenCalledWith([]);
     });
   });
 
   describe('self-custodial account', () => {
-    it('feeds the badge with the mapped wallet transactions', () => {
+    it('feeds the badge with the mapped wallet transactions', async () => {
       const mapped = [makeCustodialFragment('sc-tx')];
       mockFragments.mockReturnValue(mapped);
 
-      renderBadgeState({
+      await renderBadgeState({
         isSelfCustodial: true,
         selfCustodialTransactions: [makeSelfCustodialTransaction()],
       });
@@ -183,10 +190,10 @@ describe('useUnseenTxBadgeState', () => {
       expect(transactions).toEqual(mapped);
     });
 
-    it('ignores whatever the custodial home query returned', () => {
+    it('ignores whatever the custodial home query returned', async () => {
       mockFragments.mockReturnValue([]);
 
-      renderBadgeState({
+      await renderBadgeState({
         isSelfCustodial: true,
         transactionEdges: [{ node: makeCustodialFragment('custodial-tx') }],
       });
@@ -195,8 +202,8 @@ describe('useUnseenTxBadgeState', () => {
       expect(transactions).toEqual([]);
     });
 
-    it('leaves the self-custodial seen-state key to the seen-state hook', () => {
-      renderBadgeState({ isSelfCustodial: true, custodialAccountId: undefined });
+    it('leaves the self-custodial seen-state key to the seen-state hook', async () => {
+      await renderBadgeState({ isSelfCustodial: true, custodialAccountId: undefined });
 
       expect(mockSeenState).toHaveBeenCalledWith({
         accountId: '',
@@ -206,7 +213,7 @@ describe('useUnseenTxBadgeState', () => {
     });
   });
 
-  it('marks the unseen currency as seen when the outgoing badge hides', () => {
+  it('marks the unseen currency as seen when the outgoing badge hides', async () => {
     mockAmountBadge.mockReturnValue({
       latestUnseenTx: { id: 'tx-1', settlementCurrency: WalletCurrency.Usd },
       unseenAmountText: '+$1.00',
@@ -214,7 +221,7 @@ describe('useUnseenTxBadgeState', () => {
       isOutgoing: true,
     });
 
-    renderBadgeState();
+    await renderBadgeState();
 
     const [{ onHide }] = mockOutgoingVisibility.mock.calls[0];
     onHide();
@@ -225,7 +232,7 @@ describe('useUnseenTxBadgeState', () => {
   /** A send replaced by a newer one before its timer fires is marked seen by the cleanup,
    *  which runs with the render that armed it. So the currency it marks is the one that
    *  was on screen, never the one that replaced it. */
-  it('marks the superseded currency when a newer send replaces the badge', () => {
+  it('marks the superseded currency when a newer send replaces the badge', async () => {
     mockAmountBadge.mockReturnValue({
       latestUnseenTx: { id: 'tx-btc', settlementCurrency: WalletCurrency.Btc },
       unseenAmountText: '-0.001 BTC',
@@ -233,7 +240,7 @@ describe('useUnseenTxBadgeState', () => {
       isOutgoing: true,
     });
 
-    const { rerender } = renderBadgeState();
+    const { rerender } = await renderBadgeState();
 
     mockAmountBadge.mockReturnValue({
       latestUnseenTx: { id: 'tx-usd', settlementCurrency: WalletCurrency.Usd },
@@ -249,8 +256,8 @@ describe('useUnseenTxBadgeState', () => {
     expect(mockMarkTxSeen).toHaveBeenCalledWith(WalletCurrency.Btc);
   });
 
-  it('does not mark anything as seen without an unseen transaction', () => {
-    renderBadgeState();
+  it('does not mark anything as seen without an unseen transaction', async () => {
+    await renderBadgeState();
 
     const [{ onHide }] = mockOutgoingVisibility.mock.calls[0];
     onHide();
@@ -258,7 +265,7 @@ describe('useUnseenTxBadgeState', () => {
     expect(mockMarkTxSeen).not.toHaveBeenCalled();
   });
 
-  it('exposes what the home screen renders', () => {
+  it('exposes what the home screen renders', async () => {
     mockAmountBadge.mockReturnValue({
       latestUnseenTx: { id: 'tx-1', settlementCurrency: WalletCurrency.Btc },
       unseenAmountText: '+1,000 sats',
@@ -272,7 +279,7 @@ describe('useUnseenTxBadgeState', () => {
     });
     mockFragments.mockReturnValue([makeCustodialFragment('sc-tx')]);
 
-    const { result } = renderBadgeState({ isSelfCustodial: true });
+    const { result } = await renderBadgeState({ isSelfCustodial: true });
 
     expect(result.current).toMatchObject({
       hasUnseenBtcTx: true,
@@ -295,7 +302,7 @@ describe('useUnseenTxBadgeState', () => {
 
     /** Marking seen on announcement empties the unseen state while the badge is still up,
      *  which is the state the home screen has to keep rendering from. */
-    const renderAnnouncedBadge = () => {
+    const renderAnnouncedBadge = async () => {
       mockAmountBadge.mockReturnValue({
         latestUnseenTx: undefined,
         unseenAmountText: null,
@@ -310,23 +317,23 @@ describe('useUnseenTxBadgeState', () => {
       return renderBadgeState({ isSelfCustodial: true });
     };
 
-    it('keeps showing the announced amount after its transaction is marked seen', () => {
-      const { result } = renderAnnouncedBadge();
+    it('keeps showing the announced amount after its transaction is marked seen', async () => {
+      const { result } = await renderAnnouncedBadge();
 
       expect(result.current.unseenAmountText).toBe('+2,000 sats');
       expect(result.current.latestUnseenTxId).toBe('announced-tx');
       expect(result.current.showIncomingBadge).toBe(true);
     });
 
-    it('opens the announced transaction when the badge is pressed', () => {
-      const { result } = renderAnnouncedBadge();
+    it('opens the announced transaction when the badge is pressed', async () => {
+      const { result } = await renderAnnouncedBadge();
 
       result.current.handleUnseenBadgePress();
 
       expect(mockNavigateToTransaction).toHaveBeenCalledWith('announced-tx');
     });
 
-    it('stays on the incoming branch even if an outgoing transaction becomes the newest unseen one', () => {
+    it('stays on the incoming branch even if an outgoing transaction becomes the newest unseen one', async () => {
       mockAmountBadge.mockReturnValue({
         latestUnseenTx: { id: 'outgoing-tx', settlementCurrency: WalletCurrency.Btc },
         unseenAmountText: '-500 sats',
@@ -338,13 +345,13 @@ describe('useUnseenTxBadgeState', () => {
         announcement: ANNOUNCEMENT,
       });
 
-      const { result } = renderBadgeState({ isSelfCustodial: true });
+      const { result } = await renderBadgeState({ isSelfCustodial: true });
 
       expect(result.current.isOutgoing).toBe(false);
       expect(result.current.unseenAmountText).toBe('+2,000 sats');
     });
 
-    it('parks the outgoing badge instead of letting it mark its transaction seen unpainted', () => {
+    it('parks the outgoing badge instead of letting it mark its transaction seen unpainted', async () => {
       mockAmountBadge.mockReturnValue({
         latestUnseenTx: { id: 'outgoing-tx', settlementCurrency: WalletCurrency.Btc },
         unseenAmountText: '-500 sats',
@@ -356,7 +363,7 @@ describe('useUnseenTxBadgeState', () => {
         announcement: ANNOUNCEMENT,
       });
 
-      renderBadgeState({ isSelfCustodial: true });
+      await renderBadgeState({ isSelfCustodial: true });
 
       const [outgoingParams] = mockOutgoingVisibility.mock.calls[0];
       expect(outgoingParams.isOutgoing).toBe(false);
@@ -364,7 +371,7 @@ describe('useUnseenTxBadgeState', () => {
       expect(outgoingParams.txId).toBeUndefined();
     });
 
-    it('keeps the announced currency reading unseen so its wallet row stays marked', () => {
+    it('keeps the announced currency reading unseen so its wallet row stays marked', async () => {
       mockSeenState.mockReturnValue({
         hasUnseenBtcTx: false,
         hasUnseenUsdTx: false,
@@ -375,13 +382,13 @@ describe('useUnseenTxBadgeState', () => {
         announcement: ANNOUNCEMENT,
       });
 
-      const { result } = renderBadgeState({ isSelfCustodial: true });
+      const { result } = await renderBadgeState({ isSelfCustodial: true });
 
       expect(result.current.hasUnseenBtcTx).toBe(true);
       expect(result.current.hasUnseenUsdTx).toBe(false);
     });
 
-    it('does not navigate once the announcement is released and nothing is unseen', () => {
+    it('does not navigate once the announcement is released and nothing is unseen', async () => {
       mockAmountBadge.mockReturnValue({
         latestUnseenTx: undefined,
         unseenAmountText: null,
@@ -390,7 +397,7 @@ describe('useUnseenTxBadgeState', () => {
       });
       mockIncomingAutoSeen.mockReturnValue({ visible: false, announcement: null });
 
-      const { result } = renderBadgeState({ isSelfCustodial: true });
+      const { result } = await renderBadgeState({ isSelfCustodial: true });
       result.current.handleUnseenBadgePress();
 
       expect(mockNavigateToTransaction).not.toHaveBeenCalled();

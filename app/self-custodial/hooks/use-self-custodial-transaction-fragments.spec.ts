@@ -1,15 +1,13 @@
-import { renderHook } from '@testing-library/react-native';
-
-import { flushEffects } from '../../../__tests__/helpers/flush-effects';
-
 import { TxStatus, WalletCurrency } from '@app/graphql/generated';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import {
-  NormalizedTransaction,
+  type NormalizedTransaction,
   PaymentType,
   TransactionDirection,
   TransactionStatus,
 } from '@app/types/transaction';
+import { act, renderHook } from '@testing-library/react-native';
+import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
 const mockWriteFragment = jest.fn();
 const mockBatch = jest.fn(({ update }: { update: (cache: unknown) => void }) =>
@@ -19,8 +17,25 @@ const mockBatch = jest.fn(({ update }: { update: (cache: unknown) => void }) =>
   }),
 );
 
-jest.mock('@apollo/client', () => ({
-  ...jest.requireActual('@apollo/client'),
+/** The hook defers its cache write with runWhenIdle. Under Jest that falls back to
+ *  setTimeout(0), whose order against flushEffects' setImmediate Node leaves open, so the
+ *  tasks are queued here and run on purpose; cancel() drops one, as the real handle does. */
+const mockIdleTasks = new Set<() => void>();
+jest.mock('@app/utils/run-when-idle', () => ({
+  runWhenIdle: (task: () => void) => {
+    mockIdleTasks.add(task);
+    return { cancel: () => mockIdleTasks.delete(task) };
+  },
+}));
+
+const runIdleTasks = async () =>
+  act(() => {
+    for (const task of mockIdleTasks) task();
+    mockIdleTasks.clear();
+  });
+
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
   useApolloClient: () => ({ cache: { batch: mockBatch } }),
 }));
 
@@ -60,31 +75,16 @@ const makeTransaction = (
 });
 
 describe('useSelfCustodialTransactionFragments', () => {
-  const originalWarn = console.warn;
-
-  beforeAll(() => {
-    /** React Native warns once that InteractionManager is deprecated. The hook keeps it
-     *  for parity with the screens this logic was extracted from, so that one message is
-     *  dropped here while every other warning still surfaces. */
-    jest.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => {
-      const [first] = args;
-      if (typeof first === 'string' && first.includes('InteractionManager has been deprecated'))
-        return;
-      originalWarn(...args);
-    });
-  });
-
-  afterAll(() => {
-    jest.mocked(console.warn).mockRestore();
-  });
-
   beforeEach(() => {
     jest.clearAllMocks();
+    mockIdleTasks.clear();
     mockConvertMoneyAmount.mockReturnValue(undefined);
   });
 
-  it('maps self-custodial transactions to the shared fragment shape', () => {
-    const { result } = renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
+  it('maps self-custodial transactions to the shared fragment shape', async () => {
+    const { result } = await renderHook(() =>
+      useSelfCustodialTransactionFragments([makeTransaction()]),
+    );
 
     expect(result.current).toHaveLength(1);
     expect(result.current[0]).toMatchObject({
@@ -94,8 +94,8 @@ describe('useSelfCustodialTransactionFragments', () => {
     });
   });
 
-  it('drops failed payments so they never reach a history list', () => {
-    const { result } = renderHook(() =>
+  it('drops failed payments so they never reach a history list', async () => {
+    const { result } = await renderHook(() =>
       useSelfCustodialTransactionFragments([
         makeTransaction({ id: 'ok' }),
         makeTransaction({ id: 'failed', status: TransactionStatus.Failed }),
@@ -106,8 +106,9 @@ describe('useSelfCustodialTransactionFragments', () => {
   });
 
   it('primes the cache so the shared transaction item can read each fragment', async () => {
-    renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
+    await renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
     await flushEffects();
+    await runIdleTasks();
 
     expect(mockBatch).toHaveBeenCalledTimes(1);
     expect(mockWriteFragment).toHaveBeenCalledWith(
@@ -116,37 +117,45 @@ describe('useSelfCustodialTransactionFragments', () => {
   });
 
   it('skips the cache write when there is nothing to prime', async () => {
-    renderHook(() => useSelfCustodialTransactionFragments([]));
+    await renderHook(() => useSelfCustodialTransactionFragments([]));
     await flushEffects();
+    await runIdleTasks();
 
     expect(mockBatch).not.toHaveBeenCalled();
   });
 
-  it('still maps when no price conversion is available yet', () => {
+  it('still maps when no price conversion is available yet', async () => {
     mockConvertMoneyAmount.mockReturnValue(undefined);
 
-    const { result } = renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
+    const { result } = await renderHook(() =>
+      useSelfCustodialTransactionFragments([makeTransaction()]),
+    );
 
     expect(result.current).toHaveLength(1);
     expect(result.current[0].settlementDisplayCurrency).toBe('BTC');
   });
 
-  it('formats display amounts once the price conversion is ready', () => {
+  it('formats display amounts once the price conversion is ready', async () => {
     mockConvertMoneyAmount.mockReturnValue((amount: { amount: number }) => ({
       amount: amount.amount,
       currency: 'DisplayCurrency',
       currencyCode: 'USD',
     }));
 
-    const { result } = renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
+    const { result } = await renderHook(() =>
+      useSelfCustodialTransactionFragments([makeTransaction()]),
+    );
 
     expect(result.current[0].settlementDisplayCurrency).toBe('USD');
   });
 
   it('never writes to the cache once it has unmounted', async () => {
-    const { unmount } = renderHook(() => useSelfCustodialTransactionFragments([makeTransaction()]));
+    const { unmount } = await renderHook(() =>
+      useSelfCustodialTransactionFragments([makeTransaction()]),
+    );
     unmount();
     await flushEffects();
+    await runIdleTasks();
 
     expect(mockBatch).not.toHaveBeenCalled();
   });

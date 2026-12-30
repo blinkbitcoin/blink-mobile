@@ -1,13 +1,27 @@
-import React from 'react';
-import { Text as ReactNativeText, View } from 'react-native';
-import { render, fireEvent } from '@testing-library/react-native';
-
-import { WalletCurrency } from '@app/graphql/generated';
 import { ContextualInfo } from '@app/components/contextual-info';
+import { WalletCurrency } from '@app/graphql/generated';
 import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import { Text, View } from 'react-native';
+
+// The pressed-state style function never reaches the host view, so the real
+// Pressable is wrapped to record the props it is handed.
+const mockPressableProps = jest.fn();
+jest.mock('react-native/Libraries/Components/Pressable/Pressable', () => {
+  const ReactActual = jest.requireActual('react');
+  const ActualPressable = jest.requireActual(
+    'react-native/Libraries/Components/Pressable/Pressable',
+  ).default;
+  const Pressable = ReactActual.forwardRef((props: object, ref: unknown) => {
+    mockPressableProps(props);
+    return ReactActual.createElement(ActualPressable, { ...props, ref });
+  });
+  return { __esModule: true, default: Pressable };
+});
 
 jest.mock('@rn-vui/themed', () => ({
-  Text: (props: React.ComponentProps<typeof ReactNativeText>) => <ReactNativeText {...props} />,
+  Text: (props: React.ComponentProps<typeof Text>) => <Text {...props} />,
   useTheme: () => ({
     theme: {
       colors: {
@@ -16,15 +30,14 @@ jest.mock('@rn-vui/themed', () => ({
       },
     },
   }),
-  makeStyles: () => () => ({
-    container: {},
-    linkText: {},
-  }),
+  // Runs the real style factory so the styles the component asks for are real.
+  makeStyles: (factory: (theme: { colors: Record<string, string> }) => object) => () =>
+    factory({ colors: { grey1: 'grey1' } }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name, ...props }: { name: string }) => (
-    <View {...props} testID={`galoy-icon-${name}`} />
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name, ...props }: { name: string }) => (
+    <View {...props} testID={`blink-icon-${name}`} />
   ),
 }));
 
@@ -32,15 +45,20 @@ jest.mock('@app/components/expiration-time-chooser/expiration-time-modal', () =>
   ExpirationTimeModal: ({
     isOpen,
     onSetExpirationTime,
+    close,
   }: {
     isOpen: boolean;
     onSetExpirationTime: (time: number) => void;
+    close: () => void;
   }) =>
     isOpen ? (
       <View testID="expiration-modal">
-        <ReactNativeText testID="set-expiration-30" onPress={() => onSetExpirationTime(30)}>
+        <Text testID="set-expiration-30" onPress={() => onSetExpirationTime(30)}>
           30 min
-        </ReactNativeText>
+        </Text>
+        <Text testID="close-expiration" onPress={close}>
+          close
+        </Text>
       </View>
     ) : null,
 }));
@@ -90,68 +108,104 @@ describe('ContextualInfo', () => {
   });
 
   describe('Lightning with canSetExpirationTime', () => {
-    it('renders expiration time text', () => {
-      const { getByText } = render(<ContextualInfo {...defaultProps} />);
+    it('renders expiration time text', async () => {
+      const { getByText } = await render(<ContextualInfo {...defaultProps} />);
 
       expect(getByText('Expiration time: 1h')).toBeTruthy();
     });
 
-    it('opens expiration modal on press', () => {
-      const { getByText, getByTestId } = render(<ContextualInfo {...defaultProps} />);
+    it('opens expiration modal on press', async () => {
+      const { getByText, getByTestId } = await render(<ContextualInfo {...defaultProps} />);
 
-      fireEvent.press(getByText('Expiration time: 1h'));
+      await fireEvent.press(getByText('Expiration time: 1h'));
 
       expect(getByTestId('expiration-modal')).toBeTruthy();
     });
 
-    it('calls setExpirationTime and closes modal when time is selected', () => {
-      const { getByText, getByTestId, queryByTestId } = render(
+    it('calls setExpirationTime and closes modal when time is selected', async () => {
+      const { getByText, getByTestId, queryByTestId } = await render(
         <ContextualInfo {...defaultProps} />,
       );
 
-      fireEvent.press(getByText('Expiration time: 1h'));
-      fireEvent.press(getByTestId('set-expiration-30'));
+      await fireEvent.press(getByText('Expiration time: 1h'));
+      await fireEvent.press(getByTestId('set-expiration-30'));
 
       expect(mockSetExpirationTime).toHaveBeenCalledWith(30);
       expect(queryByTestId('expiration-modal')).toBeNull();
     });
 
-    it('formats minutes correctly', () => {
-      const { getByText } = render(<ContextualInfo {...defaultProps} expirationTime={30} />);
+    it('closes the modal without changing the time when dismissed', async () => {
+      const { getByText, getByTestId, queryByTestId } = await render(
+        <ContextualInfo {...defaultProps} />,
+      );
+
+      await fireEvent.press(getByText('Expiration time: 1h'));
+      await fireEvent.press(getByTestId('close-expiration'));
+
+      expect(queryByTestId('expiration-modal')).toBeNull();
+      expect(mockSetExpirationTime).not.toHaveBeenCalled();
+    });
+
+    it('exposes the expiration control as a button and dims it while pressed', async () => {
+      const { getByRole } = await render(<ContextualInfo {...defaultProps} />);
+
+      expect(getByRole('button', { name: 'Expiration time' })).toBeTruthy();
+      const pressable = mockPressableProps.mock.calls
+        .map(([props]): Record<string, unknown> => props)
+        .reverse()
+        .find(
+          (props) =>
+            props.accessibilityRole === 'button' &&
+            props.accessibilityLabel === 'Expiration time' &&
+            typeof props.style === 'function',
+        );
+      if (!pressable) throw new Error('No pressable with a style function');
+      const style = pressable.style as (state: { pressed: boolean }) => unknown;
+      const container = expect.objectContaining({ flexDirection: 'row' });
+      expect(style({ pressed: false })).toEqual([container, false]);
+      expect(style({ pressed: true })).toEqual([container, { opacity: 0.5 }]);
+    });
+
+    it('formats minutes correctly', async () => {
+      const { getByText } = await render(<ContextualInfo {...defaultProps} expirationTime={30} />);
 
       expect(getByText('Expiration time: 30m')).toBeTruthy();
     });
 
-    it('formats single minute correctly', () => {
-      const { getByText } = render(<ContextualInfo {...defaultProps} expirationTime={1} />);
+    it('formats single minute correctly', async () => {
+      const { getByText } = await render(<ContextualInfo {...defaultProps} expirationTime={1} />);
 
       expect(getByText('Expiration time: 1m')).toBeTruthy();
     });
 
-    it('formats large hours correctly', () => {
-      const { getByText } = render(<ContextualInfo {...defaultProps} expirationTime={2880} />);
+    it('formats large hours correctly', async () => {
+      const { getByText } = await render(
+        <ContextualInfo {...defaultProps} expirationTime={2880} />,
+      );
 
       expect(getByText('Expiration time: 48h')).toBeTruthy();
     });
 
-    it('shows empty format when expirationTime is 0', () => {
-      const { getByText } = render(<ContextualInfo {...defaultProps} expirationTime={0} />);
+    it('shows empty format when expirationTime is 0', async () => {
+      const { getByText } = await render(<ContextualInfo {...defaultProps} expirationTime={0} />);
 
       expect(getByText('Expiration time')).toBeTruthy();
     });
   });
 
   describe('Lightning without canSetExpirationTime', () => {
-    it('returns null', () => {
-      const { toJSON } = render(<ContextualInfo {...defaultProps} canSetExpirationTime={false} />);
+    it('returns null', async () => {
+      const { toJSON } = await render(
+        <ContextualInfo {...defaultProps} canSetExpirationTime={false} />,
+      );
 
       expect(toJSON()).toBeNull();
     });
   });
 
   describe('OnChain with feesInformation', () => {
-    it('renders deposit fee text', () => {
-      const { getByText } = render(
+    it('renders deposit fee text', async () => {
+      const { getByText } = await render(
         <ContextualInfo
           {...defaultProps}
           type={Invoice.OnChain}
@@ -176,8 +230,8 @@ describe('ContextualInfo', () => {
       ).toBeTruthy();
     });
 
-    it('renders a zero over-threshold fee when the unbounded tier is free', () => {
-      const { getByText } = render(
+    it('renders a zero over-threshold fee when the unbounded tier is free', async () => {
+      const { getByText } = await render(
         <ContextualInfo
           {...defaultProps}
           type={Invoice.OnChain}
@@ -202,8 +256,8 @@ describe('ContextualInfo', () => {
       ).toBeTruthy();
     });
 
-    it('names every tier when the API returns more than two', () => {
-      const { getByText } = render(
+    it('names every tier when the API returns more than two', async () => {
+      const { getByText } = await render(
         <ContextualInfo
           {...defaultProps}
           type={Invoice.OnChain}
@@ -229,8 +283,27 @@ describe('ContextualInfo', () => {
       ).toBeTruthy();
     });
 
-    it('renders warning icon', () => {
-      const { getByTestId } = render(
+    it('labels a lone unbounded tier as above zero', async () => {
+      const { getByText } = await render(
+        <ContextualInfo
+          {...defaultProps}
+          type={Invoice.OnChain}
+          canSetExpirationTime={false}
+          feesInformation={{
+            deposit: {
+              minBankFee: '2500',
+              minBankFeeThreshold: '1000000',
+              tiers: [{ maxAmount: null, amount: '3000' }],
+            },
+          }}
+        />,
+      );
+
+      expect(getByText('Deposit fees: 3,000 SAT above 0 SAT')).toBeTruthy();
+    });
+
+    it('renders warning icon', async () => {
+      const { getByTestId } = await render(
         <ContextualInfo
           {...defaultProps}
           type={Invoice.OnChain}
@@ -248,13 +321,13 @@ describe('ContextualInfo', () => {
         />,
       );
 
-      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+      expect(getByTestId('blink-icon-warning')).toBeTruthy();
     });
   });
 
   describe('OnChain without feesInformation', () => {
-    it('returns null', () => {
-      const { toJSON } = render(
+    it('returns null', async () => {
+      const { toJSON } = await render(
         <ContextualInfo {...defaultProps} type={Invoice.OnChain} canSetExpirationTime={false} />,
       );
 
@@ -263,8 +336,8 @@ describe('ContextualInfo', () => {
   });
 
   describe('PayCode', () => {
-    it('returns null', () => {
-      const { toJSON } = render(
+    it('returns null', async () => {
+      const { toJSON } = await render(
         <ContextualInfo {...defaultProps} type={Invoice.PayCode} canSetExpirationTime={false} />,
       );
 
@@ -273,8 +346,8 @@ describe('ContextualInfo', () => {
   });
 
   describe('auto-convert minimum warning', () => {
-    it('renders the warning with the sat minimum and its fiat equivalent', () => {
-      const { getByText } = render(
+    it('renders the warning with the sat minimum and its fiat equivalent', async () => {
+      const { getByText } = await render(
         <ContextualInfo
           {...defaultProps}
           canSetExpirationTime={false}
@@ -291,8 +364,8 @@ describe('ContextualInfo', () => {
       ).toBeTruthy();
     });
 
-    it('renders the warning icon for the auto-convert minimum warning', () => {
-      const { getByTestId } = render(
+    it('renders the warning icon for the auto-convert minimum warning', async () => {
+      const { getByTestId } = await render(
         <ContextualInfo
           {...defaultProps}
           canSetExpirationTime={false}
@@ -301,11 +374,11 @@ describe('ContextualInfo', () => {
         />,
       );
 
-      expect(getByTestId('galoy-icon-warning')).toBeTruthy();
+      expect(getByTestId('blink-icon-warning')).toBeTruthy();
     });
 
-    it('does NOT render the warning when the flag is false', () => {
-      const { queryByText } = render(
+    it('does NOT render the warning when the flag is false', async () => {
+      const { queryByText } = await render(
         <ContextualInfo
           {...defaultProps}
           canSetExpirationTime={false}
@@ -317,8 +390,8 @@ describe('ContextualInfo', () => {
       expect(queryByText(/Amounts below/)).toBeNull();
     });
 
-    it('does NOT render the warning when autoConvertMinSats is undefined', () => {
-      const { queryByText } = render(
+    it('does NOT render the warning when autoConvertMinSats is undefined', async () => {
+      const { queryByText } = await render(
         <ContextualInfo
           {...defaultProps}
           canSetExpirationTime={false}

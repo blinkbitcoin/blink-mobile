@@ -1,12 +1,11 @@
-import { renderHook, act } from '@testing-library/react-native';
-import { Alert } from 'react-native';
-
-import { useKycFlow } from '@app/hooks/use-kyc-flow';
 import { KycFlowType } from '@app/graphql/generated';
+import { useKycFlow } from '@app/hooks/use-kyc-flow';
+import { act, renderHook } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 
 const mockNavigate = jest.fn();
 const mockGoBack = jest.fn();
-type FocusEffect = () => (() => void) | void;
+type FocusEffect = () => (() => void) | undefined;
 let mockFocusEffect: FocusEffect = () => {};
 let mockLeaveScreen: () => void = () => {};
 
@@ -31,9 +30,12 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
+let mockThemeMode: string | undefined = 'light';
+let mockLocale: string | undefined = 'en';
+
 jest.mock('@rn-vui/themed', () => ({
   useTheme: () => ({
-    theme: { mode: 'light' },
+    theme: { mode: mockThemeMode },
   }),
 }));
 
@@ -50,7 +52,7 @@ jest.mock('@app/graphql/generated', () => ({
 jest.mock('@app/hooks/use-app-config', () => ({
   useAppConfig: () => ({
     appConfig: {
-      galoyInstance: {
+      blinkInstance: {
         kycUrl: 'https://kyc.test',
       },
     },
@@ -65,7 +67,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
       common: { ok: () => 'OK' },
       UpgradeAccountModal: { title: () => 'Upgrade Account' },
     },
-    locale: 'en',
+    locale: mockLocale,
   }),
 }));
 
@@ -97,6 +99,8 @@ const captureConsoleError = () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockThemeMode = 'light';
+  mockLocale = 'en';
 });
 
 afterEach(() => {
@@ -105,8 +109,8 @@ afterEach(() => {
 });
 
 describe('useKycFlow', () => {
-  it('returns loading false initially', () => {
-    const { result } = renderHook(() => useKycFlow());
+  it('returns loading false initially', async () => {
+    const { result } = await renderHook(() => useKycFlow());
 
     expect(result.current.loading).toBe(false);
   });
@@ -121,7 +125,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -148,7 +152,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useKycFlow({ firstName: 'John', lastName: 'Doe', type: KycFlowType.Card }),
     );
 
@@ -173,7 +177,9 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() => useKycFlow({ firstName: '  John ', lastName: '\tDoe\n' }));
+    const { result } = await renderHook(() =>
+      useKycFlow({ firstName: '  John ', lastName: '\tDoe\n' }),
+    );
 
     await act(async () => {
       await result.current.startKyc();
@@ -196,7 +202,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useKycFlow({ firstName: 'Mary Jane', lastName: 'van der Berg' }),
     );
 
@@ -221,7 +227,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() => useKycFlow({ firstName: '   ', lastName: ' ' }));
+    const { result } = await renderHook(() => useKycFlow({ firstName: '   ', lastName: ' ' }));
 
     await act(async () => {
       await result.current.startKyc();
@@ -244,7 +250,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -265,7 +271,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -282,7 +288,7 @@ describe('useKycFlow', () => {
   it('navigates with an empty token when the mutation resolves without data', async () => {
     mockKycFlowStart.mockResolvedValue({});
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -302,7 +308,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -324,7 +330,7 @@ describe('useKycFlow', () => {
       },
     });
 
-    const { result } = renderHook(() => useKycFlow({ headerTitle: 'Custom Title' }));
+    const { result } = await renderHook(() => useKycFlow({ headerTitle: 'Custom Title' }));
 
     await act(async () => {
       await result.current.startKyc();
@@ -340,7 +346,7 @@ describe('useKycFlow', () => {
     const consoleErrorSpy = captureConsoleError();
     mockKycFlowStart.mockRejectedValue(new Error('Request canceled by user'));
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -358,7 +364,7 @@ describe('useKycFlow', () => {
     const consoleErrorSpy = captureConsoleError();
     mockKycFlowStart.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -379,7 +385,7 @@ describe('useKycFlow', () => {
     const consoleErrorSpy = captureConsoleError();
     mockKycFlowStart.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -401,7 +407,7 @@ describe('useKycFlow', () => {
     captureConsoleError();
     mockKycFlowStart.mockRejectedValue(new Error('Network failure'));
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -411,7 +417,7 @@ describe('useKycFlow', () => {
     expect(okButton.text).toBe('OK');
     expect(mockGoBack).not.toHaveBeenCalled();
 
-    act(() => {
+    await act(() => {
       okButton.onPress?.();
     });
 
@@ -424,7 +430,7 @@ describe('useKycFlow', () => {
     // goBack path, so this also pins the instanceof guard in front of it.
     mockKycFlowStart.mockRejectedValue('canceled by a non-Error throw');
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -453,11 +459,11 @@ describe('useKycFlow', () => {
         }),
     );
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     expect(result.current.loading).toBe(false);
 
-    let startPromise: Promise<void>;
+    let startPromise: Promise<void> | undefined;
     await act(async () => {
       startPromise = result.current.startKyc();
     });
@@ -465,7 +471,8 @@ describe('useKycFlow', () => {
     expect(result.current.loading).toBe(true);
 
     await act(async () => {
-      resolvePromise!({
+      expect(resolvePromise).toBeDefined();
+      resolvePromise?.({
         data: {
           kycFlowStart: {
             tokenWeb: 't',
@@ -473,19 +480,95 @@ describe('useKycFlow', () => {
           },
         },
       });
-      await startPromise!;
+      await startPromise;
     });
 
     expect(result.current.loading).toBe(true);
 
-    act(() => {
+    await act(() => {
       mockFocusEffect();
     });
 
     expect(result.current.loading).toBe(false);
   });
 
-  // The screen feeds this flag to GaloyPrimaryButton's `loading` prop, and RNE
+  it('builds the exact URL with an empty token and no run id when the mutation returns no data', async () => {
+    mockKycFlowStart.mockResolvedValue({ data: null });
+
+    const { result } = await renderHook(() => useKycFlow());
+
+    await act(async () => {
+      await result.current.startKyc();
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith('webView', {
+      url: 'https://kyc.test/webflow?token=&lang=en&theme=light',
+      headerTitle: 'Upgrade Account',
+    });
+  });
+
+  it('leaves lang and theme out of the URL when neither is set', async () => {
+    mockLocale = undefined;
+    mockThemeMode = undefined;
+    mockKycFlowStart.mockResolvedValue({
+      data: { kycFlowStart: { tokenWeb: 'tok', workflowRunId: 'wf-9' } },
+    });
+
+    const { result } = await renderHook(() => useKycFlow());
+
+    await act(async () => {
+      await result.current.startKyc();
+    });
+
+    expect(mockNavigate).toHaveBeenCalledWith('webView', {
+      url: 'https://kyc.test/webflow?token=tok&workflow_run_id=wf-9',
+      headerTitle: 'Upgrade Account',
+    });
+  });
+
+  it('goes back when the error alert is acknowledged', async () => {
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockKycFlowStart.mockRejectedValue(new Error('Network failure'));
+
+    const { result } = await renderHook(() => useKycFlow());
+
+    await act(async () => {
+      await result.current.startKyc();
+    });
+
+    const [title, body, buttons] = jest.mocked(Alert.alert).mock.calls[0];
+    expect(title).toBe('Error');
+    expect(body).toBe('Something went wrong\n\nNetwork failure');
+    expect(mockGoBack).not.toHaveBeenCalled();
+
+    buttons?.[0].onPress?.();
+
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+    expect(result.current.loading).toBe(false);
+    consoleErrorSpy.mockRestore();
+  });
+
+  it('shows the alert with an empty detail when a non-Error is thrown', async () => {
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockKycFlowStart.mockRejectedValue('canceled');
+
+    const { result } = await renderHook(() => useKycFlow());
+
+    await act(async () => {
+      await result.current.startKyc();
+    });
+
+    // A thrown string never matches the "canceled" check, because only Error messages are read.
+    expect(mockGoBack).not.toHaveBeenCalled();
+    expect(Alert.alert).toHaveBeenCalledWith(
+      'Error',
+      'Something went wrong\n\n',
+      expect.any(Array),
+    );
+    consoleErrorSpy.mockRestore();
+  });
+
+  // The screen feeds this flag to BlinkPrimaryButton's `loading` prop, and RNE
   // refuses to fire onPress while it is set: a loading flag left true after a
   // failed start bricks the Next button until the screen is remounted.
   it('clears loading after a rejected mutation', async () => {
@@ -498,9 +581,9 @@ describe('useKycFlow', () => {
         }),
     );
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
-    let startPromise: Promise<void>;
+    let startPromise: Promise<void> = Promise.resolve();
     await act(async () => {
       startPromise = result.current.startKyc();
     });
@@ -508,8 +591,8 @@ describe('useKycFlow', () => {
     expect(result.current.loading).toBe(true);
 
     await act(async () => {
-      rejectPromise!(new Error('Network failure'));
-      await startPromise!;
+      rejectPromise?.(new Error('Network failure'));
+      await startPromise;
     });
 
     expect(result.current.loading).toBe(false);
@@ -530,9 +613,9 @@ describe('useKycFlow', () => {
         }),
     );
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
-    let firstStart: Promise<void>;
+    let firstStart: Promise<void> | undefined;
     await act(async () => {
       firstStart = result.current.startKyc();
       result.current.startKyc();
@@ -541,8 +624,8 @@ describe('useKycFlow', () => {
     expect(mockKycFlowStart).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      resolvePromise!({ data: { kycFlowStart: { tokenWeb: 't', workflowRunId: 'w' } } });
-      await firstStart!;
+      resolvePromise?.({ data: { kycFlowStart: { tokenWeb: 't', workflowRunId: 'w' } } });
+      await firstStart;
     });
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
@@ -553,7 +636,7 @@ describe('useKycFlow', () => {
       data: { kycFlowStart: { tokenWeb: 't', workflowRunId: 'w' } },
     });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -565,7 +648,7 @@ describe('useKycFlow', () => {
     expect(mockKycFlowStart).toHaveBeenCalledTimes(1);
     expect(mockNavigate).toHaveBeenCalledTimes(1);
 
-    act(() => {
+    await act(() => {
       mockFocusEffect();
     });
     await act(async () => {
@@ -587,13 +670,13 @@ describe('useKycFlow', () => {
         }),
     );
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
-    let firstStart: Promise<void>;
+    let firstStart: Promise<void> | undefined;
     await act(async () => {
       firstStart = result.current.startKyc();
     });
-    act(() => {
+    await act(() => {
       mockFocusEffect();
     });
     await act(async () => {
@@ -604,8 +687,8 @@ describe('useKycFlow', () => {
     expect(mockKycFlowStart).toHaveBeenCalledTimes(1);
 
     await act(async () => {
-      resolvePromise!({ data: { kycFlowStart: { tokenWeb: 't', workflowRunId: 'w' } } });
-      await firstStart!;
+      resolvePromise?.({ data: { kycFlowStart: { tokenWeb: 't', workflowRunId: 'w' } } });
+      await firstStart;
     });
 
     expect(mockNavigate).toHaveBeenCalledTimes(1);
@@ -618,7 +701,7 @@ describe('useKycFlow', () => {
       throw new Error('Alert unavailable');
     });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await expect(result.current.startKyc()).rejects.toThrow('Alert unavailable');
@@ -640,7 +723,7 @@ describe('useKycFlow', () => {
       data: { kycFlowStart: { tokenWeb: 't', workflowRunId: 'w' } },
     });
 
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
@@ -679,13 +762,13 @@ describe('useKycFlow when the user leaves before the start answers', () => {
 
   it('does not open the web flow from a screen the user closed', async () => {
     const start = deferStart();
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
-    let pendingStart: Promise<void>;
+    let pendingStart: Promise<void> | undefined;
     await act(async () => {
       pendingStart = result.current.startKyc();
     });
-    act(() => {
+    await act(() => {
       mockLeaveScreen();
     });
 
@@ -693,7 +776,7 @@ describe('useKycFlow when the user leaves before the start answers', () => {
 
     await act(async () => {
       start.resolve(answered);
-      await pendingStart!;
+      await pendingStart;
     });
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -702,17 +785,17 @@ describe('useKycFlow when the user leaves before the start answers', () => {
 
   it('does not open the web flow once the screen is gone', async () => {
     const start = deferStart();
-    const { result, unmount } = renderHook(() => useKycFlow());
+    const { result, unmount } = await renderHook(() => useKycFlow());
 
-    let pendingStart: Promise<void>;
+    let pendingStart: Promise<void> | undefined;
     await act(async () => {
       pendingStart = result.current.startKyc();
     });
-    unmount();
+    await unmount();
 
     await act(async () => {
       start.resolve(answered);
-      await pendingStart!;
+      await pendingStart;
     });
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -721,17 +804,17 @@ describe('useKycFlow when the user leaves before the start answers', () => {
   it('shows no error and goes nowhere when the start fails once the screen is gone', async () => {
     captureConsoleError();
     const start = deferStart();
-    const { result, unmount } = renderHook(() => useKycFlow());
+    const { result, unmount } = await renderHook(() => useKycFlow());
 
-    let pendingStart: Promise<void>;
+    let pendingStart: Promise<void> | undefined;
     await act(async () => {
       pendingStart = result.current.startKyc();
     });
-    unmount();
+    await unmount();
 
     await act(async () => {
       start.reject(new Error('Network failure'));
-      await pendingStart!;
+      await pendingStart;
     });
 
     expect(Alert.alert).not.toHaveBeenCalled();
@@ -741,19 +824,19 @@ describe('useKycFlow when the user leaves before the start answers', () => {
   it('does not go back for a cancelled start the user already left', async () => {
     captureConsoleError();
     const start = deferStart();
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
-    let pendingStart: Promise<void>;
+    let pendingStart: Promise<void> | undefined;
     await act(async () => {
       pendingStart = result.current.startKyc();
     });
-    act(() => {
+    await act(() => {
       mockLeaveScreen();
     });
 
     await act(async () => {
       start.reject(new Error('Request canceled'));
-      await pendingStart!;
+      await pendingStart;
     });
 
     expect(mockGoBack).not.toHaveBeenCalled();
@@ -761,15 +844,15 @@ describe('useKycFlow when the user leaves before the start answers', () => {
 
   it('starts no second verification from a screen opened again before the first answers', async () => {
     const firstStart = deferStart();
-    const firstVisit = renderHook(() => useKycFlow());
+    const firstVisit = await renderHook(() => useKycFlow());
 
-    let pendingStart: Promise<void>;
+    let pendingStart: Promise<void> | undefined;
     await act(async () => {
       pendingStart = firstVisit.result.current.startKyc();
     });
-    firstVisit.unmount();
+    await firstVisit.unmount();
 
-    const secondVisit = renderHook(() => useKycFlow());
+    const secondVisit = await renderHook(() => useKycFlow());
     await act(async () => {
       await secondVisit.result.current.startKyc();
     });
@@ -779,7 +862,7 @@ describe('useKycFlow when the user leaves before the start answers', () => {
 
     await act(async () => {
       firstStart.resolve(answered);
-      await pendingStart!;
+      await pendingStart;
     });
     mockKycFlowStart.mockResolvedValueOnce(answered);
     await act(async () => {
@@ -792,11 +875,11 @@ describe('useKycFlow when the user leaves before the start answers', () => {
 
   it('lets another verification type start while one is unanswered', async () => {
     const cardStart = deferStart();
-    const cardStep = renderHook(() => useKycFlow({ type: KycFlowType.Card }));
-    const upgradeStep = renderHook(() => useKycFlow());
+    const cardStep = await renderHook(() => useKycFlow({ type: KycFlowType.Card }));
+    const upgradeStep = await renderHook(() => useKycFlow());
     mockKycFlowStart.mockResolvedValueOnce(answered);
 
-    let pendingCardStart: Promise<void>;
+    let pendingCardStart: Promise<void> | undefined;
     await act(async () => {
       pendingCardStart = cardStep.result.current.startKyc();
     });
@@ -808,18 +891,18 @@ describe('useKycFlow when the user leaves before the start answers', () => {
 
     await act(async () => {
       cardStart.resolve(answered);
-      await pendingCardStart!;
+      await pendingCardStart;
     });
   });
 
   it('keeps an opened verification held through the blur its own push causes', async () => {
     mockKycFlowStart.mockResolvedValueOnce(answered);
-    const { result } = renderHook(() => useKycFlow());
+    const { result } = await renderHook(() => useKycFlow());
 
     await act(async () => {
       await result.current.startKyc();
     });
-    act(() => {
+    await act(() => {
       mockLeaveScreen();
     });
     await act(async () => {

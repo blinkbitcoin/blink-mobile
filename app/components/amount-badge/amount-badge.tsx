@@ -1,13 +1,12 @@
+import { useDropInOutAnimation } from '@app/components/animations';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { makeStyles } from '@rn-vui/themed';
 import * as React from 'react';
 // RN's Text, not the themed one, so the theme's ceiling does not reach it: the badge
 // carries the shared ceiling itself, since capping the scale is the point of this slot.
 import { Animated, Pressable, Text } from 'react-native';
-import { makeStyles } from '@rn-vui/themed';
-
-import { useDropInOutAnimation } from '@app/components/animations';
-import { GaloyIcon, type IconNamesType } from '@app/components/atomic/galoy-icon';
-import { fonts } from '@app/rne-theme/fonts';
-import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 
 /** Exported: whoever arbitrates the badge slot must keep a badge mounted for
  *  exactly `durationOut` after it hides, or its exit animation is cut off. */
@@ -21,7 +20,7 @@ export const AMOUNT_BADGE_ANIMATION = {
 /** Matches chain.svg's native 18x18 viewBox. */
 const ICON_SIZE = 18;
 
-export type AmountBadgeVariant = 'incoming' | 'outgoing' | 'pending';
+type AmountBadgeVariant = 'incoming' | 'outgoing' | 'pending';
 
 type Props = {
   amountText: string;
@@ -59,11 +58,14 @@ export const AmountBadge: React.FC<Props> = ({
 
   const [shouldRender, setShouldRender] = React.useState(visible);
 
+  // Showing again mounts the content in the same render; only hiding waits
+  // for the exit animation before unmounting it.
+  if (visible && !shouldRender) {
+    setShouldRender(true);
+  }
+
   React.useEffect(() => {
-    if (visible) {
-      setShouldRender(true);
-      return;
-    }
+    if (visible) return;
 
     const timeout = setTimeout(() => {
       setShouldRender(false);
@@ -95,7 +97,7 @@ export const AmountBadge: React.FC<Props> = ({
         {shouldRender ? (
           <>
             {iconName ? (
-              <GaloyIcon name={iconName} size={ICON_SIZE} color={styles.text.color} />
+              <BlinkIcon name={iconName} size={ICON_SIZE} color={styles.text.color} />
             ) : null}
             <Text
               style={styles.text}

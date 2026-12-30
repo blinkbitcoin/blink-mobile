@@ -1,10 +1,7 @@
 /* eslint-disable camelcase */
-import { it } from '@jest/globals';
-import { LnUrlPayServiceResponse, Satoshis } from 'lnurl-pay';
 
 import { PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
-import { PaymentType } from '@blinkbitcoin/blink-client';
-
+import type { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import {
   measureObservedPayment,
   resetMeasuredOnceKeys,
@@ -12,15 +9,23 @@ import {
   resetSettlementTracking,
   setMeasurementContext,
 } from '@app/self-custodial/measurement';
-import { AccountMode } from '@app/types/account';
-import { type PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import { createSelfCustodialLnurlPaymentDetails } from '@app/self-custodial/payment-details/lnurl';
 import { scopeLostAttemptsTo } from '@app/self-custodial/payment-details/lost-attempts';
 import { SelfCustodialErrorCode } from '@app/self-custodial/sdk-error';
+import { AccountMode } from '@app/types/account';
 import {
   createPriceConverters,
   satsOnlyPriceOfCurrencyInCurrency,
 } from '@app/utils/price-conversion';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import { it } from '@jest/globals';
+import type { LnUrlPayServiceResponse, Satoshis } from 'lnurl-pay';
+
+/** The amount setter of a rail that always has one: fails the test where it is missing. */
+const setAmountOf = <T extends WalletCurrency>(detail: PaymentDetail<T>) => {
+  if (!detail.setAmount) throw new Error('expected setAmount');
+  return detail.setAmount;
+};
 
 const mockPrepareLnurl = jest.fn();
 const mockExecuteLnurl = jest.fn();
@@ -111,7 +116,8 @@ const noStoredAttempts = {
  *  here is the whole file: every test connects a wallet of its own, holding none. */
 let connectedWallets = 0;
 beforeEach(() => {
-  scopeLostAttemptsTo(`wallet-${(connectedWallets += 1)}`, noStoredAttempts);
+  connectedWallets += 1;
+  scopeLostAttemptsTo(`wallet-${connectedWallets}`, noStoredAttempts);
 });
 
 jest.mock('@app/utils/sleep', () => ({ sleep: () => Promise.resolve() }));
@@ -181,9 +187,11 @@ jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
 }));
 
 const mockLogEvent = jest.fn();
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logEvent: (...args: unknown[]) => mockLogEvent(...args),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logEvent: (...args: unknown[]) => mockLogEvent(...args),
+  })),
+);
 
 /** The hash of the invoice a quote came back with: what the wallet's record of paying it
  *  carries, and what a send that threw after dispatch is looked up by. */
@@ -885,6 +893,154 @@ describe('createSelfCustodialLnurlPaymentDetails', () => {
           }),
         }),
       );
+    });
+  });
+});
+
+describe('createSelfCustodialLnurlPaymentDetails — setters, defaults and zero amount', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    convertMoneyAmount.mockImplementation((amount, target) => ({
+      amount: amount.amount,
+      currency: target,
+      currencyCode: target,
+    }));
+    mockExtractLnurlFee.mockReturnValue(5);
+  });
+
+  describe('success action decipher stubs', () => {
+    it('returns null from decipher for Message and Url success actions', async () => {
+      mockPrepareLnurl.mockResolvedValue(quote());
+      mockExecuteLnurl.mockResolvedValueOnce({
+        payment: { id: 'p1' },
+        successAction: { tag: 'Message', inner: { data: { message: 'Thanks!' } } },
+      });
+      mockExecuteLnurl.mockResolvedValueOnce({
+        payment: { id: 'p2' },
+        successAction: {
+          tag: 'Url',
+          inner: { data: { description: 'Receipt', url: 'https://r.example/1' } },
+        },
+      });
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams());
+      if (!detail.canSendPayment) throw new Error('expected canSendPayment');
+
+      const messageResult = await detail.sendPaymentMutation({} as never);
+      const urlResult = await detail.sendPaymentMutation({} as never);
+
+      expect(messageResult.extraInfo?.successAction?.decipher('pre')).toBeNull();
+      expect(urlResult.extraInfo?.successAction?.decipher('pre')).toBeNull();
+    });
+
+    it('returns no success action when the SDK response carries none', async () => {
+      mockPrepareLnurl.mockResolvedValue(quote());
+      mockExecuteLnurl.mockResolvedValue({ payment: { id: 'p1', timestamp: 7 } });
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams());
+      if (!detail.canSendPayment) throw new Error('expected canSendPayment');
+
+      const result = await detail.sendPaymentMutation({} as never);
+
+      expect(result.extraInfo?.successAction).toBeUndefined();
+      expect(result.extraInfo?.preimage).toBeUndefined();
+      expect(result.transaction).toEqual({ createdAt: 7 });
+    });
+  });
+
+  describe('recreating setters', () => {
+    it('setConvertMoneyAmount rebuilds the detail with the new converter', () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams());
+      const doubled = jest.fn((amount, target) => ({
+        amount: amount.amount * 2,
+        currency: target,
+        currencyCode: target,
+      }));
+
+      const next = detail.setConvertMoneyAmount(doubled);
+
+      expect(next.convertMoneyAmount).toBe(doubled);
+      expect(next.settlementAmount.amount).toBe(3000);
+      expect(doubled).toHaveBeenCalledWith(
+        expect.objectContaining({ amount: 1500 }),
+        WalletCurrency.Btc,
+      );
+    });
+
+    it('setInvoice rebuilds an equivalent lnurl detail', () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams());
+      if (detail.paymentType !== PaymentType.Lnurl) throw new Error('expected lnurl');
+
+      const next = detail.setInvoice({} as never);
+
+      expect(next.paymentType).toBe(PaymentType.Lnurl);
+      expect(next.destination).toBe('user@example.com');
+      expect(next.settlementAmount.amount).toBe(1500);
+      expect(next.memo).toBe(detail.memo);
+    });
+
+    it('setSuccessAction rebuilds the detail carrying the new success action', () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams());
+      if (detail.paymentType !== PaymentType.Lnurl) throw new Error('expected lnurl');
+      const successAction = {
+        tag: 'message',
+        message: 'hi',
+        description: null,
+        url: null,
+        ciphertext: null,
+        iv: null,
+        decipher: () => null,
+      };
+
+      const next = detail.setSuccessAction(successAction);
+
+      if (next.paymentType !== PaymentType.Lnurl) throw new Error('expected lnurl');
+      expect(next.successAction).toBe(successAction);
+      expect(detail.successAction).toBeUndefined();
+    });
+  });
+
+  describe('pay request defaults', () => {
+    it('sends an empty domain and no address when the destination gives neither', async () => {
+      mockPrepareLnurl.mockResolvedValue({});
+      const detail = createSelfCustodialLnurlPaymentDetails(
+        createParams({
+          lnurlParams: baseLnurlParams({
+            domain: undefined as unknown as string,
+            identifier: '',
+          }),
+        }),
+      );
+      if (!detail.canGetFee) throw new Error('expected canGetFee');
+      await detail.getFee({} as never);
+
+      expect(mockPrepareLnurl).toHaveBeenCalledWith(
+        expect.any(Object),
+        expect.objectContaining({
+          payRequest: expect.objectContaining({
+            domain: '',
+            address: undefined,
+            url: 'lnurl1abc',
+          }),
+        }),
+      );
+    });
+  });
+
+  describe('zero amount', () => {
+    it('disables sending and fee quotes while the amount is 0', () => {
+      const detail = createSelfCustodialLnurlPaymentDetails(
+        createParams({
+          unitOfAccountAmount: {
+            amount: 0,
+            currency: WalletCurrency.Btc,
+            currencyCode: WalletCurrency.Btc,
+          },
+        }),
+      );
+
+      expect(detail.canSendPayment).toBe(false);
+      expect(detail.canGetFee).toBe(false);
+      expect(detail).not.toHaveProperty('getFee');
+      expect(detail).not.toHaveProperty('sendPaymentMutation');
     });
   });
 });
@@ -1815,6 +1971,27 @@ describe('createSelfCustodialLnurlPaymentDetails send telemetry', () => {
     expect(loggedEvents()).toEqual(['sc_payment_send_initiated', 'sc_payment_send_failed']);
   });
 
+  /** The attempts owed an outcome are bounded: past the cap the oldest is forgotten, and
+   *  every send still goes out and reports its start. */
+  it('keeps sending once more attempts are owed an outcome than it remembers', async () => {
+    const CAP = 100;
+    mockExecuteLnurl.mockRejectedValue({ tag: 'NetworkError' });
+    for (let index = 0; index <= CAP; index += 1) {
+      mockPrepareLnurl.mockResolvedValueOnce(quote(`hash-${index}`));
+      const detail = createSelfCustodialLnurlPaymentDetails(createParams());
+      if (!detail.canSendPayment) throw new Error('expected canSendPayment');
+
+      const result = await detail.sendPaymentMutation({} as never);
+
+      expect(result.status).toBe(PaymentSendResult.Failure);
+    }
+
+    expect(mockExecuteLnurl).toHaveBeenCalledTimes(CAP + 1);
+    expect(loggedEvents().filter((name) => name === 'sc_payment_send_initiated')).toHaveLength(
+      CAP + 1,
+    );
+  });
+
   it('reports a found earlier attempt by its own status, not as settled', async () => {
     mockPrepareLnurl.mockResolvedValue(quote());
     mockExecuteLnurl.mockRejectedValue({ tag: 'NetworkError' });
@@ -2098,7 +2275,9 @@ describe('createSelfCustodialLnurlPaymentDetails reporting a bitcoin send', () =
   });
 
   beforeEach(() => {
-    [mockPrepareLnurl, mockExecuteLnurl, mockFindLostSend].forEach((mock) => mock.mockReset());
+    [mockPrepareLnurl, mockExecuteLnurl, mockFindLostSend].forEach((mock) => {
+      mock.mockReset();
+    });
     mockPrepareLnurl.mockResolvedValue(quote());
   });
 
@@ -2174,7 +2353,7 @@ describe('createSelfCustodialLnurlPaymentDetails send-all', () => {
   };
 
   it('sends all from the Bitcoin wallet with the fee taken out', async () => {
-    const sendAll = createSelfCustodialLnurlPaymentDetails(createParams()).setAmount!(
+    const sendAll = setAmountOf(createSelfCustodialLnurlPaymentDetails(createParams()))(
       balance,
       true,
     );
@@ -2189,7 +2368,7 @@ describe('createSelfCustodialLnurlPaymentDetails send-all', () => {
     mockExecuteLnurl.mockResolvedValue({
       payment: { id: 'p1', status: 0 /* PaymentStatus.Completed */ },
     });
-    const sendAll = createSelfCustodialLnurlPaymentDetails(createParams()).setAmount!(
+    const sendAll = setAmountOf(createSelfCustodialLnurlPaymentDetails(createParams()))(
       balance,
       true,
     );
@@ -2210,7 +2389,7 @@ describe('createSelfCustodialLnurlPaymentDetails send-all', () => {
     mockExecuteLnurl.mockResolvedValue({
       payment: { id: 'p1', status: 0, amount: BigInt(99_000), fees: BigInt(1_000) },
     });
-    const sendAll = createSelfCustodialLnurlPaymentDetails(createParams()).setAmount!(
+    const sendAll = setAmountOf(createSelfCustodialLnurlPaymentDetails(createParams()))(
       balance,
       true,
     );
@@ -2225,7 +2404,7 @@ describe('createSelfCustodialLnurlPaymentDetails send-all', () => {
   it("leaves the receipt to review's quote when the SDK answered without a payment", async () => {
     mockPrepareLnurl.mockResolvedValue({ ...quote(), feePolicy: FEES_INCLUDED });
     mockExecuteLnurl.mockResolvedValue({});
-    const sendAll = createSelfCustodialLnurlPaymentDetails(createParams()).setAmount!(
+    const sendAll = setAmountOf(createSelfCustodialLnurlPaymentDetails(createParams()))(
       balance,
       true,
     );
@@ -2244,7 +2423,7 @@ describe('createSelfCustodialLnurlPaymentDetails send-all', () => {
     mockExecuteLnurl.mockResolvedValue({
       payment: { id: 'p1', status: 1, amount: BigInt(99_000), fees: BigInt(0) },
     });
-    const sendAll = createSelfCustodialLnurlPaymentDetails(createParams()).setAmount!(
+    const sendAll = setAmountOf(createSelfCustodialLnurlPaymentDetails(createParams()))(
       balance,
       true,
     );
@@ -2258,7 +2437,7 @@ describe('createSelfCustodialLnurlPaymentDetails send-all', () => {
   /** blink-wip#2048 SR3: the fee on top of the whole balance would spend more than it holds. */
   it('sends nothing, and quotes nothing, when the SDK did not take the fee out', async () => {
     mockPrepareLnurl.mockResolvedValue({ ...quote(), feePolicy: 0 /* FeesExcluded */ });
-    const sendAll = createSelfCustodialLnurlPaymentDetails(createParams()).setAmount!(
+    const sendAll = setAmountOf(createSelfCustodialLnurlPaymentDetails(createParams()))(
       balance,
       true,
     );
@@ -2279,7 +2458,7 @@ describe('createSelfCustodialLnurlPaymentDetails send-all', () => {
   ])('%s when the fee moved by %i sats since review', async (_, moved, status) => {
     mockPrepareLnurl.mockResolvedValue({ ...quote(), feePolicy: FEES_INCLUDED });
     mockExecuteLnurl.mockResolvedValue({ payment: { id: 'p1', status: 0 } });
-    const sendAll = createSelfCustodialLnurlPaymentDetails(createParams()).setAmount!(
+    const sendAll = setAmountOf(createSelfCustodialLnurlPaymentDetails(createParams()))(
       balance,
       true,
     );
@@ -2295,8 +2474,9 @@ describe('createSelfCustodialLnurlPaymentDetails send-all', () => {
   });
 
   it('puts the fee back on top once an amount is typed', async () => {
-    const typed = createSelfCustodialLnurlPaymentDetails(createParams()).setAmount!(balance, true)
-      .setAmount!(balance);
+    const typed = setAmountOf(
+      setAmountOf(createSelfCustodialLnurlPaymentDetails(createParams()))(balance, true),
+    )(balance);
 
     expect(typed.isSendingMax).toBe(false);
     expect(typed.isFeeIncluded).toBe(false);
@@ -2304,14 +2484,14 @@ describe('createSelfCustodialLnurlPaymentDetails send-all', () => {
   });
 
   it("leaves a plain Bitcoin amount's fee on top", async () => {
-    const plain = createSelfCustodialLnurlPaymentDetails(createParams()).setAmount!(balance);
+    const plain = setAmountOf(createSelfCustodialLnurlPaymentDetails(createParams()))(balance);
 
     expect(plain.isFeeIncluded).toBe(false);
     expect(await feePolicyOf(plain)).toBeUndefined();
   });
 
   it('drops the send-all on a wallet switch', async () => {
-    const switched = createSelfCustodialLnurlPaymentDetails(createParams()).setAmount!(
+    const switched = setAmountOf(createSelfCustodialLnurlPaymentDetails(createParams()))(
       balance,
       true,
     ).setSendingWalletDescriptor({ id: 'w-other', currency: WalletCurrency.Btc });
@@ -2378,7 +2558,7 @@ describe('createSelfCustodialLnurlPaymentDetails dollar send', () => {
   });
 
   it('quotes and sends a send-all with the USDB the wallet holds, not the rounded balance', async () => {
-    const sendAll = dollarDetail().setAmount!(usdBalance, true);
+    const sendAll = setAmountOf(dollarDetail())(usdBalance, true);
     if (!sendAll.canGetFee || !sendAll.canSendPayment) throw new Error('expected a send');
 
     await sendAll.getFee({} as never);
@@ -2474,7 +2654,7 @@ describe('createSelfCustodialLnurlPaymentDetails dollar send', () => {
   /** blink-wip#2426: the balance moved between review and the slide (money arrived), so
    *  the send-all would spend other USDB than review showed. */
   it('sends nothing when the USDB a send-all would spend moved since review', async () => {
-    const sendAll = dollarDetail().setAmount!(usdBalance, true);
+    const sendAll = setAmountOf(dollarDetail())(usdBalance, true);
     if (!sendAll.canGetFee || !sendAll.canSendPayment) throw new Error('expected a send');
     await sendAll.getFee({} as never);
     mockFetchUsdbBalance.mockResolvedValue(BALANCE_BASE_UNITS + BigInt(500_000));
@@ -2525,7 +2705,7 @@ describe('createSelfCustodialLnurlPaymentDetails dollar send', () => {
   });
 
   it('drops the send-all once switched back from dollars', async () => {
-    const switched = dollarDetail().setAmount!(usdBalance, true).setSendingWalletDescriptor({
+    const switched = setAmountOf(dollarDetail())(usdBalance, true).setSendingWalletDescriptor({
       id: 'w1',
       currency: WalletCurrency.Btc,
     });

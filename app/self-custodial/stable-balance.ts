@@ -1,8 +1,7 @@
-import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { reportError } from '@app/utils/error-logging';
 import { toastShow } from '@app/utils/toast';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
 import { deactivateStableBalance } from './bridge';
 

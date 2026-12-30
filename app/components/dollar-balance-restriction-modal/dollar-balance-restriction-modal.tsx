@@ -1,8 +1,7 @@
-import * as React from 'react';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
 
 import CustomModal from '../custom-modal/custom-modal';
 
@@ -35,7 +34,7 @@ export const DollarBalanceRestrictionModal: React.FC<Props> = ({
     <CustomModal
       isVisible={isVisible}
       toggleModal={toggleModal}
-      image={<GaloyIcon name="info" size={80} color={colors.accent} />}
+      image={<BlinkIcon name="info" size={80} color={colors.accent} />}
       title={title}
       titleMaxWidth="100%"
       body={body}

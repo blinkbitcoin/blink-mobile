@@ -1,12 +1,12 @@
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
+import { WalletCurrency } from '@app/graphql/generated';
 
 import {
-  probeSelfCustodialAccountWallets,
   ProbeAccountWalletsStatus,
+  probeSelfCustodialAccountWallets,
 } from '@app/self-custodial/probe-account-wallets';
-import { WalletCurrency } from '@app/graphql/generated';
 import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import { toWalletId } from '@app/types/wallet';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 /** Threaded explicitly since the config functions stopped reading a global; the real
  *  value comes from `useLnurlServer()` at the calling hook. */
@@ -38,10 +38,12 @@ jest.mock('@app/self-custodial/providers/wallet-snapshot', () => ({
 }));
 
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: unknown[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: unknown[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 const TEST_ACCOUNT_ID = 'account-123';
 const TEST_MNEMONIC = 'abandon abandon abandon abandon abandon abandon';

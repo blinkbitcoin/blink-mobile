@@ -1,14 +1,14 @@
-import * as React from 'react';
-import { View } from 'react-native';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { IconHero } from '@app/components/icon-hero';
-import { UserContact } from '@app/graphql/generated';
+import type { UserContact } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { getLightningAddress } from '@app/utils/pay-links';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { View } from 'react-native';
 
 import { Screen } from '../../../components/screen';
 import type {
@@ -45,7 +45,7 @@ export const ContactsDetailScreenJSX: React.FC<ContactDetailScreenProps> = ({ co
   const { LL } = useI18nContext();
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
   } = useAppConfig();
 
@@ -65,7 +65,7 @@ export const ContactsDetailScreenJSX: React.FC<ContactDetailScreenProps> = ({ co
       <View style={styles.body}>
         <ContactTransactions contact={contact} />
         <View style={styles.sendContainer}>
-          <GaloyIconButton
+          <BlinkIconButton
             name={'send'}
             size="large"
             text={LL.HomeScreen.send()}

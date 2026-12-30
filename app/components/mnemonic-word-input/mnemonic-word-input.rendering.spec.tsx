@@ -1,8 +1,10 @@
+import {
+  MnemonicWordInput,
+  type MnemonicWordInputHandle,
+} from '@app/components/mnemonic-word-input';
+import { fireEvent, render } from '@testing-library/react-native';
 import React, { createRef } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
-import { render, fireEvent } from '@testing-library/react-native';
-
-import { MnemonicWordInput, MnemonicWordInputHandle } from '@app/components/mnemonic-word-input';
 
 jest.mock('@rn-vui/themed', () => {
   const colors = {
@@ -23,8 +25,8 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
 jest.mock('@app/utils/testProps', () => ({
@@ -40,52 +42,54 @@ describe('MnemonicWordInput', () => {
     onFocus: jest.fn(),
   };
 
-  it('renders placeholder when value is empty', () => {
-    const { getByPlaceholderText } = render(<MnemonicWordInput {...defaultProps} />);
+  it('renders placeholder when value is empty', async () => {
+    const { getByPlaceholderText } = await render(<MnemonicWordInput {...defaultProps} />);
 
     expect(getByPlaceholderText('Word 1')).toBeTruthy();
   });
 
-  it('shows word number when value is filled', () => {
-    const { getByText } = render(<MnemonicWordInput {...defaultProps} index={2} value="alpha" />);
+  it('shows word number when value is filled', async () => {
+    const { getByText } = await render(
+      <MnemonicWordInput {...defaultProps} index={2} value="alpha" />,
+    );
 
     const wordNumber = getByText('3.');
     expect(StyleSheet.flatten(wordNumber.props.style).opacity).toBeUndefined();
   });
 
-  it('leaves the word number out when value is empty', () => {
-    const { queryByText } = render(<MnemonicWordInput {...defaultProps} index={0} />);
+  it('leaves the word number out when value is empty', async () => {
+    const { queryByText } = await render(<MnemonicWordInput {...defaultProps} index={0} />);
 
     expect(queryByText('1.')).toBeNull();
   });
 
-  it('calls onChangeText when text changes', () => {
+  it('calls onChangeText when text changes', async () => {
     const onChangeText = jest.fn();
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = await render(
       <MnemonicWordInput {...defaultProps} onChangeText={onChangeText} />,
     );
 
-    fireEvent.changeText(getByPlaceholderText('Word 1'), 'beta');
+    await fireEvent.changeText(getByPlaceholderText('Word 1'), 'beta');
 
     expect(onChangeText).toHaveBeenCalledWith('beta');
   });
 
-  it('calls onFocus when input is focused', () => {
+  it('calls onFocus when input is focused', async () => {
     const onFocus = jest.fn();
-    const { getByPlaceholderText } = render(
+    const { getByPlaceholderText } = await render(
       <MnemonicWordInput {...defaultProps} onFocus={onFocus} />,
     );
 
-    fireEvent(getByPlaceholderText('Word 1'), 'focus');
+    await fireEvent(getByPlaceholderText('Word 1'), 'focus');
 
     expect(onFocus).toHaveBeenCalled();
   });
 
-  it('forwards focus through ref to underlying TextInput', () => {
+  it('forwards focus through ref to underlying TextInput', async () => {
     const ref = createRef<MnemonicWordInputHandle>();
     const focusSpy = jest.spyOn(TextInput.prototype, 'focus');
 
-    render(<MnemonicWordInput ref={ref} {...defaultProps} />);
+    await render(<MnemonicWordInput ref={ref} {...defaultProps} />);
 
     ref.current?.focus();
 

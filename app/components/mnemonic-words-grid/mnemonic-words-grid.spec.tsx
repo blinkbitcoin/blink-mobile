@@ -1,8 +1,6 @@
-import React from 'react';
+import { MnemonicWordsGrid } from '@app/components/mnemonic-words-grid';
 
 import { render } from '@testing-library/react-native';
-
-import { MnemonicWordsGrid } from '@app/components/mnemonic-words-grid';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -22,8 +20,8 @@ describe('MnemonicWordsGrid', () => {
     'satoshi',
   ];
 
-  it('renders every word it receives', () => {
-    const { getByText } = render(
+  it('renders every word it receives', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <MnemonicWordsGrid words={twelveWords} />
       </ContextForScreen>,
@@ -34,8 +32,8 @@ describe('MnemonicWordsGrid', () => {
     });
   });
 
-  it('numbers words 1-N starting at 1 by default', () => {
-    const { getByText } = render(
+  it('numbers words 1-N starting at 1 by default', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <MnemonicWordsGrid words={twelveWords} />
       </ContextForScreen>,
@@ -45,8 +43,8 @@ describe('MnemonicWordsGrid', () => {
     expect(getByText('12. ')).toBeTruthy();
   });
 
-  it('respects startIndex offset for numbering', () => {
-    const { getByText, queryByText } = render(
+  it('respects startIndex offset for numbering', async () => {
+    const { getByText, queryByText } = await render(
       <ContextForScreen>
         <MnemonicWordsGrid words={['alpha', 'beta']} startIndex={6} />
       </ContextForScreen>,
@@ -57,8 +55,8 @@ describe('MnemonicWordsGrid', () => {
     expect(queryByText('1. ')).toBeNull();
   });
 
-  it('handles odd word counts without crashing', () => {
-    const { getByText } = render(
+  it('handles odd word counts without crashing', async () => {
+    const { getByText } = await render(
       <ContextForScreen>
         <MnemonicWordsGrid words={['one', 'two', 'three']} />
       </ContextForScreen>,
@@ -69,8 +67,8 @@ describe('MnemonicWordsGrid', () => {
     expect(getByText('three')).toBeTruthy();
   });
 
-  it('renders nothing meaningful for an empty list', () => {
-    const { queryByText } = render(
+  it('renders nothing meaningful for an empty list', async () => {
+    const { queryByText } = await render(
       <ContextForScreen>
         <MnemonicWordsGrid words={[]} />
       </ContextForScreen>,

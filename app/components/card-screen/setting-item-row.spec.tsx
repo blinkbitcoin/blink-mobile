@@ -1,15 +1,14 @@
-import React from 'react';
-import { TextStyle } from 'react-native';
-import { render, fireEvent } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import { SettingItemRow } from '@app/components/card-screen';
 import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render } from '@testing-library/react-native';
+import type React from 'react';
+import type { TextStyle } from 'react-native';
 
 const dangerTitleStyle: TextStyle = { color: '#DC2626' };
 const smallFontStyle: TextStyle = { fontSize: 12 };
 
-const renderWithTheme = (component: React.ReactElement) => {
+const renderWithTheme = async (component: React.ReactElement) => {
   return render(<ThemeProvider theme={theme}>{component}</ThemeProvider>);
 };
 
@@ -26,71 +25,79 @@ describe('SettingItemRow', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = renderWithTheme(<SettingItemRow {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await renderWithTheme(<SettingItemRow {...defaultProps} />);
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays title correctly', () => {
-      const { getByText } = renderWithTheme(<SettingItemRow {...defaultProps} />);
+    it('displays title correctly', async () => {
+      const { getByText } = await renderWithTheme(<SettingItemRow {...defaultProps} />);
       expect(getByText('Personal Details')).toBeTruthy();
     });
 
-    it('displays subtitle when provided', () => {
-      const { getByText } = renderWithTheme(
+    it('displays subtitle when provided', async () => {
+      const { getByText } = await renderWithTheme(
         <SettingItemRow {...defaultProps} subtitle="Update your personal information" />,
       );
       expect(getByText('Update your personal information')).toBeTruthy();
     });
 
-    it('does not display subtitle when not provided', () => {
-      const { queryByText } = renderWithTheme(<SettingItemRow {...defaultProps} />);
+    it('does not display subtitle when not provided', async () => {
+      const { queryByText } = await renderWithTheme(<SettingItemRow {...defaultProps} />);
       expect(queryByText('Update your personal information')).toBeNull();
     });
 
-    it('renders without onPress as non-pressable', () => {
-      const { toJSON } = renderWithTheme(<SettingItemRow title="Static Row" />);
+    it('renders without onPress as non-pressable', async () => {
+      const { toJSON } = await renderWithTheme(<SettingItemRow title="Static Row" />);
       expect(toJSON()).toBeTruthy();
     });
   });
 
   describe('with left icon', () => {
-    it('renders with leftIcon prop', () => {
-      const { toJSON } = renderWithTheme(<SettingItemRow {...defaultProps} leftIcon="user" />);
+    it('renders with leftIcon prop', async () => {
+      const { toJSON } = await renderWithTheme(
+        <SettingItemRow {...defaultProps} leftIcon="user" />,
+      );
       expect(toJSON()).toBeTruthy();
     });
 
-    it('renders with leftIcon wallet prop', () => {
-      const { toJSON } = renderWithTheme(<SettingItemRow {...defaultProps} leftIcon="wallet" />);
+    it('renders with leftIcon wallet prop', async () => {
+      const { toJSON } = await renderWithTheme(
+        <SettingItemRow {...defaultProps} leftIcon="wallet" />,
+      );
       expect(toJSON()).toBeTruthy();
     });
 
-    it('renders without left icon', () => {
-      const { toJSON } = renderWithTheme(<SettingItemRow {...defaultProps} />);
+    it('renders without left icon', async () => {
+      const { toJSON } = await renderWithTheme(<SettingItemRow {...defaultProps} />);
       expect(toJSON()).toBeTruthy();
     });
   });
 
   describe('with right icon', () => {
-    it('renders with default right icon', () => {
-      const { toJSON } = renderWithTheme(<SettingItemRow {...defaultProps} />);
+    it('renders with default right icon', async () => {
+      const { toJSON } = await renderWithTheme(<SettingItemRow {...defaultProps} />);
       expect(toJSON()).toBeTruthy();
     });
 
-    it('renders without right icon when set to null', () => {
-      const { toJSON } = renderWithTheme(<SettingItemRow {...defaultProps} rightIcon={null} />);
+    it('renders without right icon when set to null', async () => {
+      const { toJSON } = await renderWithTheme(
+        <SettingItemRow {...defaultProps} rightIcon={null} />,
+      );
       expect(toJSON()).toBeTruthy();
     });
 
-    it('renders with custom right icon', () => {
-      const { toJSON } = renderWithTheme(<SettingItemRow {...defaultProps} rightIcon="info" />);
+    it('renders with custom right icon', async () => {
+      const { toJSON } = await renderWithTheme(
+        <SettingItemRow {...defaultProps} rightIcon="info" />,
+      );
       expect(toJSON()).toBeTruthy();
     });
   });
 
   describe('with subtitle (card style)', () => {
-    it('renders with subtitle and title', () => {
-      const { getByText } = renderWithTheme(
+    it('renders with subtitle and title', async () => {
+      const { getByText } = await renderWithTheme(
         <SettingItemRow
           title="Contact Support"
           subtitle="support@example.com"
@@ -101,8 +108,8 @@ describe('SettingItemRow', () => {
       expect(getByText('support@example.com')).toBeTruthy();
     });
 
-    it('renders with custom title and subtitle styles', () => {
-      const { getByText } = renderWithTheme(
+    it('renders with custom title and subtitle styles', async () => {
+      const { getByText } = await renderWithTheme(
         <SettingItemRow
           title="Close Account"
           subtitle="This action cannot be undone"
@@ -117,58 +124,58 @@ describe('SettingItemRow', () => {
   });
 
   describe('interaction', () => {
-    it('calls onPress when pressed', () => {
-      const { getByRole } = renderWithTheme(<SettingItemRow {...defaultProps} />);
+    it('calls onPress when pressed', async () => {
+      const { getByRole } = await renderWithTheme(<SettingItemRow {...defaultProps} />);
 
       const button = getByRole('button');
-      fireEvent.press(button);
+      await fireEvent.press(button);
 
       expect(mockOnPress).toHaveBeenCalledTimes(1);
     });
 
-    it('calls onPress multiple times when pressed multiple times', () => {
-      const { getByRole } = renderWithTheme(<SettingItemRow {...defaultProps} />);
+    it('calls onPress multiple times when pressed multiple times', async () => {
+      const { getByRole } = await renderWithTheme(<SettingItemRow {...defaultProps} />);
 
       const button = getByRole('button');
-      fireEvent.press(button);
-      fireEvent.press(button);
-      fireEvent.press(button);
+      await fireEvent.press(button);
+      await fireEvent.press(button);
+      await fireEvent.press(button);
 
       expect(mockOnPress).toHaveBeenCalledTimes(3);
     });
 
-    it('handles pressIn event', () => {
-      const { getByRole } = renderWithTheme(<SettingItemRow {...defaultProps} />);
+    it('handles pressIn event', async () => {
+      const { getByRole } = await renderWithTheme(<SettingItemRow {...defaultProps} />);
 
       const button = getByRole('button');
-      fireEvent(button, 'pressIn');
+      await fireEvent(button, 'pressIn');
 
       expect(mockOnPress).not.toHaveBeenCalled();
     });
 
-    it('handles pressOut event', () => {
-      const { getByRole } = renderWithTheme(<SettingItemRow {...defaultProps} />);
+    it('handles pressOut event', async () => {
+      const { getByRole } = await renderWithTheme(<SettingItemRow {...defaultProps} />);
 
       const button = getByRole('button');
-      fireEvent(button, 'pressOut');
+      await fireEvent(button, 'pressOut');
 
       expect(mockOnPress).not.toHaveBeenCalled();
     });
   });
 
   describe('accessibility', () => {
-    it('has correct accessibility role', () => {
-      const { getByRole } = renderWithTheme(<SettingItemRow {...defaultProps} />);
+    it('has correct accessibility role', async () => {
+      const { getByRole } = await renderWithTheme(<SettingItemRow {...defaultProps} />);
       expect(getByRole('button')).toBeTruthy();
     });
 
-    it('has correct accessibility label without subtitle', () => {
-      const { getByLabelText } = renderWithTheme(<SettingItemRow {...defaultProps} />);
+    it('has correct accessibility label without subtitle', async () => {
+      const { getByLabelText } = await renderWithTheme(<SettingItemRow {...defaultProps} />);
       expect(getByLabelText('Personal Details')).toBeTruthy();
     });
 
-    it('has correct accessibility label with subtitle', () => {
-      const { getByLabelText } = renderWithTheme(
+    it('has correct accessibility label with subtitle', async () => {
+      const { getByLabelText } = await renderWithTheme(
         <SettingItemRow
           title="Contact Support"
           subtitle="support@example.com"
@@ -180,15 +187,15 @@ describe('SettingItemRow', () => {
   });
 
   describe('different content variations', () => {
-    it('renders account information row', () => {
-      const { getByText } = renderWithTheme(
+    it('renders account information row', async () => {
+      const { getByText } = await renderWithTheme(
         <SettingItemRow title="Personal Details" leftIcon="user" onPress={mockOnPress} />,
       );
       expect(getByText('Personal Details')).toBeTruthy();
     });
 
-    it('renders card management row', () => {
-      const { getByText } = renderWithTheme(
+    it('renders card management row', async () => {
+      const { getByText } = await renderWithTheme(
         <SettingItemRow
           title="Order Physical Card"
           leftIcon="physical-card"
@@ -198,8 +205,8 @@ describe('SettingItemRow', () => {
       expect(getByText('Order Physical Card')).toBeTruthy();
     });
 
-    it('renders danger zone row with custom styles', () => {
-      const { getByText } = renderWithTheme(
+    it('renders danger zone row with custom styles', async () => {
+      const { getByText } = await renderWithTheme(
         <SettingItemRow
           title="Close Card Account"
           subtitle="Permanently close your card"

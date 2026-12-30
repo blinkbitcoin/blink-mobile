@@ -1,22 +1,21 @@
-import React, {
+import { useFeatureFlags } from '@app/config/feature-flags-context';
+import { useAccountRegistry } from '@app/hooks/use-account-registry';
+import { NO_TRANSACTIONS, type NormalizedTransaction } from '@app/types/transaction';
+import { AccountType, type ActiveWalletState, ActiveWalletStatus } from '@app/types/wallet';
+import { recordAppError } from '@app/utils/error-reporting';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
+import type React from 'react';
+import {
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
 import { AppState } from 'react-native';
-
-import { type BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
-
-import { recordAppError } from '@app/utils/error-reporting';
-
-import { useFeatureFlags } from '@app/config/feature-flags-context';
-import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { NO_TRANSACTIONS, type NormalizedTransaction } from '@app/types/transaction';
-import { AccountType, ActiveWalletStatus, type ActiveWalletState } from '@app/types/wallet';
 
 import { getLightningAddress } from '../bridge';
 import { useSdkLifecycle } from '../hooks/use-sdk-lifecycle';
@@ -157,6 +156,9 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
   }, [sdk, status, retry]);
 
   const [lightningAddress, setLightningAddress] = useState<string | null>(null);
+  const [lightningAddressAccountId, setLightningAddressAccountId] = useState(
+    activeSelfCustodialAccountId,
+  );
 
   /** The account the SDK last answered for. An answer of "none" is null like the
    *  empty state before any answer, so this is what tells the two apart. */
@@ -165,11 +167,19 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
   /** The account selected now, read after an await: a refresh started on one account
    *  can resolve after the user has switched to another. */
   const activeAccountIdRef = useRef(activeSelfCustodialAccountId);
-  activeAccountIdRef.current = activeSelfCustodialAccountId;
+  useLayoutEffect(() => {
+    activeAccountIdRef.current = activeSelfCustodialAccountId;
+  });
 
+  // Switching accounts clears the previous account's address.
+  if (lightningAddressAccountId !== activeSelfCustodialAccountId) {
+    setLightningAddressAccountId(activeSelfCustodialAccountId);
+    setLightningAddress(null);
+  }
+
+  // ...and forgets which account the SDK last answered for.
   useEffect(() => {
     sdkAnsweredForRef.current = null;
-    setLightningAddress(null);
   }, [activeSelfCustodialAccountId]);
 
   /**

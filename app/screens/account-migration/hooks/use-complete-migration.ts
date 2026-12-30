@@ -1,8 +1,7 @@
-import { useCallback } from 'react';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { MigrationCompletion } from '@app/types/migration';
 import { reportError } from '@app/utils/error-logging';
+import { useCallback } from 'react';
 
 import { clearReceiveDelayedSince } from '../utils/migration-receive-delay-storage';
 

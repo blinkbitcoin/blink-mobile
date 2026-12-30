@@ -1,30 +1,29 @@
-import {
-  LnUrlPayServiceResponse,
-  LNURLPaySuccessAction,
-  requestInvoiceWithServiceParams,
-  Satoshis,
-} from 'lnurl-pay';
-
 import { PaymentSendResult, WalletCurrency } from '@app/graphql/generated';
 import { toWalletAmount } from '@app/types/amounts';
 import { reportError } from '@app/utils/error-logging';
 import { fetchLnurlPayJson } from '@app/utils/lnurl-fetch';
+import {
+  type LNURLPaySuccessAction,
+  type LnUrlPayServiceResponse,
+  requestInvoiceWithServiceParams,
+  type Satoshis,
+} from 'lnurl-pay';
 
 import {
   classifySendAllErrors,
   SEND_ALL_REFUSED_CODES,
-  sendAllError,
   SendAllErrorCode,
+  sendAllError,
 } from '../send-all-error';
 
-import { GetFee, GetFeeParams, IdempotencyKeyRef, SendPaymentMutation } from './index.types';
+import type { GetFee, GetFeeParams, IdempotencyKeyRef, SendPaymentMutation } from './index.types';
 
 /**
  * A custodial Lightning send-all (blink-wip#2048 SA8): the whole Bitcoin wallet balance,
  * with the fee taken out of it. The quote names what the recipient gets and the fee, which
  * add up to the balance; the send passes the quote back and core checks it still holds.
  */
-export type SendAllQuote = {
+type SendAllQuote = {
   /** What the recipient gets, in sats. */
   amount: number;
   /** The balance less `amount`, in sats. */

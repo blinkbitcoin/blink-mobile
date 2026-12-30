@@ -1,19 +1,19 @@
-import React, { useState } from 'react';
-import { useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BackupRequiredModal } from '@app/components/backup-required-modal';
 import { SetLightningAddressModal } from '@app/components/set-lightning-address-modal';
-import { SetSelfCustodialLightningAddressModal } from '@app/screens/settings-screen/self-custodial/set-lightning-address-modal';
 import { useSettingsScreenQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useAppConfig, useClipboard } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { SetSelfCustodialLightningAddressModal } from '@app/screens/settings-screen/self-custodial/set-lightning-address-modal';
 import { useLightningAddressGated } from '@app/self-custodial/hooks/use-lightning-address-gate';
 import { BackupStatus, useBackupState } from '@app/self-custodial/providers/backup-state';
 import { AccountType } from '@app/types/wallet';
 import { getLightningAddress } from '@app/utils/pay-links';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
 
 import { SettingsRow } from '../row';
 import { useSelfCustodialLightningAddress } from './use-self-custodial-lightning-address';
@@ -82,10 +82,10 @@ const LightningAddressRow: React.FC<LightningAddressRowProps> = ({
         loading={loading}
         title={displayedTitle}
         subtitleShorter={displayedTitle.length > SUBTITLE_SHORTER_LENGTH}
-        leftGaloyIcon="lightning-address"
+        leftBlinkIcon="lightning-address"
         rightIcon={
           isAddressCopyable ? (
-            <GaloyIcon name="copy-paste" size={20} color={colors.accent} />
+            <BlinkIcon name="copy-paste" size={20} color={colors.accent} />
           ) : undefined
         }
         action={handleAction}
@@ -102,7 +102,7 @@ const CustodialLightningAddressRow: React.FC = () => {
 
   const username = data?.me?.username;
   const address = username
-    ? getLightningAddress(appConfig.galoyInstance.lnAddressHostname, username)
+    ? getLightningAddress(appConfig.blinkInstance.lnAddressHostname, username)
     : null;
 
   return (

@@ -1,11 +1,10 @@
-import { AppState, AppStateStatus } from 'react-native';
-import { act, renderHook, waitFor } from '@testing-library/react-native';
-
 import { useAccountModeSync } from '@app/self-custodial/hooks/use-account-mode-sync';
 import { getSelfCustodialAccountMode } from '@app/store/persistent-state/self-custodial-account-mode';
 import { getSelfCustodialServerAccountMode } from '@app/store/persistent-state/self-custodial-server-account-mode';
-import { PersistentState } from '@app/store/persistent-state/state-migrations';
+import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { AccountMode } from '@app/types/account';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { AppState, type AppStateStatus } from 'react-native';
 
 const mockSetLnurlServerMode = jest.fn();
 const mockRecoverLnurlServerMode = jest.fn();
@@ -16,8 +15,8 @@ jest.mock('@app/self-custodial/lnurl-server-mode', () => ({
 
 let mockPersistentState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
   activeAccountId: 'sc-1',
 };
 const mockUpdateState = jest.fn();
@@ -71,8 +70,8 @@ describe('useAccountModeSync', () => {
     mockConnectedAccountId = 'sc-1';
     mockPersistentState = {
       schemaVersion: 24,
-      galoyInstance: { id: 'Main' },
-      galoyAuthToken: '',
+      blinkInstance: { id: 'Main' },
+      blinkAuthToken: '',
       activeAccountId: 'sc-1',
     };
     mockSetLnurlServerMode.mockResolvedValue(undefined);
@@ -80,7 +79,7 @@ describe('useAccountModeSync', () => {
   });
 
   it('pushes the chosen mode the server has never been told about', async () => {
-    renderHook(() => useAccountModeSync());
+    await renderHook(() => useAccountModeSync());
 
     await waitFor(() => {
       expect(mockSetLnurlServerMode).toHaveBeenCalledWith({
@@ -95,7 +94,7 @@ describe('useAccountModeSync', () => {
     withConfirmedMode(AccountMode.Enhanced);
     mockAccountMode = AccountMode.Anon;
 
-    renderHook(() => useAccountModeSync());
+    await renderHook(() => useAccountModeSync());
 
     await waitFor(() => {
       expect(mockSetLnurlServerMode).toHaveBeenCalledWith(
@@ -109,7 +108,7 @@ describe('useAccountModeSync', () => {
   it('stays quiet when the server already holds the chosen mode', async () => {
     withConfirmedMode(AccountMode.Enhanced);
 
-    renderHook(() => useAccountModeSync());
+    await renderHook(() => useAccountModeSync());
     await Promise.resolve();
 
     expect(mockSetLnurlServerMode).not.toHaveBeenCalled();
@@ -118,7 +117,7 @@ describe('useAccountModeSync', () => {
   it('does nothing for a custodial account, which has no mode', async () => {
     mockAccountMode = null;
 
-    renderHook(() => useAccountModeSync());
+    await renderHook(() => useAccountModeSync());
     await Promise.resolve();
 
     expect(mockSetLnurlServerMode).not.toHaveBeenCalled();
@@ -129,7 +128,7 @@ describe('useAccountModeSync', () => {
   it('waits for a connected SDK before pushing', async () => {
     mockSdk = null;
 
-    renderHook(() => useAccountModeSync());
+    await renderHook(() => useAccountModeSync());
     await Promise.resolve();
 
     expect(mockSetLnurlServerMode).not.toHaveBeenCalled();
@@ -138,14 +137,14 @@ describe('useAccountModeSync', () => {
   it('does nothing while no self-custodial account is active', async () => {
     mockPersistentState = { ...mockPersistentState, activeAccountId: undefined };
 
-    renderHook(() => useAccountModeSync());
+    await renderHook(() => useAccountModeSync());
     await Promise.resolve();
 
     expect(mockSetLnurlServerMode).not.toHaveBeenCalled();
   });
 
   it('records the confirmed mode against the account', async () => {
-    renderHook(() => useAccountModeSync());
+    await renderHook(() => useAccountModeSync());
 
     await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
 
@@ -162,7 +161,7 @@ describe('useAccountModeSync', () => {
     const failure = new Error('server refused');
     mockSetLnurlServerMode.mockRejectedValue(failure);
 
-    renderHook(() => useAccountModeSync());
+    await renderHook(() => useAccountModeSync());
 
     await waitFor(() => {
       expect(mockReportError).toHaveBeenCalledWith('lnurl server mode sync', failure);
@@ -181,7 +180,7 @@ describe('useAccountModeSync', () => {
     });
 
     it('asks the server what it holds instead of assuming', async () => {
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
 
       await waitFor(() => {
         expect(mockRecoverLnurlServerMode).toHaveBeenCalledWith({
@@ -194,7 +193,7 @@ describe('useAccountModeSync', () => {
     it('adopts the Anon the server holds rather than defaulting it away', async () => {
       mockRecoverLnurlServerMode.mockResolvedValue(AccountMode.Anon);
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
 
@@ -204,7 +203,7 @@ describe('useAccountModeSync', () => {
     });
 
     it('settles on Enhanced when the server holds none', async () => {
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
 
@@ -215,7 +214,7 @@ describe('useAccountModeSync', () => {
     /** Left unconfirmed on purpose: the server never said Enhanced, so it is still owed
      *  that push. */
     it('leaves an assumed Enhanced unconfirmed so the push still happens', async () => {
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
 
@@ -224,7 +223,7 @@ describe('useAccountModeSync', () => {
     });
 
     it('pushes nothing while the mode is still unknown', async () => {
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await Promise.resolve();
 
       expect(mockSetLnurlServerMode).not.toHaveBeenCalled();
@@ -236,7 +235,7 @@ describe('useAccountModeSync', () => {
       const failure = new Error('server down');
       mockRecoverLnurlServerMode.mockRejectedValue(failure);
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
 
       await waitFor(() => {
         expect(mockReportError).toHaveBeenCalledWith('lnurl server mode resolve', failure);
@@ -245,7 +244,7 @@ describe('useAccountModeSync', () => {
     });
 
     it('leaves the state alone when there is none to settle', async () => {
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
 
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
 
@@ -255,7 +254,7 @@ describe('useAccountModeSync', () => {
     it('does nothing while no self-custodial account is active', async () => {
       mockPersistentState = { ...mockPersistentState, activeAccountId: undefined };
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await Promise.resolve();
 
       expect(mockRecoverLnurlServerMode).not.toHaveBeenCalled();
@@ -264,7 +263,7 @@ describe('useAccountModeSync', () => {
     it('waits for a connected SDK', async () => {
       mockSdk = null;
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await Promise.resolve();
 
       expect(mockRecoverLnurlServerMode).not.toHaveBeenCalled();
@@ -276,7 +275,7 @@ describe('useAccountModeSync', () => {
   it('never asks the server about an account that already holds a mode', async () => {
     withConfirmedMode(AccountMode.Enhanced);
 
-    renderHook(() => useAccountModeSync());
+    await renderHook(() => useAccountModeSync());
     await Promise.resolve();
 
     expect(mockRecoverLnurlServerMode).not.toHaveBeenCalled();
@@ -301,7 +300,7 @@ describe('useAccountModeSync', () => {
       mockAccountMode = AccountMode.Anon;
       switchToAccountWithOldConnection();
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await Promise.resolve();
 
       expect(mockSetLnurlServerMode).not.toHaveBeenCalled();
@@ -313,7 +312,7 @@ describe('useAccountModeSync', () => {
       mockAccountMode = AccountMode.Anon;
       switchToAccountWithOldConnection();
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await Promise.resolve();
 
       expect(mockUpdateState).not.toHaveBeenCalled();
@@ -323,7 +322,7 @@ describe('useAccountModeSync', () => {
       mockAccountMode = null;
       switchToAccountWithOldConnection();
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await Promise.resolve();
 
       expect(mockRecoverLnurlServerMode).not.toHaveBeenCalled();
@@ -334,7 +333,7 @@ describe('useAccountModeSync', () => {
       mockAccountMode = AccountMode.Anon;
       switchToAccountWithOldConnection();
 
-      const { rerender } = renderHook(() => useAccountModeSync());
+      const { rerender } = await renderHook(() => useAccountModeSync());
       await Promise.resolve();
       expect(mockSetLnurlServerMode).not.toHaveBeenCalled();
 
@@ -354,7 +353,7 @@ describe('useAccountModeSync', () => {
     it('stays quiet while the connection names no account', async () => {
       mockConnectedAccountId = null;
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await Promise.resolve();
 
       expect(mockSetLnurlServerMode).not.toHaveBeenCalled();
@@ -362,7 +361,7 @@ describe('useAccountModeSync', () => {
   });
 
   it('pushes once rather than on every render', async () => {
-    const { rerender } = renderHook(() => useAccountModeSync());
+    const { rerender } = await renderHook(() => useAccountModeSync());
 
     await waitFor(() => expect(mockSetLnurlServerMode).toHaveBeenCalledTimes(1));
     rerender(undefined);
@@ -371,10 +370,10 @@ describe('useAccountModeSync', () => {
   });
 
   describe('a return to the foreground', () => {
-    const emitAppState = (status: AppStateStatus) => {
+    const emitAppState = async (status: AppStateStatus) => {
       const calls = (AppState.addEventListener as jest.Mock).mock.calls;
       const handler = calls[calls.length - 1][1] as (state: AppStateStatus) => void;
-      act(() => handler(status));
+      await act(() => handler(status));
     };
 
     /** A request the test settles by hand, so the foreground can land while it waits. */
@@ -396,23 +395,36 @@ describe('useAccountModeSync', () => {
       const failure = new Error('server unreachable');
       mockSetLnurlServerMode.mockRejectedValueOnce(failure);
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await waitFor(() => {
         expect(mockReportError).toHaveBeenCalledWith('lnurl server mode sync', failure);
       });
-      emitAppState('active');
+      await emitAppState('active');
 
       await waitFor(() => expect(mockSetLnurlServerMode).toHaveBeenCalledTimes(2));
       await waitFor(() => expect(mockUpdateState).toHaveBeenCalledTimes(1));
+    });
+
+    it('does not retry on a move to the background', async () => {
+      const failure = new Error('server unreachable');
+      mockSetLnurlServerMode.mockRejectedValueOnce(failure);
+
+      await renderHook(() => useAccountModeSync());
+      await waitFor(() => {
+        expect(mockReportError).toHaveBeenCalledWith('lnurl server mode sync', failure);
+      });
+      await emitAppState('background');
+
+      expect(mockSetLnurlServerMode).toHaveBeenCalledTimes(1);
     });
 
     it('does not send the same push again while the first is still pending', async () => {
       const pending = deferred();
       mockSetLnurlServerMode.mockReturnValue(pending.promise);
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await waitFor(() => expect(mockSetLnurlServerMode).toHaveBeenCalledTimes(1));
-      emitAppState('active');
+      await emitAppState('active');
       await act(async () => {
         pending.settle().resolve();
       });
@@ -425,15 +437,15 @@ describe('useAccountModeSync', () => {
       const pending = deferred();
       mockSetLnurlServerMode.mockReturnValueOnce(pending.promise);
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await waitFor(() => expect(mockSetLnurlServerMode).toHaveBeenCalledTimes(1));
-      emitAppState('active');
+      await emitAppState('active');
       await act(async () => {
         pending.settle().reject(new Error('server unreachable'));
       });
       expect(mockSetLnurlServerMode).toHaveBeenCalledTimes(1);
 
-      emitAppState('active');
+      await emitAppState('active');
 
       await waitFor(() => expect(mockSetLnurlServerMode).toHaveBeenCalledTimes(2));
     });
@@ -442,10 +454,10 @@ describe('useAccountModeSync', () => {
       const pending = deferred();
       mockSetLnurlServerMode.mockReturnValueOnce(pending.promise);
 
-      const { rerender } = renderHook(() => useAccountModeSync());
+      const { rerender } = await renderHook(() => useAccountModeSync());
       await waitFor(() => expect(mockSetLnurlServerMode).toHaveBeenCalledTimes(1));
       mockAccountMode = AccountMode.Anon;
-      rerender(undefined);
+      await rerender(undefined);
 
       await waitFor(() =>
         expect(mockSetLnurlServerMode).toHaveBeenLastCalledWith(
@@ -462,9 +474,9 @@ describe('useAccountModeSync', () => {
       const pending = deferred();
       mockRecoverLnurlServerMode.mockReturnValue(pending.promise);
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await waitFor(() => expect(mockRecoverLnurlServerMode).toHaveBeenCalledTimes(1));
-      emitAppState('active');
+      await emitAppState('active');
       await act(async () => {
         pending.settle().resolve(AccountMode.Anon);
       });
@@ -477,11 +489,11 @@ describe('useAccountModeSync', () => {
       const failure = new Error('server unreachable');
       mockRecoverLnurlServerMode.mockRejectedValueOnce(failure);
 
-      renderHook(() => useAccountModeSync());
+      await renderHook(() => useAccountModeSync());
       await waitFor(() => {
         expect(mockReportError).toHaveBeenCalledWith('lnurl server mode resolve', failure);
       });
-      emitAppState('active');
+      await emitAppState('active');
 
       await waitFor(() => expect(mockRecoverLnurlServerMode).toHaveBeenCalledTimes(2));
     });

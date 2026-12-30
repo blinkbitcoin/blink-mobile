@@ -9,10 +9,10 @@ import {
   formatUsdInDisplay,
   msatsToSats,
   satsToMsats,
-  toSatsAmount,
   tokenBaseUnitsToCents,
   tokenBaseUnitsToCentsCeil,
   tokenBaseUnitsToCentsExact,
+  toSatsAmount,
 } from '@app/utils/amounts';
 
 const mockConvert = jest.fn();

@@ -1,11 +1,10 @@
-import React from 'react';
-import { Text as RNText, View } from 'react-native';
-import { render, fireEvent, within } from '@testing-library/react-native';
-
 import { CardStatusLayout } from '@app/components/card-screen/card-status-layout';
+import { fireEvent, render, within } from '@testing-library/react-native';
+import type React from 'react';
+import { Text, View } from 'react-native';
 
 jest.mock('@rn-vui/themed', () => ({
-  Text: (props: React.ComponentProps<typeof RNText>) => <RNText {...props} />,
+  Text: (props: React.ComponentProps<typeof Text>) => <Text {...props} />,
   useTheme: () => ({
     theme: {
       colors: {
@@ -29,26 +28,26 @@ jest.mock('@rn-vui/themed', () => ({
   }),
 }));
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: ({ name }: { name: string; size: number; color: string }) => (
-    <View testID={`galoy-icon-${name}`}>
-      <RNText>{name}</RNText>
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: ({ name }: { name: string; size: number; color: string }) => (
+    <View testID={`blink-icon-${name}`}>
+      <Text>{name}</Text>
     </View>
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
-    <View testID="galoy-primary-button" onTouchEnd={onPress}>
-      <RNText>{title}</RNText>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
+    <View testID="blink-primary-button" onTouchEnd={onPress}>
+      <Text>{title}</Text>
     </View>
   ),
 }));
 
-jest.mock('@app/components/atomic/galoy-secondary-button', () => ({
-  GaloySecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
-    <View testID="galoy-secondary-button" onTouchEnd={onPress}>
-      <RNText>{title}</RNText>
+jest.mock('@app/components/atomic/blink-secondary-button', () => ({
+  BlinkSecondaryButton: ({ title, onPress }: { title: string; onPress: () => void }) => (
+    <View testID="blink-secondary-button" onTouchEnd={onPress}>
+      <Text>{title}</Text>
     </View>
   ),
 }));
@@ -64,7 +63,7 @@ jest.mock('@app/components/screen', () => ({
 jest.mock('@app/components/card-screen/add-to-wallet-button', () => ({
   AddToWalletButton: ({ onPress, disabled }: { onPress: () => void; disabled: boolean }) => (
     <View testID="add-to-wallet-button" accessibilityState={{ disabled }} onTouchEnd={onPress}>
-      <RNText>Add to Wallet</RNText>
+      <Text>Add to Wallet</Text>
     </View>
   ),
 }));
@@ -87,81 +86,87 @@ describe('CardStatusLayout', () => {
   });
 
   describe('rendering', () => {
-    it('renders without crashing', () => {
-      const { toJSON } = render(<CardStatusLayout {...defaultProps} />);
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(<CardStatusLayout {...defaultProps} />);
 
       expect(toJSON()).toBeTruthy();
     });
 
-    it('displays title and subtitle', () => {
-      const { getByText } = render(<CardStatusLayout {...defaultProps} />);
+    it('displays title and subtitle', async () => {
+      const { getByText } = await render(<CardStatusLayout {...defaultProps} />);
 
       expect(getByText('Card is on the way')).toBeTruthy();
       expect(getByText('Your card has been shipped and should arrive soon.')).toBeTruthy();
     });
 
-    it('displays button label', () => {
-      const { getByText } = render(<CardStatusLayout {...defaultProps} />);
+    it('displays button label', async () => {
+      const { getByText } = await render(<CardStatusLayout {...defaultProps} />);
 
       expect(getByText('Continue')).toBeTruthy();
     });
 
-    it('renders the icon', () => {
-      const { getByTestId } = render(<CardStatusLayout {...defaultProps} />);
+    it('renders the icon', async () => {
+      const { getByTestId } = await render(<CardStatusLayout {...defaultProps} />);
 
-      expect(getByTestId('galoy-icon-check-badge')).toBeTruthy();
+      expect(getByTestId('blink-icon-check-badge')).toBeTruthy();
     });
   });
 
   describe('interactions', () => {
-    it('calls onPrimaryButtonPress when button pressed', () => {
-      const { getByTestId } = render(<CardStatusLayout {...defaultProps} />);
+    it('calls onPrimaryButtonPress when button pressed', async () => {
+      const { getByTestId } = await render(<CardStatusLayout {...defaultProps} />);
 
-      fireEvent(getByTestId('galoy-primary-button'), 'touchEnd');
+      await fireEvent(getByTestId('blink-primary-button'), 'touchEnd');
 
       expect(mockOnPrimaryButtonPress).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('BlinkCard visibility', () => {
-    it('shows BlinkCard when showCard is true (default)', () => {
-      const { getByTestId } = render(<CardStatusLayout {...defaultProps} />);
+    it('shows BlinkCard when showCard is true (default)', async () => {
+      const { getByTestId } = await render(<CardStatusLayout {...defaultProps} />);
 
       expect(getByTestId('blink-card')).toBeTruthy();
     });
 
-    it('hides BlinkCard when showCard is false', () => {
-      const { queryByTestId } = render(<CardStatusLayout {...defaultProps} showCard={false} />);
+    it('hides BlinkCard when showCard is false', async () => {
+      const { queryByTestId } = await render(
+        <CardStatusLayout {...defaultProps} showCard={false} />,
+      );
 
       expect(queryByTestId('blink-card')).toBeNull();
     });
   });
 
   describe('AddToWalletButton visibility', () => {
-    it('shows AddToWalletButton when showAddToWallet is true', () => {
-      const { getByTestId } = render(<CardStatusLayout {...defaultProps} showAddToWallet={true} />);
+    it('shows AddToWalletButton when showAddToWallet is true', async () => {
+      const { getByTestId } = await render(
+        <CardStatusLayout {...defaultProps} showAddToWallet={true} />,
+      );
 
       expect(getByTestId('add-to-wallet-button')).toBeTruthy();
     });
 
-    it('hides AddToWalletButton when showAddToWallet is false', () => {
-      const { queryByTestId } = render(
+    it('hides AddToWalletButton when showAddToWallet is false', async () => {
+      const { queryByTestId } = await render(
         <CardStatusLayout {...defaultProps} showAddToWallet={false} />,
       );
 
       expect(queryByTestId('add-to-wallet-button')).toBeNull();
     });
 
-    it('calls onAddToWallet when AddToWalletButton is pressed', () => {
-      const { getByTestId } = render(<CardStatusLayout {...defaultProps} showAddToWallet={true} />);
+    it('calls onAddToWallet when AddToWalletButton is pressed', async () => {
+      const { getByTestId } = await render(
+        <CardStatusLayout {...defaultProps} showAddToWallet={true} />,
+      );
 
-      fireEvent(getByTestId('add-to-wallet-button'), 'touchEnd');
+      await fireEvent(getByTestId('add-to-wallet-button'), 'touchEnd');
 
       expect(mockOnAddToWallet).toHaveBeenCalledTimes(1);
     });
 
-    it('disables AddToWalletButton while the card is being added', () => {
-      const { getByTestId } = render(
+    it('disables AddToWalletButton while the card is being added', async () => {
+      const { getByTestId } = await render(
         <CardStatusLayout {...defaultProps} isAddingToWallet={true} />,
       );
 
@@ -174,18 +179,20 @@ describe('CardStatusLayout', () => {
   /** The designs stack the wallet button right above the screen's action, both at the
    *  bottom, with an optional secondary action as text under them. */
   describe('actions', () => {
-    it('puts the wallet button at the bottom, with the action', () => {
-      const { getByTestId } = render(<CardStatusLayout {...defaultProps} showAddToWallet={true} />);
+    it('puts the wallet button at the bottom, with the action', async () => {
+      const { getByTestId } = await render(
+        <CardStatusLayout {...defaultProps} showAddToWallet={true} />,
+      );
 
       const actions = within(getByTestId('card-status-actions'));
 
       expect(actions.getByTestId('add-to-wallet-button')).toBeTruthy();
-      expect(actions.getByTestId('galoy-primary-button')).toBeTruthy();
+      expect(actions.getByTestId('blink-primary-button')).toBeTruthy();
     });
 
-    it('shows a secondary action under the others when given', () => {
+    it('shows a secondary action under the others when given', async () => {
       const mockOnSecondaryButtonPress = jest.fn();
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <CardStatusLayout
           {...defaultProps}
           secondaryButtonLabel="Back to dashboard"
@@ -194,22 +201,22 @@ describe('CardStatusLayout', () => {
       );
 
       const secondary = within(getByTestId('card-status-actions')).getByTestId(
-        'galoy-secondary-button',
+        'blink-secondary-button',
       );
-      fireEvent(secondary, 'touchEnd');
+      await fireEvent(secondary, 'touchEnd');
 
       expect(within(secondary).getByText('Back to dashboard')).toBeTruthy();
       expect(mockOnSecondaryButtonPress).toHaveBeenCalledTimes(1);
     });
 
-    it('shows no secondary action by default', () => {
-      const { queryByTestId } = render(<CardStatusLayout {...defaultProps} />);
+    it('shows no secondary action by default', async () => {
+      const { queryByTestId } = await render(<CardStatusLayout {...defaultProps} />);
 
-      expect(queryByTestId('galoy-secondary-button')).toBeNull();
+      expect(queryByTestId('blink-secondary-button')).toBeNull();
     });
 
-    it('shows no primary button when the screen has no primary action', () => {
-      const { queryByTestId } = render(
+    it('shows no primary button when the screen has no primary action', async () => {
+      const { queryByTestId } = await render(
         <CardStatusLayout
           {...defaultProps}
           buttonLabel={undefined}
@@ -219,7 +226,7 @@ describe('CardStatusLayout', () => {
         />,
       );
 
-      expect(queryByTestId('galoy-primary-button')).toBeNull();
+      expect(queryByTestId('blink-primary-button')).toBeNull();
     });
   });
 });

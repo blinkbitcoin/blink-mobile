@@ -1,6 +1,5 @@
-import { renderHook, waitFor } from '@testing-library/react-native';
-
 import { useSelfCustodialAccountInfo } from '@app/self-custodial/hooks/use-self-custodial-account-info';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 const mockGetWalletInfo = jest.fn();
 const mockGetLightningAddress = jest.fn();
@@ -25,7 +24,7 @@ describe('useSelfCustodialAccountInfo', () => {
   it('flips to loading=false with an unavailable-error when sdk is null (no infinite spinner offline)', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
 
-    const { result } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -43,13 +42,13 @@ describe('useSelfCustodialAccountInfo', () => {
       lightningAddress: 'user@spark.tips',
     });
 
-    const { result, rerender } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result, rerender } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.error).not.toBeNull();
 
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: mockSdk });
-    rerender(undefined);
+    await rerender(undefined);
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -63,7 +62,7 @@ describe('useSelfCustodialAccountInfo', () => {
     mockGetWalletInfo.mockResolvedValue({ identityPubkey: 'pubkey-1' });
     mockGetLightningAddress.mockResolvedValue({ lightningAddress: 'user@spark.tips' });
 
-    const { result } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -77,7 +76,7 @@ describe('useSelfCustodialAccountInfo', () => {
     mockGetWalletInfo.mockResolvedValue({ identityPubkey: 'pubkey-2' });
     mockGetLightningAddress.mockRejectedValue(new Error('not registered'));
 
-    const { result } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
@@ -91,12 +90,109 @@ describe('useSelfCustodialAccountInfo', () => {
     mockGetWalletInfo.mockRejectedValue(new Error('network down'));
     mockGetLightningAddress.mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useSelfCustodialAccountInfo());
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     expect(result.current.identityPubkey).toBe('');
     expect(result.current.lightningAddress).toBeNull();
     expect(result.current.error?.message).toBe('network down');
+  });
+
+  it('wraps a non-Error rejection in an Error carrying its string form', async () => {
+    mockUseSelfCustodialWallet.mockReturnValue({ sdk: mockSdk });
+    mockGetWalletInfo.mockRejectedValue('plain failure');
+    mockGetLightningAddress.mockResolvedValue(undefined);
+
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(result.current.error).toBeInstanceOf(Error);
+    expect(result.current.error?.message).toBe('plain failure');
+  });
+
+  it('calls both bridge reads with the wallet sdk', async () => {
+    mockUseSelfCustodialWallet.mockReturnValue({ sdk: mockSdk });
+    mockGetWalletInfo.mockResolvedValue({ identityPubkey: 'pubkey-3' });
+    mockGetLightningAddress.mockResolvedValue(undefined);
+
+    const { result } = await renderHook(() => useSelfCustodialAccountInfo());
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(mockGetWalletInfo).toHaveBeenCalledWith(mockSdk);
+    expect(mockGetLightningAddress).toHaveBeenCalledWith(mockSdk);
+    expect(result.current.lightningAddress).toBeNull();
+  });
+
+  describe('a load that settles after the sdk changed', () => {
+    const sdkA = { id: 'sdk-A' };
+    const sdkB = { id: 'sdk-B' };
+
+    const renderSwitchingSdk = async () => {
+      mockUseSelfCustodialWallet.mockReturnValue({ sdk: sdkA });
+      const hook = await renderHook(() => useSelfCustodialAccountInfo());
+      mockUseSelfCustodialWallet.mockReturnValue({ sdk: sdkB });
+      await hook.rerender(undefined);
+      return hook;
+    };
+
+    it('ignores a successful load for the previous sdk once the current one has loaded', async () => {
+      let resolveA: (value: { identityPubkey: string }) => void = () => {};
+      mockGetWalletInfo.mockImplementation((sdk: unknown) =>
+        sdk === sdkA
+          ? new Promise((resolve) => {
+              resolveA = resolve;
+            })
+          : Promise.resolve({ identityPubkey: 'b' }),
+      );
+      mockGetLightningAddress.mockImplementation((sdk: unknown) =>
+        Promise.resolve({
+          lightningAddress: sdk === sdkA ? 'a@spark.tips' : 'b@spark.tips',
+        }),
+      );
+
+      const { result } = await renderSwitchingSdk();
+      await waitFor(() => expect(result.current.identityPubkey).toBe('b'));
+
+      await act(async () => {
+        resolveA({ identityPubkey: 'a' });
+        await new Promise<void>((r) => {
+          setImmediate(r);
+        });
+      });
+
+      expect(result.current.identityPubkey).toBe('b');
+      expect(result.current.lightningAddress).toBe('b@spark.tips');
+      expect(result.current.error).toBeNull();
+      expect(result.current.loading).toBe(false);
+    });
+
+    it('ignores a failed load for the previous sdk once the current one has loaded', async () => {
+      let rejectA: (reason: Error) => void = () => {};
+      mockGetWalletInfo.mockImplementation((sdk: unknown) =>
+        sdk === sdkA
+          ? new Promise((_resolve, reject) => {
+              rejectA = reject;
+            })
+          : Promise.resolve({ identityPubkey: 'b' }),
+      );
+      mockGetLightningAddress.mockResolvedValue(undefined);
+
+      const { result } = await renderSwitchingSdk();
+      await waitFor(() => expect(result.current.identityPubkey).toBe('b'));
+
+      await act(async () => {
+        rejectA(new Error('late failure'));
+        await new Promise<void>((r) => {
+          setImmediate(r);
+        });
+      });
+
+      expect(result.current.identityPubkey).toBe('b');
+      expect(result.current.error).toBeNull();
+      expect(result.current.loading).toBe(false);
+    });
   });
 });

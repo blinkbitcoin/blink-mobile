@@ -1,8 +1,7 @@
-import * as React from 'react';
+import type { NormalizedTransaction } from '@app/types/transaction';
 
 import { useFocusEffect } from '@react-navigation/native';
-
-import { type NormalizedTransaction } from '@app/types/transaction';
+import * as React from 'react';
 
 import { useContacts } from './use-contacts';
 
@@ -53,22 +52,31 @@ export const useContactTransactions = (
    * something to lose. Read from callbacks that must not re-run when the list grows.
    */
   const loadedCountRef = React.useRef(0);
-  loadedCountRef.current = transactions.length;
+  /**
+   * Synced in a layout effect, not during render: it runs in the same commit, before any
+   * promise callback can read it.
+   */
+  React.useLayoutEffect(() => {
+    loadedCountRef.current = transactions.length;
+  });
 
   /**
    * Whatever is loaded belongs to the contact it was read for. Pointing the hook at a new
    * one clears it during render, before anything is painted, so the incoming contact is
    * never shown the previous contact's payments while its own first page is in flight.
    *
-   * The generation moves here rather than only in the focus effect, which runs a paint
-   * later: a page resolving in between would otherwise still pass for current and land on
-   * the contact that replaced it.
+   * The generation moves in a layout effect, in the same commit as that render, rather
+   * than only in the focus effect, which runs a paint later: a page resolving in between
+   * would otherwise still pass for current and land on the contact that replaced it.
    */
-  const loadedIdentifierRef = React.useRef(paymentIdentifier);
-  if (loadedIdentifierRef.current !== paymentIdentifier) {
-    loadedIdentifierRef.current = paymentIdentifier;
+  React.useLayoutEffect(() => {
     generationRef.current += 1;
     isLoadingMoreRef.current = false;
+  }, [paymentIdentifier]);
+
+  const [loadedIdentifier, setLoadedIdentifier] = React.useState(paymentIdentifier);
+  if (loadedIdentifier !== paymentIdentifier) {
+    setLoadedIdentifier(paymentIdentifier);
     setTransactions([]);
     setCursor(null);
     setHasLoaded(false);

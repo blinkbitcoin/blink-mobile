@@ -8,7 +8,7 @@
  * so a restricted user could forge an origin param and slip past the restriction outside
  * the flow.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 
 /** Who armed the drain decides where the flow returns once the conversion settles. */
 export const DrainConversionReturn = {
@@ -44,22 +44,19 @@ export const resetDrainConversionArmed = (): void => {
 };
 
 /**
- * Reads and clears the armed flag once on first render, returning it on later renders. A ref
- * guard, not a `useState` initializer: StrictMode double-invokes initializers and would consume
- * the flag twice, but the ref persists across that double render so the read happens once.
+ * Reads and clears the armed flag once on mount, returning that value on later renders. A
+ * `useState` initializer runs on mount only; StrictMode invokes it a second time but keeps the
+ * first result, and that second call finds the flag already cleared, so the read happens once.
  *
  * On teardown it clears the module flag: the freshly mounted consumer has already captured the
- * value into its ref by then, so the only thing this drops is an arm left un-consumed because
+ * value into its state by then, so the only thing this drops is an arm left un-consumed because
  * the screen was reused instead of remounted, which would otherwise promote the next plain
  * conversion into a migration one.
  */
 export const useConsumeDrainConversionArmed = (): DrainConversionReturn | null => {
-  const consumedRef = useRef<{ value: DrainConversionReturn | null } | null>(null);
-  if (consumedRef.current === null) {
-    consumedRef.current = { value: consumeDrainConversionArmed() };
-  }
+  const [consumed] = useState(consumeDrainConversionArmed);
 
   useEffect(() => resetDrainConversionArmed, []);
 
-  return consumedRef.current.value;
+  return consumed;
 };

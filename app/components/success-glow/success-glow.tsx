@@ -1,7 +1,7 @@
+import { makeStyles } from '@rn-vui/themed';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import { makeStyles } from '@rn-vui/themed';
+import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
 /** Clear through the middle, so the glow never sits on the hero itself. */
 const CLEAR_STOP = 0.28;

@@ -1,11 +1,10 @@
-import React from 'react';
-import { StyleProp, View, ViewStyle } from 'react-native';
-import Animated, { AnimatedStyle } from 'react-native-reanimated';
-
-import { makeStyles, Text } from '@rn-vui/themed';
 import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
+import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 
-import { GaloyIcon, IconNamesType } from '../atomic/galoy-icon';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
 const ICON_FRAME_SIZE = 44;
 
@@ -67,7 +66,7 @@ export const IconHero: React.FC<IconHeroProps> = ({
           style={[styles.iconContainer, hasIconBackground && styles.iconBackground, iconFrameStyle]}
         >
           {typeof icon === 'string' ? (
-            <GaloyIcon name={icon} size={iconSize} color={iconColor} />
+            <BlinkIcon name={icon} size={iconSize} color={iconColor} />
           ) : (
             icon
           )}

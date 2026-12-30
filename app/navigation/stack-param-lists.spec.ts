@@ -1,6 +1,6 @@
 import {
-  canGoBackFromChooseExperience,
   ChooseExperienceContinueRoute,
+  canGoBackFromChooseExperience,
   isBackwardAction,
 } from '@app/navigation/stack-param-lists';
 

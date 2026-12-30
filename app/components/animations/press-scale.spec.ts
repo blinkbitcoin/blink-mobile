@@ -1,6 +1,5 @@
-import { renderHook, act } from '@testing-library/react-hooks';
-
 import { usePressScale } from '@app/components/animations/press-scale';
+import { act, renderHook } from '@testing-library/react-native';
 
 describe('usePressScale', () => {
   beforeEach(() => {
@@ -12,55 +11,55 @@ describe('usePressScale', () => {
     jest.useRealTimers();
   });
 
-  it('returns scaleValue, pressIn, and pressOut', () => {
-    const { result } = renderHook(() => usePressScale());
+  it('returns scaleValue, pressIn, and pressOut', async () => {
+    const { result } = await renderHook(() => usePressScale());
 
     expect(result.current.scaleValue).toBeDefined();
     expect(typeof result.current.pressIn).toBe('function');
     expect(typeof result.current.pressOut).toBe('function');
   });
 
-  it('initializes scale value', () => {
-    const { result } = renderHook(() => usePressScale());
+  it('initializes scale value', async () => {
+    const { result } = await renderHook(() => usePressScale());
 
     expect(result.current.scaleValue).toBeTruthy();
   });
 
-  it('pressIn does not throw', () => {
-    const { result } = renderHook(() => usePressScale());
+  it('pressIn does not throw', async () => {
+    const { result } = await renderHook(() => usePressScale());
 
-    expect(() => {
+    await expect(
       act(() => {
         result.current.pressIn();
         jest.advanceTimersByTime(200);
-      });
-    }).not.toThrow();
+      }),
+    ).resolves.toBeUndefined();
   });
 
-  it('pressOut does not throw', () => {
-    const { result } = renderHook(() => usePressScale());
+  it('pressOut does not throw', async () => {
+    const { result } = await renderHook(() => usePressScale());
 
-    expect(() => {
+    await expect(
       act(() => {
         result.current.pressOut();
         jest.advanceTimersByTime(100);
-      });
-    }).not.toThrow();
+      }),
+    ).resolves.toBeUndefined();
   });
 
-  it('accepts custom parameters', () => {
-    const { result } = renderHook(() => usePressScale(0.9, 300, 150));
+  it('accepts custom parameters', async () => {
+    const { result } = await renderHook(() => usePressScale(0.9, 300, 150));
 
     expect(result.current.scaleValue).toBeDefined();
   });
 
-  it('returns stable references across renders', () => {
-    const { result, rerender } = renderHook(() => usePressScale());
+  it('returns stable references across renders', async () => {
+    const { result, rerender } = await renderHook(() => usePressScale());
 
     const firstPressIn = result.current.pressIn;
     const firstPressOut = result.current.pressOut;
 
-    rerender();
+    await rerender(undefined);
 
     expect(result.current.pressIn).toBe(firstPressIn);
     expect(result.current.pressOut).toBe(firstPressOut);

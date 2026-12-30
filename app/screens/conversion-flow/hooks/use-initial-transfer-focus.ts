@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react';
-
 import { ConvertInputType } from '@app/components/transfer-amount-input';
-import { InputField, InputValues } from '@app/screens/conversion-flow/use-convert-money-details';
+import type {
+  InputField,
+  InputValues,
+} from '@app/screens/conversion-flow/use-convert-money-details';
+import { useEffect, useRef } from 'react';
 
 const INPUT_KEY = {
   [ConvertInputType.FROM]: 'fromInput',
@@ -21,8 +23,9 @@ type Params = {
 
 /**
  * Focuses the first amount field once the overlays are ready and the direction is known:
- * the one in the currency the user last typed in, otherwise the screen's default.
- * Returns whether that has happened, so the screen can draw the highlight before it does.
+ * the one in the currency the user last typed in, otherwise the screen's default. The
+ * screen draws that input highlighted until then from its own focus state, which render
+ * can read where this hook's ref could not.
  */
 export const useInitialTransferFocus = ({
   overlaysReady,
@@ -59,6 +62,4 @@ export const useInitialTransferFocus = ({
     focusPhysically,
     setFocusedInputValues,
   ]);
-
-  return hadInitialFocus;
 };

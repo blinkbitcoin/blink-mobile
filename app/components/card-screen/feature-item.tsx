@@ -1,12 +1,11 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
 import {
+  BlinkIcon,
   circleDiameterThatContainsSquare,
-  GaloyIcon,
-  IconNamesType,
-} from '@app/components/atomic/galoy-icon';
+  type IconNamesType,
+} from '@app/components/atomic/blink-icon';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 export interface Feature {
   icon: IconNamesType;
@@ -25,9 +24,9 @@ export const FeatureItem: React.FC<FeatureItemProps> = ({ feature }) => {
 
   return (
     <View style={styles.featureContainer}>
-      <GaloyIcon
+      <BlinkIcon
         name={feature.icon}
-        // eslint-disable-next-line no-restricted-properties -- black icon on the accent fill in both modes
+        // oxlint-disable-next-line color-tokens/no-static -- black icon on the accent fill in both modes
         color={colors.staticBlack}
         backgroundColor={colors.accent}
         style={styles.iconStyle}

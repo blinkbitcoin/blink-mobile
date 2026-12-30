@@ -1,13 +1,6 @@
-import React from 'react';
-import { Alert } from 'react-native';
-import { act, render, screen, fireEvent, waitFor } from '@testing-library/react-native';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-
+import { BLOCKED_COUNTRIES_FAQ_LINK } from '@app/config';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
-import { BLOCKED_COUNTRIES_FAQ_LINK } from '@app/config';
 import { AcceptTermsAndConditionsScreen } from '@app/screens/accept-t-and-c/accept-t-and-c';
 import { MigrationCheckpoint } from '@app/screens/account-migration/hooks';
 import { PhoneLoginInitiateType } from '@app/screens/phone-auth-screen';
@@ -19,9 +12,10 @@ import {
 import { BackupMethod } from '@app/self-custodial/providers/backup-state';
 import { AccountMode } from '@app/types/account';
 import { StorageFailure } from '@app/utils/storage/storage-failure';
-
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Alert } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 loadLocale('en');
 const LL = i18nObject('en');
@@ -42,7 +36,7 @@ const mockAddListener = jest.fn((_name: string, listener: (event: BeforeRemoveEv
 });
 let mockFlow = 'migration';
 let mockMode: string | undefined;
-let mockHasRouteParams = true;
+let mockHasParams = true;
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -53,7 +47,7 @@ jest.mock('@react-navigation/native', () => ({
     addListener: mockAddListener,
   }),
   useRoute: () => ({
-    params: mockHasRouteParams ? { flow: mockFlow, mode: mockMode } : undefined,
+    params: mockHasParams ? { flow: mockFlow, mode: mockMode } : undefined,
   }),
 }));
 
@@ -90,21 +84,29 @@ jest.mock('@app/screens/account-migration/hooks', () => ({
   useMigrationCheckpoint: () => ({ saveCheckpoint: mockSaveCheckpoint }),
 }));
 
+let mockDeviceAccountEnabled = false;
+let mockAppCheckToken: string | undefined;
+let mockCreateLoading = false;
+const mockUseAppCheckToken = jest.fn();
+const mockCreateDeviceAccountAndLogin = jest.fn();
+const mockInAppBrowserOpen = jest.fn();
+
 jest.mock('@app/config/feature-flags-context', () => ({
-  useFeatureFlags: () => ({ deviceAccountEnabled: false }),
+  useFeatureFlags: () => ({ deviceAccountEnabled: mockDeviceAccountEnabled }),
 }));
 
-let mockAppCheckToken: string | undefined;
 jest.mock('@app/screens/get-started-screen/use-device-token', () => ({
   __esModule: true,
-  default: () => mockAppCheckToken,
+  default: (options: { skip: boolean }) => {
+    mockUseAppCheckToken(options);
+    return mockAppCheckToken;
+  },
 }));
 
-const mockCreateDeviceAccountAndLogin = jest.fn();
 jest.mock('@app/screens/get-started-screen/use-create-device-account', () => ({
   useCreateDeviceAccount: () => ({
     createDeviceAccountAndLogin: mockCreateDeviceAccountAndLogin,
-    loading: false,
+    loading: mockCreateLoading,
   }),
 }));
 
@@ -115,11 +117,39 @@ jest.mock('@app/screens/self-custodial/onboarding/restore/hooks/use-restore-wall
   useRestoreWallet: () => ({ restore: mockRestore, status: mockRestoreStatus }),
 }));
 
-const mockOpenInAppBrowser = jest.fn();
 jest.mock('react-native-inappbrowser-reborn', () => ({
   __esModule: true,
-  default: { open: (...args: unknown[]) => mockOpenInAppBrowser(...args) },
+  default: { open: (url: string) => mockInAppBrowserOpen(url) },
 }));
+
+/** Test Renderer exposes host elements only, so the real button renders inside a probe
+ *  that records the props it was given: the double-tap test calls its onPress directly. */
+const mockPrimaryButtonProps = jest.fn();
+jest.mock('@app/components/atomic/blink-primary-button', () => {
+  const actual = jest.requireActual('@app/components/atomic/blink-primary-button');
+  const { createElement } = jest.requireActual('react');
+  return {
+    ...actual,
+    BlinkPrimaryButton: (props: Record<string, unknown>) => {
+      mockPrimaryButtonProps(props);
+      return createElement(actual.BlinkPrimaryButton, props);
+    },
+  };
+});
+const primaryButtonProps = (): { onPress: () => void; disabled?: boolean } =>
+  mockPrimaryButtonProps.mock.lastCall?.[0];
+
+const renderScreen = async () => {
+  await render(
+    <ContextForScreen>
+      <AcceptTermsAndConditionsScreen />
+    </ContextForScreen>,
+  );
+  await flushEffects();
+};
+
+const pressAccept = async () =>
+  fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
 
 describe('AcceptTermsAndConditionsScreen', () => {
   beforeEach(() => {
@@ -127,8 +157,10 @@ describe('AcceptTermsAndConditionsScreen', () => {
     mockSaveCheckpoint.mockResolvedValue({ isSaved: true, failure: null });
     mockFlow = 'migration';
     mockMode = undefined;
+    mockHasParams = true;
+    mockDeviceAccountEnabled = false;
     mockAppCheckToken = undefined;
-    mockHasRouteParams = true;
+    mockCreateLoading = false;
     mockCreateDeviceAccountAndLogin.mockResolvedValue(undefined);
     mockRestore.mockResolvedValue(undefined);
     mockRestoreStatus = 'idle';
@@ -138,14 +170,14 @@ describe('AcceptTermsAndConditionsScreen', () => {
   });
 
   it('continues the migration flow to the backup method on accept', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
 
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupMethod'));
   });
@@ -164,14 +196,14 @@ describe('AcceptTermsAndConditionsScreen', () => {
     });
 
     it('saves and advances once however fast the taps come', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <AcceptTermsAndConditionsScreen />
         </ContextForScreen>,
       );
       await flushEffects();
 
-      const { onPress } = screen.UNSAFE_getByType(GaloyPrimaryButton).props;
+      const { onPress } = primaryButtonProps();
       await act(async () => {
         onPress();
         onPress();
@@ -184,21 +216,21 @@ describe('AcceptTermsAndConditionsScreen', () => {
     });
 
     it('shows the button busy until the save answers', async () => {
-      render(
+      await render(
         <ContextForScreen>
           <AcceptTermsAndConditionsScreen />
         </ContextForScreen>,
       );
       await flushEffects();
 
-      fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+      await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
       await flushEffects();
-      expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(true);
+      expect(primaryButtonProps().disabled).toBe(true);
 
       await act(async () => landSave());
       await flushEffects();
 
-      expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(false);
+      expect(primaryButtonProps().disabled).toBe(false);
     });
   });
 
@@ -207,14 +239,14 @@ describe('AcceptTermsAndConditionsScreen', () => {
       isSaved: false,
       failure: StorageFailure.Unknown,
     });
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
     await flushEffects();
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -228,14 +260,14 @@ describe('AcceptTermsAndConditionsScreen', () => {
       isSaved: false,
       failure: StorageFailure.Unknown,
     });
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
     await flushEffects();
 
     expect(mockToastShow).toHaveBeenCalledWith(
@@ -249,14 +281,14 @@ describe('AcceptTermsAndConditionsScreen', () => {
    *  failure, so it is not blamed on the device. */
   it('keeps the generic apology for a write that never reached the store', async () => {
     mockSaveCheckpoint.mockResolvedValue({ isSaved: false, failure: null });
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
     await flushEffects();
 
     expect(mockToastShow).toHaveBeenCalledWith(
@@ -268,16 +300,16 @@ describe('AcceptTermsAndConditionsScreen', () => {
    *  screen reports it: once, however many taps the dropped owner lookup costs. */
   it('reports a save refused for want of an owner, once', async () => {
     mockSaveCheckpoint.mockResolvedValue({ isSaved: false, failure: null });
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
     await flushEffects();
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
     await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenCalledTimes(2);
@@ -293,14 +325,14 @@ describe('AcceptTermsAndConditionsScreen', () => {
       isSaved: false,
       failure: StorageFailure.Unknown,
     });
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
     await flushEffects();
 
     expect(mockToastShow).toHaveBeenCalledTimes(1);
@@ -313,14 +345,14 @@ describe('AcceptTermsAndConditionsScreen', () => {
       isSaved: false,
       failure: StorageFailure.OutOfSpace,
     });
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
     await flushEffects();
 
     expect(mockToastShow).toHaveBeenCalledWith(
@@ -331,21 +363,21 @@ describe('AcceptTermsAndConditionsScreen', () => {
   });
 
   it('says nothing when the write lands', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
     await flushEffects();
 
     expect(mockToastShow).not.toHaveBeenCalled();
   });
 
   it('checkpoints past the terms only when Accept is pressed', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
@@ -354,7 +386,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
 
     expect(mockSaveCheckpoint).not.toHaveBeenCalled();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
     await flushEffects();
 
     expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.BackupMethod);
@@ -363,14 +395,14 @@ describe('AcceptTermsAndConditionsScreen', () => {
   it('routes the self-custodial creation flow to wallet creation, forwarding the mode', async () => {
     mockFlow = 'selfCustodial';
     mockMode = AccountMode.Enhanced;
-    render(
+    await render(
       <ContextForScreen>
         <AcceptTermsAndConditionsScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
 
     await waitFor(() =>
       expect(mockNavigate).toHaveBeenCalledWith('selfCustodialWalletCreation', {
@@ -378,13 +410,20 @@ describe('AcceptTermsAndConditionsScreen', () => {
       }),
     );
   });
+  it('shows the terms copy and the two link buttons', async () => {
+    await renderScreen();
+
+    expect(screen.getByText(LL.AcceptTermsAndConditionsScreen.text())).toBeTruthy();
+    expect(screen.getByText(LL.AcceptTermsAndConditionsScreen.termsAndConditions())).toBeTruthy();
+    expect(screen.getByText(LL.AcceptTermsAndConditionsScreen.prohibitedCountry())).toBeTruthy();
+  });
 
   /** The terms are the restore's last step, as they are creation's: Accept runs the
    *  restore the phrase screen or the cloud backup handed over. */
   describe('before a self-custodial restore', () => {
     const renderRestoreTerms = async () => {
       mockFlow = 'selfCustodialRestore';
-      const view = render(
+      const view = await render(
         <ContextForScreen>
           <AcceptTermsAndConditionsScreen />
         </ContextForScreen>,
@@ -394,7 +433,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
     };
 
     const accept = async () => {
-      fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+      await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
       await flushEffects();
     };
 
@@ -443,7 +482,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
       mockRestoreStatus = 'restoring';
       await renderRestoreTerms();
 
-      expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(true);
+      expect(primaryButtonProps().disabled).toBe(true);
     });
 
     it("keeps a newer request's phrase when an older terms screen leaves late", async () => {
@@ -452,7 +491,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
       const newer = { mnemonic: 'word4 word5 word6', method: BackupMethod.Manual };
       holdPendingRestore(newer);
 
-      unmount();
+      await unmount();
 
       expect(readPendingRestore()).toBe(newer);
     });
@@ -493,7 +532,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
       holdPendingRestore({ mnemonic: 'word1 word2 word3', method: BackupMethod.Manual });
       const { unmount } = await renderRestoreTerms();
 
-      unmount();
+      await unmount();
 
       expect(readPendingRestore()).toBeNull();
     });
@@ -506,7 +545,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
     const renderOtherTerms = async (flow: string) => {
       mockFlow = flow;
       mockRestoreStatus = 'restoring';
-      render(
+      await render(
         <ContextForScreen>
           <AcceptTermsAndConditionsScreen />
         </ContextForScreen>,
@@ -515,14 +554,14 @@ describe('AcceptTermsAndConditionsScreen', () => {
     };
 
     const accept = async () => {
-      fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
+      await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
       await flushEffects();
     };
 
     it('lets the migration terms be accepted', async () => {
       await renderOtherTerms('migration');
 
-      expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(false);
+      expect(primaryButtonProps().disabled).toBe(false);
       await accept();
 
       expect(mockSaveCheckpoint).toHaveBeenCalledWith(MigrationCheckpoint.BackupMethod);
@@ -533,7 +572,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
       mockMode = AccountMode.Enhanced;
       await renderOtherTerms('selfCustodial');
 
-      expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(false);
+      expect(primaryButtonProps().disabled).toBe(false);
       await accept();
 
       expect(mockNavigate).toHaveBeenCalledWith('selfCustodialWalletCreation', {
@@ -544,7 +583,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
     it('lets the phone terms be accepted', async () => {
       await renderOtherTerms('phone');
 
-      expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(false);
+      expect(primaryButtonProps().disabled).toBe(false);
       await accept();
 
       expect(mockNavigate).toHaveBeenCalledWith('login', {
@@ -556,7 +595,7 @@ describe('AcceptTermsAndConditionsScreen', () => {
       mockAppCheckToken = 'app-check-token';
       await renderOtherTerms('trial');
 
-      expect(screen.UNSAFE_getByType(GaloyPrimaryButton).props.disabled).toBe(false);
+      expect(primaryButtonProps().disabled).toBe(false);
       await accept();
 
       expect(mockCreateDeviceAccountAndLogin).toHaveBeenCalledWith('app-check-token');
@@ -569,103 +608,127 @@ describe('AcceptTermsAndConditionsScreen', () => {
 
         expect(mockBeforeRemove).toBeNull();
         expect(mockSetOptions).not.toHaveBeenCalledWith({ gestureEnabled: false });
-        screen.unmount();
+        await screen.unmount();
       }
     });
   });
 
-  describe('outside the migration', () => {
-    const renderAndAccept = async () => {
-      render(
-        <ContextForScreen>
-          <AcceptTermsAndConditionsScreen />
-        </ContextForScreen>,
-      );
-      await flushEffects();
-      fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.accept()));
-      await flushEffects();
-    };
+  it('opens the terms page in the in-app browser', async () => {
+    await renderScreen();
 
-    it('sends the phone flow to the phone login', async () => {
-      mockFlow = 'phone';
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.termsAndConditions()));
 
-      await renderAndAccept();
+    expect(mockInAppBrowserOpen).toHaveBeenCalledWith('https://www.blink.sv/en/terms-conditions');
+  });
 
-      expect(mockNavigate).toHaveBeenCalledWith('login', {
-        type: PhoneLoginInitiateType.CreateAccount,
-      });
+  it('opens the prohibited countries FAQ in the in-app browser', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.prohibitedCountry()));
+
+    expect(mockInAppBrowserOpen).toHaveBeenCalledWith(BLOCKED_COUNTRIES_FAQ_LINK);
+  });
+
+  it('skips the app check token while device accounts are disabled', async () => {
+    await renderScreen();
+
+    expect(mockUseAppCheckToken).toHaveBeenCalledWith({ skip: true });
+  });
+
+  it('asks for the app check token while device accounts are enabled', async () => {
+    mockDeviceAccountEnabled = true;
+    await renderScreen();
+
+    expect(mockUseAppCheckToken).toHaveBeenCalledWith({ skip: false });
+  });
+
+  it('sends the phone flow to phone account creation', async () => {
+    mockFlow = 'phone';
+    mockAppCheckToken = 'token';
+    await renderScreen();
+
+    await pressAccept();
+    await flushEffects();
+
+    expect(mockNavigate).toHaveBeenCalledWith('login', {
+      type: PhoneLoginInitiateType.CreateAccount,
     });
+    expect(mockCreateDeviceAccountAndLogin).not.toHaveBeenCalled();
+  });
 
-    it('treats a screen opened without params as the phone flow', async () => {
-      mockHasRouteParams = false;
+  it('treats a route without params as the phone flow', async () => {
+    mockHasParams = false;
+    await renderScreen();
 
-      await renderAndAccept();
+    await pressAccept();
+    await flushEffects();
 
-      expect(mockNavigate).toHaveBeenCalledWith('login', {
-        type: PhoneLoginInitiateType.CreateAccount,
-      });
-    });
-
-    it('sends a trial without an app check token to the phone login', async () => {
-      mockFlow = 'trial';
-
-      await renderAndAccept();
-
-      expect(mockCreateDeviceAccountAndLogin).not.toHaveBeenCalled();
-      expect(mockNavigate).toHaveBeenCalledWith('login', {
-        type: PhoneLoginInitiateType.CreateAccount,
-      });
-    });
-
-    it('creates a device account for a trial with an app check token', async () => {
-      mockFlow = 'trial';
-      mockAppCheckToken = 'app-check-token';
-
-      await renderAndAccept();
-
-      expect(mockCreateDeviceAccountAndLogin).toHaveBeenCalledWith('app-check-token');
-      expect(mockNavigate).not.toHaveBeenCalled();
-    });
-
-    it('falls back to the phone login when the device account cannot be created', async () => {
-      mockFlow = 'trial';
-      mockAppCheckToken = 'app-check-token';
-      mockCreateDeviceAccountAndLogin.mockRejectedValue(new Error('refused'));
-
-      await renderAndAccept();
-
-      expect(mockNavigate).toHaveBeenCalledWith('login', {
-        type: PhoneLoginInitiateType.CreateAccount,
-      });
-    });
-
-    it('flags a flow it does not know', async () => {
-      const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-      mockFlow = 'unexpected';
-      mockAppCheckToken = 'app-check-token';
-
-      await renderAndAccept();
-
-      expect(alert).toHaveBeenCalledWith('unknown flow');
-      alert.mockRestore();
+    expect(mockNavigate).toHaveBeenCalledWith('login', {
+      type: PhoneLoginInitiateType.CreateAccount,
     });
   });
 
-  it('opens the terms and the blocked-countries page in the in-app browser', async () => {
-    render(
-      <ContextForScreen>
-        <AcceptTermsAndConditionsScreen />
-      </ContextForScreen>,
-    );
+  it('falls back to phone login for the trial flow when there is no app check token', async () => {
+    mockFlow = 'trial';
+    await renderScreen();
+
+    await pressAccept();
     await flushEffects();
 
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.termsAndConditions()));
-    fireEvent.press(screen.getByText(LL.AcceptTermsAndConditionsScreen.prohibitedCountry()));
+    expect(mockNavigate).toHaveBeenCalledWith('login', {
+      type: PhoneLoginInitiateType.CreateAccount,
+    });
+    expect(mockCreateDeviceAccountAndLogin).not.toHaveBeenCalled();
+  });
 
-    expect(mockOpenInAppBrowser).toHaveBeenNthCalledWith(
-      1,
-      'https://www.blink.sv/en/terms-conditions',
+  it('creates a device account for the trial flow with the app check token', async () => {
+    mockFlow = 'trial';
+    mockAppCheckToken = 'token';
+    await renderScreen();
+
+    await pressAccept();
+    await flushEffects();
+
+    expect(mockCreateDeviceAccountAndLogin).toHaveBeenCalledWith('token');
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('falls back to phone login when creating the device account fails', async () => {
+    mockFlow = 'trial';
+    mockAppCheckToken = 'token';
+    mockCreateDeviceAccountAndLogin.mockRejectedValue(new Error('boom'));
+    await renderScreen();
+
+    await pressAccept();
+
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith('login', {
+        type: PhoneLoginInitiateType.CreateAccount,
+      }),
     );
-    expect(mockOpenInAppBrowser).toHaveBeenNthCalledWith(2, BLOCKED_COUNTRIES_FAQ_LINK);
+  });
+
+  it('alerts on a flow it does not know', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    mockFlow = 'somethingElse';
+    mockAppCheckToken = 'token';
+    await renderScreen();
+
+    await pressAccept();
+    await flushEffects();
+
+    expect(alertSpy).toHaveBeenCalledWith('unknown flow');
+    expect(mockNavigate).not.toHaveBeenCalled();
+    alertSpy.mockRestore();
+  });
+
+  it('replaces the Accept title with a spinner while the device account is being created', async () => {
+    mockFlow = 'trial';
+    mockAppCheckToken = 'token';
+    mockCreateLoading = true;
+    await renderScreen();
+
+    expect(screen.queryByText(LL.AcceptTermsAndConditionsScreen.accept())).toBeNull();
+    expect(mockCreateDeviceAccountAndLogin).not.toHaveBeenCalled();
   });
 });

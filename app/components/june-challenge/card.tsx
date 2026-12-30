@@ -1,16 +1,15 @@
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
+import {
+  getTimeLeft,
+  JULY_1_2024_12_AM_UTC_MINUS_6,
+  JUNE_1_2024_12_AM_UTC_MINUS_6,
+} from '@app/utils/date';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { radius } from '@app/rne-theme/radius';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import {
-  JUNE_1_2024_12_AM_UTC_MINUS_6,
-  getTimeLeft,
-  JULY_1_2024_12_AM_UTC_MINUS_6,
-} from '@app/utils/date';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 import { PressableCard } from '../pressable-card';
 import { JuneChallengeModal } from './modal';
 
@@ -47,9 +46,10 @@ export const JuneChallengeCard: React.FC = () => {
     return () => clearInterval(t);
   }, [setCountDown]);
 
+  // oxlint-disable-next-line react/purity -- the card must hide on the first render after the June window closes, not on the next 1s tick
   const currentTime = Date.now();
   if (currentTime > JULY_1_2024_12_AM_UTC_MINUS_6 || currentTime < JUNE_1_2024_12_AM_UTC_MINUS_6)
-    return <></>;
+    return null;
 
   return (
     <PressableCard onPress={openModal}>
@@ -65,7 +65,7 @@ export const JuneChallengeCard: React.FC = () => {
           <Text type="p2">{LL.Circles.juneChallenge.description()}</Text>
         </View>
         <View>
-          <GaloyIcon color={colors.accent} size={28} name="rank" />
+          <BlinkIcon color={colors.accent} size={28} name="rank" />
         </View>
       </View>
     </PressableCard>

@@ -1,8 +1,7 @@
-import React from 'react';
-import { AccessibilityRole, StyleProp, TextStyle } from 'react-native';
-
-import { makeStyles, Text } from '@rn-vui/themed';
 import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import type { AccessibilityRole, StyleProp, TextStyle } from 'react-native';
 
 type TagHandler = {
   style?: StyleProp<TextStyle>;
@@ -37,6 +36,7 @@ export const RichText: React.FC<RichTextProps> = ({ text, tags, style }) => {
     const handler = allTags[tag];
     return (
       <Text
+        // biome-ignore lint/suspicious/noArrayIndexKey: split segments have no stable identity (repeats are allowed); a new key would change React's reconciliation
         key={i}
         style={handler?.style}
         onPress={handler?.onPress}

@@ -1,4 +1,4 @@
-import { type AccountMode } from '@app/types/account';
+import type { AccountMode } from '@app/types/account';
 
 import { BREEZ_SDK_VERSION, type SparkNetworkLabel } from '../config';
 

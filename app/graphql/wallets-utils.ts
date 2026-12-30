@@ -1,5 +1,5 @@
-import { Wallet, WalletCurrency } from '@app/graphql/generated';
-import { CARD, CardCurrency } from '@app/types/amounts';
+import { type Wallet, WalletCurrency } from '@app/graphql/generated';
+import { CARD, type CardCurrency } from '@app/types/amounts';
 
 export type WalletBalance = Pick<Wallet, 'id' | 'walletCurrency' | 'balance'>;
 

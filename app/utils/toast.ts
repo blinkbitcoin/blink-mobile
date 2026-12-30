@@ -1,8 +1,7 @@
-import Toast from 'react-native-toast-message';
-
-import type { ToastType } from '@app/components/galoy-toast';
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { ToastType } from '@app/components/blink-toast';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { i18nObject } from '@app/i18n/i18n-util';
+import Toast from 'react-native-toast-message';
 
 import { logToastShown } from './analytics';
 
@@ -11,7 +10,7 @@ export const REDACTED_TOAST_VALUE = '[redacted]';
 /** The message is logged verbatim, so a value from the user's own data would leave the
  *  device with it. Blank values are skipped: replacing "" would splice the placeholder
  *  between every character. */
-const redact = (message: string, privateValues: ReadonlyArray<string>): string =>
+const redact = (message: string, privateValues: readonly string[]): string =>
   privateValues
     .filter((value) => value.trim() !== '')
     .reduce((redacted, value) => redacted.replaceAll(value, REDACTED_TOAST_VALUE), message);
@@ -31,7 +30,7 @@ export const toastShow = ({
   autoHide?: boolean;
   /** Values from the user's own data that the message spells out, such as an account's
    *  address or username: the toast shows them, the analytics event gets a placeholder. */
-  privateValues?: ReadonlyArray<string>;
+  privateValues?: readonly string[];
 }): void => {
   const englishTranslation = i18nObject('en');
   const englishMessage = typeof message === 'function' ? message(englishTranslation) : message;

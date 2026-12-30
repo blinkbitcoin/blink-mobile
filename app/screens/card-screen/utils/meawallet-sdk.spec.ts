@@ -52,9 +52,11 @@ type MeaWalletSdkModule = typeof import('@app/screens/card-screen/utils/meawalle
 const loadGetMeaWalletSdk = (): MeaWalletSdkModule['getMeaWalletSdk'] => {
   let sdkModule: MeaWalletSdkModule | undefined;
   jest.isolateModules(() => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     sdkModule = require('@app/screens/card-screen/utils/meawallet-sdk');
   });
-  return sdkModule!.getMeaWalletSdk;
+  if (!sdkModule) throw new Error('the module did not load');
+  return sdkModule.getMeaWalletSdk;
 };
 
 describe('getMeaWalletSdk', () => {

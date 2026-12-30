@@ -1,10 +1,6 @@
-import { useCallback } from 'react';
-
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
-import { canDropAppLock } from '@app/hooks/use-logout';
 import { useHasCustodialAccount } from '@app/hooks/use-has-custodial-account';
+import { canDropAppLock } from '@app/hooks/use-logout';
 import {
   disconnectSdk,
   readmitSdkStorage,
@@ -14,13 +10,9 @@ import {
 import { storageDirFor } from '@app/self-custodial/config';
 import { resetSdkLogs } from '@app/self-custodial/diagnostics/sdk-log-files';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
-import { errorKind, logBreadcrumb } from '@app/utils/error-reporting';
-import { removeBackupStateFor } from '@app/self-custodial/providers/backup-state';
 import { forgetLostAttemptsOf } from '@app/self-custodial/payment-details/lost-attempts';
-import {
-  lostAttemptsWalletId,
-  removeLostAttempts,
-} from '@app/self-custodial/storage/lost-attempts';
+import { removeBackupStateFor } from '@app/self-custodial/providers/backup-state';
+import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import {
   markAccountDeletedForRefresh,
   unmarkAccountDeletedForRefresh,
@@ -30,12 +22,15 @@ import {
   deleteRecoveryBundleFile,
   removeRecoveryBundleState,
 } from '@app/self-custodial/recovery-bundle/storage';
-import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import {
   readStoredWalletPresence,
   removeSelfCustodialAccountId,
   StoredWalletPresence,
 } from '@app/self-custodial/storage/account-index';
+import {
+  lostAttemptsWalletId,
+  removeLostAttempts,
+} from '@app/self-custodial/storage/lost-attempts';
 import {
   markStorageForRemoval,
   removeMarkedStorage,
@@ -44,7 +39,10 @@ import {
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { AccountType, DefaultAccountId } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
+import { errorKind, logBreadcrumb } from '@app/utils/error-reporting';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
+import { useCallback } from 'react';
 
 /** How long a deletion waits for the wallet's SDK to finish connecting and shut down
  *  before cutting the log anyway, and exporting nothing more this session. */
@@ -124,7 +122,7 @@ export const eraseWalletFromDevice = async (
 
     // Best-effort: leftover recovery-bundle files must not block deletion.
     // Both networks are swept - the account may have been used on the
-    // other network under a different galoy instance.
+    // other network under a different blink instance.
     const sweepRecoveryBundleFiles = async () => {
       for (const bundleNetwork of [Network.Mainnet, Network.Regtest]) {
         await deleteRecoveryBundleFile(accountId, bundleNetwork)

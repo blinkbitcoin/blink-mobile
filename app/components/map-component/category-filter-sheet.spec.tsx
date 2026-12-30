@@ -1,12 +1,11 @@
-import React from 'react';
-import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
-import type { PanGesture } from 'react-native-gesture-handler';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
-
-import { PLACE_CATEGORIES, PlaceCategory } from '@app/btcmap';
+import { PLACE_CATEGORIES, type PlaceCategory } from '@app/btcmap';
 import { PAN_TEST_ID } from '@app/components/bottom-sheet';
 import { CategoryFilterSheet } from '@app/components/map-component/category-filter-sheet';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import type React from 'react';
+import type { LegacyPanGesture as PanGesture } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
@@ -26,7 +25,7 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-const renderSheet = (props: Partial<React.ComponentProps<typeof CategoryFilterSheet>> = {}) =>
+const renderSheet = async (props: Partial<React.ComponentProps<typeof CategoryFilterSheet>> = {}) =>
   render(
     <ContextForScreen>
       <CategoryFilterSheet
@@ -46,7 +45,7 @@ beforeEach(() => {
 
 describe('CategoryFilterSheet', () => {
   it('offers every category, so nothing on the map is unfilterable', async () => {
-    const { getByTestId } = renderSheet();
+    const { getByTestId } = await renderSheet();
 
     await waitFor(() => expect(getByTestId('category-restaurants')).toBeTruthy());
     PLACE_CATEGORIES.forEach((category) => {
@@ -56,46 +55,46 @@ describe('CategoryFilterSheet', () => {
 
   it('switches a category on', async () => {
     const onChange = jest.fn();
-    const { getByTestId } = renderSheet({ onChange });
+    const { getByTestId } = await renderSheet({ onChange });
 
     await waitFor(() => expect(getByTestId('category-groceries')).toBeTruthy());
-    fireEvent(getByTestId('category-groceries'), 'pressIn');
+    await fireEvent(getByTestId('category-groceries'), 'pressIn');
 
     expect(onChange).toHaveBeenCalledWith(new Set(['groceries']));
   });
 
   it('switches one back off without disturbing the rest', async () => {
     const onChange = jest.fn();
-    const { getByTestId } = renderSheet({
+    const { getByTestId } = await renderSheet({
       selected: new Set<PlaceCategory>(['groceries', 'bars']),
       onChange,
     });
 
     await waitFor(() => expect(getByTestId('category-bars')).toBeTruthy());
-    fireEvent(getByTestId('category-bars'), 'pressIn');
+    await fireEvent(getByTestId('category-bars'), 'pressIn');
 
     expect(onChange).toHaveBeenCalledWith(new Set(['groceries']));
   });
 
   it('selects the lot in one press', async () => {
     const onChange = jest.fn();
-    const { getByText } = renderSheet({ onChange });
+    const { getByText } = await renderSheet({ onChange });
 
     await waitFor(() => expect(getByText('Select all')).toBeTruthy());
-    fireEvent.press(getByText('Select all'));
+    await fireEvent.press(getByText('Select all'));
 
     expect(onChange).toHaveBeenCalledWith(new Set(PLACE_CATEGORIES));
   });
 
   it('turns into a way back to the whole map once everything is on', async () => {
     const onChange = jest.fn();
-    const { getByText } = renderSheet({
+    const { getByText } = await renderSheet({
       selected: new Set(PLACE_CATEGORIES),
       onChange,
     });
 
     await waitFor(() => expect(getByText('Clear all')).toBeTruthy());
-    fireEvent.press(getByText('Clear all'));
+    await fireEvent.press(getByText('Clear all'));
 
     // Empty is "show everything", so this is the same map — arrived at without
     // fifteen presses.
@@ -106,7 +105,7 @@ describe('CategoryFilterSheet', () => {
     // that had left the gesture behind, so the only way out of it was the
     // scrim.
     const onClose = jest.fn();
-    const { getByTestId } = renderSheet({ onClose });
+    const { getByTestId } = await renderSheet({ onClose });
 
     await waitFor(() => expect(getByTestId('category-restaurants')).toBeTruthy());
 

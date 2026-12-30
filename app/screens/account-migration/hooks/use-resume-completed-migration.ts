@@ -1,17 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { MigrationStatus } from '@app/graphql/generated';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   MigrationCompletion,
   MigrationSupportOrigin,
   MigrationSupportReason,
 } from '@app/types/migration';
 import { reportError } from '@app/utils/error-logging';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import {
   loadReceiveDelayedSince,
@@ -71,8 +69,13 @@ export const useResumeCompletedMigration = (): void => {
   /** Null until the store has answered, so the record below is never written over an
    *  earlier one it has not read yet. */
   const [delayedSince, setDelayedSince] = useState<number | null | undefined>(undefined);
-  useEffect(() => {
+  /** A new wallet starts unread again; reset while rendering, on the change itself. */
+  const [delayedSinceFor, setDelayedSinceFor] = useState(migrationAccountId);
+  if (delayedSinceFor !== migrationAccountId) {
+    setDelayedSinceFor(migrationAccountId);
     setDelayedSince(undefined);
+  }
+  useEffect(() => {
     if (!migrationAccountId) return;
     let isActive = true;
     loadReceiveDelayedSince(migrationAccountId)

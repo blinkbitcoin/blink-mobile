@@ -1,24 +1,20 @@
-import { it } from '@jest/globals';
-import React from 'react';
-import { AppState, AppStateStatus, Text } from 'react-native';
-
 import { ApolloClient } from '@apollo/client';
-import { MockedProvider, MockedResponse } from '@apollo/client/testing';
-import { act, render, screen } from '@testing-library/react-native';
-
+import type { MockedResponse } from '@apollo/client/testing';
+import { MockedProvider } from '@apollo/client/testing/react';
 import { MyLnUpdatesDocument, TxNotificationType } from '@app/graphql/generated';
 import { IsAuthedContextProvider } from '@app/graphql/is-authed-context';
 import { useLnUpdateHashPaid } from '@app/graphql/ln-update-context';
 import { SPLASH_SETTLE_MS } from '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/types';
 import { MyLnUpdateSub } from '@app/screens/receive-bitcoin-screen/my-ln-updates-sub';
+import { it } from '@jest/globals';
+import { act, render, screen } from '@testing-library/react-native';
+import { AppState, type AppStateStatus, Text } from 'react-native';
 
 const mockShowSplash = jest.fn();
-jest.mock(
-  '@app/screens/receive-bitcoin-screen/incoming-transaction-splash/incoming-transaction-splash-context',
-  () => ({
-    useIncomingTransactionSplash: () => ({ showSplash: mockShowSplash }),
-  }),
-);
+jest.mock('@app/hooks/use-incoming-transaction-splash', () => ({
+  ...jest.requireActual('@app/hooks/use-incoming-transaction-splash'),
+  useIncomingTransactionSplash: () => ({ showSplash: mockShowSplash }),
+}));
 
 const transaction = (paymentHash: string) => ({
   __typename: 'Transaction',
@@ -107,21 +103,21 @@ describe('MyLnUpdateSub', () => {
   });
 
   it('hands a paid lightning hash to Receive', async () => {
-    renderSub([paid('hash-1')]);
+    await renderSub([paid('hash-1')]);
     await flush();
 
     expect(paidHash()).toBe('hash-1');
   });
 
   it('does not listen while signed out', async () => {
-    renderSub([paid('hash-1')], false);
+    await renderSub([paid('hash-1')], false);
     await flush();
 
     expect(paidHash()).toBe('');
   });
 
   it('restarts the stream after an error, so a later payment still reaches Receive', async () => {
-    renderSub([failed, paid('hash-2')]);
+    await renderSub([failed, paid('hash-2')]);
     await flush();
     expect(paidHash()).toBe('');
 
@@ -132,7 +128,7 @@ describe('MyLnUpdateSub', () => {
   });
 
   it('restarts a dead stream at once when the app comes back to the foreground', async () => {
-    renderSub([failed, paid('hash-3')]);
+    await renderSub([failed, paid('hash-3')]);
     await flush();
 
     await act(async () => {
@@ -144,7 +140,7 @@ describe('MyLnUpdateSub', () => {
   });
 
   it('leaves a live stream alone when the app comes back to the foreground', async () => {
-    renderSub([paid('hash-4'), paid('hash-5')]);
+    await renderSub([paid('hash-4'), paid('hash-5')]);
     await flush();
 
     await act(async () => {
@@ -156,7 +152,7 @@ describe('MyLnUpdateSub', () => {
   });
 
   it('refetches Home for an intraledger receipt and the confirmed on-chain receipt', async () => {
-    renderSub([
+    await renderSub([
       updateMock({
         __typename: 'IntraLedgerUpdate',
         txNotificationType: TxNotificationType.IntraLedgerReceipt,
@@ -168,7 +164,7 @@ describe('MyLnUpdateSub', () => {
     expect(paidHash()).toBe('');
 
     refetchQueries.mockClear();
-    renderSub([
+    await renderSub([
       updateMock({
         __typename: 'OnChainUpdate',
         txNotificationType: TxNotificationType.OnchainReceipt,
@@ -180,7 +176,7 @@ describe('MyLnUpdateSub', () => {
   });
 
   it('does not refetch Home for an outgoing intraledger payment', async () => {
-    renderSub([
+    await renderSub([
       updateMock({
         __typename: 'IntraLedgerUpdate',
         txNotificationType: TxNotificationType.IntraLedgerPayment,
@@ -194,7 +190,7 @@ describe('MyLnUpdateSub', () => {
 
   it('waits for the splash entrance before refetching Home', async () => {
     mockShowSplash.mockReturnValue(true);
-    renderSub([paid('hash-6')]);
+    await renderSub([paid('hash-6')]);
     await flush();
     expect(refetchQueries).not.toHaveBeenCalled();
 

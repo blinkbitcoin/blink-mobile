@@ -1,9 +1,9 @@
-import React from 'react';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type React from 'react';
 
 import { SettingsRow } from '../row';
 
@@ -24,7 +24,7 @@ export const OnDeviceSecuritySetting: React.FC = () => {
   return (
     <SettingsRow
       title={LL.common.onDeviceSecurity()}
-      leftGaloyIcon="shield"
+      leftBlinkIcon="shield"
       action={securityAction}
     />
   );

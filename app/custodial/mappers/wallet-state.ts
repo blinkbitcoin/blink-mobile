@@ -1,6 +1,6 @@
-import { type HomeAuthedQuery } from '@app/graphql/generated';
+import type { HomeAuthedQuery } from '@app/graphql/generated';
 import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
-import { AccountType, ActiveWalletStatus, type ActiveWalletState } from '@app/types/wallet';
+import { AccountType, type ActiveWalletState, ActiveWalletStatus } from '@app/types/wallet';
 
 import { mapCustodialWalletToWalletState } from '../adapters/wallet';
 import { filterTransactionsByCurrency, mapCustodialTransactions } from './transaction';

@@ -1,12 +1,11 @@
-import React from 'react';
-import { ScrollView, View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { Screen } from '@app/components/screen';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
 import { StepsProgressBar } from '@app/components/steps-progress-bar';
 import { fonts } from '@app/rne-theme/fonts';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { ScrollView, View } from 'react-native';
 
 type SteppedCardLayoutProps = {
   steps: string[];
@@ -50,7 +49,7 @@ export const SteppedCardLayout: React.FC<SteppedCardLayoutProps> = ({
         </View>
 
         <View style={styles.headerSection}>
-          <GaloyIcon
+          <BlinkIcon
             name={icon}
             size={34}
             color={resolvedIconColor}
@@ -68,7 +67,7 @@ export const SteppedCardLayout: React.FC<SteppedCardLayoutProps> = ({
       </ScrollView>
 
       <View style={styles.buttonContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={buttonLabel}
           onPress={onButtonPress}
           disabled={isButtonDisabled || loading}

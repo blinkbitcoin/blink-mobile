@@ -1,4 +1,4 @@
-import { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 
 /** Kept apart from the screen, so the code screen of a login method change can read
  *  the server's refusals without loading the phone screens and app-check with them. */
@@ -86,7 +86,6 @@ export const mapValidatePhoneCodeErrorsToMessage = (
       return LL.PhoneLoginValidationScreen.errorIpNotAllowed();
     case ValidatePhoneCodeErrors.PhoneNotAllowed:
       return LL.PhoneLoginValidationScreen.errorPhoneNotAllowed();
-    case ValidatePhoneCodeErrors.UnknownError:
     default:
       return LL.errors.generic() + (error.msg ? `: ${error.msg}` : '');
   }

@@ -1,23 +1,21 @@
+import { gql } from '@apollo/client';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
+import { Screen } from '@app/components/screen';
+import { useUserEmailRegistrationInitiateMutation } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { useLoginMethods } from '@app/screens/settings-screen/account/login-methods-hook';
+import { LoginMethodAddition, TotpStepUpErrorCode } from '@app/types/two-factor-enforcement';
+import { labelledTestProps } from '@app/utils/testProps';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Input, makeStyles, Text } from '@rn-vui/themed';
 import * as React from 'react';
 import { Alert, View } from 'react-native';
 import validator from 'validator';
-
-import { gql } from '@apollo/client';
-import { RouteProp, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Input, Text, makeStyles } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { testProps } from '@app/utils/testProps';
-import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { Screen } from '@app/components/screen';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
-import { useUserEmailRegistrationInitiateMutation } from '@app/graphql/generated';
-import { useLoginMethods } from '@app/screens/settings-screen/account/login-methods-hook';
-import { LoginMethodAddition, TotpStepUpErrorCode } from '@app/types/two-factor-enforcement';
 
 const useStyles = makeStyles(({ colors }) => ({
   screenStyle: {
@@ -136,6 +134,7 @@ export const EmailRegistrationInitiateScreen: React.FC<EmailRegistrationInitiate
         return;
       }
       if (errors && errors.length > 0) {
+        // biome-ignore lint/suspicious/noConsole: deliberate diagnostic of the mutation's errors, pinned by email-registration-initiate.spec.tsx
         console.log(errors, 'errors');
         setErrorMessage(errors[0].message);
         return;
@@ -157,6 +156,7 @@ export const EmailRegistrationInitiateScreen: React.FC<EmailRegistrationInitiate
       if (err instanceof Error) {
         Alert.alert(LL.common.error(), err.message);
       }
+      // biome-ignore lint/suspicious/noConsole: deliberate error report for a failed registration request, pinned by the spec
       console.error(err, 'error in setEmailMutation');
     } finally {
       setLoading(false);
@@ -191,7 +191,7 @@ export const EmailRegistrationInitiateScreen: React.FC<EmailRegistrationInitiate
 
         <View style={styles.inputContainer}>
           <Input
-            {...testProps(LL.EmailRegistrationInitiateScreen.placeholder())}
+            {...labelledTestProps(LL.EmailRegistrationInitiateScreen.placeholder())}
             placeholder={LL.EmailRegistrationInitiateScreen.placeholder()}
             autoCapitalize="none"
             inputContainerStyle={[
@@ -210,19 +210,19 @@ export const EmailRegistrationInitiateScreen: React.FC<EmailRegistrationInitiate
         </View>
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <BlinkErrorBox errorMessage={errorMessage} />
           </View>
         )}
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.EmailRegistrationInitiateScreen.send()}
             loading={loading}
             disabled={!validator.isEmail(emailInput)}
             onPress={submit}
           />
           {onboarding && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={LL.common.notNow()}
               onPress={onboardingNavigate}
               containerStyle={styles.secondaryButtonContainer}

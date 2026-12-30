@@ -1,14 +1,11 @@
-import React from 'react';
-import { Pressable, View } from 'react-native';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { useFeatureFlags } from '@app/config/feature-flags-context';
 import { useAppConfig } from '@app/hooks';
 import {
+  ACCOUNT_OPTION_TO_FLOW,
   AccountOption,
   useAccountTypeOptions,
-  ACCOUNT_OPTION_TO_FLOW,
 } from '@app/hooks/use-account-type-options';
 import { useCreationBlock } from '@app/hooks/use-creation-block';
 import { useIsMounted } from '@app/hooks/use-is-mounted';
@@ -17,20 +14,21 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import { AccountTypeMode } from '@app/types/account';
 import { logGetStartedAction } from '@app/utils/analytics';
 import { testProps } from '@app/utils/testProps';
-
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import React from 'react';
+import { Pressable, View } from 'react-native';
 
 import AppLogoDarkMode from '../../assets/logo/app-logo-dark.svg';
 import AppLogoLightMode from '../../assets/logo/blink-logo-light.svg';
 import { Screen } from '../../components/screen';
 import {
   ChooseExperienceContinueRoute,
-  RootStackParamList,
+  type RootStackParamList,
 } from '../../navigation/stack-param-lists';
-import useAppCheckToken from './use-device-token';
 import { PhoneLoginInitiateType } from '../phone-auth-screen';
+import useAppCheckToken from './use-device-token';
 
 export const GetStartedScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'getStarted'>>();
@@ -126,7 +124,7 @@ export const GetStartedScreen: React.FC = () => {
 
   const {
     appConfig: {
-      galoyInstance: { id },
+      blinkInstance: { id },
     },
   } = useAppConfig();
 
@@ -148,18 +146,19 @@ export const GetStartedScreen: React.FC = () => {
             onPress={handleSecretMenuTap}
             style={styles.logoContainer}
             {...testProps('logo-button')}
+            accessibilityLabel={LL.GetStartedScreen.logoLabel()}
           >
             <AppLogo width={'100%'} height={'100%'} />
           </Pressable>
         </View>
         <View style={styles.bottom}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.GetStartedScreen.createAccount()}
             onPress={handleCreateAccount}
             disabled={isCreateWaiting}
             loading={isCreateWaiting}
           />
-          <GaloySecondaryButton
+          <BlinkSecondaryButton
             title={
               nonCustodialEnabled
                 ? LL.GetStartedScreen.loginOrRestore()

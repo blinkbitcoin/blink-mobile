@@ -1,4 +1,4 @@
-import { type FiatRate, type PriceRates } from '@app/types/price';
+import type { FiatRate, PriceRates } from '@app/types/price';
 
 /**
  * Translates the Breez SDK's fiat feed into the app's own price shape.

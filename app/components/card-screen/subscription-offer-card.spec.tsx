@@ -1,18 +1,17 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { render } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import { SubscriptionOfferCard } from '@app/components/card-screen/subscription-offer-card';
-import theme from '@app/rne-theme/theme';
 import { light } from '@app/rne-theme/colors';
+import theme from '@app/rne-theme/theme';
+import { ThemeProvider } from '@rn-vui/themed';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { StyleSheet } from 'react-native';
 
 const renderCard = (ui: React.ReactElement) =>
   render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
 
 describe('SubscriptionOfferCard', () => {
-  it("shows the offer's title, price, caption and rows", () => {
-    const { getByText } = renderCard(
+  it("shows the offer's title, price, caption and rows", async () => {
+    const { getByText } = await renderCard(
       <SubscriptionOfferCard
         title="Blink Orange"
         price="Free"
@@ -34,8 +33,8 @@ describe('SubscriptionOfferCard', () => {
     expect(getByText('$0.01')).toBeTruthy();
   });
 
-  it('colors each value by its tone', () => {
-    const { getByText } = renderCard(
+  it('colors each value by its tone', async () => {
+    const { getByText } = await renderCard(
       <SubscriptionOfferCard
         title="Blink Orange"
         price="$1,000.00"
@@ -53,8 +52,8 @@ describe('SubscriptionOfferCard', () => {
     expect(StyleSheet.flatten(getByText('Nov 10, 2027').props.style).color).toBe(light.black);
   });
 
-  it('draws the row labels a step lighter than the caption, as the design does', () => {
-    const { getByText } = renderCard(
+  it('draws the row labels a step lighter than the caption, as the design does', async () => {
+    const { getByText } = await renderCard(
       <SubscriptionOfferCard
         title="Blink Orange"
         price="Free"

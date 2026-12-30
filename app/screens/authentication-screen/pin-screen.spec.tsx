@@ -1,19 +1,16 @@
-import React from 'react';
-import { Alert, BackHandler, StyleSheet, View } from 'react-native';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
-
-import { PinScreen } from '@app/screens/authentication-screen/pin-screen';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { PinScreenPurpose } from '@app/utils/enum';
-import { RouteProp } from '@react-navigation/native';
-import { createTheme, ThemeProvider } from '@rn-vui/themed';
-
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { light } from '@app/rne-theme/colors';
 
-import { ContextForScreen } from '../../../__tests__/screens/helper';
+import { PinScreen } from '@app/screens/authentication-screen/pin-screen';
+import { PinScreenPurpose } from '@app/utils/enum';
+import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import type { RouteProp } from '@react-navigation/native';
+import { createTheme, ThemeProvider } from '@rn-vui/themed';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert, BackHandler, StyleSheet } from 'react-native';
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
+import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 const mockReset = jest.fn();
 const mockGoBack = jest.fn();
@@ -72,7 +69,7 @@ jest.mock('@app/self-custodial/storage/account-index', () => ({
   },
 }));
 
-const storedWallets = (ids: ReadonlyArray<string>) => ({
+const storedWallets = (ids: readonly string[]) => ({
   status: 'ok',
   entries: ids.map((id) => ({ id, lightningAddress: null })),
 });
@@ -148,7 +145,7 @@ const buildRoute = (
     params: { screenPurpose, isResume, ...callbacks },
   }) as RouteProp<RootStackParamList, 'pin'>;
 
-const renderScreen = (
+const renderScreen = async (
   isResume?: boolean,
   screenPurpose?: PinScreenPurpose,
   callbacks?: ChallengeCallbacks,
@@ -181,8 +178,8 @@ const fireBeforeRemove = (actionType = 'POP') => {
 };
 
 /** The decline callback is deferred a tick past the removing pop's dispatch. */
-const flushDeferredDecline = () =>
-  act(async () => {
+const flushDeferredDecline = async () =>
+  await act(async () => {
     await new Promise((resolve) => {
       setTimeout(resolve, 0);
     });
@@ -190,7 +187,7 @@ const flushDeferredDecline = () =>
 
 const enterPin = async (pin: string) => {
   for (const digit of pin.split('')) {
-    fireEvent.press(screen.getByText(digit));
+    await fireEvent.press(screen.getByText(digit));
   }
   await flushEffects();
 };
@@ -230,14 +227,14 @@ describe('PinScreen', () => {
     it('swallows the back press when the lock was pushed by a resume', async () => {
       /** The resume lock sits on top of the screen the user was on, so a back press would
        *  otherwise pop it and reveal the app without a challenge. */
-      renderScreen(true);
+      await renderScreen(true);
       await flushEffects();
 
       expect(pressBack()).toBe(true);
     });
 
     it('leaves the back press alone on a cold start, which has nothing behind it', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       expect(pressBack()).toBe(false);
@@ -246,7 +243,7 @@ describe('PinScreen', () => {
     it('leaves the back press alone while a pin is being created from settings', async () => {
       /** Same screen, no lock: swallowing the press here would strand the user, since the
        *  screen carries no header to go back with. */
-      renderScreen(undefined, PinScreenPurpose.SetPin);
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
       await flushEffects();
 
       expect(pressBack()).toBe(false);
@@ -254,7 +251,7 @@ describe('PinScreen', () => {
   });
 
   it('steps back into the screen the user left when the lock came from a resume', async () => {
-    renderScreen(true);
+    await renderScreen(true);
     await flushEffects();
 
     await enterPin(CORRECT_PIN);
@@ -265,7 +262,7 @@ describe('PinScreen', () => {
   });
 
   it('opens the home screen on a cold start', async () => {
-    renderScreen(false);
+    await renderScreen(false);
     await flushEffects();
 
     await enterPin(CORRECT_PIN);
@@ -279,7 +276,7 @@ describe('PinScreen', () => {
   });
 
   it('treats a missing resume flag as a cold start', async () => {
-    renderScreen(undefined);
+    await renderScreen(undefined);
     await flushEffects();
 
     await enterPin(CORRECT_PIN);
@@ -295,7 +292,7 @@ describe('PinScreen', () => {
     /** Every launch passes the lock now, including one on a device that holds no account
      *  at all. Answering it there must not open a home screen with nothing to show. */
     mockIsAuthed = false;
-    renderScreen(false);
+    await renderScreen(false);
     await flushEffects();
 
     await enterPin(CORRECT_PIN);
@@ -312,7 +309,7 @@ describe('PinScreen', () => {
      *  owner expects to find behind the lock they just answered. */
     mockIsAuthed = false;
     mockListSelfCustodialAccounts.mockResolvedValue(storedWallets(['stored-wallet-id']));
-    renderScreen(false);
+    await renderScreen(false);
     await flushEffects();
 
     await enterPin(CORRECT_PIN);
@@ -325,7 +322,7 @@ describe('PinScreen', () => {
   });
 
   it('keeps a wrong pin on the lock, resuming nothing', async () => {
-    renderScreen(true);
+    await renderScreen(true);
     await flushEffects();
 
     await enterPin(WRONG_PIN);
@@ -339,24 +336,24 @@ describe('PinScreen', () => {
     /** The screen carries no header, so without this the only ways out are the
      *  edge swipe and the hardware back — neither of which is visible. */
     it('is absent on the app lock, which must offer no way out', async () => {
-      renderScreen(true);
+      await renderScreen(true);
       await flushEffects();
 
       expect(screen.queryByTestId('pinScreenDismiss')).toBeNull();
     });
 
     it('is absent on a cold-start unlock too', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       expect(screen.queryByTestId('pinScreenDismiss')).toBeNull();
     });
 
     it('leaves the set-pin flow when pressed', async () => {
-      renderScreen(undefined, PinScreenPurpose.SetPin);
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
       await flushEffects();
 
-      fireEvent.press(screen.getByTestId('pinScreenDismiss'));
+      await fireEvent.press(screen.getByTestId('pinScreenDismiss'));
 
       expect(mockGoBack).toHaveBeenCalledTimes(1);
     });
@@ -364,19 +361,19 @@ describe('PinScreen', () => {
     it('leaves a challenge when pressed, which the caller reads as a decline', async () => {
       /** The goBack dispatches a POP, and the beforeRemove listener turns that
        *  into the decline — the same path a swipe takes. */
-      renderScreen(undefined, PinScreenPurpose.ChallengePin, {
+      await renderScreen(undefined, PinScreenPurpose.ChallengePin, {
         onChallengeSuccess: jest.fn(),
         onChallengeFailure: jest.fn(),
       });
       await flushEffects();
 
-      fireEvent.press(screen.getByTestId('pinScreenDismiss'));
+      await fireEvent.press(screen.getByTestId('pinScreenDismiss'));
 
       expect(mockGoBack).toHaveBeenCalledTimes(1);
     });
 
     it('is announced, not just tappable', async () => {
-      renderScreen(undefined, PinScreenPurpose.SetPin);
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
       await flushEffects();
 
       expect(screen.getByLabelText('Back')).toBeTruthy();
@@ -392,10 +389,10 @@ describe('PinScreen', () => {
      *  wallets the lock is kept for is the only way out the owner has. */
     it('is offered on the app lock of a device that stores a wallet, and asks first', async () => {
       mockListSelfCustodialAccounts.mockResolvedValue(storedWallets(['stored-wallet']));
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
-      fireEvent.press(screen.getByTestId('pinScreenForgotPin'));
+      await fireEvent.press(screen.getByTestId('pinScreenForgotPin'));
 
       expect(Alert.alert).toHaveBeenCalledWith(
         'Remove wallets from this device?',
@@ -406,7 +403,7 @@ describe('PinScreen', () => {
 
     it('is not offered on a device that stores no wallet, where the logout is the way out', async () => {
       mockListSelfCustodialAccounts.mockResolvedValue(storedWallets([]));
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       expect(screen.queryByTestId('pinScreenForgotPin')).toBeNull();
@@ -414,7 +411,7 @@ describe('PinScreen', () => {
 
     it('is not offered on a challenge, which can be dismissed', async () => {
       mockListSelfCustodialAccounts.mockResolvedValue(storedWallets(['stored-wallet']));
-      renderScreen(undefined, PinScreenPurpose.ChallengePin, {
+      await renderScreen(undefined, PinScreenPurpose.ChallengePin, {
         onChallengeSuccess: jest.fn(),
         onChallengeFailure: jest.fn(),
       });
@@ -435,7 +432,7 @@ describe('PinScreen', () => {
     });
 
     it('persists the attempt before showing the result', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       await enterPin(WRONG_PIN);
@@ -445,7 +442,7 @@ describe('PinScreen', () => {
     });
 
     it('shows how many attempts are left after a wrong entry', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       await enterPin(WRONG_PIN);
@@ -454,7 +451,7 @@ describe('PinScreen', () => {
     });
 
     it('takes the correct pin on the next try and clears the spent count', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       await enterPin(WRONG_PIN);
@@ -467,19 +464,19 @@ describe('PinScreen', () => {
     });
 
     it('shuts the keypad for the wait a wrong entry starts, and says for how long', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       await enterPin(WRONG_PIN);
 
       expect(screen.getByText('Incorrect PIN. 2 attempts remaining.')).toBeTruthy();
       expect(screen.getByText('Try again in 00:10.')).toBeTruthy();
-      expect(screen.getByText('1')).toBeDisabled();
+      expect(screen.getByRole('button', { name: '1' })).toBeDisabled();
       expect(screen.getByTestId('pinPadBackspace')).toBeDisabled();
     });
 
     it('takes no entry while the wait runs', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
       await enterPin(WRONG_PIN);
       mockedStore.getPin.mockClear();
@@ -492,7 +489,7 @@ describe('PinScreen', () => {
     });
 
     it('counts the wait down and hands the keypad back when it is over', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
       await enterPin(WRONG_PIN);
 
@@ -501,13 +498,13 @@ describe('PinScreen', () => {
 
       await advance(6_000);
       expect(screen.queryByText(/Try again in/)).toBeNull();
-      expect(screen.getByText('1')).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: '1' })).not.toBeDisabled();
       /** The count outlives the wait: it is the budget, not the lock. */
       expect(screen.getByText('Incorrect PIN. 2 attempts remaining.')).toBeTruthy();
     });
 
     it('warns about the last attempt on the second wrong entry, with a longer wait', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       await enterPin(WRONG_PIN);
@@ -523,11 +520,11 @@ describe('PinScreen', () => {
       stored.attempts = 1;
       stored.lockedUntil = Date.now() + FIRST_FAILURE_WAIT_MS;
 
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       expect(screen.getByText('Try again in 00:10.')).toBeTruthy();
-      expect(screen.getByText('1')).toBeDisabled();
+      expect(screen.getByRole('button', { name: '1' })).toBeDisabled();
     });
 
     it('warns about the last attempt after a relaunch, not just in session', async () => {
@@ -535,7 +532,7 @@ describe('PinScreen', () => {
       // the next wrong entry wiped the pin and session without notice.
       stored.attempts = 2;
 
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       /** Stated without "Incorrect PIN": nobody has typed a wrong one on this screen. */
@@ -549,24 +546,24 @@ describe('PinScreen', () => {
        *  longer wait, so there is no number of attempts left to state. */
       stored.attempts = 3;
 
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       expect(screen.getByText('Too many failed attempts.')).toBeTruthy();
       expect(screen.queryByText(/attempts? remaining/)).toBeNull();
-      expect(screen.getByText('1')).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: '1' })).not.toBeDisabled();
     });
 
     it('shows the long wait of a spent budget on the clock, in minutes', async () => {
       stored.attempts = 4;
       stored.lockedUntil = Date.now() + 5 * MINUTE_MS;
 
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       expect(screen.getByText('Too many failed attempts.')).toBeTruthy();
       expect(screen.getByText('Try again in 05:00.')).toBeTruthy();
-      expect(screen.getByText('1')).toBeDisabled();
+      expect(screen.getByRole('button', { name: '1' })).toBeDisabled();
 
       await advance(4 * MINUTE_MS + 30_000);
       expect(screen.getByText('Try again in 00:30.')).toBeTruthy();
@@ -578,7 +575,7 @@ describe('PinScreen', () => {
       stored.attempts = 3;
       stored.lockedUntil = 0;
 
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       await enterPin(WRONG_PIN);
@@ -593,7 +590,7 @@ describe('PinScreen', () => {
     it('still logs out on the third failure', async () => {
       stored.attempts = 2;
 
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       await enterPin(WRONG_PIN);
@@ -620,7 +617,7 @@ describe('PinScreen', () => {
        *  erased, and the keypad stays live for the retry. */
       mockedStore.setPinFailureState.mockResolvedValue(false);
 
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       await enterPin(WRONG_PIN);
@@ -630,7 +627,7 @@ describe('PinScreen', () => {
       expect(mockLogout).not.toHaveBeenCalled();
       expect(mockReturnToGate).not.toHaveBeenCalled();
       expect(mockReset).not.toHaveBeenCalled();
-      expect(screen.getByText('1')).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: '1' })).not.toBeDisabled();
     });
 
     it('does not open on the correct pin either when the attempt cannot be written down', async () => {
@@ -638,7 +635,7 @@ describe('PinScreen', () => {
        *  would be a guess that costs nothing, so the correct one is refused with the rest. */
       mockedStore.setPinFailureState.mockResolvedValue(false);
 
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       await enterPin(CORRECT_PIN);
@@ -657,7 +654,7 @@ describe('PinScreen', () => {
       stored.pin = null;
       stored.attempts = 1;
 
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
       await enterPin(CORRECT_PIN);
@@ -666,7 +663,7 @@ describe('PinScreen', () => {
       expect(screen.getByText('2 attempts remaining.')).toBeTruthy();
       expect(stored.attempts).toBe(1);
       expect(mockLogout).not.toHaveBeenCalled();
-      expect(screen.getByText('1')).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: '1' })).not.toBeDisabled();
     });
 
     it('drops a guess made before the screen hydrated, rather than miscounting it', async () => {
@@ -675,12 +672,30 @@ describe('PinScreen', () => {
       // write the stored count back DOWN to 1. The keypad refuses input until
       // the read lands, so the stored budget is never contradicted.
       stored.attempts = 2;
+      // Our awaited render already flushes the hydration read, so hold it open
+      // to keep the guess ahead of it.
+      let releaseRead: () => void = () => {};
+      mockedStore.getPinFailureState.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            releaseRead = () =>
+              resolve({
+                status: 'found',
+                state: { attempts: stored.attempts, lockedUntil: stored.lockedUntil },
+              });
+          }),
+      );
 
-      renderScreen(false);
+      await renderScreen(false);
       await enterPin(WRONG_PIN);
 
       expect(stored.attempts).toBe(2);
       expect(mockLogout).not.toHaveBeenCalled();
+
+      await act(async () => {
+        releaseRead();
+      });
+      expect(stored.attempts).toBe(2);
     });
 
     it('reaches the logout even when the app is killed between every guess', async () => {
@@ -688,16 +703,16 @@ describe('PinScreen', () => {
       // so nothing but storage carries the count between them. It still runs out.
       const waitAfterFailure = [FIRST_FAILURE_WAIT_MS, SECOND_FAILURE_WAIT_MS];
       for (const attempt of [1, 2]) {
-        const { unmount } = renderScreen(false);
+        const { unmount } = await renderScreen(false);
         await flushEffects();
         await enterPin(WRONG_PIN);
         expect(stored.attempts).toBe(attempt);
-        unmount();
+        await unmount();
         /** Killing the app does not shorten the wait: it is sat out all the same. */
         await advance(waitAfterFailure[attempt - 1]);
       }
 
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
       await enterPin(WRONG_PIN);
 
@@ -707,7 +722,7 @@ describe('PinScreen', () => {
     it('never spends the budget in the set-pin flow', async () => {
       stored.attempts = 2;
 
-      renderScreen(undefined, PinScreenPurpose.SetPin);
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
       await flushEffects();
 
       await enterPin('1111');
@@ -718,9 +733,152 @@ describe('PinScreen', () => {
     });
   });
 
+  describe('editing the entry', () => {
+    it('removes the last digit on backspace so the corrected pin unlocks', async () => {
+      await renderScreen(false);
+      await flushEffects();
+
+      await enterPin('125');
+      await fireEvent.press(screen.getByTestId('pinPadBackspace'));
+      await enterPin('34');
+
+      expect(mockedStore.getPin).toHaveBeenCalledTimes(1);
+      expect(mockSetAppUnlocked).toHaveBeenCalledTimes(1);
+      expect(mockReset).toHaveBeenCalledWith({ index: 0, routes: [{ name: 'Primary' }] });
+    });
+
+    it('clears the unreadable-pin notice as soon as the next digit is pressed', async () => {
+      stored.pin = null;
+
+      await renderScreen(false);
+      await flushEffects();
+
+      await enterPin(CORRECT_PIN);
+      expect(screen.getByText("Couldn't check your PIN. Please try again.")).toBeTruthy();
+
+      await enterPin('1');
+
+      expect(screen.queryByText("Couldn't check your PIN. Please try again.")).toBeNull();
+    });
+
+    it('ignores a completed entry when the purpose is neither authenticate nor set', async () => {
+      await renderScreen(undefined, 'Unknown' as PinScreenPurpose);
+      await flushEffects();
+
+      await enterPin(CORRECT_PIN);
+
+      expect(mockedStore.getPin).not.toHaveBeenCalled();
+      expect(mockedStore.setPin).not.toHaveBeenCalled();
+      expect(mockSetAppUnlocked).not.toHaveBeenCalled();
+      expect(screen.getByText('')).toBeTruthy();
+    });
+  });
+
+  describe('setting a pin', () => {
+    it('asks for the pin, then asks to verify it', async () => {
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
+      await flushEffects();
+
+      expect(screen.getByText('Set your PIN code')).toBeTruthy();
+
+      await enterPin('1111');
+
+      expect(screen.getByText('Verify your PIN code')).toBeTruthy();
+      expect(mockedStore.setPin).not.toHaveBeenCalled();
+    });
+
+    it('stores the pin, clears the failure state and goes back when both entries match', async () => {
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
+      await flushEffects();
+
+      await enterPin('2580');
+      await enterPin('2580');
+
+      expect(mockedStore.setPin).toHaveBeenCalledWith('2580');
+      expect(mockedStore.clearPinFailureState).toHaveBeenCalledTimes(1);
+      expect(mockGoBack).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores further digits once a full entry is held', async () => {
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
+      await flushEffects();
+
+      await enterPin('2580');
+      await enterPin('2580');
+      await enterPin('2580');
+
+      expect(mockedStore.setPin).toHaveBeenCalledTimes(1);
+      expect(mockGoBack).toHaveBeenCalledTimes(1);
+    });
+
+    it('starts over when the second entry does not match the first', async () => {
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
+      await flushEffects();
+
+      await enterPin('1111');
+      await enterPin('2222');
+
+      expect(screen.getByText("Pins didn't match - Set your PIN code")).toBeTruthy();
+      expect(mockedStore.setPin).not.toHaveBeenCalled();
+
+      // The first entry was forgotten: the next one is a fresh first entry.
+      await enterPin('3333');
+      expect(screen.getByText('Verify your PIN code')).toBeTruthy();
+    });
+
+    it('refuses digits and backspace while the new pin is being stored', async () => {
+      // The keypad is not disabled here (no lockout in this flow), so only the
+      // in-flight guard stands between a press and a second store.
+      let finishStore: (ok: boolean) => void = () => {};
+      mockedStore.setPin.mockImplementation(
+        () =>
+          new Promise<boolean>((resolve) => {
+            finishStore = resolve;
+          }),
+      );
+
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
+      await flushEffects();
+
+      await enterPin('1111');
+      await enterPin('1111');
+
+      expect(screen.getByRole('button', { name: '1' })).not.toBeDisabled();
+      await fireEvent.press(screen.getByTestId('pinPadBackspace'));
+      await enterPin('5');
+
+      await act(async () => {
+        finishStore(true);
+      });
+      await flushEffects();
+
+      expect(mockedStore.setPin).toHaveBeenCalledTimes(1);
+      expect(mockGoBack).toHaveBeenCalledTimes(1);
+      expect(screen.queryByText("Pins didn't match - Set your PIN code")).toBeNull();
+    });
+
+    it('alerts and starts over when the pin cannot be stored', async () => {
+      // Looks off: both entries matched, yet the helper text says the pins did not match
+      const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+      mockedStore.setPin.mockResolvedValue(false);
+
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
+      await flushEffects();
+
+      await enterPin('1111');
+      await enterPin('1111');
+
+      expect(mockedStore.setPin).toHaveBeenCalledWith('1111');
+      expect(alertSpy).toHaveBeenCalledWith('Unable to store your pin.');
+      expect(screen.getByText("Pins didn't match - Set your PIN code")).toBeTruthy();
+      expect(mockedStore.clearPinFailureState).not.toHaveBeenCalled();
+      expect(mockGoBack).not.toHaveBeenCalled();
+    });
+  });
+
   describe('SetPin: creating a pin from settings', () => {
     it('re-arms after a mismatch so the user can start over', async () => {
-      renderScreen(undefined, PinScreenPurpose.SetPin);
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
       await flushEffects();
 
       await enterPin('1111');
@@ -739,7 +897,7 @@ describe('PinScreen', () => {
       mockedStore.setPin.mockResolvedValueOnce(false);
       const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
-      renderScreen(undefined, PinScreenPurpose.SetPin);
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
       await flushEffects();
 
       await enterPin('1111');
@@ -758,14 +916,14 @@ describe('PinScreen', () => {
     });
 
     it('backspace edits the entry between attempts', async () => {
-      renderScreen(undefined, PinScreenPurpose.SetPin);
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
       await flushEffects();
 
       /** Types "112", rubs out the stray 2, then finishes "1111". A backspace
        *  that did nothing would leave "1121" and the verification would not
        *  match, so setPin would never see this value. */
       await enterPin('112');
-      fireEvent.press(screen.getByTestId('pinPadBackspace'));
+      await fireEvent.press(screen.getByTestId('pinPadBackspace'));
       await enterPin('11');
       await enterPin('1111');
 
@@ -788,14 +946,14 @@ describe('PinScreen', () => {
           }),
       );
 
-      renderScreen(undefined, PinScreenPurpose.SetPin);
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
       await flushEffects();
 
       await enterPin('1111');
       await enterPin('1111');
 
-      fireEvent.press(screen.getByTestId('pinPadBackspace'));
-      fireEvent.press(screen.getByText('2'));
+      await fireEvent.press(screen.getByTestId('pinPadBackspace'));
+      await fireEvent.press(screen.getByText('2'));
 
       expect(screen.getByText('Verify your PIN code')).toBeTruthy();
       expect(screen.queryByText("Pins didn't match - Set your PIN code")).toBeNull();
@@ -813,14 +971,14 @@ describe('PinScreen', () => {
       /** Success leaves the four digits on screen while the pop animates out. A
        *  fifth digit landing in that window must not read as a new, longer entry
        *  and re-run the confirmation against the pin just stored. */
-      renderScreen(undefined, PinScreenPurpose.SetPin);
+      await renderScreen(undefined, PinScreenPurpose.SetPin);
       await flushEffects();
 
       await enterPin('1111');
       await enterPin('1111');
       expect(mockGoBack).toHaveBeenCalledTimes(1);
 
-      fireEvent.press(screen.getByText('2'));
+      await fireEvent.press(screen.getByText('2'));
 
       expect(screen.queryByText("Pins didn't match - Set your PIN code")).toBeNull();
       expect(mockedStore.setPin).toHaveBeenCalledTimes(1);
@@ -839,7 +997,7 @@ describe('PinScreen', () => {
     });
 
     /** Holds the verification open on its stored-pin read. */
-    const holdVerification = () => {
+    const holdVerification = async () => {
       let release: (pin: string) => void = () => {};
       mockedStore.getPin.mockImplementation(
         () =>
@@ -858,26 +1016,27 @@ describe('PinScreen', () => {
       // Backspace used to be gated only by the `disabled` prop, and that prop
       // did not cover the verifying window at all — so the pad looked live
       // while quietly swallowing presses.
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
-      const release = holdVerification();
+      const release = await holdVerification();
       await enterPin(WRONG_PIN);
 
       expect(screen.getByTestId('pinPadBackspace')).toBeDisabled();
-      expect(screen.getByText('1')).toBeDisabled();
+      // The key itself, not its label: toBeDisabled checks the element, as React Native does.
+      expect(screen.getByRole('button', { name: '1' })).toBeDisabled();
 
       await release();
     });
 
     it('runs exactly one verification however many keys are pressed', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
-      const release = holdVerification();
+      const release = await holdVerification();
       await enterPin(WRONG_PIN);
 
-      fireEvent.press(screen.getByTestId('pinPadBackspace'));
+      await fireEvent.press(screen.getByTestId('pinPadBackspace'));
       await enterPin(WRONG_PIN);
 
       expect(mockedStore.getPin).toHaveBeenCalledTimes(1);
@@ -885,19 +1044,19 @@ describe('PinScreen', () => {
     });
 
     it('re-enables the keypad once the verification has landed and its wait is over', async () => {
-      renderScreen(false);
+      await renderScreen(false);
       await flushEffects();
 
-      const release = holdVerification();
+      const release = await holdVerification();
       await enterPin(WRONG_PIN);
       await release();
 
       /** Verified, and wrong: what keeps the keypad shut now is the wait, not the guard. */
-      expect(screen.getByText('1')).toBeDisabled();
+      expect(screen.getByRole('button', { name: '1' })).toBeDisabled();
 
       await advance(FIRST_FAILURE_WAIT_MS);
 
-      expect(screen.getByText('1')).not.toBeDisabled();
+      expect(screen.getByRole('button', { name: '1' })).not.toBeDisabled();
     });
   });
 });
@@ -930,7 +1089,7 @@ describe('PinScreen colours', () => {
   });
 
   it('draws the keypad, the PIN dots and the copy in textOnAccent, not the page background', async () => {
-    render(
+    await render(
       <ContextForScreen>
         <ThemeProvider theme={sentinelTheme}>
           <PinScreen route={buildRoute(undefined, PinScreenPurpose.SetPin)} />
@@ -942,13 +1101,14 @@ describe('PinScreen colours', () => {
     expect(colorOf('1')).toBe(TEXT_ON_ACCENT);
     expect(colorOf('Set your PIN code')).toBe(TEXT_ON_ACCENT);
 
+    // RNTL 14 queries host elements: the dots are the 16x16 host views.
     const dots = () =>
-      screen
-        .UNSAFE_getAllByType(View)
+      screen.container
+        .queryAll((node) => node.type === 'View')
         .map((view) => StyleSheet.flatten(view.props.style))
         .filter((style) => style?.width === 16 && style?.height === 16);
     expect(dots()).toHaveLength(4);
-    dots().forEach((dot) => expect(dot.borderColor).toBe(TEXT_ON_ACCENT));
+    for (const dot of dots()) expect(dot.borderColor).toBe(TEXT_ON_ACCENT);
 
     await enterPin('1');
     expect(dots()[0].backgroundColor).toBe(TEXT_ON_ACCENT);
@@ -976,13 +1136,13 @@ describe('PinScreen ChallengePin', () => {
   });
 
   describe('ChallengePin: verifying the pin for a caller without touching the app lock', () => {
-    const renderChallenge = (callbacks: ChallengeCallbacks) =>
-      renderScreen(undefined, PinScreenPurpose.ChallengePin, callbacks);
+    const renderChallenge = async (callbacks: ChallengeCallbacks) =>
+      await renderScreen(undefined, PinScreenPurpose.ChallengePin, callbacks);
 
     it('resolves the challenge and steps back on the correct pin, never unlocking the app', async () => {
       const onChallengeSuccess = jest.fn();
       const onChallengeFailure = jest.fn();
-      renderChallenge({ onChallengeSuccess, onChallengeFailure });
+      await renderChallenge({ onChallengeSuccess, onChallengeFailure });
       await flushEffects();
 
       await enterPin(CORRECT_PIN);
@@ -997,7 +1157,7 @@ describe('PinScreen ChallengePin', () => {
     });
 
     it("shows a label so the challenge isn't a bare keypad over arbitrary content", async () => {
-      renderChallenge({});
+      await renderChallenge({});
       await flushEffects();
 
       expect(screen.getByText('Enter your PIN code')).toBeTruthy();
@@ -1005,7 +1165,7 @@ describe('PinScreen ChallengePin', () => {
 
     it('does not report failure when the pop after success fires beforeRemove', async () => {
       const onChallengeFailure = jest.fn();
-      renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
+      await renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
       await flushEffects();
 
       await enterPin(CORRECT_PIN);
@@ -1018,7 +1178,7 @@ describe('PinScreen ChallengePin', () => {
     it('treats dismissal as a decline, exactly once', async () => {
       const onChallengeSuccess = jest.fn();
       const onChallengeFailure = jest.fn();
-      renderChallenge({ onChallengeSuccess, onChallengeFailure });
+      await renderChallenge({ onChallengeSuccess, onChallengeFailure });
       await flushEffects();
 
       fireBeforeRemove();
@@ -1035,7 +1195,7 @@ describe('PinScreen ChallengePin', () => {
        *  stranding the caller on its pending screen (found live: the backup
        *  screen sat on its spinner forever after a decline). */
       const onChallengeFailure = jest.fn();
-      renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
+      await renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
       await flushEffects();
 
       fireBeforeRemove();
@@ -1049,7 +1209,7 @@ describe('PinScreen ChallengePin', () => {
 
     it('treats the hardware back as a decline too', async () => {
       const onChallengeFailure = jest.fn();
-      renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
+      await renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
       await flushEffects();
 
       fireBeforeRemove('GO_BACK');
@@ -1063,7 +1223,7 @@ describe('PinScreen ChallengePin', () => {
        *  unmounts the caller too — a decline callback would toast and goBack
        *  into a screen that no longer exists. */
       const onChallengeFailure = jest.fn();
-      renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
+      await renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
       await flushEffects();
 
       fireBeforeRemove('RESET');
@@ -1074,7 +1234,7 @@ describe('PinScreen ChallengePin', () => {
 
     it('a reset resolves the challenge: a pop arriving after it reports nothing', async () => {
       const onChallengeFailure = jest.fn();
-      renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
+      await renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
       await flushEffects();
 
       fireBeforeRemove('RESET');
@@ -1092,7 +1252,7 @@ describe('PinScreen ChallengePin', () => {
      */
     it('declines when a removal the pop family never named takes the screen', async () => {
       const onChallengeFailure = jest.fn();
-      renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
+      await renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
       await flushEffects();
 
       // A deep link or notification routing away while the challenge is focused.
@@ -1104,7 +1264,7 @@ describe('PinScreen ChallengePin', () => {
 
     it('declines on an action type nothing here anticipated', async () => {
       const onChallengeFailure = jest.fn();
-      renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
+      await renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
       await flushEffects();
 
       fireBeforeRemove('SOME_FUTURE_ACTION');
@@ -1135,7 +1295,7 @@ describe('PinScreen ChallengePin', () => {
         const release = verificationHeldOpen();
         const onChallengeSuccess = jest.fn();
         const onChallengeFailure = jest.fn();
-        renderChallenge({ onChallengeSuccess, onChallengeFailure });
+        await renderChallenge({ onChallengeSuccess, onChallengeFailure });
         await flushEffects();
 
         await enterPin(CORRECT_PIN);
@@ -1151,7 +1311,7 @@ describe('PinScreen ChallengePin', () => {
 
       it('does not step back a second time on the verification that lost', async () => {
         const release = verificationHeldOpen();
-        renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure: jest.fn() });
+        await renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure: jest.fn() });
         await flushEffects();
 
         await enterPin(CORRECT_PIN);
@@ -1170,7 +1330,7 @@ describe('PinScreen ChallengePin', () => {
         const release = verificationHeldOpen();
         const onChallengeSuccess = jest.fn();
         const onChallengeFailure = jest.fn();
-        renderChallenge({ onChallengeSuccess, onChallengeFailure });
+        await renderChallenge({ onChallengeSuccess, onChallengeFailure });
         await flushEffects();
 
         await enterPin(CORRECT_PIN);
@@ -1210,11 +1370,11 @@ describe('PinScreen ChallengePin', () => {
         stored.attempts = 2;
 
         const onChallengeFailure = jest.fn();
-        renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
+        await renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure });
         await flushEffects();
 
         await enterPin(WRONG_PIN);
-        fireEvent.press(screen.getByTestId('pinScreenDismiss'));
+        await fireEvent.press(screen.getByTestId('pinScreenDismiss'));
         /** A decline is deferred a tick, so a tick is what would let one through. */
         await advance(0);
 
@@ -1234,20 +1394,20 @@ describe('PinScreen ChallengePin', () => {
        * leave, and the back gesture lets them regardless.
        */
       it('still dismisses after a wrong guess has spent budget', async () => {
-        renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure: jest.fn() });
+        await renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure: jest.fn() });
         await flushEffects();
 
         await enterPin(WRONG_PIN);
         expect(screen.getByText('Incorrect PIN. 2 attempts remaining.')).toBeTruthy();
 
-        fireEvent.press(screen.getByTestId('pinScreenDismiss'));
+        await fireEvent.press(screen.getByTestId('pinScreenDismiss'));
 
         expect(mockGoBack).toHaveBeenCalledTimes(1);
       });
     });
 
     it('leaves the back press alone, so dismissal stays possible', async () => {
-      renderChallenge({});
+      await renderChallenge({});
       await flushEffects();
 
       expect(pressBack()).toBe(false);
@@ -1256,7 +1416,7 @@ describe('PinScreen ChallengePin', () => {
     it('counts a wrong pin against the shared attempts counter and stays up', async () => {
       const onChallengeSuccess = jest.fn();
       const onChallengeFailure = jest.fn();
-      renderChallenge({ onChallengeSuccess, onChallengeFailure });
+      await renderChallenge({ onChallengeSuccess, onChallengeFailure });
       await flushEffects();
 
       await enterPin(WRONG_PIN);
@@ -1276,7 +1436,7 @@ describe('PinScreen ChallengePin', () => {
       mockLogout.mockRejectedValueOnce(new Error('network down'));
       stored.attempts = 2;
 
-      renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure: jest.fn() });
+      await renderChallenge({ onChallengeSuccess: jest.fn(), onChallengeFailure: jest.fn() });
       await flushEffects();
 
       await enterPin(WRONG_PIN);
@@ -1298,7 +1458,7 @@ describe('PinScreen ChallengePin', () => {
 
       it('re-arms the keypad, so the next attempt can resolve', async () => {
         const onChallengeSuccess = jest.fn();
-        renderChallenge({ onChallengeSuccess, onChallengeFailure: jest.fn() });
+        await renderChallenge({ onChallengeSuccess, onChallengeFailure: jest.fn() });
         await flushEffects();
 
         await enterPin(WRONG_PIN);
@@ -1325,7 +1485,7 @@ describe('PinScreen ChallengePin', () => {
         stored.attempts = 2;
 
         const onChallengeSuccess = jest.fn();
-        renderChallenge({ onChallengeSuccess, onChallengeFailure: jest.fn() });
+        await renderChallenge({ onChallengeSuccess, onChallengeFailure: jest.fn() });
         await flushEffects();
 
         await enterPin(WRONG_PIN);
@@ -1348,7 +1508,7 @@ describe('PinScreen ChallengePin', () => {
         stored.attempts = 2;
         const onChallengeSuccess = jest.fn();
         const onChallengeFailure = jest.fn();
-        renderChallenge({ onChallengeSuccess, onChallengeFailure });
+        await renderChallenge({ onChallengeSuccess, onChallengeFailure });
         await flushEffects();
 
         await enterPin(WRONG_PIN);

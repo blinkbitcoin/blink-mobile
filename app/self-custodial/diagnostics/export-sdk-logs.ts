@@ -4,9 +4,9 @@ import { SDK_LOG_EXPORT_BYTES, sdkLogDir, sdkLogExportDir } from '../config';
 
 import { buildSdkLogExport, type SdkLogPart } from './build-sdk-log-export';
 import {
+  readSdkLogResetByte,
   SDK_LOG_FILE,
   SDK_LOG_FILE_PREVIOUS,
-  readSdkLogResetByte,
   withSdkLogLock,
 } from './sdk-log-files';
 

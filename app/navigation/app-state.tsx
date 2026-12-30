@@ -1,10 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
-import { AppState, AppStateStatus } from 'react-native';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { useApolloClient } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import {
   CustodialRestrictionsDocument,
@@ -12,12 +6,16 @@ import {
   RegionCheckDocument,
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
-import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { useAuthenticationContext } from '@app/navigation/navigation-container-wrapper';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { logEnterBackground, logEnterForeground } from '@app/utils/analytics';
 import { resetIpCountryLookup } from '@app/utils/ip-country-lookup';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import React, { useCallback, useEffect } from 'react';
+import { AppState, type AppStateStatus } from 'react-native';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
@@ -119,6 +117,7 @@ export const AppStateWrapper: React.FC = () => {
             include: [HomeAuthedDocument, CustodialRestrictionsDocument],
           });
 
+        // biome-ignore lint/suspicious/noConsole: deliberate lifecycle diagnostic logged on every return to the foreground
         console.info('App has come to the foreground!');
         logEnterForeground();
 
@@ -138,5 +137,5 @@ export const AppStateWrapper: React.FC = () => {
     return () => subscription.remove();
   }, [handleAppStateChange]);
 
-  return <></>;
+  return null;
 };

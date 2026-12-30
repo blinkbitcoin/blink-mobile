@@ -1,13 +1,12 @@
-import React from 'react';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { BottomSheet } from '@app/components/bottom-sheet';
 import { IconHero } from '@app/components/icon-hero';
 import { useErrorHaptic } from '@app/hooks/use-error-haptic';
 import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type ErrorMsgBottomSheetProps = {
   isVisible: boolean;
@@ -82,9 +81,9 @@ export const ErrorMsgBottomSheet: React.FC<ErrorMsgBottomSheetProps> = ({
         <View style={styles.content}>
           <IconHero icon="warning" iconColor={colors.warning} title={title} subtitle={body} />
           <View style={styles.actions}>
-            <GaloyPrimaryButton title={primaryLabel} onPress={whileOpen(onPrimaryPress)} />
+            <BlinkPrimaryButton title={primaryLabel} onPress={whileOpen(onPrimaryPress)} />
             {secondaryLabel && onSecondaryPress ? (
-              <GaloySecondaryButton title={secondaryLabel} onPress={whileOpen(onSecondaryPress)} />
+              <BlinkSecondaryButton title={secondaryLabel} onPress={whileOpen(onSecondaryPress)} />
             ) : null}
           </View>
         </View>

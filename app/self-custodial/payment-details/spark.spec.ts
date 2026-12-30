@@ -1,9 +1,14 @@
+import { WalletCurrency } from '@app/graphql/generated';
+import type { PaymentDetail } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import { createSelfCustodialSparkPaymentDetails } from '@app/self-custodial/payment-details/spark';
+import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
 import { FeePolicy } from '@breeztech/breez-sdk-spark-react-native';
 
-import { WalletCurrency } from '@app/graphql/generated';
-import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
-
-import { createSelfCustodialSparkPaymentDetails } from '@app/self-custodial/payment-details/spark';
+/** The amount setter of a rail that always has one: fails the test where it is missing. */
+const setAmountOf = <T extends WalletCurrency>(detail: PaymentDetail<T>) => {
+  if (!detail.setAmount) throw new Error('expected setAmount');
+  return detail.setAmount;
+};
 
 const mockCreateGetFee = jest.fn().mockReturnValue(jest.fn());
 const mockCreateSendMutation = jest.fn().mockReturnValue(jest.fn());
@@ -218,6 +223,63 @@ describe('createSelfCustodialSparkPaymentDetails', () => {
 
     expect(updated.sendingWalletDescriptor).toEqual(newDescriptor);
   });
+
+  it('disables memo editing when the destination specifies a memo', () => {
+    const detail = createSelfCustodialSparkPaymentDetails(
+      createParams({
+        destinationSpecifiedMemo: 'from destination',
+        senderSpecifiedMemo: 'mine',
+      }),
+    );
+
+    expect(detail.memo).toBe('from destination');
+    expect(detail.canSetMemo).toBe(false);
+    expect(detail.setMemo).toBeUndefined();
+  });
+
+  it('setMemo returns a new detail carrying the sender memo', () => {
+    const detail = createSelfCustodialSparkPaymentDetails(createParams());
+    expect(detail.memo).toBeUndefined();
+    if (!detail.canSetMemo) throw new Error('expected canSetMemo');
+
+    const updated = detail.setMemo('lunch');
+
+    expect(updated.memo).toBe('lunch');
+    expect(updated.canSetMemo).toBe(true);
+  });
+
+  it('setConvertMoneyAmount rebuilds the detail with the new converter', () => {
+    const detail = createSelfCustodialSparkPaymentDetails(createParams());
+    const converter = jest.fn().mockReturnValue({
+      amount: 4321,
+      currency: WalletCurrency.Btc,
+      currencyCode: WalletCurrency.Btc,
+    });
+
+    const updated = detail.setConvertMoneyAmount(converter);
+
+    expect(updated.convertMoneyAmount).toBe(converter);
+    expect(updated.settlementAmount.amount).toBe(4321);
+    expect(converter).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: 1000 }),
+      WalletCurrency.Btc,
+    );
+  });
+
+  it('builds no fee or send helpers when the settlement amount is 0', () => {
+    createSelfCustodialSparkPaymentDetails(
+      createParams({
+        convertMoneyAmount: jest.fn().mockReturnValue({
+          amount: 0,
+          currency: WalletCurrency.Btc,
+          currencyCode: WalletCurrency.Btc,
+        }),
+      }),
+    );
+
+    expect(mockCreateGetFee).not.toHaveBeenCalled();
+    expect(mockCreateSendMutation).not.toHaveBeenCalled();
+  });
 });
 
 describe('createSelfCustodialSparkPaymentDetails send-all', () => {
@@ -260,12 +322,14 @@ describe('createSelfCustodialSparkPaymentDetails send-all', () => {
         },
       }),
     };
-    const sendAll = createSelfCustodialSparkPaymentDetails(
-      createParams({
-        sdk,
-        sendingWalletDescriptor: { id: 'w-usd', currency: WalletCurrency.Usd },
-      }),
-    ).setAmount!(balance, true);
+    const sendAll = setAmountOf(
+      createSelfCustodialSparkPaymentDetails(
+        createParams({
+          sdk,
+          sendingWalletDescriptor: { id: 'w-usd', currency: WalletCurrency.Usd },
+        }),
+      ),
+    )(balance, true);
 
     expect(sendAll.isSendingMax).toBe(true);
     expect(sendAll.isFeeIncluded).toBe(true);
@@ -278,35 +342,39 @@ describe('createSelfCustodialSparkPaymentDetails send-all', () => {
   /** Held at the slide to the USDB review quoted, as a balance that moved since is quoted
    *  again rather than sent. */
   it('holds the Dollar send-all to the balance review quoted', () => {
-    createSelfCustodialSparkPaymentDetails(
-      createParams({
-        sendingWalletDescriptor: { id: 'w-usd', currency: WalletCurrency.Usd },
-      }),
-    ).setAmount!(balance, true);
+    setAmountOf(
+      createSelfCustodialSparkPaymentDetails(
+        createParams({
+          sendingWalletDescriptor: { id: 'w-usd', currency: WalletCurrency.Usd },
+        }),
+      ),
+    )(balance, true);
 
     expect(lastFeeParams().dollar).toEqual({ kind: 'transfer', quoteRef: {} });
     expect(lastSendParams().dollar).toBe(lastFeeParams().dollar);
   });
 
   it("holds a typed Dollar amount to nothing more than the SDK's own quote", () => {
-    createSelfCustodialSparkPaymentDetails(
-      createParams({
-        sendingWalletDescriptor: { id: 'w-usd', currency: WalletCurrency.Usd },
-      }),
-    ).setAmount!(balance);
+    setAmountOf(
+      createSelfCustodialSparkPaymentDetails(
+        createParams({
+          sendingWalletDescriptor: { id: 'w-usd', currency: WalletCurrency.Usd },
+        }),
+      ),
+    )(balance);
 
     expect(lastFeeParams().dollar).toBeUndefined();
   });
 
   it('reads no balance for a bitcoin send-all, which the SDK sizes itself', () => {
-    createSelfCustodialSparkPaymentDetails(createParams()).setAmount!(balance, true);
+    setAmountOf(createSelfCustodialSparkPaymentDetails(createParams()))(balance, true);
 
     expect(lastFeeParams().readAmount).toBeUndefined();
     expect(lastFeeParams().quoteRef).toEqual({});
   });
 
   it('quotes and sends a send-all with the fee taken out', () => {
-    const sendAll = createSelfCustodialSparkPaymentDetails(createParams()).setAmount!(
+    const sendAll = setAmountOf(createSelfCustodialSparkPaymentDetails(createParams()))(
       balance,
       true,
     );
@@ -318,14 +386,15 @@ describe('createSelfCustodialSparkPaymentDetails send-all', () => {
   });
 
   it("leaves a plain amount's fee on top", () => {
-    createSelfCustodialSparkPaymentDetails(createParams()).setAmount!(balance);
+    setAmountOf(createSelfCustodialSparkPaymentDetails(createParams()))(balance);
 
     expect(lastFeeParams().feePolicy).toBeUndefined();
   });
 
   it('puts the fee back on top once an amount is typed', () => {
-    const typed = createSelfCustodialSparkPaymentDetails(createParams()).setAmount!(balance, true)
-      .setAmount!(balance);
+    const typed = setAmountOf(
+      setAmountOf(createSelfCustodialSparkPaymentDetails(createParams()))(balance, true),
+    )(balance);
 
     expect(typed.isSendingMax).toBe(false);
     expect(typed.isFeeIncluded).toBe(false);
@@ -334,7 +403,7 @@ describe('createSelfCustodialSparkPaymentDetails send-all', () => {
   });
 
   it('drops the send-all on a wallet switch', () => {
-    const switched = createSelfCustodialSparkPaymentDetails(createParams()).setAmount!(
+    const switched = setAmountOf(createSelfCustodialSparkPaymentDetails(createParams()))(
       balance,
       true,
     ).setSendingWalletDescriptor({ id: 'w-other', currency: WalletCurrency.Btc });

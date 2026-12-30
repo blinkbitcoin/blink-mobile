@@ -1,6 +1,5 @@
-import Share from 'react-native-share';
-
 import { shareTextFile } from '@app/utils/share-file';
+import Share from 'react-native-share';
 
 const mockOpen = Share.open as jest.Mock;
 

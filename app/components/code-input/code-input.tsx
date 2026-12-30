@@ -1,12 +1,11 @@
-import * as React from 'react';
-import { useState } from 'react';
-import { ActivityIndicator, Platform, View } from 'react-native';
-
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
 import { radius } from '@app/rne-theme/radius';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
 import { testProps } from '@app/utils/testProps';
 import { useTheme } from '@react-navigation/native';
-import { Input, Text, makeStyles } from '@rn-vui/themed';
+import { Input, makeStyles, Text } from '@rn-vui/themed';
+import type * as React from 'react';
+import { useState } from 'react';
+import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { Screen } from '../screen';
 
@@ -128,15 +127,14 @@ export const CodeInput: React.FC<Props> = ({
         />
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <BlinkErrorBox errorMessage={errorMessage} />
           </View>
         )}
         {loading && (
           <ActivityIndicator
             style={styles.activityIndicator}
             size="large"
-            // React Navigation's theme, not the app palette: `primary` is its own key
-            // eslint-disable-next-line no-restricted-syntax
+            // oxlint-disable-next-line color-tokens/no-legacy -- React Navigation's theme, not the app palette: `primary` is its own key
             color={colors.primary}
           />
         )}

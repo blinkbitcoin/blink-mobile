@@ -1,15 +1,14 @@
-import React from 'react';
-import { View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-import { RouteProp, useRoute } from '@react-navigation/native';
-
-import { Screen } from '@app/components/screen';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkCard } from '@app/components/blink-card/blink-card';
 import { AddToWalletButton } from '@app/components/card-screen';
+import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
+import { type RouteProp, useRoute } from '@react-navigation/native';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 import { useAddToWallet } from './hooks/use-add-to-wallet';
 
@@ -30,7 +29,7 @@ export const CardAddToMobileWalletScreen: React.FC = () => {
       <View style={styles.content}>
         <View style={styles.heroSection}>
           <View style={styles.iconContainer}>
-            <GaloyIcon name="physical-card" size={34} color={colors.success} />
+            <BlinkIcon name="physical-card" size={34} color={colors.success} />
           </View>
           <Text style={styles.title}>{LL.CardFlow.AddToMobileWallet.addYourCard()}</Text>
           <Text style={styles.subtitle}>

@@ -1,16 +1,16 @@
 /* eslint-disable camelcase */
-import {
-  Bolt11InvoiceDescription,
-  ReceivePaymentMethod,
-  ReceivePaymentRequest,
-  type BreezSdkInterface,
-} from '@breeztech/breez-sdk-spark-react-native';
 
 import type {
   PaymentError,
   ReceiveLightningAdapter,
   ReceiveOnchainAdapter,
 } from '@app/types/payment';
+import {
+  Bolt11InvoiceDescription,
+  type BreezSdkInterface,
+  ReceivePaymentMethod,
+  ReceivePaymentRequest,
+} from '@breeztech/breez-sdk-spark-react-native';
 
 import { measure, ScEvent, ScRail } from '../measurement';
 

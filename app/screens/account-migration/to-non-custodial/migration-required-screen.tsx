@@ -1,24 +1,23 @@
-import React, { useCallback } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { CloseHeader } from '@app/components/close-header';
 import { IconHero } from '@app/components/icon-hero';
 import { RichText } from '@app/components/rich-text';
+import { StepLayout } from '@app/components/step-layout';
 import { useAddressScreenQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useContactSupport } from '@app/hooks/use-contact-support';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { GateBalances } from '@app/screens/account-migration/gate-balances';
 import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
 import { useCustodialWindDown } from '@app/screens/account-migration/hooks/use-custodial-wind-down';
 import { WindDownReason } from '@app/types/wind-down';
-import { StepLayout } from '@app/components/step-layout';
 import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback } from 'react';
 
 /**
  * The single "Time to upgrade" intro screen rendered in three modes:
@@ -154,7 +153,7 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
       }
       contentStyle={styles.contentGap}
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.common.continue()}
           onPress={handleMigrate}
           loading={isMigrateLoading}

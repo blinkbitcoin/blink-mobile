@@ -1,13 +1,13 @@
-import React, { PropsWithChildren } from 'react';
-import { act, renderHook } from '@testing-library/react-hooks';
-import { MockedProvider, MockedResponse } from '@apollo/client/testing';
-
+import type { MockedResponse } from '@apollo/client/testing';
+import { MockedProvider } from '@apollo/client/testing/react';
 import { CardKycStatusDocument, KycFlowType, OnboardingStatus } from '@app/graphql/generated';
 import {
   isCardKycApproved,
   isCardKycSubmitted,
   useCardKycStatus,
 } from '@app/screens/card-screen/onboarding/card-flow/use-card-kyc-status';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import type { PropsWithChildren } from 'react';
 
 const accountWith = (onboardingStatus: OnboardingStatus, flowType: KycFlowType) => ({
   __typename: 'ConsumerAccount' as const,
@@ -35,9 +35,7 @@ const statusResponse = (
 const renderStatus = (mocks: MockedResponse[]) =>
   renderHook(() => useCardKycStatus(), {
     wrapper: ({ children }: PropsWithChildren) => (
-      <MockedProvider mocks={mocks} addTypename>
-        {children}
-      </MockedProvider>
+      <MockedProvider mocks={mocks}>{children}</MockedProvider>
     ),
   });
 
@@ -92,8 +90,8 @@ describe('isCardKycApproved', () => {
 });
 
 describe('useCardKycStatus', () => {
-  it('reads nothing until asked', () => {
-    const { result } = renderStatus([]);
+  it('reads nothing until asked', async () => {
+    const { result } = await renderStatus([]);
 
     expect(result.current.isKycSubmitted).toBe(false);
     expect(result.current.isKycStatusKnown).toBe(false);
@@ -101,74 +99,71 @@ describe('useCardKycStatus', () => {
   });
 
   it('reports a submitted card verification once read', async () => {
-    const { result, waitForNextUpdate } = renderStatus([
-      statusResponse(OnboardingStatus.Processing, KycFlowType.Card),
+    // Delayed, so the read is still in flight once the awaited act returns.
+    const { result } = await renderStatus([
+      { ...statusResponse(OnboardingStatus.Processing, KycFlowType.Card), delay: 50 },
     ]);
 
-    act(() => {
+    await act(() => {
       result.current.readKycStatus();
     });
     expect(result.current.isKycStatusKnown).toBe(false);
 
-    await waitForNextUpdate();
+    await waitFor(() => expect(result.current.isKycStatusKnown).toBe(true));
 
-    expect(result.current.isKycStatusKnown).toBe(true);
     expect(result.current.isKycSubmitted).toBe(true);
   });
 
   it('reports a failed read as an error, with the status still unknown', async () => {
-    const { result, waitForNextUpdate } = renderStatus([
+    const { result } = await renderStatus([
       { request: { query: CardKycStatusDocument }, error: new Error('offline') },
     ]);
 
-    act(() => {
+    await act(() => {
       result.current.readKycStatus();
     });
-    await waitForNextUpdate();
+    await waitFor(() => expect(result.current.hasKycStatusError).toBe(true));
 
-    expect(result.current.hasKycStatusError).toBe(true);
     expect(result.current.isKycStatusKnown).toBe(false);
     expect(result.current.isKycSubmitted).toBe(false);
   });
 
   it('clears the error once a later read answers', async () => {
-    const { result, waitForNextUpdate } = renderStatus([
+    const { result } = await renderStatus([
       { request: { query: CardKycStatusDocument }, error: new Error('offline') },
       statusResponse(OnboardingStatus.AwaitingInput, KycFlowType.Card),
     ]);
 
-    act(() => {
+    await act(() => {
       result.current.readKycStatus();
     });
-    await waitForNextUpdate();
-    expect(result.current.hasKycStatusError).toBe(true);
+    await waitFor(() => expect(result.current.hasKycStatusError).toBe(true));
 
-    act(() => {
+    await act(() => {
       result.current.readKycStatus();
     });
-    await waitForNextUpdate();
-
-    expect(result.current.hasKycStatusError).toBe(false);
-    expect(result.current.isKycStatusKnown).toBe(true);
+    // The error clears as the second read starts, before its answer is known.
+    await waitFor(() => {
+      expect(result.current.hasKycStatusError).toBe(false);
+      expect(result.current.isKycStatusKnown).toBe(true);
+    });
   });
 
   it('reads the review again on each call instead of trusting the last answer', async () => {
-    const { result, waitForNextUpdate } = renderStatus([
+    const { result } = await renderStatus([
       statusResponse(OnboardingStatus.AwaitingInput, KycFlowType.Card),
       statusResponse(OnboardingStatus.Review, KycFlowType.Card),
     ]);
 
-    act(() => {
+    await act(() => {
       result.current.readKycStatus();
     });
-    await waitForNextUpdate();
+    await waitFor(() => expect(result.current.isKycStatusKnown).toBe(true));
     expect(result.current.isKycSubmitted).toBe(false);
 
-    act(() => {
+    await act(() => {
       result.current.readKycStatus();
     });
-    await waitForNextUpdate();
-
-    expect(result.current.isKycSubmitted).toBe(true);
+    await waitFor(() => expect(result.current.isKycSubmitted).toBe(true));
   });
 });

@@ -1,8 +1,3 @@
-import React from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
-import { ThemeProvider } from '@rn-vui/themed';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { light } from '@app/rne-theme/colors';
 import theme from '@app/rne-theme/theme';
@@ -12,6 +7,9 @@ import {
   SEND_WALLET_SIZER_TEST_ID,
   SendWalletSummary,
 } from '@app/screens/send-bitcoin-screen/amount-entry/send-wallet-summary';
+import { ThemeProvider } from '@rn-vui/themed';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 let mockIsSmallDevice = false;
 jest.mock('@app/hooks/use-is-small-device', () => ({
@@ -60,14 +58,14 @@ const dollarCardInUsd = (
 const primaryLine = (currency: WalletCurrency) => screen.getByTestId(`${currency} Wallet Balance`);
 
 describe('SendWalletSummary', () => {
-  it('shows the display-currency value under the balance when there is one', () => {
-    render(bitcoinCard);
+  it('shows the display-currency value under the balance when there is one', async () => {
+    await render(bitcoinCard);
 
     expect(screen.getByTestId(SEND_WALLET_SECONDARY_TEST_ID)).toBeTruthy();
   });
 
-  it('shows a single line when there is no second denomination', () => {
-    render(dollarCardInUsd);
+  it('shows a single line when there is no second denomination', async () => {
+    await render(dollarCardInUsd);
 
     expect(primaryLine(WalletCurrency.Usd)).toBeTruthy();
     expect(screen.queryByTestId(SEND_WALLET_SECONDARY_TEST_ID)).toBeNull();
@@ -77,14 +75,14 @@ describe('SendWalletSummary', () => {
    * The visible lines are centred over a hidden two-line copy, so the single line sits in the
    * middle of a card that is exactly as tall as the two-line one, at any text size.
    */
-  it('keeps the two-line height and centres the single line', () => {
-    render(dollarCardInUsd);
+  it('keeps the two-line height and centres the single line', async () => {
+    await render(dollarCardInUsd);
 
     const hiddenCopy = screen.getByTestId(SEND_WALLET_SIZER_TEST_ID, {
       includeHiddenElements: true,
     });
     expect(StyleSheet.flatten(hiddenCopy.props.style).opacity).toBe(0);
-    expect(within(hiddenCopy).UNSAFE_queryAllByType(Text)).toHaveLength(2);
+    expect(hiddenCopy.queryAll((node) => node.type === 'Text')).toHaveLength(2);
 
     const visibleStyle = StyleSheet.flatten(
       screen.getByTestId(SEND_WALLET_LINES_TEST_ID).props.style,
@@ -99,8 +97,8 @@ describe('SendWalletSummary', () => {
 
     /** Review asks for the settled surface; amount entry keeps the active one even where
      *  the region leaves it nothing to switch to. */
-    it('uses the grey7 static surface when it is inactive', () => {
-      render(
+    it('uses the grey7 static surface when it is inactive', async () => {
+      await render(
         <ThemeProvider theme={theme}>
           <SendWalletSummary currency={WalletCurrency.Btc} balancePrimary="741 SAT" inactive />
         </ThemeProvider>,
@@ -109,14 +107,14 @@ describe('SendWalletSummary', () => {
       expect(cardStyle().backgroundColor).toBe(light.grey7);
     });
 
-    it('keeps the grey5 surface when it is active but has no wallet to switch to', () => {
-      render(bitcoinCard);
+    it('keeps the grey5 surface when it is active but has no wallet to switch to', async () => {
+      await render(bitcoinCard);
 
       expect(cardStyle().backgroundColor).toBe(light.grey5);
     });
 
-    it('uses the grey5 surface when it can switch wallets', () => {
-      render(
+    it('uses the grey5 surface when it can switch wallets', async () => {
+      await render(
         <ThemeProvider theme={theme}>
           <SendWalletSummary
             currency={WalletCurrency.Btc}
@@ -143,43 +141,43 @@ describe('SendWalletSummary', () => {
       </ThemeProvider>
     );
 
-    it('shows the placeholder instead of both balance lines', () => {
-      render(hiddenCard());
+    it('shows the placeholder instead of both balance lines', async () => {
+      await render(hiddenCard());
 
       expect(screen.getByTestId('hidden-balance-placeholder')).toBeTruthy();
       expect(screen.queryByTestId(`${WalletCurrency.Btc} Wallet Balance`)).toBeNull();
       expect(screen.queryByTestId(SEND_WALLET_SECONDARY_TEST_ID)).toBeNull();
     });
 
-    it('keeps the balance out of the accessibility label, saying it is hidden', () => {
-      render(hiddenCard());
+    it('keeps the balance out of the accessibility label, saying it is hidden', async () => {
+      await render(hiddenCard());
 
       expect(screen.getByTestId('choose-wallet-to-send-from').props.accessibilityLabel).toBe(
         'Bitcoin',
       );
     });
 
-    it('says a tap reveals the balance where it does', () => {
-      render(hiddenCard(jest.fn()));
+    it('says a tap reveals the balance where it does', async () => {
+      await render(hiddenCard(jest.fn()));
 
       expect(screen.getByTestId('choose-wallet-to-send-from').props.accessibilityHint).toBe(
         'Shows your balance on this screen',
       );
     });
 
-    it('calls onReveal when the card is tapped', () => {
+    it('calls onReveal when the card is tapped', async () => {
       const onReveal = jest.fn();
-      render(hiddenCard(onReveal));
+      await render(hiddenCard(onReveal));
 
-      fireEvent.press(screen.getByTestId('choose-wallet-to-send-from'));
+      await fireEvent.press(screen.getByTestId('choose-wallet-to-send-from'));
 
       expect(onReveal).toHaveBeenCalledTimes(1);
     });
   });
 
   /** A screen reader hears only what a tap selects, or the wallet's name; never the balance. */
-  it('reads Switch to the other wallet where it switches, else just the wallet', () => {
-    const { rerender } = render(
+  it('reads Switch to the other wallet where it switches, else just the wallet', async () => {
+    const { rerender } = await render(
       <ThemeProvider theme={theme}>
         <SendWalletSummary
           currency={WalletCurrency.Btc}
@@ -190,7 +188,7 @@ describe('SendWalletSummary', () => {
     );
     expect(screen.getByLabelText('Switch to Dollar').props.accessibilityRole).toBe('button');
 
-    rerender(bitcoinCard);
+    await rerender(bitcoinCard);
     expect(screen.getByLabelText('Bitcoin').props.accessibilityRole).toBeUndefined();
     expect(screen.queryByLabelText(/741 SAT/)).toBeNull();
   });
@@ -205,22 +203,22 @@ describe('SendWalletSummary', () => {
       mockIsSmallDevice = false;
     });
 
-    it('keeps 14 padding on a regular device', () => {
-      render(bitcoinCard);
+    it('keeps 14 padding on a regular device', async () => {
+      await render(bitcoinCard);
 
       expect(cardStyle()).toEqual(expect.objectContaining({ paddingVertical: 14, minHeight: 67 }));
     });
 
-    it('pads the card 9 top and bottom, and lets it go down to 60', () => {
+    it('pads the card 9 top and bottom, and lets it go down to 60', async () => {
       mockIsSmallDevice = true;
-      render(bitcoinCard);
+      await render(bitcoinCard);
 
       expect(cardStyle()).toEqual(expect.objectContaining({ paddingVertical: 9, minHeight: 60 }));
     });
 
-    it('keeps the 1 border, so the error outline still shows', () => {
+    it('keeps the 1 border, so the error outline still shows', async () => {
       mockIsSmallDevice = true;
-      render(
+      await render(
         <ThemeProvider theme={theme}>
           <SendWalletSummary currency={WalletCurrency.Btc} balancePrimary="741 SAT" hasError />
         </ThemeProvider>,

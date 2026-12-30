@@ -1,17 +1,16 @@
-import {
-  ConversionInfo,
-  ConversionPurpose,
-  ConversionStatus,
-  PaymentDetails,
-  PaymentStatus,
-  type BreezSdkInterface,
-  type Payment,
-  type SparkHtlcDetails,
-} from '@breeztech/breez-sdk-spark-react-native';
-
 import { reportError } from '@app/utils/error-logging';
 import { sleep } from '@app/utils/sleep';
 import { withTimeout } from '@app/utils/with-timeout';
+import {
+  type BreezSdkInterface,
+  ConversionInfo,
+  ConversionPurpose,
+  ConversionStatus,
+  type Payment,
+  PaymentDetails,
+  PaymentStatus,
+  type SparkHtlcDetails,
+} from '@breeztech/breez-sdk-spark-react-native';
 
 import {
   getPaymentById,
@@ -20,13 +19,13 @@ import {
   listSentPaymentsOldestFirst,
   listSentPaymentsSince,
   newestSentPaymentTimestamp,
-  syncSelfCustodialWallet,
   type PaymentsPage,
+  syncSelfCustodialWallet,
 } from '../bridge/wallet';
 import { conversionInfoOf, isPendingOwnConversionSend } from '../mappers/transaction';
 import { SelfCustodialErrorCode } from '../sdk-error';
 
-import { type LostConversion, type LostSend } from './lost-attempts';
+import type { LostConversion, LostSend } from './lost-attempts';
 
 /**
  * How a send whose outcome the SDK lost is looked for before it is treated as never made.
@@ -86,11 +85,11 @@ export type LostSendLookup =
       readonly payment: Payment;
       /** Matches that ended failed, each the end of an attempt: for telemetry only, since
        *  none of them is the attempt landing. */
-      readonly failed: ReadonlyArray<Payment>;
+      readonly failed: readonly Payment[];
     }
   /** The last look read the history to its end and none of it was the payment: the one
    *  answer that makes the send safe to try again. */
-  | { readonly status: 'not-found'; readonly failed: ReadonlyArray<Payment> }
+  | { readonly status: 'not-found'; readonly failed: readonly Payment[] }
   /** The last look could not read the history, or found a send it cannot tell apart from
    *  the attempt, so nothing is known: not the payment, and not its absence. The error
    *  it met is carried for the caller to report. */
@@ -226,7 +225,7 @@ const scanHistorySince = async ({
 /** What a look that showed no payment of the attempt is able to say. */
 const withoutPayment = (
   { syncFailure, hasUndescribedSend }: HistoryScan,
-  failed: ReadonlyArray<Payment>,
+  failed: readonly Payment[],
 ): LostSendLookup => {
   if (syncFailure) return { status: 'unreadable', error: syncFailure.error };
   if (hasUndescribedSend) {
@@ -460,7 +459,7 @@ export const isPaymentOfLostSend = (
  */
 export type ReceivedHistoryMark = {
   walletClockSec: number;
-  knownPaymentIds: ReadonlyArray<string>;
+  knownPaymentIds: readonly string[];
 };
 
 /**
@@ -613,7 +612,7 @@ const hasNoConversionPurpose = (payment: Payment): boolean => {
  */
 const isUnlabeledDelivery = (
   payment: Payment,
-  expectedDeliveries: ReadonlyArray<ExpectedDelivery>,
+  expectedDeliveries: readonly ExpectedDelivery[],
 ): boolean =>
   hasNoConversionPurpose(payment) &&
   expectedDeliveries.some((delivery) => isDeliveryAsExpected(payment, delivery));
@@ -621,7 +620,7 @@ const isUnlabeledDelivery = (
 /** A lost conversion as it is looked for: where the received payments stood as it went
  *  out, what each of its attempts was quoted to deliver, and when the latest went out. */
 export type LostConversionLook = ReceivedHistoryMark & {
-  expectedDeliveries: ReadonlyArray<ExpectedDelivery>;
+  expectedDeliveries: readonly ExpectedDelivery[];
   lastAttemptAtMs: number;
 };
 

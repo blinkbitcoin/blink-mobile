@@ -1,14 +1,13 @@
-import React from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-
-import { makeStyles, useTheme, Text } from '@rn-vui/themed';
-
-import { GaloyIcon, IconNamesType } from '../atomic/galoy-icon';
-import { GaloyIconButton } from '../atomic/galoy-icon-button';
-import { GaloyPrimaryButton } from '../atomic/galoy-primary-button';
-
-import { radius } from '@app/rne-theme/radius';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
+import { BlinkIconButton } from '../atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
 
 export type NotificationCardUIProps = {
   title: string;
@@ -34,6 +33,7 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
   const {
     theme: { colors },
   } = useTheme();
+  const { LL } = useI18nContext();
 
   if (loading) {
     return (
@@ -49,7 +49,7 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
         <View style={styles.contentRow}>
           {icon && (
             <View style={styles.leftIconContainer}>
-              <GaloyIcon name={icon} color={colors.accent} size={24} />
+              <BlinkIcon name={icon} color={colors.accent} size={24} />
             </View>
           )}
           <View style={styles.textColumn}>
@@ -61,13 +61,19 @@ export const NotificationCardUI: React.FC<NotificationCardUIProps> = ({
             </Text>
           </View>
           {dismissAction && (
-            <GaloyIconButton name="close" size={'small'} iconOnly={true} onPress={dismissAction} />
+            <BlinkIconButton
+              accessibilityLabel={LL.common.close()}
+              name="close"
+              size={'small'}
+              iconOnly={true}
+              onPress={dismissAction}
+            />
           )}
         </View>
       </View>
       {action && buttonLabel && (
         <View style={[styles.buttonActionContainer, icon && styles.buttonWithIcon]}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={buttonLabel}
             onPress={action}
             containerStyle={styles.bulletinButtonContainer}

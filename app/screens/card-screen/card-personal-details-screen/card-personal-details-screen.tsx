@@ -1,7 +1,5 @@
-import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import {
   AvatarInitial,
   ContactSupportRow,
@@ -10,18 +8,19 @@ import {
   MultiLineField,
   SettingItemRow,
 } from '@app/components/card-screen';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
 import { IconTextButton } from '@app/components/icon-text-button';
 import { Screen } from '@app/components/screen';
-import { SettingsGroup } from '@app/screens/settings-screen/group';
 import { OnboardingStatus } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { addressToLines } from '../utils/address';
 import { getKycBannerConfig } from './get-kyc-banner-config';
 import { useCardHolderKyc, usePersonalDetailsData } from './hooks';
-import { groupTitleGap } from '@app/rne-theme/tokens';
-import { fonts } from '@app/rne-theme/fonts';
 
 export const CardPersonalDetailsScreen: React.FC = () => {
   const styles = useStyles();
@@ -64,6 +63,7 @@ export const CardPersonalDetailsScreen: React.FC = () => {
 
   const handleChangeKycInformation = () => {
     // TODO: replace with real KYC action when is available
+    // biome-ignore lint/suspicious/noConsole: placeholder handler until the feature ships; the spec pins this log as today's behaviour
     console.log('Change KYC information pressed');
   };
 
@@ -119,8 +119,8 @@ export const CardPersonalDetailsScreen: React.FC = () => {
         {isKycLoading && <ActivityIndicator testID="kyc-details-loading" color={colors.accent} />}
         {hasKycFailed && (
           <View style={styles.kycFailure}>
-            <GaloyErrorBox errorMessage={LL.errors.unexpectedError()} />
-            <GaloyPrimaryButton title={LL.common.tryAgain()} onPress={retryKyc} />
+            <BlinkErrorBox errorMessage={LL.errors.unexpectedError()} />
+            <BlinkPrimaryButton title={LL.common.tryAgain()} onPress={retryKyc} />
           </View>
         )}
 

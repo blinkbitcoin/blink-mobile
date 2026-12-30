@@ -1,5 +1,5 @@
 import { resolveAccountKey } from './account-key';
-import { PersistentState } from './state-migrations';
+import type { PersistentState } from './state-migrations';
 
 export const getDefaultAccountModalShown = (state: PersistentState): boolean => {
   const key = resolveAccountKey(state);

@@ -1,17 +1,12 @@
-import { renderHook, act } from '@testing-library/react-native';
-import React from 'react';
-import Crypto from 'react-native-quick-crypto';
-
-import {
-  ApolloClient,
-  ApolloLink,
-  ApolloProvider,
-  InMemoryCache,
-  Observable,
-  Operation,
-} from '@apollo/client';
+import { ApolloClient, ApolloLink, InMemoryCache, type Operation } from '@apollo/client';
+import { ApolloProvider } from '@apollo/client/react';
 import { hasIdempotencyKey } from '@app/graphql/retry-policy';
+import type { SendPaymentMutation } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import { useSendPayment } from '@app/screens/send-bitcoin-screen/use-send-payment';
+import { act, renderHook } from '@testing-library/react-native';
+import type React from 'react';
+import Crypto from 'react-native-quick-crypto';
+import { of } from 'rxjs';
 
 /**
  * The rest of the send-payment specs assert the options object handed to the mutate
@@ -35,7 +30,7 @@ const captured: Operation[] = [];
 
 const capturingLink = new ApolloLink((operation) => {
   captured.push(operation);
-  return Observable.of({
+  return of({
     data: {
       lnInvoicePaymentSend: {
         __typename: 'PaymentSendPayload',
@@ -69,9 +64,8 @@ describe('useSendPayment — idempotency header on the wire', () => {
       return { status: undefined };
     };
 
-    const { result } = renderHook(
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      () => useSendPayment(sendPaymentMutation as any, {}),
+    const { result } = await renderHook(
+      () => useSendPayment(sendPaymentMutation as unknown as SendPaymentMutation, {}),
       { wrapper },
     );
 

@@ -1,26 +1,25 @@
+import { reportError } from '@app/utils/error-logging';
+import { toNumber } from '@app/utils/helper';
 import {
-  ClaimDeferredReason_Tags as DeferredReasonTag,
-  ClaimDepositOutcome_Tags as ClaimOutcomeTag,
+  type BreezSdkInterface,
+  type ClaimDepositOutcome,
   ClaimDepositRequest,
   DepositClaimError_Tags as ClaimErrorTag,
+  ClaimDepositOutcome_Tags as ClaimOutcomeTag,
+  ClaimDeferredReason_Tags as DeferredReasonTag,
+  type DepositInfo,
   Fee,
+  InstantClaimStatus_Tags as InstantClaimTag,
   ListUnclaimedDepositsRequest,
   MaxFee,
   MaxOnchainFee,
-  InstantClaimStatus_Tags as InstantClaimTag,
   PaymentDetails_Tags as PaymentDetailsTag,
   PaymentStatus,
   PaymentType,
   RefundDepositRequest,
-  type BreezSdkInterface,
-  type ClaimDepositOutcome,
-  type DepositInfo,
 } from '@breeztech/breez-sdk-spark-react-native';
 
-import { reportError } from '@app/utils/error-logging';
-import { toNumber } from '@app/utils/helper';
-
-export type ClaimErrorInfo = {
+type ClaimErrorInfo = {
   reason: 'fee_exceeded' | 'missing_utxo' | 'below_dust' | 'generic';
   requiredFeeSats?: number;
   message?: string;
@@ -43,7 +42,7 @@ export type MappedDeposit = {
   earlyClaim: EarlyClaim;
 };
 
-export type EarlyClaim = 'none' | 'settling' | 'credited';
+type EarlyClaim = 'none' | 'settling' | 'credited';
 
 /**
  * Only the local history shows a claim credited, so both statuses start as settling.

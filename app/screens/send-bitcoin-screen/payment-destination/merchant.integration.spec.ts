@@ -1,15 +1,15 @@
 import { Network } from '@app/graphql/generated';
 import { parseDestination } from '@app/screens/send-bitcoin-screen/payment-destination';
-import { resolveMerchantChoiceDestination } from '@app/screens/send-bitcoin-screen/payment-destination/merchant';
 import {
   DestinationDirection,
   InvalidDestinationReason,
   isMerchantChoiceDestination,
   MerchantPaymentType,
 } from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
-import { getParams } from 'js-lnurl';
-import { requestPayServiceParams, Satoshis } from 'lnurl-pay';
+import { resolveMerchantChoiceDestination } from '@app/screens/send-bitcoin-screen/payment-destination/merchant';
 import { PaymentType } from '@blinkbitcoin/blink-client';
+import { getParams } from 'js-lnurl';
+import { requestPayServiceParams, type Satoshis } from 'lnurl-pay';
 
 jest.mock('lnurl-pay', () => ({
   ...jest.requireActual('lnurl-pay'),

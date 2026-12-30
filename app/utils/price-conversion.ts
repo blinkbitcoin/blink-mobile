@@ -1,13 +1,12 @@
-import { recordAppError } from '@app/utils/error-reporting';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import {
   DisplayCurrency,
-  MoneyAmount,
+  type MoneyAmount,
   moneyAmountIsCurrencyType,
-  WalletOrDisplayCurrency,
+  type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
-import { firstPricedSource, SATS_DISPLAY_CURRENCY, type PriceSource } from '@app/types/price';
+import { firstPricedSource, type PriceSource, SATS_DISPLAY_CURRENCY } from '@app/types/price';
+import { recordAppError } from '@app/utils/error-reporting';
 
 /**
  * How the app turns the price sources into what screens read: which source prices the

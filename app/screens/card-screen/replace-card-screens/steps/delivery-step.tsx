@@ -1,7 +1,3 @@
-import React from 'react';
-
-import { useTheme } from '@rn-vui/themed';
-
 import {
   PrivacyTipCard,
   SelectableOptionRow,
@@ -10,9 +6,10 @@ import {
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useCourierDelivery } from '@app/screens/card-screen/hooks';
 import { KycAddressChoice } from '@app/screens/card-screen/kyc-address-choice';
+import { Delivery, type DeliveryType, type ShippingAddress } from '@app/screens/card-screen/types';
 import { SettingsGroup } from '@app/screens/settings-screen/group';
-
-import { Delivery, DeliveryType, ShippingAddress } from '@app/screens/card-screen/types';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
 
 import { useSharedStepStyles } from './shared-styles';
 

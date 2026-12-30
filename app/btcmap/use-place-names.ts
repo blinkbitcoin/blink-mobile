@@ -1,9 +1,8 @@
+import { recordAppError, toError } from '@app/utils/error-reporting';
 import { useEffect, useRef, useState } from 'react';
 
-import { recordAppError, toError } from '@app/utils/error-reporting';
-
 import { fetchPlaceNamesNear } from './api';
-import { LatLng, PRIVACY_GRID_SLACK_KM, snapToPrivacyGrid } from './geo';
+import { type LatLng, PRIVACY_GRID_SLACK_KM, snapToPrivacyGrid } from './geo';
 
 // Panning settles into a burst of region changes; one request per settled view
 // is the point, not one per frame.

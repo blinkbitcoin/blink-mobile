@@ -1,7 +1,6 @@
-import { describe, expect, it } from '@jest/globals';
-
 import { createSelfCustodialPriceSource } from '@app/self-custodial/adapters/price';
-import { RateFreshness, type FiatRate } from '@app/types/price';
+import { type FiatRate, RateFreshness } from '@app/types/price';
+import { describe, expect, it } from '@jest/globals';
 
 const feed: FiatRate[] = [
   { coin: 'USD', value: 100_000 },

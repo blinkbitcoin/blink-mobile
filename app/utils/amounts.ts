@@ -1,9 +1,9 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import {
   DisplayCurrency,
-  toUsdMoneyAmount,
   type DisplayCurrency as DisplayCurrencyType,
   type MoneyAmount,
+  toUsdMoneyAmount,
   type WalletOrDisplayCurrency,
 } from '@app/types/amounts';
 

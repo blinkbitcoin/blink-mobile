@@ -2,9 +2,9 @@ import { WalletCurrency } from '@app/graphql/generated';
 import { DisplayCurrency, toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
 import {
   noPriceSource,
+  type PriceSource,
   RateFreshness,
   SATS_DISPLAY_CURRENCY,
-  type PriceSource,
 } from '@app/types/price';
 import {
   createPriceConverters,

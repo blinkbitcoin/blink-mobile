@@ -1,10 +1,8 @@
-import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
-import { renderHook, act } from '@testing-library/react-native';
-
+import { useRecoveryBundleActions } from '@app/screens/self-custodial/recovery-backup/use-recovery-bundle-actions';
 import type { RecoveryBundleState } from '@app/self-custodial/recovery-bundle/storage';
 import { AccountStatus, AccountType } from '@app/types/wallet';
-
-import { useRecoveryBundleActions } from '@app/screens/self-custodial/recovery-backup/use-recovery-bundle-actions';
+import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
+import { act, renderHook } from '@testing-library/react-native';
 
 const ACCOUNT_ID = 'test-self-custodial-uuid';
 
@@ -23,10 +21,12 @@ jest.mock('react-native-share', () => ({
   open: (...args: readonly unknown[]) => mockShareOpen(...args),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: readonly unknown[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: readonly unknown[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => mockUseAccountRegistry(),
@@ -126,8 +126,8 @@ describe('useRecoveryBundleActions', () => {
   beforeEach(resetMocks);
 
   describe('bundleState / reloadState', () => {
-    it('starts with bundleState undefined (loading), distinct from null (no bundle)', () => {
-      const { result } = renderHook(() => useRecoveryBundleActions());
+    it('starts with bundleState undefined (loading), distinct from null (no bundle)', async () => {
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       expect(result.current.bundleState).toBeUndefined();
       expect(result.current.bundleState).not.toBeNull();
@@ -135,7 +135,7 @@ describe('useRecoveryBundleActions', () => {
 
     it('reloadState resolves bundleState to null without touching storage when there is no self-custodial account', async () => {
       mockUseAccountRegistry.mockReturnValue({ activeAccount: null });
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       await act(async () => {
         await result.current.reloadState();
@@ -146,7 +146,7 @@ describe('useRecoveryBundleActions', () => {
     });
 
     it('reloadState loads the saved state for the active account and network', async () => {
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       await act(async () => {
         await result.current.reloadState();
@@ -162,7 +162,7 @@ describe('useRecoveryBundleActions', () => {
 
   describe('handleShare', () => {
     it('opens the share sheet with useInternalStorage: true so Android keeps the bundle out of external cache', async () => {
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       await act(async () => {
         await result.current.handleShare();
@@ -180,7 +180,7 @@ describe('useRecoveryBundleActions', () => {
     });
 
     it('reports success when the share sheet completes', async () => {
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       let didShare: boolean | undefined;
       await act(async () => {
@@ -196,7 +196,7 @@ describe('useRecoveryBundleActions', () => {
      *  happened. */
     it('reports failure without a toast when the user dismisses the sheet', async () => {
       mockShareOpen.mockRejectedValue(new Error('User did not share'));
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       let didShare: boolean | undefined;
       await act(async () => {
@@ -210,7 +210,7 @@ describe('useRecoveryBundleActions', () => {
 
     it('reports failure and toasts when the share genuinely fails', async () => {
       mockShareOpen.mockRejectedValue(new Error('no activity found'));
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       let didShare: boolean | undefined;
       await act(async () => {
@@ -225,7 +225,7 @@ describe('useRecoveryBundleActions', () => {
 
     it('reports failure when no bundle is saved to export', async () => {
       mockLoadEncryptedBundleFile.mockResolvedValue(null);
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       let didShare: boolean | undefined;
       await act(async () => {
@@ -237,7 +237,7 @@ describe('useRecoveryBundleActions', () => {
 
     it('toasts noBundleToExport and never opens the share sheet when no bundle is saved', async () => {
       mockLoadEncryptedBundleFile.mockResolvedValue(null);
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       await act(async () => {
         await result.current.handleShare();
@@ -261,7 +261,7 @@ describe('useRecoveryBundleActions error handling', () => {
       // state with no way back.
       const err = new Error('disk gone');
       mockReadRecoveryBundleState.mockRejectedValue(err);
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       await act(async () => {
         await result.current.reloadState();
@@ -273,7 +273,7 @@ describe('useRecoveryBundleActions error handling', () => {
 
     it('reloadState wraps a non-Error rejection before recording it', async () => {
       mockReadRecoveryBundleState.mockRejectedValue('disk gone');
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       await act(async () => {
         await result.current.reloadState();
@@ -286,7 +286,7 @@ describe('useRecoveryBundleActions error handling', () => {
     it('export stops and reports when the seed is not in the keystore', async () => {
       // The bundle is on disk but undecryptable without the seed.
       mockGetMnemonicForAccount.mockResolvedValue(null);
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       await act(async () => {
         await result.current.handleShare();
@@ -302,7 +302,7 @@ describe('useRecoveryBundleActions error handling', () => {
     it('handleShare reports a genuine share failure', async () => {
       const err = new Error('share sheet exploded');
       mockShareOpen.mockRejectedValue(err);
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       await act(async () => {
         await result.current.handleShare();
@@ -324,7 +324,7 @@ describe('useRecoveryBundleActions error handling', () => {
       // The screen is only reachable from a self-custodial account, but a
       // mid-flight account switch must not export another account's bundle.
       withoutSelfCustodialAccount();
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       await act(async () => {
         await result.current.handleShare();
@@ -336,7 +336,7 @@ describe('useRecoveryBundleActions error handling', () => {
 
     it('wraps a non-Error failure before recording it', async () => {
       mockShareOpen.mockRejectedValue('not an error object');
-      const { result } = renderHook(() => useRecoveryBundleActions());
+      const { result } = await renderHook(() => useRecoveryBundleActions());
 
       await act(async () => {
         await result.current.handleShare();
@@ -355,7 +355,7 @@ describe('useRecoveryBundleActions error handling', () => {
           releaseShare = resolve;
         }),
     );
-    const { result } = renderHook(() => useRecoveryBundleActions());
+    const { result } = await renderHook(() => useRecoveryBundleActions());
 
     let first: Promise<boolean> = Promise.resolve(false);
     await act(async () => {
@@ -382,14 +382,14 @@ describe('useRecoveryBundleActions account switch', () => {
     mockReadRecoveryBundleState
       .mockReturnValueOnce(previousRead.promise)
       .mockResolvedValueOnce(otherState);
-    const { result, rerender } = renderHook(() => useRecoveryBundleActions());
+    const { result, rerender } = await renderHook(() => useRecoveryBundleActions());
     let previousReload: Promise<void> = Promise.resolve();
     await act(async () => {
       previousReload = result.current.reloadState();
     });
 
     mockUseAccountRegistry.mockReturnValue({ activeAccount: otherAccount });
-    rerender({});
+    await rerender({});
     await act(async () => {
       await result.current.reloadState();
     });
@@ -401,26 +401,40 @@ describe('useRecoveryBundleActions account switch', () => {
     expect(result.current.bundleState).toEqual(otherState);
   });
 
+  it('does not read for the previous account when its reload runs after a switch', async () => {
+    const { result, rerender } = await renderHook(() => useRecoveryBundleActions());
+    const previousReload = result.current.reloadState;
+    mockReadRecoveryBundleState.mockClear();
+
+    mockUseAccountRegistry.mockReturnValue({ activeAccount: otherAccount });
+    await rerender({});
+    await act(async () => {
+      await previousReload();
+    });
+
+    expect(mockReadRecoveryBundleState).not.toHaveBeenCalled();
+  });
+
   it("reads as loading until the new account's own read lands", async () => {
-    const { result, rerender } = renderHook(() => useRecoveryBundleActions());
+    const { result, rerender } = await renderHook(() => useRecoveryBundleActions());
     await act(async () => {
       await result.current.reloadState();
     });
 
     mockUseAccountRegistry.mockReturnValue({ activeAccount: otherAccount });
-    rerender({});
+    await rerender({});
 
     expect(result.current.bundleState).toBeUndefined();
   });
 
   it('binds the read to the network too: a network switch reads as loading until it reloads', async () => {
-    const { result, rerender } = renderHook(() => useRecoveryBundleActions());
+    const { result, rerender } = await renderHook(() => useRecoveryBundleActions());
     await act(async () => {
       await result.current.reloadState();
     });
 
     mockActiveNetwork = mockSparkNetwork.Mainnet;
-    rerender({});
+    await rerender({});
     expect(result.current.bundleState).toBeUndefined();
 
     await act(async () => {

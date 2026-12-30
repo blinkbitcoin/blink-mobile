@@ -1,13 +1,11 @@
-import { useEffect, useState } from 'react';
-
 import { gql } from '@apollo/client';
-
 import { useMigrationSupportDetailsQuery } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useLoadWalletMnemonic } from '@app/screens/self-custodial/onboarding/hooks/use-wallet-mnemonic';
 import { deriveWalletIdentityPubkey } from '@app/self-custodial/bridge';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import { reportError } from '@app/utils/error-logging';
+import { useEffect, useState } from 'react';
 
 gql`
   query migrationSupportDetails {

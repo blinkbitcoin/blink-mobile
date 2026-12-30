@@ -1,13 +1,11 @@
-import * as React from 'react';
-import { PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
-import { useApolloClient } from '@apollo/client';
-
+import { useApolloClient } from '@apollo/client/react';
 import { useHideBalanceSetting } from '@app/hooks/use-hide-balance-setting';
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import { getBalanceHidden, withBalanceHidden } from '@app/store/persistent-state/hide-balance';
+import type * as React from 'react';
+import { type PropsWithChildren, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { HideBalanceDocument, HideBalanceQuery } from './generated';
+import { HideBalanceDocument, type HideBalanceQuery } from './generated';
 import { HideAmountContextProvider } from './hide-amount-context';
 
 /**
@@ -29,11 +27,11 @@ export const HideAmountContainer: React.FC<PropsWithChildren> = ({ children }) =
   const { alwaysHideBalance, setAlwaysHideBalance } = useHideBalanceSetting();
 
   // Falls back to the legacy value only while the persisted setting is still unset.
-  const effectiveAlwaysHideAtMount = useRef(
-    persistentState.alwaysHideBalance ?? readLegacyAlwaysHideBalance(client),
-  ).current;
+  const [effectiveAlwaysHideAtMount] = useState(
+    () => persistentState.alwaysHideBalance ?? readLegacyAlwaysHideBalance(client),
+  );
 
-  // PersistentStateProvider renders nothing until it has loaded and GaloyClient renders
+  // PersistentStateProvider renders nothing until it has loaded and BlinkClient renders
   // nothing until the cache is restored, so this seed is already final: no loading state
   // and no frame where a hidden balance flashes into view.
   const [hideAmount, setHideAmount] = useState(

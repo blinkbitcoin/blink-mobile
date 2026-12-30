@@ -6,16 +6,16 @@
  * Enhanced identity is fully in place, no custodial-era event before the custodial one is,
  * and no outcome crosses from the context it began in to the one that followed.
  */
-import { it } from '@jest/globals';
-import type * as ReactNamespace from 'react';
-import type * as Rntl from '@testing-library/react-native/pure';
 
-import type * as Components from '@app/self-custodial/components/telemetry-context-mount';
 import type * as Identity from '@app/self-custodial/analytics-identity';
+import type * as Components from '@app/self-custodial/components/telemetry-context-mount';
 import type * as Measurement from '@app/self-custodial/measurement';
-import type * as LegacyAnalytics from '@app/utils/analytics';
 import type { PersistentState } from '@app/store/persistent-state/state-migrations';
 import { AccountMode } from '@app/types/account';
+import type * as LegacyAnalytics from '@app/utils/analytics';
+import { it } from '@jest/globals';
+import type * as Rntl from '@testing-library/react-native/pure';
+import type * as ReactNamespace from 'react';
 
 const resolved = (..._args: unknown[]): Promise<void> => Promise.resolve();
 const mockSetUserId = jest.fn(resolved);
@@ -25,22 +25,27 @@ const mockSetAnalyticsCollectionEnabled = jest.fn(resolved);
 const mockResetAnalyticsData = jest.fn(resolved);
 const mockLogEvent = jest.fn(resolved);
 
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  setUserId: (...args: unknown[]) => mockSetUserId(...args),
-  setUserProperty: (...args: unknown[]) => mockSetUserProperty(...args),
-  setUserProperties: (...args: unknown[]) => mockSetUserProperties(...args),
-  setAnalyticsCollectionEnabled: (...args: unknown[]) => mockSetAnalyticsCollectionEnabled(...args),
-  resetAnalyticsData: (...args: unknown[]) => mockResetAnalyticsData(...args),
-  logEvent: (...args: unknown[]) => mockLogEvent(...args),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    setUserId: (...args: unknown[]) => mockSetUserId(...args),
+    setUserProperty: (...args: unknown[]) => mockSetUserProperty(...args),
+    setUserProperties: (...args: unknown[]) => mockSetUserProperties(...args),
+    setAnalyticsCollectionEnabled: (...args: unknown[]) =>
+      mockSetAnalyticsCollectionEnabled(...args),
+    resetAnalyticsData: (...args: unknown[]) => mockResetAnalyticsData(...args),
+    logEvent: (...args: unknown[]) => mockLogEvent(...args),
+  })),
+);
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: jest.fn(),
-  log: jest.fn(),
-  isCrashlyticsCollectionEnabled: true,
-  setCrashlyticsCollectionEnabled: () => Promise.resolve(null),
-  deleteUnsentReports: () => Promise.resolve(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: jest.fn(),
+    log: jest.fn(),
+    isCrashlyticsCollectionEnabled: true,
+    setCrashlyticsCollectionEnabled: () => Promise.resolve(null),
+    deleteUnsentReports: () => Promise.resolve(),
+  })),
+);
 
 const mockStore = new Map<string, string>();
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -61,8 +66,8 @@ jest.mock('@app/self-custodial/hooks/use-spark-network', () => ({
 
 const baseState: PersistentState = {
   schemaVersion: 24,
-  galoyInstance: { id: 'Main' },
-  galoyAuthToken: '',
+  blinkInstance: { id: 'Main' },
+  blinkAuthToken: '',
   activeAccountId: 'custodial-default',
 };
 
@@ -86,7 +91,7 @@ const activate = (accountId: string | null, mode: AccountMode | null) => {
 
 /** A fresh process per test: the modules hold session state, and React, the renderer and
  *  the component must come from one registry. */
-const boot = () => {
+const boot = async () => {
   let loaded:
     | {
         React: typeof ReactNamespace;
@@ -110,8 +115,9 @@ const boot = () => {
   });
   if (!loaded) throw new Error('modules did not load');
   const { React, rntl, mount } = loaded;
-  const view = rntl.render(React.createElement(mount.TelemetryContextMount));
-  const rerender = () => view.rerender(React.createElement(mount.TelemetryContextMount));
+  const view = await rntl.render(React.createElement(mount.TelemetryContextMount));
+  const rerender = async () =>
+    await view.rerender(React.createElement(mount.TelemetryContextMount));
   return { ...loaded, rerender };
 };
 
@@ -152,12 +158,14 @@ describe('self-custodial telemetry privacy boundary', () => {
       mockSetUserProperties,
       mockSetAnalyticsCollectionEnabled,
       mockResetAnalyticsData,
-    ].forEach((mock) => mock.mockImplementation(resolved));
+    ].forEach((mock) => {
+      mock.mockImplementation(resolved);
+    });
   });
 
   describe('onboarding events and the identity they go out under', () => {
     it("holds a signed-in custodial user's wallet creation until the reset and the per-install id", async () => {
-      const { identity, measurement, rerender } = boot();
+      const { identity, measurement, rerender } = await boot();
       identity.setCustodialIdentity({
         userId: 'me-1',
         hasUsername: true,
@@ -178,7 +186,7 @@ describe('self-custodial telemetry privacy boundary', () => {
       expect(mockLogEvent).not.toHaveBeenCalled();
 
       activate('sc-1', AccountMode.Enhanced);
-      rerender();
+      await rerender();
       await settle();
       expect(mockLogEvent).not.toHaveBeenCalled();
 
@@ -197,7 +205,7 @@ describe('self-custodial telemetry privacy boundary', () => {
 
     it('delivers an Incognito → Enhanced switch once, after collection is back on', async () => {
       activate('sc-1', AccountMode.Anon);
-      const { measurement, rerender } = boot();
+      const { measurement, rerender } = await boot();
       await settle();
       expect(mockSetAnalyticsCollectionEnabled).toHaveBeenLastCalledWith(false);
 
@@ -208,7 +216,7 @@ describe('self-custodial telemetry privacy boundary', () => {
         { from: AccountMode.Anon, to: AccountMode.Enhanced },
       );
       activate('sc-1', AccountMode.Enhanced);
-      rerender();
+      await rerender();
       await settle();
 
       expect(mockLogEvent).toHaveBeenCalledTimes(1);
@@ -222,7 +230,7 @@ describe('self-custodial telemetry privacy boundary', () => {
     });
 
     it('sends nothing when the transition to Enhanced is rejected', async () => {
-      const { identity, measurement, rerender } = boot();
+      const { identity, measurement, rerender } = await boot();
       identity.setCustodialIdentity({
         userId: 'me-1',
         hasUsername: true,
@@ -234,7 +242,7 @@ describe('self-custodial telemetry privacy boundary', () => {
       );
 
       activate('sc-1', AccountMode.Enhanced);
-      rerender();
+      await rerender();
       measurement.measure(measurement.ScEvent.LightningAddressRegistered);
       await settle();
 
@@ -243,7 +251,7 @@ describe('self-custodial telemetry privacy boundary', () => {
     });
 
     it("does not carry an event from a failed transition onto the next account's identity", async () => {
-      const { identity, measurement, rerender } = boot();
+      const { identity, measurement, rerender } = await boot();
       identity.setCustodialIdentity({
         userId: 'me-1',
         hasUsername: true,
@@ -255,12 +263,12 @@ describe('self-custodial telemetry privacy boundary', () => {
       );
 
       activate('sc-a', AccountMode.Enhanced);
-      rerender();
+      await rerender();
       measurement.measure(measurement.ScEvent.LightningAddressRegistered);
       await settle();
 
       activate('sc-b', AccountMode.Enhanced);
-      rerender();
+      await rerender();
       /** sc-b's transition is retried by the custodial identity arriving again. */
       identity.setCustodialIdentity({
         userId: 'me-1',
@@ -275,7 +283,7 @@ describe('self-custodial telemetry privacy boundary', () => {
 
     it('does not carry an event held for one account through custodial onto another', async () => {
       activate('sc-a', AccountMode.Enhanced);
-      const { measurement, rerender } = boot();
+      const { measurement, rerender } = await boot();
       await settle();
       const heldId = deferred();
       mockSetUserId.mockImplementation((...args: unknown[]) =>
@@ -283,14 +291,14 @@ describe('self-custodial telemetry privacy boundary', () => {
       );
 
       activate(null, null);
-      rerender();
+      await rerender();
       activate('sc-a', AccountMode.Enhanced);
-      rerender();
+      await rerender();
       measurement.measure(measurement.ScEvent.LightningAddressRegistered);
       activate(null, null);
-      rerender();
+      await rerender();
       activate('sc-b', AccountMode.Enhanced);
-      rerender();
+      await rerender();
       mockSetUserId.mockImplementation(resolved);
       heldId.release();
       await settle();
@@ -300,11 +308,11 @@ describe('self-custodial telemetry privacy boundary', () => {
 
     it("delivers an Enhanced account's events at once after a switch from another Enhanced account", async () => {
       activate('sc-a', AccountMode.Enhanced);
-      const { measurement, rerender } = boot();
+      const { measurement, rerender } = await boot();
       await settle();
 
       activate('sc-b', AccountMode.Enhanced);
-      rerender();
+      await rerender();
       measurement.measure(measurement.ScEvent.LightningAddressRegistered);
       await settle();
 
@@ -322,7 +330,7 @@ describe('self-custodial telemetry privacy boundary', () => {
 
     it('holds a payment attempt made while switching back from Enhanced until the separation and the custodial id', async () => {
       activate('sc-1', AccountMode.Enhanced);
-      const { identity, legacy, rerender } = boot();
+      const { identity, legacy, rerender } = await boot();
       identity.setCustodialIdentity(CUSTODIAL);
       await settle();
       expect(identity.isEnhancedIdentityApplied()).toBe(true);
@@ -330,7 +338,7 @@ describe('self-custodial telemetry privacy boundary', () => {
       mockResetAnalyticsData.mockImplementation(() => heldReset.promise);
 
       activate(null, null);
-      rerender();
+      await rerender();
       await settle();
       legacy.logPaymentAttempt(PAYMENT_ATTEMPT as never);
       await settle();
@@ -357,7 +365,7 @@ describe('self-custodial telemetry privacy boundary', () => {
 
     it('holds a destination parse made while leaving Incognito until collection is back on', async () => {
       activate('sc-1', AccountMode.Anon);
-      const { identity, legacy, rerender } = boot();
+      const { identity, legacy, rerender } = await boot();
       identity.setCustodialIdentity(CUSTODIAL);
       await settle();
       const heldCollection = deferred();
@@ -366,7 +374,7 @@ describe('self-custodial telemetry privacy boundary', () => {
       );
 
       activate(null, null);
-      rerender();
+      await rerender();
       await settle();
       legacy.logParseDestinationResult({
         valid: true,
@@ -390,18 +398,18 @@ describe('self-custodial telemetry privacy boundary', () => {
 
     it('drops what it held when the switch to custodial is overtaken by Incognito', async () => {
       activate('sc-1', AccountMode.Enhanced);
-      const { identity, legacy, rerender } = boot();
+      const { identity, legacy, rerender } = await boot();
       identity.setCustodialIdentity(CUSTODIAL);
       await settle();
       const heldReset = deferred();
       mockResetAnalyticsData.mockImplementation(() => heldReset.promise);
 
       activate(null, null);
-      rerender();
+      await rerender();
       await settle();
       legacy.logPaymentAttempt(PAYMENT_ATTEMPT as never);
       activate('sc-1', AccountMode.Anon);
-      rerender();
+      await rerender();
       heldReset.release();
       await settle();
 
@@ -409,7 +417,7 @@ describe('self-custodial telemetry privacy boundary', () => {
     });
 
     it('sends at once while the custodial identity is in place', async () => {
-      const { identity, legacy } = boot();
+      const { identity, legacy } = await boot();
       identity.setCustodialIdentity(CUSTODIAL);
       await settle();
 
@@ -433,13 +441,13 @@ describe('self-custodial telemetry privacy boundary', () => {
       'never reports a send begun under %s after a switch to Enhanced',
       async (_label, startMode) => {
         activate('sc-1', startMode);
-        const { measurement, rerender } = boot();
+        const { measurement, rerender } = await boot();
         await settle();
         const startedIn = measurement.measurementGeneration();
 
         measurement.measureSettlement({ id: 'pay-1', status: PENDING }, settlement, startedIn);
         activate('sc-1', AccountMode.Enhanced);
-        rerender();
+        await rerender();
         await settle();
         measurement.measureObservedPayment(completedSend as never);
         await settle();
@@ -450,12 +458,12 @@ describe('self-custodial telemetry privacy boundary', () => {
 
     it('never reports a send that returns after its Incognito switch', async () => {
       activate('sc-1', AccountMode.Anon);
-      const { measurement, rerender } = boot();
+      const { measurement, rerender } = await boot();
       await settle();
       const startedIn = measurement.measurementGeneration();
 
       activate('sc-1', AccountMode.Enhanced);
-      rerender();
+      await rerender();
       await settle();
       measurement.measureSettlement({ id: 'pay-1', status: COMPLETED }, settlement, startedIn);
       await settle();
@@ -465,7 +473,7 @@ describe('self-custodial telemetry privacy boundary', () => {
 
     it('does not carry a pending send from one Enhanced account to the next', async () => {
       activate('sc-a', AccountMode.Enhanced);
-      const { measurement, rerender } = boot();
+      const { measurement, rerender } = await boot();
       await settle();
 
       measurement.measureSettlement(
@@ -474,7 +482,7 @@ describe('self-custodial telemetry privacy boundary', () => {
         measurement.measurementGeneration(),
       );
       activate('sc-b', AccountMode.Enhanced);
-      rerender();
+      await rerender();
       await settle();
       measurement.measureObservedPayment(completedSend as never);
       await settle();
@@ -484,7 +492,7 @@ describe('self-custodial telemetry privacy boundary', () => {
 
     it('reports a pending send that settles in the context it began in', async () => {
       activate('sc-a', AccountMode.Enhanced);
-      const { measurement } = boot();
+      const { measurement } = await boot();
       await settle();
 
       measurement.measureSettlement(

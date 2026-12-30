@@ -1,12 +1,11 @@
-import { useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useSettingsScreenQuery } from '@app/graphql/generated';
 import { useClipboard } from '@app/hooks';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useSelfCustodialAccountInfo } from '@app/self-custodial/hooks/use-self-custodial-account-info';
 import { AccountType } from '@app/types/wallet';
+import { useTheme } from '@rn-vui/themed';
 
 import { SettingsGroup } from '../group';
 import { SettingsRow } from '../row';
@@ -44,7 +43,8 @@ export const AccountId: React.FC = () => {
         loading={loading}
         title={maskId(accountId)}
         action={null}
-        rightIcon={<GaloyIcon name="copy-paste" size={20} color={colors.accent} />}
+        rightIcon={<BlinkIcon name="copy-paste" size={20} color={colors.accent} />}
+        rightIconLabel={LL.AccountScreen.copy()}
         rightIconAction={() =>
           copyToClipboard({
             content: accountId,

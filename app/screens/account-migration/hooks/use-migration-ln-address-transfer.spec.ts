@@ -1,5 +1,3 @@
-import { act, renderHook } from '@testing-library/react-native';
-
 import { MigrationLnAddressTransferStatus } from '@app/graphql/generated';
 import {
   LN_ADDRESS_TRANSFER_TIMEOUT_MS,
@@ -7,7 +5,8 @@ import {
 } from '@app/screens/account-migration/hooks/use-migration-ln-address-transfer';
 import { MigrationSdkStatus } from '@app/self-custodial/migration-transfer-request';
 import { MigrationLnAddressOutcome } from '@app/types/migration';
-
+import { act, renderHook } from '@testing-library/react-native';
+import { networkFailure } from '../../../../__tests__/helpers/apollo-errors';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 
 const mockBuildProof = jest.fn();
@@ -54,9 +53,9 @@ const payload = (
   errors: { message: string }[] = [],
 ) => ({ data: { migrationLnAddressTransfer: { errors, results } } });
 
-const networkError = () => Object.assign(new Error('offline'), { networkError: new Error('net') });
+const networkError = () => networkFailure('offline');
 
-const renderTransfer = (
+const renderTransfer = async (
   overrides: Partial<Parameters<typeof useMigrationLnAddressTransfer>[0]> = {},
 ) =>
   renderHook(() =>
@@ -79,7 +78,7 @@ describe('useMigrationLnAddressTransfer', () => {
   });
 
   it('signs the proof and calls the mutation with it', async () => {
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     expect(mockTransfer).toHaveBeenCalledWith({
@@ -93,10 +92,10 @@ describe('useMigrationLnAddressTransfer', () => {
     });
   });
 
-  /** The backend verifies the proof against the real Galoy account id, so the challenge
+  /** The backend verifies the proof against the real Blink account id, so the challenge
    *  must name the custodial owner id, not the registry's shared placeholder. */
   it('builds the challenge from the custodial owner id and the wallet pubkey', async () => {
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     const { signChallenge } = mockBuildProof.mock.calls[0][0];
@@ -108,7 +107,7 @@ describe('useMigrationLnAddressTransfer', () => {
    *  to currentProofTimestamp would surface here as a mismatch. */
   it('signs and commits against a single timestamp', async () => {
     mockCurrentProofTimestamp.mockReturnValueOnce(1_700_000_000).mockReturnValueOnce(2_700_000_000);
-    renderTransfer();
+    await renderTransfer();
     await flushEffects();
 
     const challenge = mockBuildProof.mock.calls[0][0].signChallenge('03abc');
@@ -117,7 +116,7 @@ describe('useMigrationLnAddressTransfer', () => {
   });
 
   it('settles as transferred once every identifier moved', async () => {
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Transferred);
@@ -137,7 +136,7 @@ describe('useMigrationLnAddressTransfer', () => {
         },
       ]),
     );
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Transferred);
@@ -147,7 +146,7 @@ describe('useMigrationLnAddressTransfer', () => {
    *  unverified transfer that must not unlock the commit. */
   it('settles as transferred when there is nothing to move', async () => {
     mockTransfer.mockResolvedValue(payload([]));
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Transferred);
@@ -158,7 +157,7 @@ describe('useMigrationLnAddressTransfer', () => {
    *  commit needs was produced, so the commit is unaffected and the migration goes on. */
   it('settles an empty payload as rejected rather than a false success', async () => {
     mockTransfer.mockResolvedValue({ data: undefined });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Rejected);
@@ -170,7 +169,7 @@ describe('useMigrationLnAddressTransfer', () => {
 
   it('hands a missing device key to support as account-missing, without the mutation', async () => {
     mockBuildProof.mockResolvedValue({ status: MigrationSdkStatus.NoMnemonic });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.AccountMissing);
@@ -184,11 +183,11 @@ describe('useMigrationLnAddressTransfer', () => {
   /** A missing device key is terminal: a retry would only replay the same answer. */
   it('does not retry after a missing device key', async () => {
     mockBuildProof.mockResolvedValue({ status: MigrationSdkStatus.NoMnemonic });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.AccountMissing);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(mockBuildProof).toHaveBeenCalledTimes(1);
@@ -205,7 +204,7 @@ describe('useMigrationLnAddressTransfer', () => {
       status: MigrationSdkStatus.Failed,
       error: new Error('sdk down'),
     });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.ProofFailed);
@@ -222,11 +221,11 @@ describe('useMigrationLnAddressTransfer', () => {
       status: MigrationSdkStatus.Failed,
       error: new Error('sdk down'),
     });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.ProofFailed);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(mockBuildProof).toHaveBeenCalledTimes(1);
@@ -239,7 +238,7 @@ describe('useMigrationLnAddressTransfer', () => {
       status: MigrationSdkStatus.ConnectionError,
       error: new Error('connection reset'),
     });
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.ConnectionIssue);
@@ -254,11 +253,11 @@ describe('useMigrationLnAddressTransfer', () => {
         error: new Error('connection reset'),
       })
       .mockResolvedValue(okProof);
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.ConnectionIssue);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Transferred);
@@ -269,7 +268,7 @@ describe('useMigrationLnAddressTransfer', () => {
    *  move the address, which costs the migration nothing else. */
   it('settles a top-level rejection as rejected', async () => {
     mockTransfer.mockResolvedValue(payload([], [{ message: 'flag off' }]));
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Rejected);
@@ -283,7 +282,7 @@ describe('useMigrationLnAddressTransfer', () => {
     mockTransfer.mockResolvedValue(
       payload([{ identifier: 'user', status: MigrationLnAddressTransferStatus.Failed }]),
     );
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Rejected);
@@ -295,7 +294,7 @@ describe('useMigrationLnAddressTransfer', () => {
 
   it('marks a dropped network as a connection issue, not a rejection', async () => {
     mockTransfer.mockRejectedValue(networkError());
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.ConnectionIssue);
@@ -306,7 +305,7 @@ describe('useMigrationLnAddressTransfer', () => {
    *  the commit with everything it needs: a rejection, not a proof failure. */
   it('settles a non-network throw as rejected', async () => {
     mockTransfer.mockRejectedValue(new Error('boom'));
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Rejected);
@@ -314,7 +313,7 @@ describe('useMigrationLnAddressTransfer', () => {
   });
 
   it('does not fire while the caller is skipping', async () => {
-    const { result } = renderTransfer({ skip: true });
+    const { result } = await renderTransfer({ skip: true });
     await flushEffects();
 
     expect(mockBuildProof).not.toHaveBeenCalled();
@@ -322,7 +321,7 @@ describe('useMigrationLnAddressTransfer', () => {
   });
 
   it('waits for both account ids before firing', async () => {
-    const { rerender } = renderHook(
+    const { rerender } = await renderHook(
       ({ custodialAccountId }: { custodialAccountId: string | null }) =>
         useMigrationLnAddressTransfer({
           custodialAccountId,
@@ -334,16 +333,16 @@ describe('useMigrationLnAddressTransfer', () => {
     await flushEffects();
     expect(mockBuildProof).not.toHaveBeenCalled();
 
-    rerender({ custodialAccountId: 'owner-1' });
+    await rerender({ custodialAccountId: 'owner-1' });
     await flushEffects();
 
     expect(mockBuildProof).toHaveBeenCalledTimes(1);
   });
 
   it('fires once however often it re-renders', async () => {
-    const { rerender } = renderTransfer();
+    const { rerender } = await renderTransfer();
     await flushEffects();
-    rerender({});
+    await rerender({});
     await flushEffects();
 
     expect(mockTransfer).toHaveBeenCalledTimes(1);
@@ -351,11 +350,11 @@ describe('useMigrationLnAddressTransfer', () => {
 
   it('retries a connection issue with a fresh attempt', async () => {
     mockTransfer.mockRejectedValueOnce(networkError());
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.ConnectionIssue);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(mockTransfer).toHaveBeenCalledTimes(2);
@@ -375,11 +374,11 @@ describe('useMigrationLnAddressTransfer', () => {
       )
       .mockResolvedValue(okProof);
 
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Pending);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Transferred);
 
@@ -396,11 +395,11 @@ describe('useMigrationLnAddressTransfer', () => {
   /** The shared retry button fires every source; a completed re-point must not re-run the
    *  expensive connect-and-sign for a source that already settled. */
   it('does not re-fire a completed transfer on a shared retry', async () => {
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Transferred);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(mockTransfer).toHaveBeenCalledTimes(1);
@@ -420,7 +419,7 @@ describe('useMigrationLnAddressTransfer', () => {
           /** Never settles: the stall this bound exists for. */
         }),
       );
-      const { result } = renderTransfer();
+      const { result } = await renderTransfer();
 
       await act(async () => {
         jest.advanceTimersByTime(LN_ADDRESS_TRANSFER_TIMEOUT_MS);
@@ -448,7 +447,7 @@ describe('useMigrationLnAddressTransfer', () => {
   it('settles a throw before the mutation as a proof failure rather than a stall', async () => {
     mockBuildProof.mockRejectedValue(new Error('keychain unavailable'));
 
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.ProofFailed);
@@ -469,7 +468,7 @@ describe('useMigrationLnAddressTransfer', () => {
         settleProof = resolve;
       }),
     );
-    const { result, rerender } = renderHook(
+    const { result, rerender } = await renderHook(
       ({ custodialAccountId }: { custodialAccountId: string | null }) =>
         useMigrationLnAddressTransfer({
           custodialAccountId,
@@ -479,8 +478,8 @@ describe('useMigrationLnAddressTransfer', () => {
       { initialProps: { custodialAccountId: 'owner-1' as string | null } },
     );
 
-    rerender({ custodialAccountId: null });
-    rerender({ custodialAccountId: 'owner-1' });
+    await rerender({ custodialAccountId: null });
+    await rerender({ custodialAccountId: 'owner-1' });
 
     settleProof(okProof);
     await flushEffects();
@@ -492,7 +491,7 @@ describe('useMigrationLnAddressTransfer', () => {
   /** The bound is not a deadline the happy path races: an attempt that answers in time
    *  settles on its own answer and never reports a stall. */
   it('does not report a stall on an attempt that answered in time', async () => {
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
 
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Transferred);
@@ -501,11 +500,11 @@ describe('useMigrationLnAddressTransfer', () => {
 
   it('does not retry a settled rejection', async () => {
     mockTransfer.mockResolvedValue(payload([], [{ message: 'flag off' }]));
-    const { result } = renderTransfer();
+    const { result } = await renderTransfer();
     await flushEffects();
     expect(result.current.outcome).toBe(MigrationLnAddressOutcome.Rejected);
 
-    act(() => result.current.retry());
+    await act(() => result.current.retry());
     await flushEffects();
 
     expect(mockTransfer).toHaveBeenCalledTimes(1);

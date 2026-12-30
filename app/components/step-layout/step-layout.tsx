@@ -1,16 +1,16 @@
-import React, { useCallback, useRef } from 'react';
-import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  ScrollView,
-  StyleProp,
-  View,
-  ViewStyle,
-} from 'react-native';
-
-import { makeStyles } from '@rn-vui/themed';
-
 import { Screen } from '@app/components/screen';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useRef } from 'react';
+import {
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  ScrollView,
+  type ScrollViewInstance,
+  type StyleProp,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 /** Rounding and bounce leave the offset a hair short of the exact bottom. */
 const AT_BOTTOM_SLACK = 8;
@@ -50,7 +50,7 @@ export const StepLayout: React.FC<StepLayoutProps> = ({
 }) => {
   const styles = useStyles();
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const contentHeightRef = useRef(0);
   const isAtBottomRef = useRef(true);
 

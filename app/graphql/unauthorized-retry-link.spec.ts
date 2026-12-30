@@ -1,14 +1,15 @@
-import { ApolloLink, execute, Observable, gql } from '@apollo/client';
-import type { NetworkError } from '@apollo/client/errors';
-
+import { ApolloLink, execute, gql } from '@apollo/client';
 import { createUnauthorizedRetryLink } from '@app/graphql/retry-policy';
+import { Observable } from 'rxjs';
+import { serverError } from '../../__tests__/helpers/apollo-errors';
+import { linkContext } from '../../__tests__/helpers/apollo-link';
 
 /**
  * The predicates are unit-tested in retry-policy.spec.ts; this exercises the link that
  * composes them, because dropping the composition would leave those unit tests green
  * while silently re-enabling 401 resends on the irreversible operations.
  */
-const unauthorized = { statusCode: 401 } as unknown as NetworkError;
+const unauthorized = serverError(401);
 
 const ACCOUNT_DELETE = gql`
   mutation accountDelete {
@@ -48,7 +49,7 @@ const run = (document: typeof ACCOUNT_DELETE) => {
   const attempts = { count: 0 };
   const link = ApolloLink.from([createUnauthorizedRetryLink(), failingServer(attempts)]);
 
-  execute(link, { query: document }).subscribe({
+  execute(link, { query: document }, linkContext).subscribe({
     error: () => {},
   });
 

@@ -24,7 +24,7 @@ address, on-chain, Spark), send (invoice, LNURL/Lightning address, on-chain,
 Spark), convert BTC↔USDB, read its transaction history, change settings, and
 back up or restore — with honest, non-alarming UI about what is degraded.
 
-**Non-goals.** Features that *are* the backend stay unavailable and must say so
+**Non-goals.** Features that _are_ the backend stay unavailable and must say so
 plainly rather than fail: custodial account sign-in and switching, the custodial
 ↔ self-custodial migration and transfer, KYC / account level, Circles, Earn,
 Card, buy/sell, bulletins, support chat, push-notification registration, and
@@ -34,12 +34,12 @@ resolving a bare Blink username that the device has never seen.
 
 Four distinct conditions, which the app currently cannot tell apart:
 
-| Condition | What the client sees |
-|-----------|----------------------|
-| Host unreachable / DNS fails | `Network request failed` |
-| TCP connects, 5xx | `statusCode >= 500` |
-| Reachable but slow | Nothing until the `RetryLink` budget is spent (~25–45 s) |
-| Partially up (GraphQL ok, LNURL server down) | Per-endpoint failures |
+| Condition                                    | What the client sees                                     |
+| -------------------------------------------- | -------------------------------------------------------- |
+| Host unreachable / DNS fails                 | `Network request failed`                                 |
+| TCP connects, 5xx                            | `statusCode >= 500`                                      |
+| Reachable but slow                           | Nothing until the `RetryLink` budget is spent (~25–45 s) |
+| Partially up (GraphQL ok, LNURL server down) | Per-endpoint failures                                    |
 
 The LNURL server is a **separate service** from the GraphQL API. It is addressed
 by `lnurlServerUrlFor(network)` in
@@ -55,30 +55,30 @@ at 01fc4e5c2.
 
 ### Hard blockers — the wallet is unusable
 
-| # | Touchpoint | Where | Effect with the backend down |
-|---|-----------|-------|------------------------------|
-| 1 | `realtimePriceUnauthed` | [use-price-conversion.ts:41](../app/hooks/use-price-conversion.ts) | `convertMoneyAmount` is `undefined`. Everything below follows from this. |
-| 2 | Balance header | [use-total-balance.ts:46](../app/components/balance-header/use-total-balance.ts) | `isLoading = !convertMoneyAmount` — the home balance is a skeleton forever. |
-| 3 | Receive screen | [receive-screen.tsx:74](../app/screens/receive-bitcoin-screen/receive-screen.tsx) | `if (!convertMoneyAmount) return <LoadingView />` — a permanent spinner. No invoice can be produced. |
-| 4 | Send amount entry | [send-bitcoin-details-screen.tsx:222](../app/screens/send-bitcoin-screen/send-bitcoin-details-screen.tsx) | `paymentDetail` is never built, so the details screen never becomes interactive. |
-| 5 | Apollo cache is not restored | [client.tsx:267-271](../app/graphql/client.tsx) | `persistor.restore()` runs only `if (token)`. A self-custodial-only user starts every launch with an empty cache, so there is not even a stale price to fall back on. |
+| #   | Touchpoint                   | Where                                                                                                     | Effect with the backend down                                                                                                                                          |
+| --- | ---------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `realtimePriceUnauthed`      | [use-price-conversion.ts:41](../app/hooks/use-price-conversion.ts)                                        | `convertMoneyAmount` is `undefined`. Everything below follows from this.                                                                                              |
+| 2   | Balance header               | [use-total-balance.ts:46](../app/components/balance-header/use-total-balance.ts)                          | `isLoading = !convertMoneyAmount` — the home balance is a skeleton forever.                                                                                           |
+| 3   | Receive screen               | [receive-screen.tsx:74](../app/screens/receive-bitcoin-screen/receive-screen.tsx)                         | `if (!convertMoneyAmount) return <LoadingView />` — a permanent spinner. No invoice can be produced.                                                                  |
+| 4   | Send amount entry            | [send-bitcoin-details-screen.tsx:222](../app/screens/send-bitcoin-screen/send-bitcoin-details-screen.tsx) | `paymentDetail` is never built, so the details screen never becomes interactive.                                                                                      |
+| 5   | Apollo cache is not restored | [client.tsx:267-271](../app/graphql/client.tsx)                                                           | `persistor.restore()` runs only `if (token)`. A self-custodial-only user starts every launch with an empty cache, so there is not even a stale price to fall back on. |
 
 Points 2–4 are all consequences of point 1. **Fixing the price source fixes the
 wallet.**
 
 ### Degraded — usable but wrong or noisy
 
-| # | Touchpoint | Where | Effect |
-|---|-----------|-------|--------|
-| 6 | `currencyList` | [display-currency-screen.tsx:35](../app/screens/settings-screen/display-currency-screen.tsx), [use-display-currency-from-region.ts:37](../app/self-custodial/hooks/use-display-currency-from-region.ts), and `useDisplayCurrency`'s formatting dictionary | Empty currency picker; a fresh account never gets its region's currency; **and every amount renders with the US dollar defaults**, so a naira balance shows a dollar sign. |
-| 7 | Network-error toasts | [network-error-component.tsx:175](../app/graphql/network-error-component.tsx) | Every failed background query raises a toast. A self-custodial user gets repeated "connection" toasts for queries they never asked for. |
-| 8 | `homeUnauthed` in scan context | [use-scan-context.ts:25](../app/hooks/use-scan-context.ts) | Runs unskipped even in self-custodial mode, where the result is discarded — pure wasted request and one more toast. |
-| 9 | `mobileUpdate` | [app-update.tsx:47](../app/components/app-update/app-update.tsx) | `no-cache`, unskipped, on every home mount. Harmless result, another toast. |
-| 10 | `realtimePrice` (authed) | [send-bitcoin-destination-screen.tsx:195](../app/screens/send-bitcoin-screen/send-bitcoin-destination-screen.tsx) | Skipped on `!isAuthed` but not on `isSelfCustodial`, so a mixed-account user fires it while on the self-custodial account. |
-| 11 | Username resolution | [resolve-destination.ts](../app/screens/send-bitcoin-screen/payment-destination/resolve-destination.ts), [resolve-username.ts](../app/screens/send-bitcoin-screen/payment-destination/resolve-username.ts) | `accountDefaultWallet` failing is indistinguishable from "no such user", so a typed Blink handle reports `UsernameDoesNotExist`. |
-| 12 | LNURL-server mode sync | [use-account-mode-sync.ts](../app/self-custodial/hooks/use-account-mode-sync.ts) | Already tolerant (logs, retries next launch), but there is no in-session retry, so an Enhanced push made while offline is deferred a whole launch. |
-| 13 | Lightning-address registration | [use-register-lightning-address.ts](../app/self-custodial/hooks/use-register-lightning-address.ts) | Server unreachable collapses into `SetUsernameError.UNKNOWN_ERROR`, same as a real validation failure. |
-| 14 | Backend-only tabs | [backend-feature-gate.tsx](../app/components/backend-feature-gate/backend-feature-gate.tsx) | Gates on account type and auth, not on reachability. An authed mixed-account user sees Circles/Earn/Card try and fail rather than explain. |
+| #   | Touchpoint                     | Where                                                                                                                                                                                                                                                     | Effect                                                                                                                                                                     |
+| --- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6   | `currencyList`                 | [display-currency-screen.tsx:35](../app/screens/settings-screen/display-currency-screen.tsx), [use-display-currency-from-region.ts:37](../app/self-custodial/hooks/use-display-currency-from-region.ts), and `useDisplayCurrency`'s formatting dictionary | Empty currency picker; a fresh account never gets its region's currency; **and every amount renders with the US dollar defaults**, so a naira balance shows a dollar sign. |
+| 7   | Network-error toasts           | [network-error-component.tsx:175](../app/graphql/network-error-component.tsx)                                                                                                                                                                             | Every failed background query raises a toast. A self-custodial user gets repeated "connection" toasts for queries they never asked for.                                    |
+| 8   | `homeUnauthed` in scan context | [use-scan-context.ts:25](../app/hooks/use-scan-context.ts)                                                                                                                                                                                                | Runs unskipped even in self-custodial mode, where the result is discarded — pure wasted request and one more toast.                                                        |
+| 9   | `mobileUpdate`                 | [app-update.tsx:47](../app/components/app-update/app-update.tsx)                                                                                                                                                                                          | `no-cache`, unskipped, on every home mount. Harmless result, another toast.                                                                                                |
+| 10  | `realtimePrice` (authed)       | [send-bitcoin-destination-screen.tsx:195](../app/screens/send-bitcoin-screen/send-bitcoin-destination-screen.tsx)                                                                                                                                         | Skipped on `!isAuthed` but not on `isSelfCustodial`, so a mixed-account user fires it while on the self-custodial account.                                                 |
+| 11  | Username resolution            | [resolve-destination.ts](../app/screens/send-bitcoin-screen/payment-destination/resolve-destination.ts), [resolve-username.ts](../app/screens/send-bitcoin-screen/payment-destination/resolve-username.ts)                                                | `accountDefaultWallet` failing is indistinguishable from "no such user", so a typed Blink handle reports `UsernameDoesNotExist`.                                           |
+| 12  | LNURL-server mode sync         | [use-account-mode-sync.ts](../app/self-custodial/hooks/use-account-mode-sync.ts)                                                                                                                                                                          | Already tolerant (logs, retries next launch), but there is no in-session retry, so an Enhanced push made while offline is deferred a whole launch.                         |
+| 13  | Lightning-address registration | [use-register-lightning-address.ts](../app/self-custodial/hooks/use-register-lightning-address.ts)                                                                                                                                                        | Server unreachable collapses into `SetUsernameError.UNKNOWN_ERROR`, same as a real validation failure.                                                                     |
+| 14  | Backend-only tabs              | [backend-feature-gate.tsx](../app/components/backend-feature-gate/backend-feature-gate.tsx)                                                                                                                                                               | Gates on account type and auth, not on reachability. An authed mixed-account user sees Circles/Earn/Card try and fail rather than explain.                                 |
 
 ### Already independent — confirm, do not change
 
@@ -93,7 +93,7 @@ nobody "fixes" them later.
 - Online/offline status and the payment gate — [providers/is-online.ts](../app/self-custodial/providers/is-online.ts) reads Spark's own service status, not Blink's.
 - Self-custodial region gating — Firebase Remote Config country lists plus a third-party IP lookup ([ip-country-lookup.ts](../app/utils/ip-country-lookup.ts)); `custodialRestrictions` is skipped for self-custodial ([restrictions.tsx:181-190](../app/custodial/providers/restrictions.tsx)).
 - Feature flags — Firebase Remote Config ([feature-flags-context.tsx](../app/config/feature-flags-context.tsx)).
-- Display-currency *preference* — persistent state ([self-custodial-display-currency.ts](../app/store/persistent-state/self-custodial-display-currency.ts)).
+- Display-currency _preference_ — persistent state ([self-custodial-display-currency.ts](../app/store/persistent-state/self-custodial-display-currency.ts)).
 - Parsing invoices, on-chain addresses, Spark addresses, and LNURL against a
   third-party domain.
 
@@ -129,21 +129,21 @@ connected SDK, verified in the shipped bindings at
 `src/generated/breez_sdk_spark.ts`:
 
 ```ts
-sdk.listFiatRates()      // => { rates: Array<{ coin: string; value: number }> }
-sdk.listFiatCurrencies() // => { currencies: Array<FiatCurrency> }
+sdk.listFiatRates(); // => { rates: Array<{ coin: string; value: number }> }
+sdk.listFiatCurrencies(); // => { currencies: Array<FiatCurrency> }
 ```
 
 ```ts
-type FiatCurrency = { id: string; info: CurrencyInfo }
+type FiatCurrency = { id: string; info: CurrencyInfo };
 type CurrencyInfo = {
-  name: string
-  fractionSize: number
-  spacing: number | undefined
-  symbol: Symbol | undefined
-  uniqSymbol: Symbol | undefined
-  localizedName: Array<LocalizedName>
-  localeOverrides: Array<LocaleOverrides>
-}
+  name: string;
+  fractionSize: number;
+  spacing: number | undefined;
+  symbol: Symbol | undefined;
+  uniqSymbol: Symbol | undefined;
+  localizedName: Array<LocalizedName>;
+  localeOverrides: Array<LocaleOverrides>;
+};
 ```
 
 This covers everything the app's `Currency` type needs (`id`, `name`, `symbol`,
@@ -152,8 +152,8 @@ This covers everything the app's `Currency` type needs (`id`, `name`, `symbol`,
 Both open questions about this feed are now answered, from the shipped
 `libbreez_sdk_spark_bindings.so` rather than from the bindings' own prose:
 
-- **`Rate.value` is the price of one whole BTC denominated in `coin`, in *whole*
-  units of it.** Blink's `realtimePrice` is in *minor* units and says so in its
+- **`Rate.value` is the price of one whole BTC denominated in `coin`, in _whole_
+  units of it.** Blink's `realtimePrice` is in _minor_ units and says so in its
   own type names — `PriceOfOneSatInMinorUnit`, `PriceOfOneUsdCentInMinorUnit` —
   and a `DisplayCurrency` money amount holds minor units throughout the app. So
   every Breez rate must be scaled by `10 ** fractionDigits` to mean the same
@@ -162,7 +162,7 @@ Both open questions about this feed are now answered, from the shipped
   bindings only call it "denominator in an exchange rate". The direction is
   settled by the SDK's own cross-chain code, which looks `"USD"` up in this feed
   and fails with `Cross-chain: BTC/USD rate not found in feed` — so the entry
-  keyed `USD` *is* the BTC/USD rate.
+  keyed `USD` _is_ the BTC/USD rate.
 - **The SDK caches in memory only.** `breez_sdk_spark::cross_chain::cached_fiat`
   holds a `HashMap<&str, CachedEntry>` behind `get_or_fetch`, with a `now_ms`
   TTL. It answers offline within a session, but the map is rebuilt empty on every
@@ -178,7 +178,7 @@ The phases are ordered by user impact. Phase 2 alone converts "unusable" into
 
 ### Phase 1 — Reproducibility · done
 
-*Small. Prerequisite for trusting any later phase.*
+_Small. Prerequisite for trusting any later phase._
 
 Shipped as [app/config/simulated-outage.ts](../app/config/simulated-outage.ts):
 a developer-only store with an independent switch per service (GraphQL API,
@@ -195,7 +195,7 @@ real transport, its retry budget and every consumer in between are exercised.
   rebuilds the Apollo client on the spot.
 - `lnurlServerUrlFor` applies the LNURL switch for the app's own signed requests.
 - A new `sdkLnurlDomainFor` applies it to `config.lnurlDomain` at SDK connect.
-  Deliberately *not* `lnurlDomainsFor`: that decides whether a scanned code names
+  Deliberately _not_ `lnurlDomainsFor`: that decides whether a scanned code names
   an account we issued, and black-holing it would change parsing rather than
   connectivity.
 - `hydrateSimulatedOutage()` runs at module scope in `app.tsx`, before the Apollo
@@ -211,9 +211,9 @@ that touch those call sites, rather than churning them twice.
 
 ---
 
-### Phase 2 — Price independence · done *(the blocker)*
+### Phase 2 — Price independence · done _(the blocker)_
 
-*The only phase that changes whether the wallet works at all.*
+_The only phase that changes whether the wallet works at all._
 
 - **Bridge** — [app/self-custodial/bridge/fiat.ts](../app/self-custodial/bridge/fiat.ts):
   `listFiatRates` and `listFiatCurrencies`, each behind a 10 s abort.
@@ -432,7 +432,7 @@ The one seam that needed a test of its own is the provider-to-hook wiring under
 the exact conditions this work exists for:
 [cold-start-offline.spec.tsx](../__tests__/self-custodial/price/cold-start-offline.spec.tsx)
 mounts the real fiat provider around the real `usePriceConversion`, with every
-backend query dead *and* the SDK's fiat feed rejecting, and asserts that a
+backend query dead _and_ the SDK's fiat feed rejecting, and asserts that a
 balance still converts off the persisted feed — that a failed refresh does not
 blank it, that a two-hour-old feed converts but reads stale, and that a feed
 older than a day reports `Unavailable` rather than spinning.
@@ -446,7 +446,7 @@ within a session, and the custodial regression.
 
 ### Phase 11 — Sats-only when nothing can price · done
 
-*Reopens what Phase 2b closed. The reasoning that closed it was wrong twice.*
+_Reopens what Phase 2b closed. The reasoning that closed it was wrong twice._
 
 **Why the earlier argument failed.** Phase 2b concluded that a wallet reaching
 the receive or send screen could always be priced, because those routes sit
@@ -482,7 +482,7 @@ correct and expensive, and it spreads "might be undefined" across the send and
 receive flow, which is where the fund-loss watchpoints live.
 
 Cheaper and safer: keep `convertMoneyAmount` total by making the display
-currency *be* sats. Every screen keeps working unchanged, because the
+currency _be_ sats. Every screen keeps working unchanged, because the
 conversion it asks for — Bitcoin to display — becomes the identity.
 
 1. `usePriceConversion`, when `priceStatus === PriceStatus.Unavailable`, returns
@@ -527,7 +527,7 @@ why the amounts are not in the user's currency.
 **Landed**, with two things the implementation turned up.
 
 `priceStatus` stays `Unavailable` in sats-only mode. The converter exists, but
-there is no *fiat* price, and callers keyed on that status — the balance
+there is no _fiat_ price, and callers keyed on that status — the balance
 header's own sats fallback — would otherwise start behaving as though a rate
 had arrived. `usdPerSat` likewise returns null rather than the string `"NaN"`,
 which it would have done once the matrix was total.
@@ -585,29 +585,29 @@ more than one implementation, not a uniform coating.
 
 ### Phase 8 — Put the shared types where they belong · done
 
-*Mechanical. No behaviour change, and the one the other two depend on.*
+_Mechanical. No behaviour change, and the one the other two depend on._
 
 Today `app/hooks/` and two screens import domain types out of the
 self-custodial module:
 
-| Importer | Imports | From |
-|----------|---------|------|
-| [use-price-conversion.ts:12](../app/hooks/use-price-conversion.ts) | `RateFreshness`, `toPriceRates`, `toPriceRatesFromRealtimePrice`, `PriceRates` | `@app/self-custodial/price/rate-mapping` |
-| [use-currency-list.ts:4](../app/hooks/use-currency-list.ts) | `DisplayCurrencyEntry` | `@app/self-custodial/price/currency-mapping` |
-| [home-screen.tsx:31](../app/screens/home-screen/home-screen.tsx) | `RateFreshness` | same |
-| [display-currency-screen.tsx:8](../app/screens/settings-screen/display-currency-screen.tsx) | `DisplayCurrencyEntry` | `@app/self-custodial/price/currency-mapping` |
+| Importer                                                                                    | Imports                                                                        | From                                         |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------- |
+| [use-price-conversion.ts:12](../app/hooks/use-price-conversion.ts)                          | `RateFreshness`, `toPriceRates`, `toPriceRatesFromRealtimePrice`, `PriceRates` | `@app/self-custodial/price/rate-mapping`     |
+| [use-currency-list.ts:4](../app/hooks/use-currency-list.ts)                                 | `DisplayCurrencyEntry`                                                         | `@app/self-custodial/price/currency-mapping` |
+| [home-screen.tsx:31](../app/screens/home-screen/home-screen.tsx)                            | `RateFreshness`                                                                | same                                         |
+| [display-currency-screen.tsx:8](../app/screens/settings-screen/display-currency-screen.tsx) | `DisplayCurrencyEntry`                                                         | `@app/self-custodial/price/currency-mapping` |
 
 The display-currency screen is shared with custodial users, so a custodial-only
 session now carries a compile-time dependency on the self-custodial module. The
 sharpest tell is `toPriceRatesFromRealtimePrice`: a function whose entire job is
-to translate the *custodial backend's* `realtimePrice`, living in
+to translate the _custodial backend's_ `realtimePrice`, living in
 `app/self-custodial/`.
 
 1. New `app/types/price.ts`: `FiatRate`, `PriceRates`, `RateFreshness`,
    `RATES_FRESH_MS`, `RATES_USABLE_MS`, `rateFreshness`. These are statements
    about money and time, not about Breez.
 2. New `app/types/currency.ts`: `DisplayCurrencyEntry`.
-3. Leave behind, in the self-custodial module, only what translates *from Breez*:
+3. Leave behind, in the self-custodial module, only what translates _from Breez_:
    `toPriceRates`, `toDisplayCurrencyEntry`, `toDisplayCurrencyList`,
    `flagForCurrencyCode`.
 4. Move `toPriceRatesFromRealtimePrice` to `app/custodial/adapters/price.ts`,
@@ -624,7 +624,7 @@ rules are now `__tests__/types/price.spec.ts` and the `realtimePrice`
 translation `__tests__/custodial/adapters/price.spec.ts`, so neither is filed
 under a module that does not own it.
 
-What remains in `app/hooks/` is two *function* imports — `toPriceRates` from the
+What remains in `app/hooks/` is two _function_ imports — `toPriceRates` from the
 self-custodial module and `toPriceRatesFromRealtimePrice` from the custodial one
 — which is the branch [Phase 10](#phase-10--a-real-port-for-the-price-and-currency-sources)
 replaces with selection. The types no longer leak, so the screens are already
@@ -634,7 +634,7 @@ off both adapters.
 
 ### Phase 9 — Make the config seam honest again · done
 
-*Small, and a defect rather than a trade-off.*
+_Small, and a defect rather than a trade-off._
 
 `lnurlServerUrlFor(network)` was a pure function of its argument. Phase 1 made
 it read `getSimulatedOutage()`, a global its signature does not declare, and
@@ -689,7 +689,7 @@ and without the assertions drifting with the wall clock.
 
 ### Phase 10 — A real port for the price and currency sources · done
 
-*The actual hexagonal fix, and the one with regression risk worth weighing.*
+_The actual hexagonal fix, and the one with regression risk worth weighing._
 
 `usePriceConversion` currently gathers both sources and branches on
 `isSelfCustodial` inline; `useCurrencyList` does the same. Neither declares what
@@ -795,22 +795,22 @@ confirm some of this. Two caveats about what it does and does not cover:
   recovery, and mode sync will keep working with the local stack down. Testing
   those needs the Phase 1 override or a hosts-file block.
 - **It does not test the cold-start path by itself.** The failure at inventory
-  row 5 only shows up on a *fresh launch* with the backend already down. Kill the
+  row 5 only shows up on a _fresh launch_ with the backend already down. Kill the
   app before each run.
 
 What I would like confirmed on-device, with the local backend stopped:
 
-| # | Assumption | How to check |
-|---|-----------|--------------|
-| A1 | Home balance never resolves | Cold start on a funded self-custodial account; the balance stays a skeleton |
-| A2 | Receive is a permanent spinner | Open Receive; expect `receive-loading` to persist |
-| A3 | Send amount entry never activates | Scan or paste an invoice, reach Details |
-| A4 | Toast storm | Count the connection toasts in the first 60 s on Home |
-| A5 | Everything SDK-local still works | Transaction list, CSV export, contacts, fee quotes, BTC↔USDB convert |
-| A6 | Boot is not blocked | The app reaches Home at all (the Apollo provider does not await the network — worth confirming empirically) |
-| A7 | ~~`sdk.listFiatRates()` units~~ | Answered from the binary: `value` is the BTC price in `coin`. |
-| A8 | ~~`sdk.listFiatRates()` offline behaviour~~ | Answered from the binary: an in-memory TTL cache, empty after a process launch. |
-| A9 | Phase 2 actually holds on a device | Both switches on, kill and relaunch: the balance, receive and send-amount screens all work off the persisted feed. |
+| #   | Assumption                                  | How to check                                                                                                       |
+| --- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| A1  | Home balance never resolves                 | Cold start on a funded self-custodial account; the balance stays a skeleton                                        |
+| A2  | Receive is a permanent spinner              | Open Receive; expect `receive-loading` to persist                                                                  |
+| A3  | Send amount entry never activates           | Scan or paste an invoice, reach Details                                                                            |
+| A4  | Toast storm                                 | Count the connection toasts in the first 60 s on Home                                                              |
+| A5  | Everything SDK-local still works            | Transaction list, CSV export, contacts, fee quotes, BTC↔USDB convert                                               |
+| A6  | Boot is not blocked                         | The app reaches Home at all (the Apollo provider does not await the network — worth confirming empirically)        |
+| A7  | ~~`sdk.listFiatRates()` units~~             | Answered from the binary: `value` is the BTC price in `coin`.                                                      |
+| A8  | ~~`sdk.listFiatRates()` offline behaviour~~ | Answered from the binary: an in-memory TTL cache, empty after a process launch.                                    |
+| A9  | Phase 2 actually holds on a device          | Both switches on, kill and relaunch: the balance, receive and send-amount screens all work off the persisted feed. |
 
 A7 and A8 were the two answers that could have changed the shape of the plan
 rather than its details, and both are now settled from
@@ -838,20 +838,20 @@ dependency.
 
 ## Sequencing summary
 
-| Phase | Outcome | Depends on | Status |
-|-------|---------|-----------|--------|
-| 1 | Outage reproducible on demand | — | Done |
-| 2 | **Wallet is usable offline** | 1 | Done |
-| 2b | Home sats fallback (staleness marker later removed, blink-wip#2035) | 2 | Done |
-| 3 | Currency selection works offline | 2 | Done |
-| 4 | Honest, quiet UI | 1 | Done |
-| 5 | Lightning address degrades gracefully | 1, Q1 | Done |
-| 6 | Send never misreports a payee | 4 | Done |
-| 7 | Regression-proofed | 2–6 | Done |
-| 8 | Shared types out of the self-custodial module | — | Done |
-| 9 | Config seam pure again, clock injected | — | Done |
-| 10 | Price and currency behind a real port | 8 | Done |
-| 11 | Sats-only when nothing can price | 2b | Done |
+| Phase | Outcome                                                             | Depends on | Status |
+| ----- | ------------------------------------------------------------------- | ---------- | ------ |
+| 1     | Outage reproducible on demand                                       | —          | Done   |
+| 2     | **Wallet is usable offline**                                        | 1          | Done   |
+| 2b    | Home sats fallback (staleness marker later removed, blink-wip#2035) | 2          | Done   |
+| 3     | Currency selection works offline                                    | 2          | Done   |
+| 4     | Honest, quiet UI                                                    | 1          | Done   |
+| 5     | Lightning address degrades gracefully                               | 1, Q1      | Done   |
+| 6     | Send never misreports a payee                                       | 4          | Done   |
+| 7     | Regression-proofed                                                  | 2–6        | Done   |
+| 8     | Shared types out of the self-custodial module                       | —          | Done   |
+| 9     | Config seam pure again, clock injected                              | —          | Done   |
+| 10    | Price and currency behind a real port                               | 8          | Done   |
+| 11    | Sats-only when nothing can price                                    | 2b         | Done   |
 
 Phases 4 and 5 are independent of 2 and 3 and can run in parallel. Phase 2 is the
 one that must land first if only one does.

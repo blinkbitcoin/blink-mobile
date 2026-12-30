@@ -1,11 +1,11 @@
 import { WalletCurrency } from '@app/graphql/generated';
-import { getBtcWallet, getUsdWallet, WalletBalance } from '@app/graphql/wallets-utils';
+import { getBtcWallet, getUsdWallet, type WalletBalance } from '@app/graphql/wallets-utils';
 import {
-  TwoFactorConsoleThresholds,
-  TwoFactorEnforcementRecord,
+  type TwoFactorConsoleThresholds,
+  type TwoFactorEnforcementRecord,
   TwoFactorReminderReason,
   TwoFactorSessionPrompt,
-  TwoFactorThresholds,
+  type TwoFactorThresholds,
   TwoFactorTier,
 } from '@app/types/two-factor-enforcement';
 

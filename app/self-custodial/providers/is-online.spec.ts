@@ -1,20 +1,23 @@
-import { ServiceStatus } from '@breeztech/breez-sdk-spark-react-native';
-
 import {
   getOnlineState,
   getServiceStatus,
+  isDegradedStatus,
   isOnlineStatus,
+  OnlineState,
   STATUS_TIMEOUT_MS,
 } from '@app/self-custodial/providers/is-online';
+import { ServiceStatus } from '@breeztech/breez-sdk-spark-react-native';
 
 const mockGetSparkStatus = jest.fn();
 const mockRecordError = jest.fn();
 const mockLog = jest.fn();
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
-  __esModule: true,
-  default: () => ({ recordError: mockRecordError, log: mockLog }),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', {
+    __esModule: true,
+    default: () => ({ recordError: mockRecordError, log: mockLog }),
+  }),
+);
 
 jest.mock('@app/self-custodial/bridge', () => ({
   getSparkStatus: (signal?: AbortSignal) => mockGetSparkStatus(signal),
@@ -23,9 +26,11 @@ jest.mock('@app/self-custodial/bridge', () => ({
 const loadFreshIsOnlineModule = () => {
   let mod: typeof import('@app/self-custodial/providers/is-online') | undefined;
   jest.isolateModules(() => {
+    // oxlint-disable-next-line typescript/no-require-imports -- a fresh module instance (reset once-per-session state) needs require inside isolateModules
     mod = require('@app/self-custodial/providers/is-online');
   });
-  return mod!;
+  if (!mod) throw new Error('is-online module failed to load');
+  return mod;
 };
 
 describe('STATUS_TIMEOUT_MS', () => {
@@ -39,7 +44,7 @@ describe('getServiceStatus', () => {
     jest.clearAllMocks();
   });
 
-  const ALL_STATUSES: ReadonlyArray<{ label: string; status: ServiceStatus }> = [
+  const ALL_STATUSES: readonly { label: string; status: ServiceStatus }[] = [
     { label: 'Operational', status: ServiceStatus.Operational },
     { label: 'Degraded', status: ServiceStatus.Degraded },
     { label: 'Partial', status: ServiceStatus.Partial },
@@ -101,7 +106,7 @@ describe('isOnlineStatus', () => {
     expect(isOnlineStatus(ServiceStatus.Degraded)).toBe(true);
   });
 
-  const OFFLINE_STATUSES: ReadonlyArray<{ label: string; status: ServiceStatus }> = [
+  const OFFLINE_STATUSES: readonly { label: string; status: ServiceStatus }[] = [
     { label: 'Partial', status: ServiceStatus.Partial },
     { label: 'Unknown', status: ServiceStatus.Unknown },
     { label: 'Major', status: ServiceStatus.Major },
@@ -220,5 +225,48 @@ describe('crashlytics reporting on Spark status failures', () => {
     await fresh.getOnlineState();
 
     expect(mockRecordError).not.toHaveBeenCalled();
+  });
+});
+
+describe('isDegradedStatus', () => {
+  it('returns true only for Degraded', () => {
+    expect(isDegradedStatus(ServiceStatus.Degraded)).toBe(true);
+    for (const status of [
+      ServiceStatus.Operational,
+      ServiceStatus.Partial,
+      ServiceStatus.Unknown,
+      ServiceStatus.Major,
+    ]) {
+      expect(isDegradedStatus(status)).toBe(false);
+    }
+  });
+});
+
+describe('OnlineState', () => {
+  it('exposes the three connectivity states', () => {
+    expect(OnlineState).toEqual({
+      Online: 'online',
+      Offline: 'offline',
+      Unknown: 'unknown',
+    });
+  });
+});
+
+describe('non-Error rejections from the Spark status call', () => {
+  beforeEach(() => {
+    mockRecordError.mockClear();
+    mockLog.mockClear();
+  });
+
+  it('wraps a thrown non-Error value in an Error whose message reads as a transient fetch failure', async () => {
+    const fresh = loadFreshIsOnlineModule();
+    mockGetSparkStatus.mockRejectedValue('auth rejected');
+
+    expect(await fresh.getOnlineState()).toBe('unknown');
+
+    // The wrapped message contains "fetch failed", so it is logged as a breadcrumb
+    // rather than recorded as a non-fatal.
+    expect(mockRecordError).not.toHaveBeenCalled();
+    expect(mockLog).toHaveBeenCalledWith('[transient] Spark status fetch failed: auth rejected');
   });
 });

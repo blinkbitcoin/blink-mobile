@@ -1,5 +1,5 @@
-import { it } from '@jest/globals';
 import { destinationKeyOf } from '@app/utils/send-destination-key';
+import { it } from '@jest/globals';
 
 describe('destinationKeyOf', () => {
   it.each([

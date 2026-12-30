@@ -1,9 +1,8 @@
-import React from 'react';
-import { CommonActions, RouteProp, useNavigation, useRoute } from '@react-navigation/native';
-import { useTheme } from '@rn-vui/themed';
-
 import { CardStatusLayout } from '@app/components/card-screen';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { CommonActions, type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
 
 import { useAddToWallet } from './hooks/use-add-to-wallet';
 

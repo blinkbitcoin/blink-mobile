@@ -1,8 +1,6 @@
 /* eslint-disable camelcase */
-import { FeePolicy } from '@breeztech/breez-sdk-spark-react-native';
 
 import { WalletCurrency } from '@app/graphql/generated';
-
 import {
   executeLnurl,
   executeSend,
@@ -16,6 +14,7 @@ import {
   resolveSendTokenIdentifier,
   toSdkSendAmount,
 } from '@app/self-custodial/bridge/send';
+import { FeePolicy } from '@breeztech/breez-sdk-spark-react-native';
 
 jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   FeePolicy: { FeesExcluded: 0, FeesIncluded: 1 },

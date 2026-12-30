@@ -1,9 +1,8 @@
+import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { SelectionScreen } from '@app/screens/settings-screen/selection-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 import { Text as RNText, View } from 'react-native';
-import { render, fireEvent, act } from '@testing-library/react-native';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-
-import { SelectionScreen } from '@app/screens/settings-screen/selection-screen';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
 const mockOnSelect = jest.fn();
@@ -77,7 +76,7 @@ describe('SelectionScreen', () => {
 
   describe('rendering', () => {
     it('renders without crashing', async () => {
-      const { toJSON } = render(
+      const { toJSON } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -89,7 +88,7 @@ describe('SelectionScreen', () => {
     });
 
     it('displays all options', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -103,7 +102,7 @@ describe('SelectionScreen', () => {
     });
 
     it('displays menu select component', async () => {
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -115,7 +114,7 @@ describe('SelectionScreen', () => {
     });
 
     it('has correct initial selected value', async () => {
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -130,7 +129,7 @@ describe('SelectionScreen', () => {
 
   describe('state options', () => {
     it('renders state selection options', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -146,7 +145,7 @@ describe('SelectionScreen', () => {
     it('renders with different initial selection', async () => {
       mockRouteParams.selectedValue = 'CA';
 
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -171,7 +170,7 @@ describe('SelectionScreen', () => {
     });
 
     it('renders country selection options', async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -185,7 +184,7 @@ describe('SelectionScreen', () => {
     });
 
     it('has correct initial country selection', async () => {
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -200,7 +199,7 @@ describe('SelectionScreen', () => {
 
   describe('interactions', () => {
     it('calls onSelect when option is selected', async () => {
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -209,14 +208,14 @@ describe('SelectionScreen', () => {
       await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByTestId('menu-item-CA'));
+        await fireEvent.press(getByTestId('menu-item-CA'));
       });
 
       expect(mockOnSelect).toHaveBeenCalledWith('CA');
     });
 
     it('calls onSelect with correct value for different option', async () => {
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -225,14 +224,14 @@ describe('SelectionScreen', () => {
       await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByTestId('menu-item-TX'));
+        await fireEvent.press(getByTestId('menu-item-TX'));
       });
 
       expect(mockOnSelect).toHaveBeenCalledWith('TX');
     });
 
     it('updates current value after selection', async () => {
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -241,7 +240,7 @@ describe('SelectionScreen', () => {
       await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByTestId('menu-item-CA'));
+        await fireEvent.press(getByTestId('menu-item-CA'));
       });
 
       const menuSelect = getByTestId('menu-select');
@@ -253,7 +252,7 @@ describe('SelectionScreen', () => {
     it('handles single option', async () => {
       mockRouteParams.options = [{ value: 'NY', label: 'New York' }];
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -278,7 +277,7 @@ describe('SelectionScreen', () => {
         { value: 'GA', label: 'Georgia' },
       ];
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -299,7 +298,7 @@ describe('SelectionScreen', () => {
       ];
       mockRouteParams.selectedValue = 'LONG';
 
-      const { getByText } = render(
+      const { getByText } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -313,7 +312,7 @@ describe('SelectionScreen', () => {
 
   describe('complete user flow', () => {
     it('user can select a state', async () => {
-      const { getByTestId, getByText } = render(
+      const { getByTestId, getByText } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -325,14 +324,14 @@ describe('SelectionScreen', () => {
       expect(getByText('California')).toBeTruthy();
 
       await act(async () => {
-        fireEvent.press(getByTestId('menu-item-CA'));
+        await fireEvent.press(getByTestId('menu-item-CA'));
       });
 
       expect(mockOnSelect).toHaveBeenCalledWith('CA');
     });
 
     it('user can change selection multiple times', async () => {
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <ContextForScreen>
           <SelectionScreen />
         </ContextForScreen>,
@@ -341,11 +340,11 @@ describe('SelectionScreen', () => {
       await act(async () => {});
 
       await act(async () => {
-        fireEvent.press(getByTestId('menu-item-CA'));
+        await fireEvent.press(getByTestId('menu-item-CA'));
       });
 
       await act(async () => {
-        fireEvent.press(getByTestId('menu-item-TX'));
+        await fireEvent.press(getByTestId('menu-item-TX'));
       });
 
       expect(mockOnSelect).toHaveBeenCalledTimes(2);

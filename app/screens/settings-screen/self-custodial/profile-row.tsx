@@ -1,34 +1,37 @@
-import React, { useState } from 'react';
-import { AccessibilityActionEvent, ActivityIndicator, TouchableOpacity, View } from 'react-native';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ListItem, makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import { GaloyIconButton } from '@app/components/atomic/galoy-icon-button/galoy-icon-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button/blink-icon-button';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { DeleteAccountConfirmModal } from './delete-account-confirm-modal';
-import { DeleteAccountHasFundsModal } from './delete-account-has-funds-modal';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { isRegtestNetwork } from '@app/self-custodial/config';
 import { useLnurlServer } from '@app/self-custodial/hooks/use-lnurl-server';
 import { useSparkNetwork } from '@app/self-custodial/hooks/use-spark-network';
 import {
-  probeSelfCustodialAccountWallets,
   ProbeAccountWalletsStatus,
+  probeSelfCustodialAccountWallets,
 } from '@app/self-custodial/probe-account-wallets';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
-import { type SelfCustodialAccountEntry } from '@app/self-custodial/storage/account-index';
+import type { SelfCustodialAccountEntry } from '@app/self-custodial/storage/account-index';
 import { AccountType, type WalletState } from '@app/types/wallet';
 import { reportError } from '@app/utils/error-logging';
 import { hasFunds } from '@app/utils/has-funds';
 import { testProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
-
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { ListItem, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import {
+  type AccessibilityActionEvent,
+  ActivityIndicator,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { selfCustodialAccountName } from './account-name';
+import { DeleteAccountConfirmModal } from './delete-account-confirm-modal';
+import { DeleteAccountHasFundsModal } from './delete-account-has-funds-modal';
 import { useAccountRemoval } from './use-account-removal';
 
 /** The row is one accessibility element, so VoiceOver can't focus the nested delete button: expose it as an action. */
@@ -57,7 +60,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
 
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [hasFundsWarningVisible, setHasFundsWarningVisible] = useState(false);
-  const [warningWallets, setWarningWallets] = useState<ReadonlyArray<WalletState>>([]);
+  const [warningWallets, setWarningWallets] = useState<readonly WalletState[]>([]);
   const [probingBalance, setProbingBalance] = useState(false);
 
   const isActive =
@@ -85,7 +88,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
     navigation.popTo('Primary');
   };
 
-  const openModalForWallets = (wallets: ReadonlyArray<WalletState>) => {
+  const openModalForWallets = (wallets: readonly WalletState[]) => {
     if (hasFunds(wallets)) {
       setWarningWallets(wallets);
       setHasFundsWarningVisible(true);
@@ -172,7 +175,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
           containerStyle={[styles.listStyle, isFirstItem && styles.firstItem]}
         >
           {isActive ? (
-            <GaloyIcon name="check-circle" size={20} color={colors.success} />
+            <BlinkIcon name="check-circle" size={20} color={colors.success} />
           ) : (
             <View style={styles.spacer} />
           )}
@@ -191,7 +194,7 @@ export const ProfileRow: React.FC<ProfileRowProps> = ({ entry, isFirstItem }) =>
               {...testProps(`probe-spinner-${accountId}`)}
             />
           ) : (
-            <GaloyIconButton
+            <BlinkIconButton
               name="close"
               size="small"
               onPress={handleRemovePress}

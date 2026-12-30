@@ -1,4 +1,4 @@
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 
 /** The balance tiers, named after how hard each pushes an account without an
  *  authenticator to set one: suggested, then recommended, then enforced, the only one

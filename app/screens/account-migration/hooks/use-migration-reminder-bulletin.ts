@@ -1,4 +1,4 @@
-import { WindDownReason, WindDownStatus } from '@app/types/wind-down';
+import { type WindDownReason, WindDownStatus } from '@app/types/wind-down';
 
 import { useCustodialWindDown } from './use-custodial-wind-down';
 

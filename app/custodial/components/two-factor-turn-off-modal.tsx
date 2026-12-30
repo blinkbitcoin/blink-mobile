@@ -1,11 +1,9 @@
-import React from 'react';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
 
 type TwoFactorTurnOffModalProps = {
   isVisible: boolean;
@@ -36,7 +34,7 @@ export const TwoFactorTurnOffModal: React.FC<TwoFactorTurnOffModalProps> = ({
       isVisible={isVisible}
       toggleModal={onKeepProtected}
       showCloseIconButton={true}
-      image={<GaloyIcon name="info" size={52} color={colors.accent} />}
+      image={<BlinkIcon name="info" size={52} color={colors.accent} />}
       title={LL.TwoFactorTurnOff.modalTitle()}
       body={<Text style={styles.description}>{LL.TwoFactorTurnOff.modalBody()}</Text>}
       primaryButtonTitle={LL.TwoFactorTurnOff.keepProtected()}

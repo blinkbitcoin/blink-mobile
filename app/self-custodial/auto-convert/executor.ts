@@ -1,27 +1,28 @@
-import {
-  ConversionStatus,
-  GetPaymentRequest,
-  ListPaymentsRequest,
-  PaymentStatus,
-  type BreezSdkInterface,
-  type Payment,
-} from '@breeztech/breez-sdk-spark-react-native';
 import { WalletCurrency } from '@app/graphql/generated';
 import {
   ConvertDirection,
   ConvertErrorCode,
-  PaymentResultStatus,
   type ConvertParams,
+  type ConvertQuote,
+  PaymentResultStatus,
 } from '@app/types/payment';
 import { reportError } from '@app/utils/error-logging';
 import { toNumber } from '@app/utils/helper';
 import { withTimeout } from '@app/utils/with-timeout';
+import {
+  type BreezSdkInterface,
+  ConversionStatus,
+  GetPaymentRequest,
+  ListPaymentsRequest,
+  type Payment,
+  PaymentStatus,
+} from '@breeztech/breez-sdk-spark-react-native';
 
 import { createGetConversionQuote, LOST_CONVERSION_DELIVERY_WINDOW_MS } from '../bridge/convert';
 import { fetchConversionLimits } from '../bridge/limits';
 import { fetchUsdbDecimals } from '../bridge/token-balance';
 
-import { AutoConvertStatus, type AutoConvertOutcome } from './types';
+import { type AutoConvertOutcome, AutoConvertStatus } from './types';
 
 export type ExecuteAutoConvertParams = {
   satsAmount: number;
@@ -86,7 +87,7 @@ export const fetchAutoConvertMinSats = async (
   }
 };
 
-export const DEFAULT_AMOUNT_MATCH_TOLERANCE_BPS = 500; // 5%
+const DEFAULT_AMOUNT_MATCH_TOLERANCE_BPS = 500; // 5%
 
 /** How long a read of the history waits on the SDK. These reads run in a receive's turn to
  *  convert, which every later receive waits behind, so one that never answers is taken
@@ -247,7 +248,7 @@ export const executeAutoConvert = async (
     receiveRecordedAtMs: params.recordCreatedAtMs,
   };
 
-  let quote;
+  let quote: ConvertQuote | null;
   try {
     quote = await createGetConversionQuote(sdk)(convertParams);
   } catch (err) {

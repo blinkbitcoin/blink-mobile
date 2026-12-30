@@ -1,7 +1,6 @@
-import { renderHook } from '@testing-library/react-native';
-
 import useLogout, { canDropAppLock } from '@app/hooks/use-logout';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import { renderHook } from '@testing-library/react-native';
 
 const mockReadStoredWalletPresence = jest.fn();
 
@@ -40,9 +39,11 @@ jest.mock('@app/utils/analytics', () => ({
   logLogout: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/messaging', () => () => ({
-  getToken: () => mockGetDeviceToken(),
-}));
+jest.mock('@react-native-firebase/messaging', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getMessaging', () => ({
+    getToken: () => mockGetDeviceToken(),
+  })),
+);
 
 jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: unknown[]) => mockReportError(...args),
@@ -77,7 +78,7 @@ jest.mock('@app/utils/storage/secureStorage', () => ({
 const mockedStore = jest.mocked(KeyStoreWrapper);
 
 const logoutOnce = async (options?: Parameters<ReturnType<typeof useLogout>['logout']>[0]) => {
-  const { result } = renderHook(() => useLogout());
+  const { result } = await renderHook(() => useLogout());
   return result.current.logout(options);
 };
 
@@ -172,7 +173,7 @@ describe('useLogout', () => {
     mockGetDeviceToken.mockResolvedValue('device-token');
     mockLogoutMutation.mockReturnValue(new Promise(() => {}));
 
-    const { result } = renderHook(() => useLogout());
+    const { result } = await renderHook(() => useLogout());
     const signOut = result.current.logout({ token: 'active-token' });
     await jest.advanceTimersByTimeAsync(2000);
     await signOut;
@@ -201,6 +202,35 @@ describe('useLogout', () => {
     expect(mockedStore.removeSessionProfileByToken).toHaveBeenCalledWith('other-session-token');
     expect(mockedStore.removePin).not.toHaveBeenCalled();
     expect(mockedStore.clearPinFailureState).not.toHaveBeenCalled();
+  });
+
+  it('keeps the persisted state when asked not to reset it', async () => {
+    await logoutOnce({ stateToDefault: false });
+
+    expect(mockClearToken).toHaveBeenCalledTimes(1);
+    expect(mockResetState).not.toHaveBeenCalled();
+  });
+
+  it('skips the server-side revocation for a token known to be invalid', async () => {
+    mockGetDeviceToken.mockResolvedValue('device-token');
+
+    await logoutOnce({ token: 'expired-token', isValidToken: false });
+
+    expect(mockedStore.removeSessionProfileByToken).toHaveBeenCalledWith('expired-token');
+    expect(mockLogoutMutation).not.toHaveBeenCalled();
+    expect(mockResetState).toHaveBeenCalledTimes(1);
+  });
+
+  it('swallows a teardown failure that is not an Error without reporting it', async () => {
+    const consoleDebugSpy = jest.spyOn(console, 'debug').mockImplementation(() => {});
+    mockedStore.removePin.mockRejectedValue('keystore locked');
+
+    await logoutOnce();
+
+    expect(mockReportError).not.toHaveBeenCalled();
+    expect(consoleDebugSpy).not.toHaveBeenCalled();
+    expect(mockResetState).toHaveBeenCalledTimes(1);
+    consoleDebugSpy.mockRestore();
   });
 
   describe('the app lock, on a device with nothing left for it to guard', () => {
@@ -411,7 +441,7 @@ describe('canDropAppLock', () => {
   });
 
   /** Each one alone is something a dropped lock would leave with nothing in front of it. */
-  const leftBehindCases: ReadonlyArray<[string, Partial<typeof nothingLeft>]> = [
+  const leftBehindCases: readonly [string, Partial<typeof nothingLeft>][] = [
     ['a stored wallet', { hasNoStoredWallet: false }],
     ['a saved session', { hasNoSavedSession: false }],
     ['the active token', { hasNoActiveToken: false }],

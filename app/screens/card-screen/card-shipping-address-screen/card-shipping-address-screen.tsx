@@ -1,13 +1,13 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, View } from 'react-native';
-import { makeStyles, useTheme } from '@rn-vui/themed';
-import { useNavigation } from '@react-navigation/native';
-
 import { InfoCard, ShippingAddressForm } from '@app/components/card-screen';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { useNavigation } from '@react-navigation/native';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, View } from 'react-native';
 
-import { ShippingAddress } from '../types';
+import type { ShippingAddress } from '../types';
 import { useShippingAddressData } from './hooks';
 
 const EMPTY_ADDRESS: ShippingAddress = {
@@ -31,18 +31,21 @@ export const CardShippingAddressScreen: React.FC = () => {
   const navigation = useNavigation();
   const { initialAddress, loading } = useShippingAddressData();
   const [address, setAddress] = useState<ShippingAddress>(EMPTY_ADDRESS);
-  const savedAddressRef = useRef<ShippingAddress>(EMPTY_ADDRESS);
+  const [savedAddress, setSavedAddress] = useState<ShippingAddress>(EMPTY_ADDRESS);
+  const [syncedInitialAddress, setSyncedInitialAddress] = useState<typeof initialAddress>(null);
 
-  useEffect(() => {
+  // A new initial address from the query resets the form and its saved baseline.
+  if (initialAddress !== syncedInitialAddress) {
+    setSyncedInitialAddress(initialAddress);
     if (initialAddress) {
       setAddress(initialAddress);
-      savedAddressRef.current = initialAddress;
+      setSavedAddress(initialAddress);
     }
-  }, [initialAddress]);
+  }
 
   const isDirty = useMemo(
-    () => JSON.stringify(address) !== JSON.stringify(savedAddressRef.current),
-    [address],
+    () => JSON.stringify(address) !== JSON.stringify(savedAddress),
+    [address, savedAddress],
   );
 
   useEffect(() => {

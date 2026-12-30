@@ -1,11 +1,12 @@
-import React, { useEffect } from 'react';
-import { View, TouchableOpacity, StyleProp, ViewStyle } from 'react-native';
-import { Text, makeStyles } from '@rn-vui/themed';
-import { radius } from '@app/rne-theme/radius';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect } from 'react';
+import { type StyleProp, TouchableOpacity, View, type ViewStyle } from 'react-native';
 
-import { IconNamesType } from '../atomic/galoy-icon';
+import type { IconNamesType } from '../atomic/blink-icon';
 import { OptionIcon } from './option-icon';
 
 export type Option = {

@@ -20,7 +20,9 @@ import * as React from 'react';
  * a thunk rather than a spy.
  */
 
-export const TEST_GALOY_INSTANCE = {
+const RN = jest.requireActual<typeof import('react-native')>('react-native');
+
+export const TEST_BLINK_INSTANCE = {
   name: 'Blink',
   blockExplorer: 'https://mempool.space/tx/',
   sparkExplorer: 'https://sparkscan.io/tx/',
@@ -33,6 +35,9 @@ const colors: Record<string, string> = {
   textOnBackground: '#000',
   backgroundDefault: '#fff',
 };
+
+const MockThemedText = ({ children, ...props }: { children: React.ReactNode }) =>
+  React.createElement('Text', props, children);
 
 /**
  * `@rn-vui/themed` reduced to the pieces the screen uses. Text renders as a
@@ -49,8 +54,7 @@ export const mockThemedText = () => ({
     ) =>
     (params: Record<string, unknown> = {}) =>
       fn({ colors }, params),
-  Text: ({ children, ...props }: { children: React.ReactNode }) =>
-    React.createElement('Text', props, children),
+  Text: MockThemedText,
   useTheme: () => ({ theme: { colors, mode: 'light' } }),
 });
 
@@ -58,34 +62,34 @@ export const mockSafeAreaInsets = () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 });
 
+const MockScreen = ({ children }: { children: React.ReactNode }) =>
+  React.createElement('View', { testID: 'screen' }, children);
+
 export const mockScreen = () => ({
-  Screen: ({ children }: { children: React.ReactNode }) =>
-    React.createElement('View', { testID: 'screen' }, children),
+  Screen: MockScreen,
 });
 
 /**
- * IconAction renders a GaloyIconButton; reduce it to a plain Pressable so the
+ * IconAction renders a BlinkIconButton; reduce it to a plain Pressable so the
  * explorer / copy icons can be pressed by testID without the themed internals.
  */
-export const mockGaloyIconButton = () => {
-  const { Pressable } = jest.requireActual('react-native');
-  return {
-    GaloyIconButton: ({ name, onPress }: { name: string; onPress: () => void }) =>
-      React.createElement(Pressable, { testID: name, onPress }),
-  };
-};
+const MockBlinkIconButton = ({ name, onPress }: { name: string; onPress: () => void }) =>
+  React.createElement(RN.Pressable, { testID: name, onPress });
 
-export const mockGaloyPrimaryButton = () => {
-  const { Pressable, Text } = jest.requireActual('react-native');
-  return {
-    GaloyPrimaryButton: ({ title, onPress }: { title: string; onPress: () => void }) =>
-      React.createElement(
-        Pressable,
-        { testID: 'primary-button', onPress },
-        React.createElement(Text, null, title),
-      ),
-  };
-};
+export const mockBlinkIconButton = () => ({
+  BlinkIconButton: MockBlinkIconButton,
+});
+
+const MockBlinkPrimaryButton = ({ title, onPress }: { title: string; onPress: () => void }) =>
+  React.createElement(
+    RN.Pressable,
+    { testID: 'primary-button', onPress },
+    React.createElement(RN.Text, null, title),
+  );
+
+export const mockBlinkPrimaryButton = () => ({
+  BlinkPrimaryButton: MockBlinkPrimaryButton,
+});
 
 export const mockGeneratedGraphql = () => ({
   TransactionFragmentDoc: {},
@@ -107,7 +111,7 @@ export const mockAppHooks = ({
 } = {}) => {
   const unobservedCopy = jest.fn();
   return {
-    useAppConfig: () => ({ appConfig: { galoyInstance: TEST_GALOY_INSTANCE } }),
+    useAppConfig: () => ({ appConfig: { blinkInstance: TEST_BLINK_INSTANCE } }),
     useClipboard: () => ({
       copyToClipboard: getCopyToClipboard ? getCopyToClipboard() : unobservedCopy,
     }),

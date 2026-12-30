@@ -1,10 +1,10 @@
 import {
-  PaymentResultStatus,
   type ClaimDepositAdapter,
   type ConvertAdapter,
   type ListPendingDepositsAdapter,
   type PaymentAdapterResult,
   type PaymentError,
+  PaymentResultStatus,
 } from '@app/types/payment';
 
 export class UnsupportedOperationError extends Error {

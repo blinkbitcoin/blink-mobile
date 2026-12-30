@@ -1,13 +1,11 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-
 import { useClipboard, useCountdown } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { PhraseStep, RootStackParamList } from '@app/navigation/stack-param-lists';
+import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
 import { splitWords } from '@app/utils/bip39-wordlist';
 import { formatDuration } from '@app/utils/date';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { buildConfirmChallenges } from '../utils';
 

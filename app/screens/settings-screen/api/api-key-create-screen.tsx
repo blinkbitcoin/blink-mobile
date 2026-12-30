@@ -1,20 +1,18 @@
-import * as React from 'react';
-import { View } from 'react-native';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { InputField, SwitchRow } from '@app/components/card-screen';
 import { PercentageSelector } from '@app/components/percentage-selector';
 import { Screen } from '@app/components/screen';
 import { ApiKeysDocument, Scope, useApiKeyCreateMutation } from '@app/graphql/generated';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { testProps } from '@app/utils/testProps';
+import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
+import * as React from 'react';
+import { View } from 'react-native';
 import { SettingsGroup } from '../group';
 import { ApiKeySecretReveal } from './api-key-secret-reveal';
-import { groupTitleGap } from '@app/rne-theme/tokens';
 
 const MAX_KEY_NAME_LENGTH = 64;
 
@@ -141,12 +139,12 @@ export const ApiKeyCreateScreen: React.FC = () => {
           />
         </View>
 
-        {hasError && <GaloyErrorBox errorMessage={LL.ApiScreen.createError()} />}
+        {hasError && <BlinkErrorBox errorMessage={LL.ApiScreen.createError()} />}
       </View>
 
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
-          {...testProps(LL.ApiScreen.createKey())}
+        <BlinkPrimaryButton
+          {...labelledTestProps(LL.ApiScreen.createKey())}
           title={LL.ApiScreen.createKey()}
           disabled={!canSubmit}
           loading={loading}

@@ -1,8 +1,7 @@
-import { renderHook, act } from '@testing-library/react-native';
+import { useExportSelfCustodialTransactionsCsv } from '@app/self-custodial/hooks/use-export-transactions-csv';
 
 import { PaymentMethod, PaymentStatus, PaymentType } from '@breeztech/breez-sdk-spark-react-native';
-
-import { useExportSelfCustodialTransactionsCsv } from '@app/self-custodial/hooks/use-export-transactions-csv';
+import { act, renderHook } from '@testing-library/react-native';
 
 const mockShareOpen = jest.fn();
 
@@ -85,7 +84,7 @@ describe('useExportSelfCustodialTransactionsCsv', () => {
   it('exports the full history as a base64 csv data url', async () => {
     const sdk = createSdkStub([completedReceive]);
     mockUseSelfCustodialWallet.mockReturnValue({ sdk });
-    const { result } = renderHook(() => useExportSelfCustodialTransactionsCsv());
+    const { result } = await renderHook(() => useExportSelfCustodialTransactionsCsv());
 
     let hasShared: boolean | undefined;
     await act(async () => {
@@ -108,7 +107,7 @@ describe('useExportSelfCustodialTransactionsCsv', () => {
   it('excludes failed payments and unknown-token payments from the export', async () => {
     const sdk = createSdkStub([completedReceive, failedSend, unknownTokenPayment]);
     mockUseSelfCustodialWallet.mockReturnValue({ sdk });
-    const { result } = renderHook(() => useExportSelfCustodialTransactionsCsv());
+    const { result } = await renderHook(() => useExportSelfCustodialTransactionsCsv());
 
     await act(async () => {
       await result.current.exportCsv();
@@ -123,7 +122,7 @@ describe('useExportSelfCustodialTransactionsCsv', () => {
   it('resolves false without sharing when there is nothing to export', async () => {
     const sdk = createSdkStub([failedSend]);
     mockUseSelfCustodialWallet.mockReturnValue({ sdk });
-    const { result } = renderHook(() => useExportSelfCustodialTransactionsCsv());
+    const { result } = await renderHook(() => useExportSelfCustodialTransactionsCsv());
 
     let hasShared: boolean | undefined;
     await act(async () => {
@@ -138,7 +137,7 @@ describe('useExportSelfCustodialTransactionsCsv', () => {
     mockShareOpen.mockResolvedValue({ success: false, dismissedAction: true });
     const sdk = createSdkStub([completedReceive]);
     mockUseSelfCustodialWallet.mockReturnValue({ sdk });
-    const { result } = renderHook(() => useExportSelfCustodialTransactionsCsv());
+    const { result } = await renderHook(() => useExportSelfCustodialTransactionsCsv());
 
     let hasShared: boolean | undefined;
     await act(async () => {
@@ -150,15 +149,15 @@ describe('useExportSelfCustodialTransactionsCsv', () => {
 
   it('rejects without sharing when the SDK is not connected', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: null });
-    const { result } = renderHook(() => useExportSelfCustodialTransactionsCsv());
+    const { result } = await renderHook(() => useExportSelfCustodialTransactionsCsv());
 
     await expect(result.current.exportCsv()).rejects.toThrow();
     expect(mockShareOpen).not.toHaveBeenCalled();
   });
 
-  it('exposes a loading flag that is false when idle', () => {
+  it('exposes a loading flag that is false when idle', async () => {
     mockUseSelfCustodialWallet.mockReturnValue({ sdk: createSdkStub([]) });
-    const { result } = renderHook(() => useExportSelfCustodialTransactionsCsv());
+    const { result } = await renderHook(() => useExportSelfCustodialTransactionsCsv());
 
     expect(result.current.loading).toBe(false);
   });
@@ -169,7 +168,7 @@ describe('useExportSelfCustodialTransactionsCsv', () => {
     mockShareOpen.mockReturnValue(new Promise(() => {}));
     const sdk = createSdkStub([completedReceive]);
     mockUseSelfCustodialWallet.mockReturnValue({ sdk });
-    const { result } = renderHook(() => useExportSelfCustodialTransactionsCsv());
+    const { result } = await renderHook(() => useExportSelfCustodialTransactionsCsv());
 
     let exportPromise: Promise<boolean> | undefined;
     await act(async () => {
@@ -189,7 +188,7 @@ describe('useExportSelfCustodialTransactionsCsv', () => {
     const sdk = createSdkStub([completedReceive]);
     sdk.listPayments.mockRejectedValue(new Error('sdk exploded'));
     mockUseSelfCustodialWallet.mockReturnValue({ sdk });
-    const { result } = renderHook(() => useExportSelfCustodialTransactionsCsv());
+    const { result } = await renderHook(() => useExportSelfCustodialTransactionsCsv());
 
     await act(async () => {
       await expect(result.current.exportCsv()).rejects.toThrow('sdk exploded');
@@ -203,7 +202,7 @@ describe('useExportSelfCustodialTransactionsCsv', () => {
     mockShareOpen.mockRejectedValue(new Error('share broke'));
     const sdk = createSdkStub([completedReceive]);
     mockUseSelfCustodialWallet.mockReturnValue({ sdk });
-    const { result } = renderHook(() => useExportSelfCustodialTransactionsCsv());
+    const { result } = await renderHook(() => useExportSelfCustodialTransactionsCsv());
 
     await act(async () => {
       await expect(result.current.exportCsv()).rejects.toThrow('share broke');

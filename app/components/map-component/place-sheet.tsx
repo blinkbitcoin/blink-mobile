@@ -1,40 +1,39 @@
-import React from 'react';
-import { Linking, Platform, Pressable, Share, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import {
   BTCMAP_SITE_URL,
-  BtcMapPlace,
-  LatLng,
-  OSM_COPYRIGHT_URL,
-  OpeningState,
-  VerificationState,
+  type BtcMapPlace,
   directionsUrls,
   formatSurveyDate,
   hostOf,
   isBoosted,
   isWebUrl,
+  type LatLng,
   mailtoUrl,
   merchantUrl,
+  OpeningState,
+  OSM_COPYRIGHT_URL,
   openingStateAt,
   sharesClockWith,
   socialUrl,
   telUrl,
   useBtcMapPlaceDetails,
+  VerificationState,
   verificationStateAt,
   webUrl,
 } from '@app/btcmap';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { BottomSheet } from '@app/components/bottom-sheet';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 import { recordAppError, toError } from '@app/utils/error-reporting';
 import { openExternalUrl } from '@app/utils/external';
 import { toastShow } from '@app/utils/toast';
-import { fonts } from '@app/rne-theme/fonts';
-import { Skeleton, Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { makeStyles, Skeleton, Text, useTheme } from '@rn-vui/themed';
+import React from 'react';
+import { Linking, Platform, Pressable, Share, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const REFRESH_INTERVAL_MS = 60_000;
 
@@ -92,9 +91,21 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
   const insets = useSafeAreaInsets();
   // Hold on to what was last opened so the sheet still has something to draw
   // while it slides back out; `place` goes null the moment it is dismissed.
-  const shownRef = React.useRef<BtcMapPlace | null>(null);
-  if (place) shownRef.current = place;
-  const shown = shownRef.current;
+  const [shown, setShown] = React.useState<BtcMapPlace | null>(place);
+  const [now, setNow] = React.useState(() => new Date());
+
+  // Opening the sheet re-reads the clock whatever is on it. `now` also dates the
+  // verification badge, and this component mounts with the map rather than with
+  // the sheet, so without this it would still hold the moment the map tab first
+  // appeared — days ago, on a process that has been alive that long.
+  const [openedPlace, setOpenedPlace] = React.useState(place);
+  if (place !== openedPlace) {
+    setOpenedPlace(place);
+    if (place) {
+      setShown(place);
+      setNow(() => new Date());
+    }
+  }
 
   const { details, isLoading, hasError, retry } = useBtcMapPlaceDetails(shown?.id);
 
@@ -105,17 +116,6 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
   const isTimeSensitive = Boolean(
     details?.openingHours || details?.boostedUntil || shown?.boostedUntil,
   );
-
-  const [now, setNow] = React.useState(() => new Date());
-
-  // Opening the sheet re-reads the clock whatever is on it. `now` also dates the
-  // verification badge, and this component mounts with the map rather than with
-  // the sheet, so without this it would still hold the moment the map tab first
-  // appeared — days ago, on a process that has been alive that long.
-  React.useEffect(() => {
-    if (!place) return;
-    setNow(new Date());
-  }, [place]);
 
   // Then keep re-reading it while the sheet is open, so a place that opens or
   // closes under the user stops saying otherwise, as btcmap.org's pill does.
@@ -196,7 +196,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
       disabled={!onPress}
       accessibilityRole={onPress ? 'link' : 'text'}
     >
-      <GaloyIcon name={icon} size={16} color={onPress ? colors.accent : colors.textSecondary} />
+      <BlinkIcon name={icon} size={16} color={onPress ? colors.accent : colors.textSecondary} />
       <Text style={onPress ? styles.rowLink : styles.rowText}>{text}</Text>
     </Pressable>
   );
@@ -261,19 +261,20 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
               accessibilityLabel={LL.common.share()}
               hitSlop={12}
             >
-              <GaloyIcon name="share" size={22} color={colors.accent} />
+              <BlinkIcon name="share" size={22} color={colors.accent} />
             </Pressable>
           </View>
 
-          <GaloyPrimaryButton title={LL.MapScreen.navigate()} onPress={navigate} />
+          <BlinkPrimaryButton title={LL.MapScreen.navigate()} onPress={navigate} />
 
           {/* Sits with the header rather than down among the contact rows:
                   "you cannot pay here with this wallet" is worth knowing before
                   setting off, so it has to be visible without expanding. */}
           {Boolean(appUrl) && (
             <View testID="requires-app-card">
-              <GaloyInfo>
+              <BlinkInfo>
                 {LL.MapScreen.requiresApp()}
+                {/* biome-ignore lint/correctness/noReactNativeRawText: BlinkInfo renders its children inside its own Text; wrapping the break in another themed Text would restyle the line it ends */}
                 {'\n'}
                 {/* The scheme is noise here — what is worth reading is
                         where it goes, path and all. */}
@@ -285,7 +286,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
                 >
                   {(appUrl ?? '').replace(/^https?:\/\//i, '')}
                 </Text>
-              </GaloyInfo>
+              </BlinkInfo>
             </View>
           )}
 
@@ -308,7 +309,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
             )}
             {Boolean(details) && (
               <View style={styles.verification}>
-                <GaloyIcon
+                <BlinkIcon
                   name={verification === VerificationState.Verified ? 'check-circle' : 'warning'}
                   size={14}
                   color={
@@ -332,7 +333,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
     >
       {hasError && (
         <Pressable style={styles.errorRow} onPress={retry}>
-          <GaloyIcon name="warning" size={16} color={colors.error} />
+          <BlinkIcon name="warning" size={16} color={colors.error} />
           <Text style={styles.errorText}>{LL.MapScreen.detailsError()}</Text>
           <Text style={styles.retryText}>{LL.common.tryAgain()}</Text>
         </Pressable>
@@ -379,7 +380,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
       {/* Dragging the sheet down closes it, but that is a gesture you
                   have to know about. This is the same thing, spelled out, and
                   it is the last thing you reach going down the detail. */}
-      <GaloySecondaryButton
+      <BlinkSecondaryButton
         testID="close-place-sheet"
         title={LL.common.close()}
         onPress={onClose}
@@ -396,6 +397,7 @@ export const PlaceSheet: React.FC<Props> = ({ place, userLocation, onClose }) =>
           const url = ATTRIBUTION_LINKS[part];
           return url ? (
             <Text
+              // biome-ignore lint/suspicious/noArrayIndexKey: a translation may name a brand twice, so the position is what keeps the key unique; a new key scheme would change how React reconciles these spans
               key={`${part}-${index}`}
               style={styles.attributionLink}
               onPress={() => openUrl(url)}
@@ -441,7 +443,7 @@ const useStyles = makeStyles(({ colors }, { bottomInset }: StyleProps) => ({
   },
   requiresAppLink: {
     // Restated rather than inherited: the themed Text falls back to black, not
-    // to the surrounding GaloyInfo tint.
+    // to the surrounding BlinkInfo tint.
     color: colors.blue5,
     fontFamily: fonts.bold,
     textDecorationLine: 'underline',

@@ -1,11 +1,10 @@
-import {
-  ReceivePaymentRequest,
-  type BreezSdkInterface,
-  type Network,
-} from '@breeztech/breez-sdk-spark-react-native';
-
 import { reportError } from '@app/utils/error-logging';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
+import {
+  type BreezSdkInterface,
+  type Network,
+  ReceivePaymentRequest,
+} from '@breeztech/breez-sdk-spark-react-native';
 
 import { bolt11ReceiveMethod, disconnectSdk, getWalletInfo, initSdk } from './bridge';
 import { storageDirFor } from './config';

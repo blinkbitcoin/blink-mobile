@@ -1,22 +1,20 @@
-import { useCallback, useRef, useState } from 'react';
-
-import { useFocusEffect } from '@react-navigation/native';
-
 import { useAppConfig } from '@app/hooks/use-app-config';
 import { reportError } from '@app/utils/error-logging';
 import {
   classifyStorageFailure,
-  StorageFailure,
+  type StorageFailure,
   type StorageWriteResult,
 } from '@app/utils/storage/storage-failure';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useRef, useState } from 'react';
 
 import {
-  MigrationCheckpoint,
-  type StoredCheckpoint,
   clearCheckpointFromStorage,
   getStorageKey,
   isCommitPointCheckpoint,
   loadCheckpoint,
+  type MigrationCheckpoint,
+  type StoredCheckpoint,
   saveCheckpointToStorage,
 } from '../utils/migration-checkpoint-storage';
 
@@ -54,7 +52,7 @@ export const useMigrationCheckpointState = () => {
 
   const {
     appConfig: {
-      galoyInstance: { name: environment },
+      blinkInstance: { name: environment },
     },
   } = useAppConfig();
 

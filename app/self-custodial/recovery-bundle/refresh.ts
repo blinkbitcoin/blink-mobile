@@ -17,10 +17,9 @@
  * and state writes queue per account and network, so no two of them interleave.
  */
 
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
-
 import { CloudBackupErrorReason } from '@app/types/cloud-backup';
 import { recordAppError, toError } from '@app/utils/error-reporting';
+import type { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 import { networkLabelFor } from '../config';
 import { isCloudSeedBackupCompleted, readBackupStateFor } from '../providers/backup-state';
@@ -34,10 +33,10 @@ import { buildEncryptedBundlePayload, parseBundleBackupMetadata } from './encryp
 import { fetchRecoveryBundle } from './exporter';
 import {
   loadEncryptedBundleFile,
+  type RecoveryBundleState,
   readRecoveryBundleState,
   saveEncryptedBundleFile,
   writeRecoveryBundleState,
-  type RecoveryBundleState,
 } from './storage';
 
 export type RefreshBundleParams = {

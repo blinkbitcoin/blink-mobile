@@ -1,19 +1,34 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { Alert } from 'react-native';
-
-import useLogout from '@app/hooks/use-logout';
-import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
-import { useI18nContext } from '@app/i18n/i18n-react';
+import { ServerError } from '@apollo/client/errors';
 import { useAppConfig } from '@app/hooks';
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
-import { toastShow } from '@app/utils/toast';
+import useLogout from '@app/hooks/use-logout';
+import { useLogoutAndRoute } from '@app/hooks/use-logout-and-route';
 import {
   SwitchProfileOutcome,
   useSwitchToNextProfile,
 } from '@app/hooks/use-switch-to-next-profile';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { toastShow } from '@app/utils/toast';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 
 import { NetworkErrorCode } from './error-code';
 import { useNetworkError } from './network-error-context';
+
+/** The first error's `code` in a non-2xx response body, which the backend uses to say why
+ *  it refused (an invalid token, for one). Apollo Client 4's ServerError keeps the raw body
+ *  rather than parsing it, so this reads it; a body that is not that JSON has no code. */
+const errorCodeOf = (bodyText: string): string | undefined => {
+  try {
+    const body: unknown = JSON.parse(bodyText);
+    const errors = body && typeof body === 'object' && 'errors' in body ? body.errors : undefined;
+    const code = Array.isArray(errors) ? (errors[0] as { code?: unknown })?.code : undefined;
+    return typeof code === 'string' ? code : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 export const NetworkErrorComponent: React.FC = () => {
   /** A session the backend no longer accepts ends here whatever screen is up, the lock
@@ -46,6 +61,7 @@ export const NetworkErrorComponent: React.FC = () => {
 
   const handleTokenExpiry = useCallback(async () => {
     if (isHandlingTokenExpiry.current) {
+      // biome-ignore lint/suspicious/noConsole: deliberate diagnostic for a skipped concurrent 401
       console.debug('Already handling token expiry, skipping');
       return;
     }
@@ -68,6 +84,7 @@ export const NetworkErrorComponent: React.FC = () => {
       }
 
       if (networkErrorToken !== currentToken) {
+        // biome-ignore lint/suspicious/noConsole: deliberate diagnostic for a 401 on a stale token
         console.debug('Ignoring 401 for non-active token', {
           networkErrorToken,
           currentToken,
@@ -104,6 +121,7 @@ export const NetworkErrorComponent: React.FC = () => {
         ]);
       }
     } catch (error) {
+      // biome-ignore lint/suspicious/noConsole: reports a failure while tearing down the session
       console.error('Error handling token expiry:', error);
       // Same rule as above, and this branch knows even less: something threw
       // mid-teardown, so the saved list stays rather than being erased on a
@@ -129,7 +147,7 @@ export const NetworkErrorComponent: React.FC = () => {
       return;
     }
 
-    if ('statusCode' in networkError) {
+    if (ServerError.is(networkError)) {
       if (networkError.statusCode >= 500) {
         if (!suppressTransportToasts) {
           toastShow({
@@ -142,12 +160,7 @@ export const NetworkErrorComponent: React.FC = () => {
       }
 
       if (networkError.statusCode >= 400 && networkError.statusCode < 500) {
-        let errorCode =
-          'result' in networkError &&
-          typeof networkError.result !== 'string' &&
-          networkError.result?.errors?.[0]?.code
-            ? networkError.result.errors[0].code
-            : undefined;
+        let errorCode = errorCodeOf(networkError.bodyText);
 
         if (!errorCode) {
           switch (networkError.statusCode) {
@@ -159,6 +172,7 @@ export const NetworkErrorComponent: React.FC = () => {
 
         switch (errorCode) {
           case NetworkErrorCode.InvalidAuthentication:
+            // oxlint-disable-next-line react/set-state-in-effect -- setShowedAlert runs only after an await, never synchronously here; making it a ref drops the effect re-run its identity change triggers, which the repeated-401 spec pins
             handleTokenExpiry();
             break;
 
@@ -197,5 +211,5 @@ export const NetworkErrorComponent: React.FC = () => {
     }
   }, [networkError, clearNetworkError, LL, handleTokenExpiry, suppressTransportToasts]);
 
-  return <></>;
+  return null;
 };

@@ -1,14 +1,13 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
-
-import { makeStyles, useTheme } from '@rn-vui/themed';
-
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { IconHero } from '@app/components/icon-hero';
 import { RevealedCheckboxList } from '@app/components/revealed-checkbox-list';
 import { Screen } from '@app/components/screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { View } from 'react-native';
 
 type Props = {
   onContinue: () => void;
@@ -46,7 +45,7 @@ export const BackupPhraseSecurityChecks: React.FC<Props> = ({ onContinue }) => {
         </View>
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.common.continue()}
             disabled={!areAllChecked}
             onPress={onContinue}

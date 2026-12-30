@@ -1,10 +1,9 @@
-import { useCallback, useMemo } from 'react';
-
 import { usePersistentStateContext } from '@app/store/persistent-state';
 import {
   getCompletedQuizIds,
   withCompletedQuizId,
 } from '@app/store/persistent-state/quiz-completions';
+import { useCallback, useMemo } from 'react';
 
 type QuizCompletionsReturn = {
   completedQuizIds: string[];

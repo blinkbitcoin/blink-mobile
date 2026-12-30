@@ -11,7 +11,7 @@
 // of the view drawn from it, everything below is arithmetic, which is what makes
 // the placement testable without a map on screen.
 
-import { BtcMapPlace } from '@app/btcmap';
+import type { BtcMapPlace } from '@app/btcmap';
 
 import {
   LABEL_FONT_SIZE,

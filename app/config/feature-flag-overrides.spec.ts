@@ -1,5 +1,3 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-
 import {
   applyFlagOverride,
   FlagOverride,
@@ -10,6 +8,7 @@ import {
   subscribeToFeatureFlagOverrides,
 } from '@app/config/feature-flag-overrides';
 import { loadJson } from '@app/utils/storage';
+import { beforeEach, describe, expect, it } from '@jest/globals';
 
 jest.mock('@app/utils/storage', () => ({
   loadJson: jest.fn(async () => null),

@@ -1,17 +1,16 @@
-import React from 'react';
-import { Pressable, View } from 'react-native';
-
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { SegmentedProgressBar } from '@app/components/segmented-progress-bar';
+import { useI18nContext } from '@app/i18n/i18n-react';
 
 import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon, IconNamesType } from '@app/components/atomic/galoy-icon';
-import { SegmentedProgressBar } from '@app/components/segmented-progress-bar';
 import type {
   SecurityScore,
   SecurityScoreLevel,
   SecuritySignalKey,
-} from '@app/types/security-score';
-import { useI18nContext } from '@app/i18n/i18n-react';
+} from '@app/types/security-score.types';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable, View } from 'react-native';
 
 type SecurityScoreCardProps = {
   score: SecurityScore;
@@ -54,7 +53,7 @@ export const SecurityScoreCard: React.FC<SecurityScoreCardProps> = ({ score, onS
     <View style={styles.container} testID="security-score-card">
       <View style={styles.surface}>
         <View style={styles.header} accessible accessibilityLabel={headlineAccessibilityLabel}>
-          <GaloyIcon name={level.icon} size={20} color={level.color} />
+          <BlinkIcon name={level.icon} size={20} color={level.color} />
           <Text type="p2" bold color={level.color} style={styles.headline}>
             {headline}
           </Text>

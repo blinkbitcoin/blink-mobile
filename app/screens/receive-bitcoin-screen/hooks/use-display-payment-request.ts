@@ -1,10 +1,8 @@
-import { useEffect, useRef } from 'react';
-
-import type { ReceivePaymentRequestState } from '../payment/request-state.types';
 import { getLightningAddress } from '@app/utils/pay-links';
-
+import { useState } from 'react';
 import { truncateMiddle } from '../payment/helpers';
 import { Invoice } from '../payment/index.types';
+import type { ReceivePaymentRequestState } from '../payment/request-state.types';
 
 type RequestState = ReceivePaymentRequestState;
 
@@ -23,7 +21,7 @@ export const useDisplayPaymentRequest = (
   // Only Lightning falls back to its last value, to bridge an invoice being replaced.
   // An on-chain address that is not held right now may belong to another wallet, and
   // a Lightning request must never stand in for a Bitcoin address.
-  const prevLightning = useRef('');
+  const [prevLightning, setPrevLightning] = useState('');
 
   // The on-chain row stays put while an address loads, fails or changes wallet, so the
   // layout does not jump; the screen disables what has nothing to act on, and New retries.
@@ -40,14 +38,15 @@ export const useDisplayPaymentRequest = (
       return getLightningAddress(lnAddressHostname, info.data.username);
   })();
 
+  // Remember the last non-empty Lightning request so the display holds it while a new one
+  // loads.
+  if (readablePaymentRequest && readablePaymentRequest !== prevLightning) {
+    setPrevLightning(readablePaymentRequest);
+  }
   const onchainDisplay = onchainAddress ? truncateMiddle(onchainAddress) : '';
   const displayPaymentRequest = isOnChainPage
     ? onchainDisplay
-    : readablePaymentRequest || prevLightning.current;
-
-  useEffect(() => {
-    if (readablePaymentRequest) prevLightning.current = readablePaymentRequest;
-  }, [readablePaymentRequest]);
+    : readablePaymentRequest || prevLightning;
 
   return { displayPaymentRequest, showActions };
 };

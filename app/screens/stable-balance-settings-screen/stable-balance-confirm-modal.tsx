@@ -1,11 +1,9 @@
-import React from 'react';
-import { View } from 'react-native';
-
-import { makeStyles, Text } from '@rn-vui/themed';
-
 import CustomModal from '@app/components/custom-modal/custom-modal';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 import { ConversionFeeRow } from '../conversion-flow/conversion-fee-row';
 

@@ -1,10 +1,9 @@
-import React from 'react';
-import { Pressable, PressableProps, StyleProp, View, ViewStyle } from 'react-native';
-
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { radius } from '@app/rne-theme/radius';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
 import { testProps } from '@app/utils/testProps';
-import { useTheme, Text, makeStyles } from '@rn-vui/themed';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable, type PressableProps, type StyleProp, View, type ViewStyle } from 'react-native';
 
 export type AmountInputButtonProps = {
   placeholder?: string;
@@ -94,7 +93,7 @@ export const AmountInputButton: React.FC<AmountInputButtonProps> = ({
           {primaryText}
         </Text>
         {iconName && (
-          <GaloyIcon name={iconName} size={20} color={error ? colors.error : colors.accent} />
+          <BlinkIcon name={iconName} size={20} color={error ? colors.error : colors.accent} />
         )}
       </View>
       {secondaryValue && (

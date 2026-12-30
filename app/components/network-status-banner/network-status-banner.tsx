@@ -1,15 +1,13 @@
-import React from 'react';
-import { View } from 'react-native';
-
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { staticSurface } from '@app/rne-theme/surfaces';
 import { ActiveWalletStatus } from '@app/types/wallet';
 import { testProps } from '@app/utils/testProps';
-import { staticSurface } from '@app/rne-theme/surfaces';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
-import { GaloyIcon } from '../atomic/galoy-icon';
+import { BlinkIcon } from '../atomic/blink-icon';
 
 export const NetworkStatusBanner: React.FC = () => {
   const styles = useStyles();
@@ -23,7 +21,7 @@ export const NetworkStatusBanner: React.FC = () => {
 
   return (
     <View style={styles.container} {...testProps('network-status-banner-degraded')}>
-      <GaloyIcon name="warning" size={16} color={colors.warning} />
+      <BlinkIcon name="warning" size={16} color={colors.warning} />
       <Text style={styles.text}>{LL.NetworkStatus.degradedBanner()}</Text>
     </View>
   );

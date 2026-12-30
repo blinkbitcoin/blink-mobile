@@ -1,16 +1,16 @@
-import * as React from 'react';
-import { View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Divider, makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { radius } from '@app/rne-theme/radius';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { FeatureRow, FeatureRowProps } from '@app/components/card-screen';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { FeatureRow, type FeatureRowProps } from '@app/components/card-screen';
 import { StepLayout } from '@app/components/step-layout';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+
+import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { Divider, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { View } from 'react-native';
 
 const UPCOMING_FEATURES_MONTHS = 12;
 const DIVIDER_WIDTH = 1;
@@ -54,7 +54,7 @@ export const CardDetailsScreen: React.FC = () => {
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.CardFlow.Onboarding.CardDetails.buttonText()}
           onPress={handleNext}
         />
@@ -66,7 +66,7 @@ export const CardDetailsScreen: React.FC = () => {
             const hasDivider = index > 0;
 
             return (
-              <React.Fragment key={`feature-${index}`}>
+              <React.Fragment key={feature.icon}>
                 {hasDivider && (
                   <Divider color={colors.neutral} width={DIVIDER_WIDTH} style={styles.divider} />
                 )}

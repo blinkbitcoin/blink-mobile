@@ -1,10 +1,9 @@
-import { useCallback, useState } from 'react';
-
-import { WalletCurrency } from '@app/graphql/generated';
+import type { WalletCurrency } from '@app/graphql/generated';
 import { useDisplayCurrency } from '@app/hooks';
 import { DisplayCurrency, toBtcMoneyAmount, ZeroUsdMoneyAmount } from '@app/types/amounts';
+import { useCallback, useState } from 'react';
 
-import { PaymentDetail, PaymentSettled } from '../payment-details/index.types';
+import type { PaymentDetail, PaymentSettled } from '../payment-details/index.types';
 
 /** The hero's amounts, as review quotes them or as the SDK says they went out. */
 type HeroText = {

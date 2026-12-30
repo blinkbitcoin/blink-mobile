@@ -1,10 +1,9 @@
-import { renderHook, act } from '@testing-library/react-hooks';
+import { useScreenshot } from '@app/hooks/use-screenshot';
+import { act, renderHook } from '@testing-library/react-native';
 import type { RefObject } from 'react';
-import type { View } from 'react-native';
+import type { ViewInstance } from 'react-native';
 import Share from 'react-native-share';
 import { captureRef } from 'react-native-view-shot';
-
-import { useScreenshot } from '@app/hooks/use-screenshot';
 
 jest.mock('react-native-share', () => ({
   open: jest.fn(() => Promise.resolve()),
@@ -29,9 +28,9 @@ describe('useScreenshot', () => {
   });
 
   it('captures and shares a screenshot', async () => {
-    const viewRef = { current: {} } as RefObject<View>;
+    const viewRef = { current: {} } as RefObject<ViewInstance>;
 
-    const { result } = renderHook(() => useScreenshot(viewRef));
+    const { result } = await renderHook(() => useScreenshot(viewRef));
 
     await act(async () => {
       const pending = result.current.captureAndShare();
@@ -52,9 +51,9 @@ describe('useScreenshot', () => {
 
   it('resets state on failure', async () => {
     mockedCaptureRef.mockRejectedValueOnce(new Error('capture failed'));
-    const viewRef = { current: {} } as RefObject<View>;
+    const viewRef = { current: {} } as RefObject<ViewInstance>;
 
-    const { result } = renderHook(() => useScreenshot(viewRef));
+    const { result } = await renderHook(() => useScreenshot(viewRef));
 
     await act(async () => {
       const pending = result.current.captureAndShare();

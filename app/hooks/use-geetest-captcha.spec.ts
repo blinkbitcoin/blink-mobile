@@ -1,8 +1,8 @@
 /* eslint-disable camelcase -- geetest native payloads use snake_case keys */
-import { act, renderHook } from '@testing-library/react-native';
-import { DeviceEventEmitter, NativeModules } from 'react-native';
 
 import { useGeetestCaptcha } from '@app/hooks/use-geetest-captcha';
+import { act, renderHook } from '@testing-library/react-native';
+import { DeviceEventEmitter, NativeEventEmitter, NativeModules } from 'react-native';
 
 const DIALOG_RESULT_EVENT = 'GT3-->onDialogResult-->';
 const FAILED_EVENT = 'GT3-->onFailed-->';
@@ -79,54 +79,68 @@ describe('useGeetestCaptcha', () => {
     DeviceEventEmitter.removeAllListeners(FAILED_EVENT);
   });
 
-  it('starts with no error and no validation data', () => {
-    const { result } = renderHook(() => useGeetestCaptcha());
+  it('starts with no error and no validation data', async () => {
+    const { result } = await renderHook(() => useGeetestCaptcha());
 
     expect(result.current.geetestError).toBeNull();
     expect(result.current.geetestValidationData).toBeNull();
     expect(result.current.loadingRegisterCaptcha).toBe(false);
   });
 
-  it('exposes the mutation loading state', () => {
+  it('exposes the mutation loading state', async () => {
     mockLoading = true;
 
-    const { result } = renderHook(() => useGeetestCaptcha());
+    const { result } = await renderHook(() => useGeetestCaptcha());
 
     expect(result.current.loadingRegisterCaptcha).toBe(true);
   });
 
   describe('native module lifecycle', () => {
-    it('sets up the module on mount and tears it down on unmount', () => {
-      const { unmount } = renderHook(() => useGeetestCaptcha());
+    it('sets up the module on mount and tears it down on unmount', async () => {
+      const { unmount } = await renderHook(() => useGeetestCaptcha());
 
       expect(mockSetUp).toHaveBeenCalledTimes(1);
       expect(mockTearDown).not.toHaveBeenCalled();
 
-      unmount();
+      await unmount();
 
       expect(mockTearDown).toHaveBeenCalledTimes(1);
     });
 
-    it('subscribes to both geetest events on mount', () => {
-      renderHook(() => useGeetestCaptcha());
+    it('subscribes to both geetest events on mount', async () => {
+      await renderHook(() => useGeetestCaptcha());
 
       expect(DeviceEventEmitter.listenerCount(DIALOG_RESULT_EVENT)).toBe(1);
       expect(DeviceEventEmitter.listenerCount(FAILED_EVENT)).toBe(1);
     });
 
-    it('removes both listeners on unmount', () => {
-      const { unmount } = renderHook(() => useGeetestCaptcha());
+    it('removes both listeners on unmount', async () => {
+      const { unmount } = await renderHook(() => useGeetestCaptcha());
 
-      unmount();
+      await unmount();
 
       expect(DeviceEventEmitter.listenerCount(DIALOG_RESULT_EVENT)).toBe(0);
       expect(DeviceEventEmitter.listenerCount(FAILED_EVENT)).toBe(0);
+    });
+
+    it('still tears down on unmount when the emitter handed back no subscriptions', async () => {
+      const addListenerSpy = jest
+        .spyOn(NativeEventEmitter.prototype, 'addListener')
+        .mockReturnValue(undefined as never);
+
+      const { unmount } = await renderHook(() => useGeetestCaptcha());
+
+      expect(addListenerSpy).toHaveBeenCalledTimes(2);
+      await expect(unmount()).resolves.toBeUndefined();
+      expect(mockTearDown).toHaveBeenCalledTimes(1);
+
+      addListenerSpy.mockRestore();
     });
   });
 
   describe('registerCaptcha', () => {
     it('logs the analytics event and requests a challenge', async () => {
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         await result.current.registerCaptcha();
@@ -137,7 +151,7 @@ describe('useGeetestCaptcha', () => {
     });
 
     it('forwards the challenge to the native module with success=1 when failbackMode is false', async () => {
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         await result.current.registerCaptcha();
@@ -157,7 +171,7 @@ describe('useGeetestCaptcha', () => {
       mockCaptchaCreateChallenge.mockResolvedValue(
         challengeResult({ failbackMode: true, newCaptcha: false }),
       );
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         await result.current.registerCaptcha();
@@ -180,7 +194,7 @@ describe('useGeetestCaptcha', () => {
           },
         },
       });
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         await result.current.registerCaptcha();
@@ -194,7 +208,7 @@ describe('useGeetestCaptcha', () => {
       mockCaptchaCreateChallenge.mockResolvedValue({
         data: { captchaCreateChallenge: { errors: [], result: null } },
       });
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         await result.current.registerCaptcha();
@@ -206,7 +220,7 @@ describe('useGeetestCaptcha', () => {
 
     it('sets a generic error when the mutation returns no data at all', async () => {
       mockCaptchaCreateChallenge.mockResolvedValue({ data: null });
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         await result.current.registerCaptcha();
@@ -220,7 +234,7 @@ describe('useGeetestCaptcha', () => {
       mockCaptchaCreateChallenge.mockResolvedValue(
         challengeResult({ id: MOCKED_GT, challengeCode: MOCKED_CHALLENGE }),
       );
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         await result.current.registerCaptcha();
@@ -236,7 +250,7 @@ describe('useGeetestCaptcha', () => {
 
     it('does not short-circuit when only the mocked id matches', async () => {
       mockCaptchaCreateChallenge.mockResolvedValue(challengeResult({ id: MOCKED_GT }));
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         await result.current.registerCaptcha();
@@ -249,7 +263,7 @@ describe('useGeetestCaptcha', () => {
 
   describe('dialog result event', () => {
     it('stores the validation data when the captcha succeeds', async () => {
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         DeviceEventEmitter.emit(DIALOG_RESULT_EVENT, {
@@ -269,7 +283,7 @@ describe('useGeetestCaptcha', () => {
     });
 
     it('ignores a failed captcha result carrying an empty challenge', async () => {
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         DeviceEventEmitter.emit(DIALOG_RESULT_EVENT, {
@@ -281,7 +295,7 @@ describe('useGeetestCaptcha', () => {
     });
 
     it('ignores a partial result missing the seccode or validate fields', async () => {
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         DeviceEventEmitter.emit(DIALOG_RESULT_EVENT, {
@@ -298,7 +312,7 @@ describe('useGeetestCaptcha', () => {
 
   describe('failure event', () => {
     it('stores the error reported by the native module', async () => {
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         DeviceEventEmitter.emit(FAILED_EVENT, { error: 'geetest failed' });
@@ -310,14 +324,14 @@ describe('useGeetestCaptcha', () => {
 
   describe('resetters', () => {
     it('resetError clears a previously reported error', async () => {
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         DeviceEventEmitter.emit(FAILED_EVENT, { error: 'geetest failed' });
       });
       expect(result.current.geetestError).toBe('geetest failed');
 
-      act(() => {
+      await act(() => {
         result.current.resetError();
       });
 
@@ -328,14 +342,14 @@ describe('useGeetestCaptcha', () => {
       mockCaptchaCreateChallenge.mockResolvedValue(
         challengeResult({ id: MOCKED_GT, challengeCode: MOCKED_CHALLENGE }),
       );
-      const { result } = renderHook(() => useGeetestCaptcha());
+      const { result } = await renderHook(() => useGeetestCaptcha());
 
       await act(async () => {
         await result.current.registerCaptcha();
       });
       expect(result.current.geetestValidationData).not.toBeNull();
 
-      act(() => {
+      await act(() => {
         result.current.resetValidationData();
       });
 

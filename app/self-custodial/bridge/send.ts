@@ -1,26 +1,25 @@
-import {
-  FeePolicy,
-  LnurlPayRequest,
-  OnchainConfirmationSpeed,
-  PaymentRequest,
-  PrepareLnurlPayRequest,
-  PrepareSendPaymentRequest,
-  SendPaymentMethod_Tags as MethodTag,
-  SendPaymentOptions,
-  SendPaymentRequest,
-  type BreezSdkInterface,
-  type ConversionEstimate,
-  type ConversionOptions,
-  type LnurlPayRequestDetails,
-  type LnurlPayResponse,
-  type PrepareLnurlPayResponse,
-  type PrepareSendPaymentResponse,
-  type SendOnchainSpeedFeeQuote,
-} from '@breeztech/breez-sdk-spark-react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { centsToTokenBaseUnits } from '@app/utils/amounts';
 import { toNumber } from '@app/utils/helper';
+import {
+  type BreezSdkInterface,
+  type ConversionEstimate,
+  type ConversionOptions,
+  FeePolicy,
+  LnurlPayRequest,
+  type LnurlPayRequestDetails,
+  type LnurlPayResponse,
+  SendPaymentMethod_Tags as MethodTag,
+  type OnchainConfirmationSpeed,
+  PaymentRequest,
+  PrepareLnurlPayRequest,
+  type PrepareLnurlPayResponse,
+  PrepareSendPaymentRequest,
+  type PrepareSendPaymentResponse,
+  type SendOnchainSpeedFeeQuote,
+  SendPaymentOptions,
+  SendPaymentRequest,
+} from '@breeztech/breez-sdk-spark-react-native';
 
 import { requireSparkTokenIdentifier, SparkToken } from '../config';
 

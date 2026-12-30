@@ -59,7 +59,7 @@ export const pendingOnChainReceive: PendingTransactionFixture = {
  * hands it transactions.
  */
 export const pendingDepositsQueryResult = (
-  pendingIncomingTransactions: ReadonlyArray<PendingTransactionFixture> = [],
+  pendingIncomingTransactions: readonly PendingTransactionFixture[] = [],
 ) => {
   const data = {
     me: {

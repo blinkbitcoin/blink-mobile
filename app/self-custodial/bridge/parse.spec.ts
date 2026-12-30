@@ -1,11 +1,11 @@
 /* eslint-disable camelcase */
-import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 import {
+  ParseSparkAddressOutcome,
   parseSparkAddress,
   parseSparkAddressDetailed,
-  ParseSparkAddressOutcome,
 } from '@app/self-custodial/bridge/parse';
+import { Network } from '@breeztech/breez-sdk-spark-react-native';
 
 jest.mock('@breeztech/breez-sdk-spark-react-native', () => ({
   BitcoinNetwork: { Bitcoin: 0, Regtest: 4 },

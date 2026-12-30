@@ -1,5 +1,5 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 
 /**
  * Every way the app moves money through the Spark SDK either carries an idempotency key or
@@ -13,7 +13,8 @@ const sourceFiles = (dir: string): string[] =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return sourceFiles(full);
-    return /\.tsx?$/.test(entry.name) && !/\.(spec|test)\.tsx?$/.test(entry.name) ? [full] : [];
+    // Our specs sit beside the code in app/: only the app's sources send.
+    return /\.tsx?$/.test(entry.name) && !/\.spec\./.test(entry.name) ? [full] : [];
   });
 
 type CallSite = { file: string; call: string };
@@ -57,7 +58,9 @@ describe('self-custodial SDK send call sites', () => {
     );
 
     expect(keyed).toHaveLength(2);
-    keyed.forEach(({ call }) => expect(call).toMatch(/idempotencyKey/));
+    keyed.forEach(({ call }) => {
+      expect(call).toMatch(/idempotencyKey/);
+    });
   });
 
   it('passes an idempotency key at every call of the keyed bridge sends', () => {
@@ -66,6 +69,8 @@ describe('self-custodial SDK send call sites', () => {
     );
 
     expect(calls.length).toBeGreaterThan(0);
-    calls.forEach(({ file, call }) => expect(`${file}: ${call}`).toMatch(/idempotencyKey/));
+    calls.forEach(({ file, call }) => {
+      expect(`${file}: ${call}`).toMatch(/idempotencyKey/);
+    });
   });
 });

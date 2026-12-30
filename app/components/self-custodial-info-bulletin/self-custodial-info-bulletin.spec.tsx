@@ -1,9 +1,8 @@
-import React from 'react';
-import { Linking } from 'react-native';
-import { render, fireEvent, act } from '@testing-library/react-native';
-
 import { SelfCustodialInfoBulletin } from '@app/components/self-custodial-info-bulletin';
 import { reportError } from '@app/utils/error-logging';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
+import { Linking } from 'react-native';
 
 const BLOG_URL = 'https://www.blink.sv/blog/non-custodial-accounts-in-blink-wallet';
 
@@ -28,17 +27,17 @@ jest.mock('@rn-vui/themed', () => {
   };
 });
 
-jest.mock('@app/components/atomic/galoy-icon', () => ({
-  GaloyIcon: () => null,
+jest.mock('@app/components/atomic/blink-icon', () => ({
+  BlinkIcon: () => null,
 }));
 
-jest.mock('@app/components/atomic/galoy-icon-button', () => ({
-  GaloyIconButton: ({ onPress }: { onPress: () => void }) =>
+jest.mock('@app/components/atomic/blink-icon-button', () => ({
+  BlinkIconButton: ({ onPress }: { onPress: () => void }) =>
     React.createElement('Pressable', { onPress, testID: 'dismiss-button' }),
 }));
 
-jest.mock('@app/components/atomic/galoy-primary-button', () => ({
-  GaloyPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
+jest.mock('@app/components/atomic/blink-primary-button', () => ({
+  BlinkPrimaryButton: ({ onPress, title }: { onPress: () => void; title: string }) =>
     React.createElement(
       'Pressable',
       { onPress, testID: 'cta-button' },
@@ -49,6 +48,7 @@ jest.mock('@app/components/atomic/galoy-primary-button', () => ({
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
+      common: { close: () => 'Close' },
       NonCustodialInfoBulletin: {
         title: () => 'This is a non-custodial account',
         body: () => 'To learn more read our blog post',
@@ -61,37 +61,37 @@ jest.mock('@app/i18n/i18n-react', () => ({
 describe('SelfCustodialInfoBulletin', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+    jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   });
 
-  it('renders title and body', () => {
-    const { getByText } = render(<SelfCustodialInfoBulletin onDismiss={jest.fn()} />);
+  it('renders title and body', async () => {
+    const { getByText } = await render(<SelfCustodialInfoBulletin onDismiss={jest.fn()} />);
 
     expect(getByText('This is a non-custodial account')).toBeTruthy();
     expect(getByText('To learn more read our blog post')).toBeTruthy();
   });
 
-  it('renders the read CTA', () => {
-    const { getByText } = render(<SelfCustodialInfoBulletin onDismiss={jest.fn()} />);
+  it('renders the read CTA', async () => {
+    const { getByText } = await render(<SelfCustodialInfoBulletin onDismiss={jest.fn()} />);
 
     expect(getByText('Read')).toBeTruthy();
   });
 
-  it('calls onDismiss when the close button is pressed', () => {
+  it('calls onDismiss when the close button is pressed', async () => {
     const onDismiss = jest.fn();
-    const { getByTestId } = render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
+    const { getByTestId } = await render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
 
-    fireEvent.press(getByTestId('dismiss-button'));
+    await fireEvent.press(getByTestId('dismiss-button'));
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
   it('opens the blog post and dismisses when the CTA is pressed', async () => {
     const onDismiss = jest.fn();
-    const { getByTestId } = render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
+    const { getByTestId } = await render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
 
     await act(async () => {
-      fireEvent.press(getByTestId('cta-button'));
+      await fireEvent.press(getByTestId('cta-button'));
     });
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
@@ -101,10 +101,10 @@ describe('SelfCustodialInfoBulletin', () => {
   it('still dismisses and reports the error when opening the blog post fails', async () => {
     (Linking.openURL as jest.Mock).mockRejectedValueOnce(new Error('no handler'));
     const onDismiss = jest.fn();
-    const { getByTestId } = render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
+    const { getByTestId } = await render(<SelfCustodialInfoBulletin onDismiss={onDismiss} />);
 
     await act(async () => {
-      fireEvent.press(getByTestId('cta-button'));
+      await fireEvent.press(getByTestId('cta-button'));
     });
 
     expect(onDismiss).toHaveBeenCalledTimes(1);

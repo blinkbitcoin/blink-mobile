@@ -1,16 +1,17 @@
-import React, { useEffect } from 'react';
-import { View } from 'react-native';
-import { RouteProp } from '@react-navigation/native';
-import { makeStyles, Text } from '@rn-vui/themed';
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { Screen } from '@app/components/screen';
+import { TelegramLoginButton } from '@app/components/telegram-login';
 
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { Screen } from '@app/components/screen';
-import { GaloyErrorBox } from '@app/components/atomic/galoy-error-box';
-import { GaloyInfo } from '@app/components/atomic/galoy-info';
-import { TelegramLoginButton } from '@app/components/telegram-login';
-import { PhoneValidationStackParamList } from '@app/navigation/stack-param-lists';
+import type { PhoneValidationStackParamList } from '@app/navigation/stack-param-lists';
+import type { RouteProp } from '@react-navigation/native';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect } from 'react';
+import { View } from 'react-native';
 
-import { useTelegramLogin, ErrorType } from './telegram-auth';
+import { ErrorType, useTelegramLogin } from './telegram-auth';
 
 export const TelegramLoginScreen: React.FC<{
   route: RouteProp<PhoneValidationStackParamList, 'telegramLoginValidate'>;
@@ -62,13 +63,13 @@ export const TelegramLoginScreen: React.FC<{
 
         {errorMessage && (
           <View style={styles.errorContainer}>
-            <GaloyErrorBox errorMessage={errorMessage} />
+            <BlinkErrorBox errorMessage={errorMessage} />
           </View>
         )}
 
         {isPollingForAuth && (
           <View style={styles.infoContainer}>
-            <GaloyInfo>{LL.TelegramValidationScreen.waitingForAuthorization()}</GaloyInfo>
+            <BlinkInfo>{LL.TelegramValidationScreen.waitingForAuthorization()}</BlinkInfo>
           </View>
         )}
 

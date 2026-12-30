@@ -22,6 +22,12 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   },
 }));
 
+const mockReportError = jest.fn();
+
+jest.mock('@app/utils/error-logging', () => ({
+  reportError: (...args: unknown[]) => mockReportError(...args),
+}));
+
 const STORAGE_KEY = 'selfCustodialAutoConvertPending';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -331,6 +337,147 @@ describe('auto-convert storage', () => {
       const stored = writtenPairings();
       expect(stored).toHaveLength(1);
       expect(stored[0].receivePaymentId).toBe('fresh');
+    });
+  });
+});
+
+describe('auto-convert storage — validation and failure paths', () => {
+  const PAIRINGS_KEY = 'selfCustodialAutoConvertPairings';
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSetItem.mockResolvedValue(undefined);
+  });
+
+  it('drops non-object entries and entries whose optional fields have the wrong type', async () => {
+    mockGetItem.mockResolvedValue(
+      JSON.stringify([
+        null,
+        'lnbc-string',
+        7,
+        makeRecord({ paymentRequest: 'no-created', createdAtMs: 'yesterday' }),
+        makeRecord({ paymentRequest: 'bad-amount', amountSats: '5000' }),
+        makeRecord({ paymentRequest: 'bad-attempts', attempts: '1' }),
+        makeRecord({ paymentRequest: 'bad-last', lastAttemptAtMs: 'later' }),
+        makeRecord({ paymentRequest: 'kept', amountSats: undefined, lastAttemptAtMs: 9 }),
+      ]),
+    );
+
+    const records = await listPendingAutoConverts();
+
+    expect(records).toEqual([
+      {
+        paymentRequest: 'kept',
+        amountSats: undefined,
+        createdAtMs: 1_700_000_000_000,
+        attempts: 0,
+        lastAttemptAtMs: 9,
+      },
+    ]);
+  });
+
+  it('returns an empty list and reports when the stored JSON is corrupt', async () => {
+    mockGetItem.mockResolvedValue('{not json');
+
+    expect(await listPendingAutoConverts()).toEqual([]);
+    expect(mockReportError).toHaveBeenCalledWith(
+      'auto-convert-storage readAll',
+      expect.any(SyntaxError),
+    );
+  });
+
+  it('reports a failed write of pending records without rejecting', async () => {
+    mockGetItem.mockResolvedValue(null);
+    const failure = new Error('disk full');
+    mockSetItem.mockRejectedValueOnce(failure);
+
+    await expect(addPendingAutoConvert(makeRecord())).resolves.toBeUndefined();
+    expect(mockReportError).toHaveBeenCalledWith('auto-convert-storage writeAll', failure);
+  });
+
+  it('rejects the caller but keeps the write queue draining when an operation throws', async () => {
+    mockGetItem.mockRejectedValueOnce(new Error('read failed'));
+    mockReportError.mockImplementationOnce(() => {
+      throw new Error('reporter down');
+    });
+
+    await expect(addPendingAutoConvert(makeRecord({ paymentRequest: 'A' }))).rejects.toThrow(
+      'reporter down',
+    );
+
+    mockGetItem.mockResolvedValue(null);
+    await addPendingAutoConvert(makeRecord({ paymentRequest: 'B' }));
+
+    expect(mockSetItem).toHaveBeenCalledTimes(1);
+    expect(writtenRecords().map((r) => r.paymentRequest)).toEqual(['B']);
+  });
+
+  describe('pairings', () => {
+    const makePairing = (overrides: Partial<Record<string, unknown>> = {}) => ({
+      receivePaymentId: 'pid-recv',
+      conversionPaymentId: 'pid-conv',
+      pairedAtMs: 1_700_000_000_000,
+      ...overrides,
+    });
+
+    it('returns [] when the stored pairings are not an array', async () => {
+      mockGetItem.mockResolvedValue(JSON.stringify(makePairing()));
+
+      expect(await listAutoConvertPairings()).toEqual([]);
+      expect(mockGetItem).toHaveBeenCalledWith(PAIRINGS_KEY);
+    });
+
+    it('drops null and non-object pairing entries', async () => {
+      mockGetItem.mockResolvedValue(
+        JSON.stringify([null, 'pairing', makePairing({ pairedAtMs: 'now' }), makePairing()]),
+      );
+
+      expect(await listAutoConvertPairings()).toEqual([makePairing()]);
+    });
+
+    it('returns [] and reports when reading pairings fails', async () => {
+      const failure = new Error('storage down');
+      mockGetItem.mockRejectedValue(failure);
+
+      expect(await listAutoConvertPairings()).toEqual([]);
+      expect(mockReportError).toHaveBeenCalledWith('auto-convert-storage readPairings', failure);
+    });
+
+    // A pairing not stored is no claim: its caller has to know, and keeps the receive.
+    it('reports a failed pairing write and rejects', async () => {
+      mockGetItem.mockResolvedValue(null);
+      const failure = new Error('disk full');
+      mockSetItem.mockRejectedValueOnce(failure);
+
+      await expect(markAutoConvertPairing(makePairing())).rejects.toBe(failure);
+      expect(mockReportError).toHaveBeenCalledWith('auto-convert-storage writePairings', failure);
+    });
+
+    it('keeps pairings that differ in both ids when marking a new one', async () => {
+      mockGetItem.mockResolvedValue(
+        JSON.stringify([
+          makePairing({ receivePaymentId: 'r1', conversionPaymentId: 'c1' }),
+          makePairing({ receivePaymentId: 'r2', conversionPaymentId: 'c-new' }),
+        ]),
+      );
+
+      await markAutoConvertPairing(
+        makePairing({ receivePaymentId: 'r-new', conversionPaymentId: 'c-new' }),
+      );
+
+      const [key, value] = mockSetItem.mock.calls[0];
+      expect(key).toBe(PAIRINGS_KEY);
+      expect(
+        JSON.parse(value as string).map((p: { receivePaymentId: string }) => p.receivePaymentId),
+      ).toEqual(['r1', 'r-new']);
+    });
+
+    it('does not write when no pairing has expired', async () => {
+      mockGetItem.mockResolvedValue(JSON.stringify([makePairing({ pairedAtMs: 100 })]));
+
+      await pruneExpiredAutoConvertPairings(200);
+
+      expect(mockSetItem).not.toHaveBeenCalled();
     });
   });
 });

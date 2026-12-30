@@ -1,9 +1,8 @@
-import React from 'react';
-import { Pressable, View } from 'react-native';
-
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable, View } from 'react-native';
 
 import { MAP_CONTROL_INSET, SEARCH_BAR_HEIGHT } from './map-layout';
 
@@ -47,7 +46,7 @@ export const MapSearchBar: React.FC<Props> = ({
         accessibilityLabel={LL.common.search()}
       >
         <Text style={styles.placeholder}>{LL.common.search()}</Text>
-        <GaloyIcon name="magnifying-glass" size={20} color={colors.accent} />
+        <BlinkIcon name="magnifying-glass" size={20} color={colors.accent} />
       </Pressable>
 
       <Pressable
@@ -63,7 +62,7 @@ export const MapSearchBar: React.FC<Props> = ({
         {/* Bold, because the design's dots are chunkier than a regular-weight
             Phosphor set draws them, and three small dots are easy to lose
             against a map. */}
-        <GaloyIcon
+        <BlinkIcon
           name="ellipsis"
           size={22}
           weight="bold"
@@ -95,7 +94,7 @@ const useStyles = makeStyles(({ colors }, { topInset }: { topInset: number }) =>
     paddingHorizontal: 16,
     borderRadius: SEARCH_BAR_HEIGHT / 2,
     backgroundColor: colors.backgroundDefault,
-    // eslint-disable-next-line no-restricted-properties -- a shadow is black in both modes
+    // oxlint-disable-next-line color-tokens/no-static -- a shadow is black in both modes
     shadowColor: colors.staticBlack,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
@@ -116,7 +115,7 @@ const useStyles = makeStyles(({ colors }, { topInset }: { topInset: number }) =>
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.backgroundDefault,
-    // eslint-disable-next-line no-restricted-properties -- a shadow is black in both modes
+    // oxlint-disable-next-line color-tokens/no-static -- a shadow is black in both modes
     shadowColor: colors.staticBlack,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,

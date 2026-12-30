@@ -1,12 +1,11 @@
-import React, { createRef, RefObject, useRef } from 'react';
-import { AccessibilityInfo, View } from 'react-native';
-import { act, render, renderHook } from '@testing-library/react-native';
-
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import {
   INITIAL_FOCUS_DELAY_MS,
   useInitialAccessibilityFocus,
 } from '@app/hooks/use-initial-accessibility-focus';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
+import { act, render, renderHook } from '@testing-library/react-native';
+import { createRef, type RefObject, useRef } from 'react';
+import { AccessibilityInfo, type HostInstance } from 'react-native';
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -28,7 +27,7 @@ const mockSendAccessibilityEvent = jest
   .mockImplementation(() => undefined);
 
 /** A ref holding a stand-in for the native node the screen reader moves to. */
-const nodeRef = (name: string) => ({ current: { name } as unknown as View });
+const nodeRef = (name: string) => ({ current: { name } as unknown as HostInstance });
 
 /** Runs out the delay, then lets the screen reader check resolve. */
 const passDelay = async () => {
@@ -50,7 +49,7 @@ describe('useInitialAccessibilityFocus', () => {
 
   it('moves screen reader focus to the target once the screen has settled', async () => {
     const target = nodeRef('next');
-    renderHook(() => useInitialAccessibilityFocus(target));
+    await renderHook(() => useInitialAccessibilityFocus(target));
 
     expect(mockSendAccessibilityEvent).not.toHaveBeenCalled();
     await passDelay();
@@ -61,7 +60,7 @@ describe('useInitialAccessibilityFocus', () => {
 
   it('leaves focus alone when no screen reader runs', async () => {
     mockIsScreenReaderEnabled.mockResolvedValue(false);
-    renderHook(() => useInitialAccessibilityFocus(nodeRef('next')));
+    await renderHook(() => useInitialAccessibilityFocus(nodeRef('next')));
 
     await passDelay();
 
@@ -69,7 +68,7 @@ describe('useInitialAccessibilityFocus', () => {
   });
 
   it("does nothing when the target isn't on screen", async () => {
-    renderHook(() => useInitialAccessibilityFocus({ current: null }));
+    await renderHook(() => useInitialAccessibilityFocus({ current: null }));
 
     await passDelay();
 
@@ -78,12 +77,13 @@ describe('useInitialAccessibilityFocus', () => {
 
   it('keeps the first target when it changes before the delay ends', async () => {
     const keypad = nodeRef('keypad');
-    const { rerender } = renderHook(
-      ({ target }: { target: RefObject<View | null> }) => useInitialAccessibilityFocus(target),
+    const { rerender } = await renderHook(
+      ({ target }: { target: RefObject<HostInstance | null> }) =>
+        useInitialAccessibilityFocus(target),
       { initialProps: { target: keypad } },
     );
 
-    rerender({ target: nodeRef('next') });
+    await rerender({ target: nodeRef('next') });
     await passDelay();
 
     expect(mockSendAccessibilityEvent).toHaveBeenCalledTimes(1);
@@ -92,14 +92,14 @@ describe('useInitialAccessibilityFocus', () => {
 
   it('takes the first target the screen gives once it has loaded', async () => {
     const keypad = nodeRef('keypad');
-    const { rerender } = renderHook(
-      ({ target }: { target: RefObject<View | null> | undefined }) =>
+    const { rerender } = await renderHook(
+      ({ target }: { target: RefObject<HostInstance | null> | undefined }) =>
         useInitialAccessibilityFocus(target),
-      { initialProps: { target: undefined as RefObject<View | null> | undefined } },
+      { initialProps: { target: undefined as RefObject<HostInstance | null> | undefined } },
     );
 
-    rerender({ target: keypad });
-    rerender({ target: nodeRef('next') });
+    await rerender({ target: keypad });
+    await rerender({ target: nodeRef('next') });
     await passDelay();
 
     expect(mockSendAccessibilityEvent).toHaveBeenCalledTimes(1);
@@ -108,16 +108,16 @@ describe('useInitialAccessibilityFocus', () => {
 
   it('focuses a target that only arrives after the delay', async () => {
     const keypad = nodeRef('keypad');
-    const { rerender } = renderHook(
-      ({ target }: { target: RefObject<View | null> | undefined }) =>
+    const { rerender } = await renderHook(
+      ({ target }: { target: RefObject<HostInstance | null> | undefined }) =>
         useInitialAccessibilityFocus(target),
-      { initialProps: { target: undefined as RefObject<View | null> | undefined } },
+      { initialProps: { target: undefined as RefObject<HostInstance | null> | undefined } },
     );
     await passDelay();
 
-    rerender({ target: keypad });
+    await rerender({ target: keypad });
     await passDelay();
-    rerender({ target: nodeRef('next') });
+    await rerender({ target: nodeRef('next') });
     await passDelay();
 
     expect(mockSendAccessibilityEvent).toHaveBeenCalledTimes(1);
@@ -125,22 +125,23 @@ describe('useInitialAccessibilityFocus', () => {
   });
 
   it("doesn't pull focus again when the target changes later", async () => {
-    const { rerender } = renderHook(
-      ({ target }: { target: RefObject<View | null> }) => useInitialAccessibilityFocus(target),
+    const { rerender } = await renderHook(
+      ({ target }: { target: RefObject<HostInstance | null> }) =>
+        useInitialAccessibilityFocus(target),
       { initialProps: { target: nodeRef('keypad') } },
     );
     await passDelay();
 
-    rerender({ target: nodeRef('next') });
+    await rerender({ target: nodeRef('next') });
     await passDelay();
 
     expect(mockSendAccessibilityEvent).toHaveBeenCalledTimes(1);
   });
 
   it('is cancelled when the screen goes before the delay ends', async () => {
-    const { unmount } = renderHook(() => useInitialAccessibilityFocus(nodeRef('next')));
+    const { unmount } = await renderHook(() => useInitialAccessibilityFocus(nodeRef('next')));
 
-    unmount();
+    await unmount();
     await passDelay();
 
     expect(mockSendAccessibilityEvent).not.toHaveBeenCalled();
@@ -153,33 +154,33 @@ describe('useInitialAccessibilityFocus', () => {
         answer = resolve;
       }),
     );
-    const { unmount } = renderHook(() => useInitialAccessibilityFocus(nodeRef('next')));
+    const { unmount } = await renderHook(() => useInitialAccessibilityFocus(nodeRef('next')));
     await act(async () => {
       await jest.advanceTimersByTimeAsync(INITIAL_FOCUS_DELAY_MS);
     });
 
-    unmount();
+    await unmount();
     await act(async () => answer(true));
 
     expect(mockSendAccessibilityEvent).not.toHaveBeenCalled();
   });
 
   it('can focus a primary button through its pressableRef', async () => {
-    const pressableRef = createRef<View>();
+    const pressableRef = createRef<HostInstance>();
     const Screen = () => {
-      const ref = useRef<View>(null);
+      const ref = useRef<HostInstance>(null);
       useInitialAccessibilityFocus(ref);
       return (
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title="Next"
-          pressableRef={(node: View | null) => {
+          pressableRef={(node: HostInstance | null) => {
             ref.current = node;
-            (pressableRef as { current: View | null }).current = node;
+            (pressableRef as { current: HostInstance | null }).current = node;
           }}
         />
       );
     };
-    render(<Screen />);
+    await render(<Screen />);
 
     await passDelay();
 

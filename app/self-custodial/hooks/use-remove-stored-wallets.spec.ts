@@ -1,6 +1,8 @@
+import {
+  type RemoveStoredWalletsResult,
+  useRemoveStoredWallets,
+} from '@app/self-custodial/hooks/use-remove-stored-wallets';
 import { act, renderHook } from '@testing-library/react-native';
-
-import { useRemoveStoredWallets } from '@app/self-custodial/hooks/use-remove-stored-wallets';
 
 const mockListSelfCustodialAccounts = jest.fn();
 const mockReadStoredWalletPresence = jest.fn();
@@ -56,11 +58,13 @@ jest.mock('@app/utils/error-logging', () => ({
   reportError: (...args: unknown[]) => mockReportError(...args),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  log: (message: string) => mockCrashlyticsLog(message),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    log: (message: string) => mockCrashlyticsLog(message),
+  })),
+);
 
-const storeWallets = (ids: ReadonlyArray<string>) => {
+const storeWallets = (ids: readonly string[]) => {
   mockListSelfCustodialAccounts.mockResolvedValue({
     status: 'ok',
     entries: ids.map((id) => ({ id, lightningAddress: null })),
@@ -68,8 +72,8 @@ const storeWallets = (ids: ReadonlyArray<string>) => {
 };
 
 const removeStoredWallets = async () => {
-  const { result } = renderHook(() => useRemoveStoredWallets());
-  let outcome;
+  const { result } = await renderHook(() => useRemoveStoredWallets());
+  let outcome: RemoveStoredWalletsResult | undefined;
   await act(async () => {
     outcome = await result.current();
   });

@@ -1,7 +1,6 @@
-import { renderHook, act } from '@testing-library/react-native';
-import { Platform } from 'react-native';
-
 import { useCloudBackup } from '@app/screens/self-custodial/onboarding/hooks/use-cloud-backup';
+import { act, renderHook } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
 const mockCompleteBackup = jest.fn();
 jest.mock('@app/screens/self-custodial/onboarding/hooks/use-complete-backup', () => ({
@@ -15,7 +14,7 @@ let mockLoading = false;
 
 jest.mock('@app/hooks', () => ({
   useAppConfig: () => ({
-    appConfig: { galoyInstance: { name: 'Blink' } },
+    appConfig: { blinkInstance: { name: 'Blink' } },
   }),
 }));
 
@@ -35,10 +34,12 @@ jest.mock('@app/utils/toast', () => ({
 }));
 
 const mockRecordError = jest.fn();
-jest.mock('@react-native-firebase/crashlytics', () => () => ({
-  recordError: (...args: readonly unknown[]) => mockRecordError(...args),
-  log: jest.fn(),
-}));
+jest.mock('@react-native-firebase/crashlytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getCrashlytics', () => ({
+    recordError: (...args: readonly unknown[]) => mockRecordError(...args),
+    log: jest.fn(),
+  })),
+);
 
 const mockLogBackupCompleted = jest.fn();
 jest.mock('@app/self-custodial/analytics', () => ({
@@ -184,7 +185,7 @@ describe('useCloudBackup', () => {
   it('uploads the passphrase-protected backup and completes it', async () => {
     mockUpload.mockResolvedValue({ success: true });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -208,7 +209,7 @@ describe('useCloudBackup', () => {
     mockUpload.mockResolvedValue({ success: true });
 
     try {
-      const { result } = renderHook(() =>
+      const { result } = await renderHook(() =>
         useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
       );
       await act(async () => {
@@ -224,7 +225,7 @@ describe('useCloudBackup', () => {
   it('shows the resolved failure message on upload failure', async () => {
     mockUpload.mockResolvedValue({ success: false, reason: 'auth' });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -241,7 +242,7 @@ describe('useCloudBackup', () => {
   it('does not double-report to crashlytics on upload failure — the inner hook owns Drive error telemetry', async () => {
     mockUpload.mockResolvedValue({ success: false, reason: 'transient' });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -255,7 +256,7 @@ describe('useCloudBackup', () => {
   it("delegates the sign-in error message to the provider's resolveErrorMessage", async () => {
     mockStartSession.mockResolvedValue({ success: false, reason: 'unknown' });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -272,7 +273,7 @@ describe('useCloudBackup', () => {
   it('stays silent when the user cancels the sign-in', async () => {
     mockStartSession.mockResolvedValue({ success: false, reason: 'cancelled' });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -290,7 +291,7 @@ describe('useCloudBackup', () => {
     mockUpload.mockResolvedValue({ success: true });
     mockConfirmDialog.mockResolvedValue(true);
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -328,7 +329,7 @@ describe('useCloudBackup', () => {
     mockUpload.mockResolvedValue({ success: true });
     mockConfirmDialog.mockResolvedValue(true);
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -366,7 +367,7 @@ describe('useCloudBackup', () => {
     mockUpload.mockResolvedValue({ success: true });
     mockConfirmDialog.mockResolvedValue(true);
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -385,7 +386,7 @@ describe('useCloudBackup', () => {
     mockStartSession.mockResolvedValue(sessionOk(withExistingFile));
     mockDownloadById.mockResolvedValue({ success: false, reason: 'transient' });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -406,7 +407,7 @@ describe('useCloudBackup', () => {
     mockDownloadById.mockResolvedValue({ success: true, content: 'not-json' });
     mockConfirmDialog.mockResolvedValue(false);
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -435,7 +436,7 @@ describe('useCloudBackup', () => {
     });
     mockConfirmDialog.mockResolvedValue(false);
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -458,7 +459,7 @@ describe('useCloudBackup', () => {
   it('does not fetch the existing backup when there is nothing to overwrite', async () => {
     mockUpload.mockResolvedValue({ success: true });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -474,7 +475,7 @@ describe('useCloudBackup', () => {
     mockStartSession.mockResolvedValue(sessionOk(withExistingFile));
     mockConfirmDialog.mockResolvedValue(false);
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -490,7 +491,7 @@ describe('useCloudBackup', () => {
   it('includes version in backup payload', async () => {
     mockUpload.mockResolvedValue({ success: true });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -508,7 +509,7 @@ describe('useCloudBackup', () => {
   it('aborts with a local backup error (not a sign-in error) when identityPubkey is missing', async () => {
     mockIdentityPubkey = null;
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -527,7 +528,7 @@ describe('useCloudBackup', () => {
     mockIdentityPubkey = null;
     mockIdentityLoading = true;
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -551,7 +552,7 @@ describe('useCloudBackup', () => {
     mockIdentityPubkey = null;
     mockIdentityLoading = false;
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -572,7 +573,7 @@ describe('useCloudBackup', () => {
     mockIdentityPubkey = null;
     mockIdentityLoading = false;
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -591,7 +592,7 @@ describe('useCloudBackup', () => {
     mockLightningAddress = 'alice@blink.sv';
     mockUpload.mockResolvedValue({ success: true });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -614,7 +615,7 @@ describe('useCloudBackup', () => {
   it('omits lightningAddress in payload when null', async () => {
     mockUpload.mockResolvedValue({ success: true });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: PASSPHRASE }),
     );
 
@@ -629,7 +630,7 @@ describe('useCloudBackup', () => {
   it('uploads an unencrypted backup when additional encryption is off', async () => {
     mockUpload.mockResolvedValue({ success: true });
 
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: false, password: PASSPHRASE }),
     );
 
@@ -644,7 +645,7 @@ describe('useCloudBackup', () => {
 });
 
 const runBackup = async (params: Parameters<typeof useCloudBackup>[0]) => {
-  const { result } = renderHook(() => useCloudBackup(params));
+  const { result } = await renderHook(() => useCloudBackup(params));
   await act(async () => {
     await result.current.handleBackup();
   });
@@ -729,12 +730,12 @@ describe('useCloudBackup one backup at a time', () => {
   it('reports busy from the first tap, while the session is still opening', async () => {
     mockUpload.mockResolvedValue({ success: true });
     const openSession = openingSession();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: 'a passphrase long enough' }),
     );
     expect(result.current.loading).toBe(false);
 
-    let backingUp: Promise<void | undefined> = Promise.resolve(undefined);
+    let backingUp: Promise<unknown> = Promise.resolve(undefined);
     await act(async () => {
       backingUp = result.current.handleBackup();
     });
@@ -750,11 +751,11 @@ describe('useCloudBackup one backup at a time', () => {
   it('ignores a second tap while the first backup is still opening its session', async () => {
     mockUpload.mockResolvedValue({ success: true });
     const openSession = openingSession();
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: 'a passphrase long enough' }),
     );
 
-    let first: Promise<void | undefined> = Promise.resolve(undefined);
+    let first: Promise<unknown> = Promise.resolve(undefined);
     await act(async () => {
       first = result.current.handleBackup();
       await result.current.handleBackup();
@@ -778,11 +779,11 @@ describe('useCloudBackup one backup at a time', () => {
         settleCompletion = resolve;
       }),
     );
-    const { result } = renderHook(() =>
+    const { result } = await renderHook(() =>
       useCloudBackup({ isEncrypted: true, password: 'a passphrase long enough' }),
     );
 
-    let backingUp: Promise<void | undefined> = Promise.resolve(undefined);
+    let backingUp: Promise<unknown> = Promise.resolve(undefined);
     await act(async () => {
       backingUp = result.current.handleBackup();
     });

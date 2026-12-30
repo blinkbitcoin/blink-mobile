@@ -1,25 +1,23 @@
-import { LnUrlPayServiceResponse } from 'lnurl-pay';
-
-import {
+import type {
   AccountDefaultWalletLazyQueryHookResult,
   Network,
   WalletCurrency,
 } from '@app/graphql/generated';
-import { WalletDescriptor } from '@app/types/wallets';
-import { type SparkPaymentDestination } from './spark';
+import type { WalletDescriptor } from '@app/types/wallets.types';
 import {
-  IntraledgerPaymentDestination,
-  LightningPaymentDestination,
-  LnurlPaymentDestination,
-  Merchant,
-  MerchantPaymentDestination as BlinkMerchantPaymentDestination,
-  OnchainPaymentDestination,
-  ParsedPaymentDestination,
+  type MerchantPaymentDestination as BlinkMerchantPaymentDestination,
+  type InputSource,
+  type IntraledgerPaymentDestination,
+  type LightningPaymentDestination,
+  type LnurlPaymentDestination,
+  type Merchant,
+  type OnchainPaymentDestination,
+  type ParsedPaymentDestination,
   PaymentType,
-  InputSource,
 } from '@blinkbitcoin/blink-client';
-
-import { ConvertMoneyAmount, PaymentDetail } from '../payment-details';
+import type { LnUrlPayServiceResponse } from 'lnurl-pay';
+import type { ConvertMoneyAmount, PaymentDetail } from '../payment-details';
+import type { SparkPaymentDestination } from './spark';
 
 export type ParseDestinationResult = Destination | MerchantChoiceDestination | InvalidDestination;
 
@@ -27,7 +25,7 @@ export const MerchantPaymentType = PaymentType.Merchant;
 
 export type MerchantChoice = Merchant;
 
-export type MerchantPaymentDestination = BlinkMerchantPaymentDestination;
+type MerchantPaymentDestination = BlinkMerchantPaymentDestination;
 
 export type MerchantChoiceDestination = {
   valid: true;
@@ -144,9 +142,9 @@ export type ResolvedLnurlPaymentDestination = LnurlPaymentDestination & {
   lnurlParams: LnUrlPayServiceResponse;
 };
 
-export type ValidParsedReceiveDestination = LnurlWithdrawDestination;
+type ValidParsedReceiveDestination = LnurlWithdrawDestination;
 
-export type LnurlWithdrawDestination = {
+type LnurlWithdrawDestination = {
   paymentType: typeof PaymentType.Lnurl;
   valid: true;
   lnurl: string;

@@ -1,33 +1,32 @@
-import React from 'react';
-import { View } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  type SharedValue,
-} from 'react-native-reanimated';
-import { useIsFocused } from '@react-navigation/native';
-import { Text, makeStyles, ListItem } from '@rn-vui/themed';
-import { useFragment } from '@apollo/client';
-
-import {
-  TransactionFragment,
-  TransactionFragmentDoc,
-  WalletCurrency,
-} from '@app/graphql/generated';
+import { useFragment } from '@apollo/client/react';
+import { useBounceInAnimation } from '@app/components/animations';
 import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
+import {
+  type TransactionFragment,
+  TransactionFragmentDoc,
+  type WalletCurrency,
+} from '@app/graphql/generated';
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { useAppConfig } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { useBounceInAnimation } from '@app/components/animations';
-import { toWalletAmount } from '@app/types/amounts';
-import { radius } from '@app/rne-theme/radius';
-import { testProps } from '@app/utils/testProps';
 import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { toWalletAmount } from '@app/types/amounts';
+import { testProps } from '@app/utils/testProps';
+import { useIsFocused } from '@react-navigation/native';
+import { ListItem, makeStyles, Text } from '@rn-vui/themed';
+import React from 'react';
+import { View } from 'react-native';
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 
 import { IconTransaction } from '../icon-transactions';
 import { TransactionDate } from '../transaction-date';
-import { DeepPartialObject } from './index.types';
+import type { DeepPartialObject } from './index.types';
 
 // This should extend the Transaction directly from the cache
 export const useDescriptionDisplay = ({
@@ -57,8 +56,8 @@ export const useDescriptionDisplay = ({
       return 'Invoice';
     case 'SettlementViaIntraLedger':
       return isReceive
-        ? `${LL.common.from()} ${settlementVia.counterPartyUsername || bankName + ' User'}`
-        : `${LL.common.to()} ${settlementVia.counterPartyUsername || bankName + ' User'}`;
+        ? `${LL.common.from()} ${settlementVia.counterPartyUsername || `${bankName} User`}`
+        : `${LL.common.to()} ${settlementVia.counterPartyUsername || `${bankName} User`}`;
   }
 };
 
@@ -138,8 +137,8 @@ const TransactionItem: React.FC<Props> = ({
   // highlight clearing mid-bounce would otherwise leave the row frozen at
   // whatever scale the animation had reached. Rows that are never highlighted
   // never mount it, so they never subscribe to navigation focus.
-  const everHighlighted = React.useRef(highlight);
-  if (highlight) everHighlighted.current = true;
+  const [everHighlighted, setEverHighlighted] = React.useState(highlight);
+  if (highlight && !everHighlighted) setEverHighlighted(true);
 
   const { data: tx } = useFragment<TransactionFragment>({
     fragment: TransactionFragmentDoc,
@@ -151,7 +150,7 @@ const TransactionItem: React.FC<Props> = ({
   });
 
   const {
-    appConfig: { galoyInstance },
+    appConfig: { blinkInstance },
   } = useAppConfig();
   const { formatMoneyAmount, formatCurrency } = useDisplayCurrency();
 
@@ -159,7 +158,7 @@ const TransactionItem: React.FC<Props> = ({
 
   const description = useDescriptionDisplay({
     tx,
-    bankName: galoyInstance.name,
+    bankName: blinkInstance.name,
   });
 
   const handlePress = React.useCallback(() => onPress?.(txid), [onPress, txid]);
@@ -209,7 +208,7 @@ const TransactionItem: React.FC<Props> = ({
     // below is conditional, and it sits in its own child slot so toggling it
     // leaves the row beside it untouched.
     <Animated.View style={animatedStyle}>
-      {everHighlighted.current ? <BounceOnFocus visible={highlight} scale={scale} /> : null}
+      {everHighlighted ? <BounceOnFocus visible={highlight} scale={scale} /> : null}
       <ListItem
         {...testProps(testId)}
         containerStyle={styles.container}

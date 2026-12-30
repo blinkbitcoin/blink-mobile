@@ -1,6 +1,6 @@
-import React from 'react';
-import { View } from 'react-native';
 import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 import { FieldWithEvent } from './field-with-icon';
 
@@ -11,9 +11,12 @@ type SuccessActionComponentProps = {
   subValue?: string;
 };
 
+/** The LNURL success-action tags (LUD-09); the app acts on AES, the rest mirror the spec. */
 export enum SuccessActionTag {
   AES = 'aes',
+  /** @public */
   MESSAGE = 'message',
+  /** @public */
   URL = 'url',
 }
 
@@ -26,7 +29,7 @@ export const SuccessActionComponent: React.FC<SuccessActionComponentProps> = ({
   const styles = useStyles();
 
   if (!visible || !text) {
-    return <></>;
+    return null;
   }
   return (
     <View style={styles.fieldContainer}>

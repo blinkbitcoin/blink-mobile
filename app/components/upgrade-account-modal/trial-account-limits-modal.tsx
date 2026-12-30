@@ -1,17 +1,16 @@
-import * as React from 'react';
-import { View } from 'react-native';
-import { LocalizedString } from 'typesafe-i18n';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import CustomModal from '@app/components/custom-modal/custom-modal';
+import { useLevel1DailyLimit } from '@app/hooks';
 
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { useLevel1DailyLimit } from '@app/hooks';
-import { GaloyIcon } from '@app/components/atomic/galoy-icon';
-import CustomModal from '@app/components/custom-modal/custom-modal';
-import { RootStackParamList } from '@app/navigation/stack-param-lists';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { PhoneLoginInitiateType } from '@app/screens/phone-auth-screen/phone-login-initiate-type';
-
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Text, makeStyles, useTheme } from '@rn-vui/themed';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { View } from 'react-native';
+import type { LocalizedString } from 'typesafe-i18n';
 
 export type TrialAccountLimitsModalProps = {
   isVisible: boolean;
@@ -50,7 +49,7 @@ export const TrialAccountLimitsModal: React.FC<TrialAccountLimitsModalProps> = (
     <CustomModal
       isVisible={isVisible}
       toggleModal={closeModal}
-      image={<GaloyIcon name="upgrade" color={colors.accent} size={100} />}
+      image={<BlinkIcon name="upgrade" color={colors.accent} size={100} />}
       title={LL.GetStartedScreen.trialAccountLimits.modalTitle()}
       titleFontSize={21}
       body={

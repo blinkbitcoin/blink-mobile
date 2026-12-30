@@ -1,9 +1,7 @@
-import React from 'react';
-import { Platform, StyleSheet } from 'react-native';
-import { render, fireEvent, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { CardIntroducingScreen } from '@app/screens/card-screen/onboarding/card-flow/card-introducing-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -25,7 +23,7 @@ jest.mock('@react-navigation/native', () => {
 const originalPlatformOS = Platform.OS;
 
 const renderScreen = async () => {
-  const screen = render(
+  const screen = await render(
     <ContextForScreen>
       <CardIntroducingScreen />
     </ContextForScreen>,
@@ -115,7 +113,7 @@ describe('CardIntroducingScreen', () => {
     const { getByText } = await renderScreen();
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingDetailsScreen');

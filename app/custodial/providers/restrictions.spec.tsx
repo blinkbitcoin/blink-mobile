@@ -1,18 +1,5 @@
-import React from 'react';
-import { AppState } from 'react-native';
-import { GraphQLError } from 'graphql';
-import { act, renderHook } from '@testing-library/react-native';
-
-import {
-  ApolloClient,
-  ApolloError,
-  ApolloLink,
-  ApolloProvider,
-  FetchResult,
-  InMemoryCache,
-  NormalizedCacheObject,
-  Observable,
-} from '@apollo/client';
+import { ApolloClient, ApolloLink, type FetchResult, InMemoryCache } from '@apollo/client';
+import { ApolloProvider } from '@apollo/client/react';
 import {
   CustodialRestrictionsProvider,
   useCustodialRestrictions,
@@ -20,6 +7,11 @@ import {
 import { CustodialRestrictionsDocument } from '@app/graphql/generated';
 import { RestrictionVerdictStatus } from '@app/types/account';
 import { AccountType } from '@app/types/wallet';
+import { act, renderHook } from '@testing-library/react-native';
+import { GraphQLError } from 'graphql';
+import type React from 'react';
+import { AppState } from 'react-native';
+import { Observable } from 'rxjs';
 
 import { flushEffects } from '../../../__tests__/helpers/flush-effects';
 
@@ -88,7 +80,10 @@ const scriptedLink = new ApolloLink(
     new Observable<FetchResult>((observer) => {
       requestCount += 1;
       const reply = replies.shift() ?? holdRequest;
-      reply(observer);
+      /** A transport never answers inside the subscribe call. Apollo 4 subscribes to a
+       *  refetch's result twice (`refetchQueries` retains it), and an observable that had
+       *  already settled by then would be sent again. */
+      queueMicrotask(() => reply(observer));
     }),
 );
 
@@ -103,7 +98,7 @@ const createClient = (queryDeduplication: boolean, cache: InMemoryCache) =>
 
 /** Deduplication off keeps a stale request apart from the next one for the same query, so
  *  the two can come back independently. */
-const renderVerdict = ({
+const renderVerdict = async ({
   queryDeduplication = true,
   cache = new InMemoryCache(),
 }: RenderOptions = {}) => {
@@ -114,7 +109,7 @@ const renderVerdict = ({
       <CustodialRestrictionsProvider>{children}</CustodialRestrictionsProvider>
     </ApolloProvider>
   );
-  const rendered = renderHook(
+  const rendered = await renderHook(
     () => {
       const restrictions = useCustodialRestrictions();
       seenStatuses.push(restrictions.verdict.status);
@@ -122,11 +117,11 @@ const renderVerdict = ({
     },
     { wrapper },
   );
-  /** What login and logout really do: GaloyClient builds a new client, with a cache of
+  /** What login and logout really do: BlinkClient builds a new client, with a cache of
    *  its own, under the same mounted provider. */
-  const swapClient = () => {
+  const swapClient = async () => {
     client = createClient(queryDeduplication, new InMemoryCache());
-    rendered.rerender({});
+    await rendered.rerender({});
   };
   /** Read, never captured: after a swap the client the provider uses is a different one. */
   const getClient = () => client;
@@ -134,12 +129,12 @@ const renderVerdict = ({
 };
 
 /** The same re-ask the app issues on returning to the foreground. */
-const refetchOnForeground = async (client: ApolloClient<NormalizedCacheObject>): Promise<void> => {
+const refetchOnForeground = async (client: ApolloClient): Promise<void> => {
   await client.refetchQueries({ include: [CustodialRestrictionsDocument] }).catch(() => undefined);
 };
 
 const advance = async (ms: number): Promise<void> => {
-  act(() => {
+  await act(() => {
     jest.advanceTimersByTime(ms);
   });
   await flushEffects();
@@ -173,7 +168,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('asks nothing for a session with no Blink account', async () => {
       mockIsAuthed = false;
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
 
       expect(result.current.verdict).toEqual({
@@ -185,7 +180,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('asks nothing for a self-custodial account', async () => {
       mockAccountType = AccountType.SelfCustodial;
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
 
       expect(result.current.verdict).toEqual({
@@ -198,7 +193,7 @@ describe('CustodialRestrictionsProvider', () => {
       mockAccountType = undefined;
       replies = [answer(false, false)];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
 
       expect(requestCount).toBe(1);
@@ -209,7 +204,7 @@ describe('CustodialRestrictionsProvider', () => {
     });
 
     it('waits, rather than answering, outside the provider', async () => {
-      const { result } = renderHook(() => useCustodialRestrictions());
+      const { result } = await renderHook(() => useCustodialRestrictions());
 
       expect(result.current.verdict).toEqual({ status: RestrictionVerdictStatus.Pending });
       await expect(result.current.refetch()).resolves.toBeUndefined();
@@ -220,7 +215,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('waits while the first answer is on its way', async () => {
       replies = [holdRequest];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
 
       expect(result.current.verdict).toEqual({ status: RestrictionVerdictStatus.Pending });
@@ -229,7 +224,7 @@ describe('CustodialRestrictionsProvider', () => {
     it("takes the server's verdict as given, field by field", async () => {
       replies = [answer(true, false)];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
 
       expect(result.current.verdict).toEqual({
@@ -256,7 +251,7 @@ describe('CustodialRestrictionsProvider', () => {
       });
       replies = [answer(false, false)];
 
-      const { result } = renderVerdict({ cache });
+      const { result } = await renderVerdict({ cache });
       await flushEffects();
 
       expect(requestCount).toBe(1);
@@ -269,7 +264,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('keeps a served verdict when a later request fails, without retrying it', async () => {
       replies = [answer(false, false), dropRequest];
 
-      const { result, getClient } = renderVerdict();
+      const { result, getClient } = await renderVerdict();
       await flushEffects();
       await act(() => refetchOnForeground(getClient()));
       await advance(60_000);
@@ -284,7 +279,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('reads Unknown, without a backoff retry, when the server answers with no verdict', async () => {
       replies = [answerWithoutVerdict];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
       /** Everything the backoff could owe, and short of the poll's first tick. */
       await advance(59_999);
@@ -302,7 +297,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('keeps waiting after a failed request while retries are owed', async () => {
       replies = [dropRequest];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
 
       expect(result.current.verdict).toEqual({ status: RestrictionVerdictStatus.Pending });
@@ -311,7 +306,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('takes the verdict a retry brings without ever reading Unknown', async () => {
       replies = [dropRequest, dropRequest, answer(false, false)];
 
-      const { result, seenStatuses } = renderVerdict();
+      const { result, seenStatuses } = await renderVerdict();
       await flushEffects();
       await advance(1000);
       await advance(2000);
@@ -327,7 +322,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('does not give up while the last retry is still on its way', async () => {
       replies = [dropRequest, dropRequest, dropRequest, holdRequest];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
       await failThreeRetries();
 
@@ -339,7 +334,7 @@ describe('CustodialRestrictionsProvider', () => {
       expect(requestCount).toBe(4);
       expect(result.current.verdict).toEqual({ status: RestrictionVerdictStatus.Pending });
 
-      act(() => {
+      await act(() => {
         heldRequests[0].error(new Error('Network request failed'));
       });
       await flushEffects();
@@ -350,7 +345,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('reads Unknown once the retries have failed, never a restriction', async () => {
       replies = [dropRequest, dropRequest, dropRequest, dropRequest];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
       await failThreeRetries();
 
@@ -361,7 +356,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('treats a refused request like a lost one', async () => {
       replies = [refuseRequest, refuseRequest, refuseRequest, refuseRequest];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
       await failThreeRetries();
 
@@ -371,7 +366,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('reports Unknown once, however long it lasts', async () => {
       replies = [dropRequest, dropRequest, dropRequest, dropRequest, refuseRequest];
 
-      const { getClient } = renderVerdict();
+      const { getClient } = await renderVerdict();
       await flushEffects();
       await failThreeRetries();
       await act(() => refetchOnForeground(getClient()));
@@ -384,16 +379,20 @@ describe('CustodialRestrictionsProvider', () => {
     });
 
     it("reports a copy of the query's error, which logError would otherwise rewrite", async () => {
-      replies = [dropRequest, dropRequest, dropRequest, dropRequest];
+      // Apollo 4 hands the transport's own error through, so the copy is told apart
+      // from that very instance.
+      const lostRequestError = new Error('Network request failed');
+      const dropThis: Reply = (observer) => observer.error(lostRequestError);
+      replies = [dropThis, dropThis, dropThis, dropThis];
 
-      renderVerdict();
+      await renderVerdict();
       await flushEffects();
       await failThreeRetries();
 
       const [{ error: reportedError }] = mockLogError.mock.calls[0];
-      expect(reportedError).not.toBeInstanceOf(ApolloError);
+      expect(reportedError).not.toBe(lostRequestError);
       expect(reportedError).toMatchObject({
-        name: 'ApolloError',
+        name: 'Error',
         message: 'Network request failed',
       });
     });
@@ -401,7 +400,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('hands over from the backoff to a once-a-minute poll once the retries are spent', async () => {
       replies = [dropRequest, dropRequest, dropRequest, dropRequest];
 
-      renderVerdict();
+      await renderVerdict();
       await flushEffects();
       await failThreeRetries();
 
@@ -426,7 +425,7 @@ describe('CustodialRestrictionsProvider', () => {
         answer(false, true),
       ];
 
-      const { result, seenStatuses } = renderVerdict();
+      const { result, seenStatuses } = await renderVerdict();
       await flushEffects();
       await failThreeRetries();
       await advance(60_000);
@@ -457,7 +456,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('does not stack a poll on a poll that is still on its way', async () => {
       replies = [dropRequest, dropRequest, dropRequest, dropRequest, holdRequest];
 
-      renderVerdict();
+      await renderVerdict();
       await flushEffects();
       await failThreeRetries();
       await advance(60_000);
@@ -472,7 +471,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('folds a foreground re-ask into a poll that is still on its way', async () => {
       replies = [dropRequest, dropRequest, dropRequest, dropRequest, holdRequest];
 
-      const { result, getClient } = renderVerdict();
+      const { result, getClient } = await renderVerdict();
       await flushEffects();
       await failThreeRetries();
       await advance(60_000);
@@ -485,7 +484,7 @@ describe('CustodialRestrictionsProvider', () => {
 
       expect(requestCount).toBe(5);
 
-      act(() => {
+      await act(() => {
         answer(false, false)(heldRequests[0]);
       });
       await act(() => foregroundReask);
@@ -499,7 +498,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('skips the poll while the app is in the background', async () => {
       replies = [dropRequest, dropRequest, dropRequest, dropRequest, dropRequest];
 
-      renderVerdict();
+      await renderVerdict();
       await flushEffects();
       await failThreeRetries();
 
@@ -525,12 +524,12 @@ describe('CustodialRestrictionsProvider', () => {
     it('polls nothing once the account it asked about is gone', async () => {
       replies = [dropRequest, dropRequest, dropRequest, dropRequest];
 
-      const { rerender } = renderVerdict();
+      const { rerender } = await renderVerdict();
       await flushEffects();
       await failThreeRetries();
 
       mockIsAuthed = false;
-      rerender({});
+      await rerender({});
       await flushEffects();
       for (let minute = 0; minute < 3; minute += 1) {
         await advance(60_000);
@@ -542,7 +541,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('takes the answer the next foreground brings after Unknown', async () => {
       replies = [dropRequest, dropRequest, dropRequest, dropRequest, answer(false, true)];
 
-      const { result, getClient } = renderVerdict();
+      const { result, getClient } = await renderVerdict();
       await flushEffects();
       await failThreeRetries();
 
@@ -559,7 +558,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('waits longer before each retry', async () => {
       replies = [dropRequest, dropRequest, dropRequest, dropRequest];
 
-      renderVerdict();
+      await renderVerdict();
       await flushEffects();
 
       await advance(999);
@@ -581,14 +580,14 @@ describe('CustodialRestrictionsProvider', () => {
     it('ignores a retry that returns after the question was dropped', async () => {
       replies = [dropRequest, holdRequest];
 
-      const { result, rerender } = renderVerdict({ queryDeduplication: false });
+      const { result, rerender } = await renderVerdict({ queryDeduplication: false });
       await flushEffects();
       await advance(1000);
 
       expect(requestCount).toBe(2);
 
       mockIsAuthed = false;
-      rerender({});
+      await rerender({});
       await flushEffects();
 
       expect(result.current.verdict).toEqual({
@@ -597,12 +596,12 @@ describe('CustodialRestrictionsProvider', () => {
 
       replies = [dropRequest, dropRequest, dropRequest, holdRequest];
       mockIsAuthed = true;
-      rerender({});
+      await rerender({});
       await flushEffects();
 
       expect(requestCount).toBe(3);
 
-      act(() => {
+      await act(() => {
         heldRequests[0].error(new Error('Network request failed'));
       });
       await flushEffects();
@@ -616,14 +615,14 @@ describe('CustodialRestrictionsProvider', () => {
     it('asks afresh, with a full retry budget, after Unknown', async () => {
       replies = [dropRequest, dropRequest, dropRequest, dropRequest];
 
-      const { result, swapClient } = renderVerdict();
+      const { result, swapClient } = await renderVerdict();
       await flushEffects();
       await failThreeRetries();
 
       expect(result.current.verdict).toEqual({ status: RestrictionVerdictStatus.Unknown });
 
       replies = [dropRequest, dropRequest, dropRequest, answer(false, true)];
-      swapClient();
+      await swapClient();
       await flushEffects();
       await failThreeRetries();
 
@@ -637,7 +636,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('does not carry a served verdict onto a client whose first request fails', async () => {
       replies = [answer(true, true), dropRequest, holdRequest];
 
-      const { result, seenStatuses, swapClient } = renderVerdict();
+      const { result, seenStatuses, swapClient } = await renderVerdict();
       await flushEffects();
 
       expect(result.current.verdict).toMatchObject({
@@ -645,7 +644,7 @@ describe('CustodialRestrictionsProvider', () => {
       });
 
       const seenBeforeSwap = seenStatuses.length;
-      swapClient();
+      await swapClient();
       await flushEffects();
       await advance(1000);
 
@@ -659,7 +658,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('asks again at once and takes the new verdict', async () => {
       replies = [answer(true, true), answer(false, false)];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
       await act(() => result.current.refetch());
 
@@ -673,7 +672,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('asks nothing without an account to ask about', async () => {
       mockIsAuthed = false;
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
       await act(() => result.current.refetch());
 
@@ -683,7 +682,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('never rejects when the request fails', async () => {
       replies = [dropRequest, dropRequest];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
 
       await act(async () => {
@@ -694,7 +693,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('settles Served on a pull that succeeds mid-backoff and cancels the retries', async () => {
       replies = [dropRequest, answer(false, false)];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
       await advance(500);
       await act(() => result.current.refetch());
@@ -713,7 +712,7 @@ describe('CustodialRestrictionsProvider', () => {
     it('neither spends nor cancels a retry on a pull that fails mid-backoff', async () => {
       replies = [dropRequest, dropRequest, dropRequest, dropRequest, dropRequest];
 
-      const { result } = renderVerdict();
+      const { result } = await renderVerdict();
       await flushEffects();
       await advance(500);
       await act(() => result.current.refetch());

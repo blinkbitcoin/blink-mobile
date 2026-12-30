@@ -1,8 +1,6 @@
-import React from 'react';
-import { render, fireEvent, act } from '@testing-library/react-native';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
-
 import { TransferInvestScreen } from '@app/screens/card-screen/onboarding/investment-flow/transfer-invest-screen';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../../__tests__/screens/helper';
 
 jest.mock('@react-native-community/blur', () => ({
@@ -101,7 +99,7 @@ describe('TransferInvestScreen', () => {
   });
 
   it('renders without crashing', async () => {
-    const { toJSON } = render(
+    const { toJSON } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -113,7 +111,7 @@ describe('TransferInvestScreen', () => {
   });
 
   it('displays transfer title', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -125,7 +123,7 @@ describe('TransferInvestScreen', () => {
   });
 
   it('names the units the agreement was signed for', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -137,7 +135,7 @@ describe('TransferInvestScreen', () => {
   });
 
   it('asks for the amount the investor chose', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -152,7 +150,7 @@ describe('TransferInvestScreen', () => {
   it('follows a different choice through both paragraphs', async () => {
     mockRouteParams.current = { selectedAmountUsd: 1000 };
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -165,7 +163,7 @@ describe('TransferInvestScreen', () => {
   });
 
   it('displays continue button', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -177,7 +175,7 @@ describe('TransferInvestScreen', () => {
   });
 
   it('sends a short investor to the shortfall screen, with the amount they chose', async () => {
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -186,7 +184,7 @@ describe('TransferInvestScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingInsufficientBalanceScreen', {
@@ -205,7 +203,7 @@ describe('TransferInvestScreen', () => {
       isLoading: false,
     };
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -214,7 +212,7 @@ describe('TransferInvestScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockRequestInvoice).toHaveBeenCalledWith('wallet-invest', 31_704_000);
@@ -237,7 +235,7 @@ describe('TransferInvestScreen', () => {
       isLoading: false,
     };
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -245,7 +243,7 @@ describe('TransferInvestScreen', () => {
 
     await act(async () => {});
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('sendBitcoinDestination', {
@@ -272,7 +270,7 @@ describe('TransferInvestScreen', () => {
       isLoading: false,
     };
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -281,7 +279,7 @@ describe('TransferInvestScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockRequestInvoice).toHaveBeenCalledWith('wallet-invest', 12_682_228);
@@ -299,7 +297,7 @@ describe('TransferInvestScreen', () => {
       isLoading: false,
     };
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -308,7 +306,7 @@ describe('TransferInvestScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -329,7 +327,7 @@ describe('TransferInvestScreen', () => {
       isLoading: false,
     };
 
-    const { getByText, queryByText } = render(
+    const { getByText, queryByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -337,12 +335,12 @@ describe('TransferInvestScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
     expect(getByText(/Failed to generate invoice/)).toBeTruthy();
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
     expect(queryByText(/Failed to generate invoice/)).toBeNull();
     expect(mockNavigate).toHaveBeenCalledWith('sendBitcoinDestination', {
@@ -361,7 +359,7 @@ describe('TransferInvestScreen', () => {
       isLoading: true,
     };
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -370,7 +368,7 @@ describe('TransferInvestScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -390,7 +388,7 @@ describe('TransferInvestScreen', () => {
       isLoading: false,
     };
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -399,7 +397,7 @@ describe('TransferInvestScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockNavigate).not.toHaveBeenCalled();
@@ -409,7 +407,7 @@ describe('TransferInvestScreen', () => {
   it('says nothing about payments while the investor is short', async () => {
     mockDepositWalletId.current = '';
 
-    const { queryByText } = render(
+    const { queryByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -423,7 +421,7 @@ describe('TransferInvestScreen', () => {
   it('still reaches the shortfall screen with no deposit address configured', async () => {
     mockDepositWalletId.current = '';
 
-    const { getByText } = render(
+    const { getByText } = await render(
       <ContextForScreen>
         <TransferInvestScreen />
       </ContextForScreen>,
@@ -432,7 +430,7 @@ describe('TransferInvestScreen', () => {
     await act(async () => {});
 
     await act(async () => {
-      fireEvent.press(getByText('Continue'));
+      await fireEvent.press(getByText('Continue'));
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('cardOnboardingInsufficientBalanceScreen', {

@@ -37,6 +37,16 @@ describe('matchOsLocaleToSupportedLocale', () => {
     expect(locale).toEqual('es');
   });
 
+  it('matches the Indonesian and Xhosa locales', () => {
+    // react-native-localize already maps Android's legacy "in" to "id".
+    const indonesian = [
+      { countryCode: 'ID', languageTag: 'id-ID', languageCode: 'id', isRTL: false },
+    ];
+    const xhosa = [{ countryCode: 'ZA', languageTag: 'xh-ZA', languageCode: 'xh', isRTL: false }];
+    expect(matchOsLocaleToSupportedLocale(indonesian)).toEqual('id');
+    expect(matchOsLocaleToSupportedLocale(xhosa)).toEqual('xh');
+  });
+
   it('returns english when there is no locale match', () => {
     const unsupportedCountryAndLang = [
       { countryCode: 'XY', languageTag: 'na-XY', languageCode: 'na', isRTL: false },
@@ -107,6 +117,11 @@ describe('getLanguageFromString', () => {
 
   it('keeps a language the app supports', () => {
     expect(getLanguageFromString('es')).toBe('es');
+  });
+
+  it('keeps Indonesian and Xhosa chosen in the language settings', () => {
+    expect(getLanguageFromString('id')).toBe('id');
+    expect(getLanguageFromString('xh')).toBe('xh');
   });
 
   it('accepts the region-tagged values written server side before', () => {
