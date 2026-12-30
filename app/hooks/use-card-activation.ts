@@ -214,7 +214,7 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
   /** Written through the cache's own merge for the account's activation, which keeps a
    *  completed one complete whichever answer lands after it. */
   const writeActivation = useCallback(
-    (cache: ApolloCache<object>, activation: Activation) => {
+    (cache: ApolloCache, activation: Activation) => {
       if (!account) return;
       cache.writeFragment({
         id: cache.identify({ __typename: account.__typename, id: account.id }),

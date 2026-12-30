@@ -1,6 +1,6 @@
-import type { IconNamesType } from '@app/components/atomic/galoy-icon';
-import { GaloyPrimaryButton } from '@app/components/atomic/galoy-primary-button';
-import { GaloySecondaryButton } from '@app/components/atomic/galoy-secondary-button';
+import type { IconNamesType } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { SettingItemRow } from '@app/components/card-screen';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
@@ -49,8 +49,8 @@ export const CardTopUpScreen: React.FC = () => {
     <StepLayout
       footer={
         <>
-          <GaloyPrimaryButton title={LL.CardFlow.Activation.TopUp.topUpNow()} disabled />
-          <GaloySecondaryButton
+          <BlinkPrimaryButton title={LL.CardFlow.Activation.TopUp.topUpNow()} disabled />
+          <BlinkSecondaryButton
             title={LL.CardFlow.Activation.TopUp.skip()}
             onPress={handleSkip}
             loading={isCompleting}
