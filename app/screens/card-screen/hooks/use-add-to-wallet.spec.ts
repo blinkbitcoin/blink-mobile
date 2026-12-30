@@ -58,7 +58,7 @@ const deferred = <T>() => {
 };
 
 const renderWithCard = async (cardId = 'card-1', lastFour = '4242') => {
-  const hook = renderHook(
+  const hook = await renderHook(
     ({ id, digits }: { id: string | undefined; digits: string | undefined }) =>
       useAddToWallet(id, digits),
     { initialProps: { id: cardId, digits: lastFour } },
@@ -88,7 +88,7 @@ describe('useAddToWallet', () => {
 
   describe('eligibility', () => {
     it('cannot add without a card and never asks the wallet', async () => {
-      const { result } = renderHook(() => useAddToWallet(undefined, undefined));
+      const { result } = await renderHook(() => useAddToWallet(undefined, undefined));
       await act(async () => {});
 
       expect(result.current.canAddToWallet).toBe(false);
@@ -96,7 +96,7 @@ describe('useAddToWallet', () => {
     });
 
     it('cannot add without the last four digits and never asks the wallet', async () => {
-      const { result } = renderHook(() => useAddToWallet('card-1', undefined));
+      const { result } = await renderHook(() => useAddToWallet('card-1', undefined));
       await act(async () => {});
 
       expect(result.current.canAddToWallet).toBe(false);
@@ -159,7 +159,7 @@ describe('useAddToWallet', () => {
       mockCheckWalletEligibility.mockResolvedValueOnce(WalletEligibility.Unavailable);
 
       const { result, rerender } = await renderWithCard('card-1');
-      rerender({ id: 'card-2', digits: '4242' });
+      await rerender({ id: 'card-2', digits: '4242' });
       await act(async () => {
         staleCheck.resolve(WalletEligibility.Eligible);
       });
@@ -310,7 +310,7 @@ describe('useAddToWallet', () => {
       mockAddCardToWallet.mockReturnValue(pendingAdd.promise);
       const { result } = await renderWithCard();
 
-      act(() => {
+      await act(() => {
         result.current.addToWallet();
       });
 
@@ -720,7 +720,7 @@ describe('useAddToWallet', () => {
       await act(async () => {
         answer = result.current.addToWallet();
       });
-      rerender({ id: 'card-2', digits: '4242' });
+      await rerender({ id: 'card-2', digits: '4242' });
       await act(async () => {});
       await act(async () => {
         pendingAdd.resolve(WalletAddResult.Added);

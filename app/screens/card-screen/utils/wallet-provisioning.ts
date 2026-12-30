@@ -1,3 +1,5 @@
+import { getDevScenario } from '@app/config/dev-scenario';
+import { FakeDeviceWalletMode, getFakeDeviceWalletMode } from '@app/config/fake-device-wallet';
 import { recordAppError, toError } from '@app/utils/error-reporting';
 
 import {
@@ -9,7 +11,26 @@ import {
   WalletEligibility,
 } from '../types';
 import { deviceWalletFor } from './device-wallets';
-import { getMeaWalletSdk } from './meawallet-sdk';
+import { fakeCardProvisioningData, fakeMeaWalletSdk } from './fake-meawallet-sdk';
+import { getMeaWalletSdk, type MeaWalletSdk } from './meawallet-sdk';
+
+/** The developer's stand-in for the wallet and blink-card's provisioning data while its
+ *  switch is on (dev builds only, config/fake-device-wallet.ts), so the add-to-wallet
+ *  screens can be tried without MeaWallet access, a signed build or the backend. */
+const fakeWalletMode = (): FakeDeviceWalletMode =>
+  __DEV__ && getDevScenario() === 'card:mobile-wallet'
+    ? FakeDeviceWalletMode.Adds
+    : getFakeDeviceWalletMode();
+
+const walletSdk = async (): Promise<MeaWalletSdk | null> => {
+  const fakeMode = fakeWalletMode();
+  if (fakeMode !== FakeDeviceWalletMode.Off) return fakeMeaWalletSdk(fakeMode);
+  return getMeaWalletSdk();
+};
+
+/** The provisioning data the caller reads from blink-card, or the stand-in's. */
+const provisioningDataSource = (fetchData: FetchCardProvisioningData): FetchCardProvisioningData =>
+  fakeWalletMode() === FakeDeviceWalletMode.Off ? fetchData : fakeCardProvisioningData;
 
 /** Records with blink-card that the wallet holds the card; throws when it is not
  *  recorded. */
@@ -28,7 +49,7 @@ type WalletAddCallbacks = {
  * the MeaWallet SDK. A build without the SDK has no wallet to offer.
  */
 export const checkWalletEligibility = async (card: WalletCard): Promise<WalletEligibility> => {
-  const sdk = await getMeaWalletSdk();
+  const sdk = await walletSdk();
   if (!sdk) return WalletEligibility.Unavailable;
   return deviceWalletFor(sdk).eligibility(card);
 };
@@ -115,9 +136,9 @@ const provisionCard = async (
   card: WalletCard,
   { fetchData, confirm, isAskerInFront }: WalletAddCallbacks,
 ): Promise<WalletAddResult> => {
-  const sdk = await getMeaWalletSdk();
+  const sdk = await walletSdk();
   if (!sdk) throw new Error('This build carries no device wallet SDK');
-  const data = await fetchData(card.cardId);
+  const data = await provisioningDataSource(fetchData)(card.cardId);
   const wallet = deviceWalletFor(sdk);
   /** The wallet's sheet for the card, and what it ends in: the card recorded, or what a
    *  sheet the member closed left behind. A stale add opened no sheet, so it records
