@@ -6,13 +6,13 @@
 @non-custodial
 Feature: As a non-custodial user, I want the payer's note on the payment, so that I know what it was for.
 
-  On a non-custodial payment received at the Lightning address, the Description is the payer's note
-  when they left one.
+  On a non-custodial payment received at the Lightning address, the Message is the payer's note when
+  they left one.
 
   Scenario: The payer's note on a Lightning-address payment
     Given my active account is non-custodial
     And a funded non-custodial wallet on regtest
     When I open the transaction history
     And I tap text "Thanks for lunch"
-    Then I see "Description"
+    Then I see "Message"
     And I see text "Thanks for lunch"

@@ -123,6 +123,28 @@ tags:
 - runFlow:
     when:
       visible:
+        text: (?-i)Advanced
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Advanced
+- runFlow:
+    label: 'story-contract: case differs: "Advanced"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Advanced
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
         text: (?-i)Preimage / Proof of Payment
     commands:
       - evalScript: ${output.storyContractExactCase = true}
@@ -151,7 +173,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Copy Preimage / Proof of Payment
+        text: (?-i)Preimage / Proof of Payment
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -159,14 +181,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Copy Preimage / Proof of Payment
+          text: (?-i)Preimage / Proof of Payment
 - runFlow:
-    label: 'story-contract: case differs: "Copy Preimage / Proof of Payment"'
+    label: 'story-contract: case differs: "Preimage / Proof of Payment"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Copy Preimage / Proof of Payment
+          text: Preimage / Proof of Payment
 - extendedWaitUntil:
     visible:
       text: (.*\. )?Preimage / Proof of Payment has been copied to clipboard[\s\S]*

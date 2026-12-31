@@ -6,14 +6,14 @@
 @any
 Feature: As a Blink user, I want no fee row where I paid none, so that the detail is not cluttered.
 
-  A received payment lists **Receiving Balance** and no **Fees** row.
+  A received payment lists **Received to** and no **Send fee** row.
 
   Scenario: A received payment has no fee row
     Given I am logged in
     And sample transactions exist in my history
     When I open the transaction history
     And I tap text "OnChain"
-    Then I see "Receiving Balance"
-    And I do not see "Fees"
+    Then I see "Received to"
+    And I do not see "Send fee"
     And I see "Type"
-    And I see text "OnChain"
+    And I see text "Onchain"

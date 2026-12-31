@@ -112,17 +112,17 @@ tags:
           text: Thanks for lunch
 - extendedWaitUntil:
     visible:
-      text: Description
+      text: Message
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Description
+        text: (?-i)Message
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Description"'
+    label: 'story-contract: case differs: "Message"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
