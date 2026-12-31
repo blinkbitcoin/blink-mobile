@@ -1,7 +1,5 @@
 import type { MockedResponse } from '@apollo/client/testing';
 import { MockedProvider } from '@apollo/client/testing/react';
-import { AmountInputScreen } from '@app/components/transfer-amount-input';
-import { WalletAmountRow } from '@app/components/wallet-selector';
 import { APPROXIMATE_PREFIX } from '@app/config';
 import { createCache } from '@app/graphql/cache';
 import {
@@ -3393,7 +3391,7 @@ describe('A Transfer asked for the Card Balance while one between the wallets is
   const renderOnStack = async () => {
     const navigationRef = createNavigationContainerRef();
     const mocks = createGraphQLMocks({ btcBalance: 100000, usdBalance: 50000 });
-    const screen = render(
+    const screen = await render(
       <ThemeProvider theme={theme}>
         <NavigationContainer ref={navigationRef}>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -3422,49 +3420,47 @@ describe('A Transfer asked for the Card Balance while one between the wallets is
   it('leaves a drain behind once a link turns its Transfer into one into the Card Balance', async () => {
     armMigrationConversion();
     const { screen, navigationRef } = await renderOnStack();
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(100);
     });
-    const rows = () => screen.UNSAFE_getAllByType(WalletAmountRow);
-    expect(rows()[0].props.onPillPress).toBeUndefined();
+    expect(walletRows()[0].props.onPillPress).toBeUndefined();
 
-    act(() => {
+    await act(() => {
       navigationRef.dispatch(CommonActions.setParams({ destination: CARD }));
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(100);
     });
 
     await waitFor(() => {
-      expect(rows().map((row) => row.props.currency)).toEqual([WalletCurrency.Btc, CARD]);
+      expect(walletRows().map((row) => row.props.currency)).toEqual([WalletCurrency.Btc, CARD]);
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
-    expect(rows()[0].props.onPillPress).toBeDefined();
-    expect(screen.UNSAFE_getByType(AmountInputScreen).props.disabled).toBe(false);
+    expect(walletRows()[0].props.onPillPress).toBeDefined();
+    expect(screen.getByTestId('Key 5').props.accessibilityState?.disabled).toBe(false);
     expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(true);
   });
 
   it('starts its form over for the card, with no balances or amount of the one open', async () => {
     const { screen, navigationRef } = await renderOnStack();
-    const rowCurrencies = () =>
-      screen.UNSAFE_getAllByType(WalletAmountRow).map((row) => row.props.currency);
+    const rowCurrencies = () => walletRows().map((row) => row.props.currency);
     expect(rowCurrencies()).toEqual([WalletCurrency.Btc, WalletCurrency.Usd]);
     await act(async () => {
-      fireEvent.press(screen.getByTestId('convert-100%'));
+      await fireEvent.press(screen.getByTestId('convert-100%'));
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(1500);
     });
     await waitFor(() => {
       expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(false);
     });
 
-    act(() => {
+    await act(() => {
       navigationRef.dispatch(CommonActions.setParams({ destination: CARD }));
     });
-    act(() => {
+    await act(() => {
       jest.advanceTimersByTime(100);
     });
 
