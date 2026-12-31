@@ -411,6 +411,14 @@ address may well be fine. `resolveUsername` retries over LNURL on it, as it does
 for a genuinely absent username, because that route runs against a different
 host.
 
+The address server behind that route replies the same way for a name nobody holds
+as for its own failure, so its error alone does not say which one happened.
+`resolveDestination` then asks the backend with `usernameAvailable`, which knows
+the names of both account types: only a name it confirms as free is reported as
+`UsernameDoesNotExist`. A taken name, an error or no answer stays
+`DestinationUnverifiable`, so with the backend down as well nothing is claimed
+about the name.
+
 This also fixed a pre-existing bug one level up. A Blink LNURL whose account
 lookup failed used to fall through to `LnurlUnsupported` — marking a perfectly
 payable code as one Blink can never pay, because our own backend had a bad

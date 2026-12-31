@@ -47,6 +47,7 @@ jest.mock('@react-navigation/native', () => {
   return {
     ...actual,
     useNavigation: () => ({
+      isFocused: () => true,
       navigate: jest.fn(),
       replace: mockReplace,
       reset: jest.fn(),

@@ -212,6 +212,36 @@ describe('StableBalanceSettingsScreen', () => {
     expect(getByTestId('stable-balance-switch').props.accessibilityState.disabled).toBe(false);
   });
 
+  /** An accessible row is read as one element, and the switch inside it is never reached. */
+  it.each([true, false])(
+    'lets a screen reader reach the switch and its state (on: %s)',
+    async (isActive) => {
+      mockWallet.mockReturnValue({ ...baseContext, isStableBalanceActive: isActive });
+      const { container, getByRole } = await renderScreen();
+
+      const toggle = getByRole('switch', { name: 'Active', checked: isActive });
+      const groupsHidingTheSwitch = container.queryAll(
+        (node) =>
+          node !== toggle &&
+          node.props.accessible === true &&
+          node.queryAll((child) => child === toggle).length > 0,
+      );
+      expect(groupsHidingTheSwitch).toHaveLength(0);
+    },
+  );
+
+  it('toggles once when the row is pressed', async () => {
+    const { getByText } = await renderScreen();
+
+    await fireEvent.press(getByText('Holding BTC only'));
+
+    await waitFor(() => {
+      expect(mockActivate).toHaveBeenCalledTimes(1);
+    });
+
+    await flushEffects();
+  });
+
   it('activates directly when BTC balance is zero (no conversion needed)', async () => {
     const { getByTestId, queryByTestId } = await renderScreen();
 

@@ -141,10 +141,10 @@ af, ar, ca, cs, da, de, el, en, es, fr, hr, hu, hy, id, it, ja, lg, ms, nl, pt, 
 
 ## Testing
 
-| Package                       | Purpose                                                                                                                                                        |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| jest 30                       | Test runner (TypeScript compiled by swc via `@swc/jest`, no type checking; React Native's Jest preset kept on Jest 30 by `overrides` in `pnpm-workspace.yaml`) |
-| @testing-library/react-native | Component testing (14: `render`, `renderHook`, `fireEvent` and `act` are async and awaited; renders through `test-renderer`, host elements only)               |
+| Package                       | Purpose                                                                                                                                                                                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| jest 30                       | Test runner (TypeScript compiled by swc via `@swc/jest`, no type checking, except the price chart and victory-native, which go through Babel for Reanimated's worklets; React Native's Jest preset kept on Jest 30 by `overrides` in `pnpm-workspace.yaml`) |
+| @testing-library/react-native | Component testing (14: `render`, `renderHook`, `fireEvent` and `act` are async and awaited; renders through `test-renderer`, host elements only)                                                                                                            |
 
 ## Build & Development
 

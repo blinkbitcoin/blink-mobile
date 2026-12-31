@@ -150,18 +150,18 @@ describe('sendBitcoinDestinationReducer', () => {
       expect(next).toBe(state);
     });
 
-    it('throws when the state is not validating', () => {
-      const state = stateWith({ destinationState: DestinationState.Entering });
+    it.each([
+      ['cleared', ''],
+      ['typed again', 'alice'],
+    ])('ignores an invalid result that arrives after the text was %s', (_, unparsedDestination) => {
+      const state = stateWith({ unparsedDestination, destinationState: DestinationState.Entering });
 
-      expect(() =>
-        sendBitcoinDestinationReducer(state, {
-          type: SendBitcoinActions.SetInvalid,
-          payload: {
-            invalidDestination: INVALID_DESTINATION,
-            unparsedDestination: 'alice',
-          },
-        }),
-      ).toThrow('Invalid state transition');
+      const next = sendBitcoinDestinationReducer(state, {
+        type: SendBitcoinActions.SetInvalid,
+        payload: { invalidDestination: INVALID_DESTINATION, unparsedDestination: 'alice' },
+      });
+
+      expect(next).toBe(state);
     });
   });
 
@@ -203,20 +203,29 @@ describe('sendBitcoinDestinationReducer', () => {
       expect(next).toBe(state);
     });
 
-    it('throws when the state is not validating', () => {
-      const state = stateWith({ destinationState: DestinationState.Valid });
+    it.each([
+      ['cleared', ''],
+      ['typed again', 'alice'],
+    ])(
+      'ignores a confirmation request that arrives after the text was %s',
+      (_, unparsedDestination) => {
+        const state = stateWith({
+          unparsedDestination,
+          destinationState: DestinationState.Entering,
+        });
 
-      expect(() =>
-        sendBitcoinDestinationReducer(state, {
+        const next = sendBitcoinDestinationReducer(state, {
           type: SendBitcoinActions.SetRequiresUsernameConfirmation,
           payload: {
             confirmationUsernameType,
             unparsedDestination: 'alice',
             validDestination: VALID_DESTINATION,
           },
-        }),
-      ).toThrow('Invalid state transition');
-    });
+        });
+
+        expect(next).toBe(state);
+      },
+    );
   });
 
   describe('confirmed', () => {

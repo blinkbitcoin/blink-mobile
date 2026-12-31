@@ -1,3 +1,4 @@
+import { setDevScenario } from '@app/config/dev-scenario';
 import { Network } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
@@ -58,6 +59,7 @@ jest.mock('@react-navigation/native', () => {
       replace: mockReplace,
       reset: mockReset,
       goBack: mockGoBack,
+      isFocused: () => mockIsFocused(),
     }),
     useIsFocused: () => mockIsFocused(),
   };
@@ -173,6 +175,7 @@ describe('ScanningQRCodeScreen', () => {
       expect.objectContaining({ rawInput: 'lnbc1qrcode', inputSource: 'qr' }),
       { sdk: null, network: mockSparkNetwork.Regtest },
       'blink.sv',
+      expect.any(Function),
     );
   });
 
@@ -194,6 +197,7 @@ describe('ScanningQRCodeScreen', () => {
       expect.objectContaining({ rawInput: 'sparkrt1qabc' }),
       { sdk, network: mockSparkNetwork.Regtest, accountId: 'sc-account-1' },
       'blink.sv',
+      expect.any(Function),
     );
   });
 
@@ -243,6 +247,7 @@ describe('ScanningQRCodeScreen', () => {
       expect.objectContaining({ lnurlDomains: [] }),
       expect.anything(),
       'blink.sv',
+      expect.any(Function),
     );
   });
 
@@ -263,6 +268,7 @@ describe('ScanningQRCodeScreen', () => {
       }),
       { sdk: null, network: mockSparkNetwork.Regtest },
       'blink.sv',
+      expect.any(Function),
     );
   });
 
@@ -463,15 +469,28 @@ describe('ScanningQRCodeScreen', () => {
    * says nothing about the code. Reporting it as an invalid QR sent a shopper, and the
    * ticket they filed, after a parser bug that was not there.
    */
-  it('tells the user the code could not be processed when the lnurl service fails', async () => {
+  it.each([
+    {
+      name: 'the lnurl service fails',
+      invalidReason: 'LnurlServiceError',
+      paymentType: 'lnurl',
+      code: 'https://za.wigroup.co/bill/172366037',
+    },
+    {
+      name: 'a Blink address cannot be checked',
+      invalidReason: 'DestinationUnverifiable',
+      paymentType: 'intraledger',
+      code: 'alice@blink.sv',
+    },
+  ])('tells the user the code could not be processed when $name', async (scenario) => {
     mockResolveDestination.mockResolvedValue({
       valid: false,
-      invalidReason: 'LnurlServiceError',
-      invalidPaymentDestination: { paymentType: 'lnurl' },
+      invalidReason: scenario.invalidReason,
+      invalidPaymentDestination: { paymentType: scenario.paymentType },
     });
 
     await renderScreen();
-    await fireScan('https://za.wigroup.co/bill/172366037');
+    await fireScan(scenario.code);
 
     await waitFor(() =>
       expect(alertSpy).toHaveBeenCalledWith(
@@ -486,6 +505,53 @@ describe('ScanningQRCodeScreen', () => {
       expect.anything(),
     );
   });
+
+  it.each<[string, (answer: PromiseWithResolvers<unknown>) => void]>([
+    [
+      'is invalid',
+      (answer) =>
+        answer.resolve({
+          valid: false,
+          invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+          invalidPaymentDestination: {},
+        }),
+    ],
+    [
+      'can be paid',
+      (answer) =>
+        answer.resolve({
+          valid: true,
+          destinationDirection: DestinationDirection.Send,
+          validDestination: { paymentType: 'Lightning' },
+          createPaymentDetail: jest.fn(),
+        }),
+    ],
+    [
+      'can be redeemed',
+      (answer) =>
+        answer.resolve({
+          valid: true,
+          destinationDirection: DestinationDirection.Receive,
+          validDestination: { paymentType: 'Lnurl' },
+        }),
+    ],
+    ['fails', (answer) => answer.reject(new Error('Lookup timed out'))],
+  ])(
+    'leaves the next screen alone when the answer comes after leaving and %s',
+    async (_, settle) => {
+      const answer = Promise.withResolvers<unknown>();
+      mockResolveDestination.mockReturnValue(answer.promise);
+      await renderScreen();
+      await fireScan('maria@blink.sv');
+
+      mockIsFocused.mockReturnValue(false);
+      await act(async () => settle(answer));
+
+      expect(alertSpy).not.toHaveBeenCalled();
+      expect(mockReplace).not.toHaveBeenCalled();
+      expect(mockReset).not.toHaveBeenCalled();
+    },
+  );
 
   it('keeps scanning alive after the code could not be processed', async () => {
     mockResolveDestination.mockResolvedValue({
@@ -960,8 +1026,25 @@ describe('ScanningQRCodeScreen permissions, alerts and paste', () => {
           expect.objectContaining({ rawInput: 'lnbc1pasted' }),
           expect.anything(),
           'blink.sv',
+          expect.any(Function),
         ),
       );
+    });
+
+    it('reads the clipboard text of a dev scenario instead of the device one', async () => {
+      setDevScenario('send:clipboard:maria@blink.sv');
+      mockResolveDestination.mockResolvedValue({
+        valid: false,
+        invalidReason: InvalidDestinationReason.DestinationUnverifiable,
+        invalidPaymentDestination: {},
+      });
+
+      const screen = await renderScreen();
+      await pressPaste(screen);
+      await act(async () => setDevScenario(null));
+
+      expect(mockResolveDestination.mock.calls[0][0].rawInput).toBe('maria@blink.sv');
+      expect(Clipboard.getString).not.toHaveBeenCalled();
     });
 
     it('reports a clipboard failure', async () => {

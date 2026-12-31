@@ -85,10 +85,7 @@ export const NetworkErrorComponent: React.FC = () => {
 
       if (networkErrorToken !== currentToken) {
         // biome-ignore lint/suspicious/noConsole: deliberate diagnostic for a 401 on a stale token
-        console.debug('Ignoring 401 for non-active token', {
-          networkErrorToken,
-          currentToken,
-        });
+        console.debug('Ignoring 401 for non-active token');
         return;
       }
 

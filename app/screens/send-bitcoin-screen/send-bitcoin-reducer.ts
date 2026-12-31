@@ -89,6 +89,15 @@ export type SendBitcoinDestinationAction =
       payload: Record<string, never>;
     };
 
+/** A lookup can answer after the user cleared or changed the text, and that answer no longer
+ *  applies. */
+const isAwaitingResultFor = (
+  state: SendBitcoinDestinationState,
+  unparsedDestination: string,
+): boolean =>
+  state.destinationState === DestinationState.Validating &&
+  state.unparsedDestination === unparsedDestination;
+
 export const sendBitcoinDestinationReducer = (
   state: SendBitcoinDestinationState,
   action: SendBitcoinDestinationAction,
@@ -118,28 +127,22 @@ export const sendBitcoinDestinationReducer = (
           }
         : state;
     case SendBitcoinActions.SetInvalid:
-      if (state.destinationState === DestinationState.Validating) {
-        return state.unparsedDestination === action.payload?.unparsedDestination
-          ? {
-              unparsedDestination: state.unparsedDestination,
-              destinationState: DestinationState.Invalid,
-              invalidDestination: action.payload.invalidDestination,
-            }
-          : state;
-      }
-      throw new Error('Invalid state transition');
+      return isAwaitingResultFor(state, action.payload.unparsedDestination)
+        ? {
+            unparsedDestination: state.unparsedDestination,
+            destinationState: DestinationState.Invalid,
+            invalidDestination: action.payload.invalidDestination,
+          }
+        : state;
     case SendBitcoinActions.SetRequiresUsernameConfirmation:
-      if (state.destinationState === DestinationState.Validating) {
-        return state.unparsedDestination === action.payload?.unparsedDestination
-          ? {
-              unparsedDestination: state.unparsedDestination,
-              destinationState: DestinationState.RequiresUsernameConfirmation,
-              destination: action.payload.validDestination,
-              confirmationUsernameType: action.payload.confirmationUsernameType,
-            }
-          : state;
-      }
-      throw new Error('Invalid state transition');
+      return isAwaitingResultFor(state, action.payload.unparsedDestination)
+        ? {
+            unparsedDestination: state.unparsedDestination,
+            destinationState: DestinationState.RequiresUsernameConfirmation,
+            destination: action.payload.validDestination,
+            confirmationUsernameType: action.payload.confirmationUsernameType,
+          }
+        : state;
     case SendBitcoinActions.SetConfirmed:
       if (state.destinationState === DestinationState.RequiresUsernameConfirmation) {
         return state.unparsedDestination === action.payload?.unparsedDestination

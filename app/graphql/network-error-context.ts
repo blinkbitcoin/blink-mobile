@@ -3,6 +3,7 @@ import { createContext, useContext } from 'react';
 
 type NetworkErrorState = {
   networkError: ErrorLike | undefined;
+  /** The session token of the request that failed, not necessarily the active account's. */
   token: string | undefined;
   clearNetworkError: () => void;
 };
