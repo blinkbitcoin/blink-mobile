@@ -55,7 +55,7 @@ const answering = (status: CardReplacementStatus) => ({
 });
 
 const pay = async () => {
-  const { result } = renderHook(() => usePayReplacement());
+  const { result } = await renderHook(() => usePayReplacement());
   let outcome: PayReplacementOutcomeType | undefined;
   await act(async () => {
     outcome = await result.current.payReplacement('r-1');

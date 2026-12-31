@@ -2983,12 +2983,12 @@ describe('ReplaceCardScreen payment', () => {
       expect(rendered.getByText('Not enough in your Card Balance')).toBeTruthy();
 
       mockAvailableSats = 450_000;
-      rendered.rerender(tree());
+      await rendered.rerender(tree());
       await flushEffects();
       expect(rendered.getByText('Not enough in your Card Balance')).toBeTruthy();
 
       mockAvailableSats = 600_000;
-      rendered.rerender(tree());
+      await rendered.rerender(tree());
       await flushEffects();
       expect(rendered.queryByText('Not enough in your Card Balance')).toBeNull();
     });
@@ -3007,7 +3007,7 @@ describe('ReplaceCardScreen payment', () => {
       await reachConfirm(rendered);
       await pressText(rendered, 'Pay $100.00');
       mockAvailableSats = 450_000;
-      rendered.rerender(
+      await rendered.rerender(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,

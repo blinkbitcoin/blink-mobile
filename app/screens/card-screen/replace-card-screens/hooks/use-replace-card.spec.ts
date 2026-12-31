@@ -345,7 +345,7 @@ describe('useReplaceCard', () => {
           }),
       );
       let isVisitCurrent = true;
-      const { result } = renderHook(() => useReplaceCard());
+      const { result } = await renderHook(() => useReplaceCard());
 
       let outcome: ReplaceCardResult | undefined;
       let replacing: Promise<void> = Promise.resolve();
@@ -381,7 +381,7 @@ describe('useReplaceCard', () => {
           }),
       );
       let isVisitCurrent = true;
-      const { result } = renderHook(() => useReplaceCard());
+      const { result } = await renderHook(() => useReplaceCard());
 
       let outcome: ReplaceCardResult | undefined;
       let replacing: Promise<void> = Promise.resolve();

@@ -59,7 +59,7 @@ const refusal = (code: string) => ({ message: 'refused', extensions: { code } })
 const isStillCurrent = () => true;
 
 const cancelOpen = async () => {
-  const { result } = renderHook(() => useCancelOpenReplacement());
+  const { result } = await renderHook(() => useCancelOpenReplacement());
   let outcome: CancelOpenReplacementOutcomeType | undefined;
   await act(async () => {
     outcome = await result.current.cancelOpenReplacement('card-1', isStillCurrent);
@@ -126,7 +126,7 @@ describe('useCancelOpenReplacement', () => {
       }),
     );
     let isCurrent = true;
-    const { result } = renderHook(() => useCancelOpenReplacement());
+    const { result } = await renderHook(() => useCancelOpenReplacement());
     let outcome: CancelOpenReplacementOutcomeType | undefined;
     let pending: Promise<void> = Promise.resolve();
     await act(async () => {
@@ -171,7 +171,7 @@ describe('useCancelOpenReplacement', () => {
       read: ReturnType<typeof held>,
       cancel?: ReturnType<typeof held>,
     ) => {
-      const { result } = renderHook(() => useCancelOpenReplacement());
+      const { result } = await renderHook(() => useCancelOpenReplacement());
       let pending: Promise<unknown> = Promise.resolve();
       await act(async () => {
         pending = result.current.cancelOpenReplacement('card-1', isStillCurrent);
