@@ -1545,6 +1545,69 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     });
   });
 
+  /** The app went to the background mid-move, or just came back from it, as the move
+   *  ended: back in the foreground, the app lock decides first whether to cover it. */
+  describe('a success around the app coming back', () => {
+    let appState: AppStateStatus = 'active';
+    let onAppStateChange: (state: AppStateStatus) => void = () => undefined;
+    const originalCurrentState = Object.getOwnPropertyDescriptor(AppState, 'currentState');
+    const outcomeShown = jest.fn(() => Promise.resolve());
+    const goTo = async (state: AppStateStatus) => {
+      appState = state;
+      await act(() => onAppStateChange(state));
+    };
+    const btcToDollarText = () =>
+      LL.ConversionConfirmationScreen.transferButtonText({
+        fromWallet: LL.common.bitcoin(),
+        toWallet: LL.common.dollar(),
+      });
+    beforeEach(() => {
+      jest.useFakeTimers();
+      appState = 'active';
+      Object.defineProperty(AppState, 'currentState', {
+        get: () => appState,
+        configurable: true,
+      });
+      jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+        onAppStateChange = listener;
+        return { remove: jest.fn() };
+      });
+      mockCardTopUp.mockReturnValue({
+        execute: mockCardTopUpExecute,
+        loading: false,
+        outcomeShown,
+      });
+    });
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+      if (originalCurrentState) {
+        Object.defineProperty(AppState, 'currentState', originalCurrentState);
+      }
+    });
+
+    it('takes no second swipe while a conversion that ended in the background waits to show', async () => {
+      await renderWith(routeFor('BTC', 'USD'));
+      /** The app went to the background as the swipe went out, and the conversion
+       *  answers there. */
+      await goTo('background');
+      await fireEvent.press(screen.getByText(btcToDollarText()));
+      expect(dispatchMock).not.toHaveBeenCalled();
+      await goTo('active');
+      await act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+      await fireEvent.press(screen.getByText(btcToDollarText()));
+      await act(() => {
+        jest.advanceTimersByTime(500);
+      });
+
+      expect(intraLedgerMutationMock).toHaveBeenCalledTimes(1);
+      expect(dispatchMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('shows no question while no card move is held', async () => {
     await renderWith(routeFor('BTC', 'CARD'));
 

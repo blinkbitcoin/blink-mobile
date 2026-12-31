@@ -144,8 +144,10 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   /** A move that ends while another screen covers this one, such as the lock screen after
    *  a minute away, or while the app is in the background, shows its success once this
    *  one is back in view. One that ends after the member left this confirmation leaves
-   *  them where they are. */
+   *  them where they are. Until it shows, the slider takes no other swipe: the move is
+   *  done. */
   const pendingSuccess = useRef<CardMoveOutcome | undefined>(undefined);
+  const [isSuccessPending, setIsSuccessPending] = useState(false);
   const showSuccessLatest = useRef(showSuccess);
   useEffect(() => {
     showSuccessLatest.current = showSuccess;
@@ -156,6 +158,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
       return;
     }
     pendingSuccess.current = outcome;
+    setIsSuccessPending(true);
   };
   useEffect(() => {
     const showPendingSuccess = () => {
@@ -302,6 +305,9 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     : LL.ConversionConfirmationScreen.infoDollar();
 
   const payWallet = async () => {
+    /** A move that is done only waits to show its success. */
+    const isMoveDone = pendingSuccess.current !== undefined;
+    if (isMoveDone) return;
     if (isSelfCustodial) {
       /** A failed conversion invalidates the pinned quote, so the next swipe
        *  retries the quote instead of stranding a permanently disabled slider. */
@@ -332,7 +338,9 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   const isSelfCustodialQuotePending =
     isSelfCustodial && !nonCustodialConversion.canExecute && !nonCustodialConversion.hasQuoteError;
 
-  const isSliderDisabled = isLoading || isSelfCustodialQuotePending || isCardMovePricing;
+  /** A move under way, or done and waiting to show its success. */
+  const isSliderBusy = isLoading || isSuccessPending;
+  const isSliderDisabled = isSliderBusy || isSelfCustodialQuotePending || isCardMovePricing;
 
   return (
     <Screen>
@@ -398,7 +406,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
       <GestureDetector gesture={sliderAreaPan}>
         <View style={styles.sliderContainer}>
           <BlinkSliderButton
-            isLoading={isLoading}
+            isLoading={isSliderBusy}
             initialText={LL.ConversionConfirmationScreen.transferButtonText({
               fromWallet: fromWalletLabel,
               toWallet: toWalletLabel,
