@@ -1503,7 +1503,7 @@ describe('ReplaceCardScreen lock across visits', () => {
     expect(steppedCardLayout().props.loading).toBe(false);
 
     await act(async () => {
-      await fireEvent.press(rendered.getByText('Submit request'));
+      await fireEvent.press(rendered.getByText('Pay $100.00'));
     });
 
     expect(mockRefetchCards).toHaveBeenCalledTimes(2);
@@ -2726,6 +2726,31 @@ describe('ReplaceCardScreen payment', () => {
 
   afterEach(async () => {
     await flushEffects();
+  });
+
+  it('shows the Pay button busy until the payment answers', async () => {
+    let answerPayment: (outcome: string) => void = () => {};
+    mockPayReplacement.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          answerPayment = resolve;
+        }),
+    );
+
+    const rendered = await renderReplaceScreen();
+    await reachConfirm(rendered);
+    await act(async () => {
+      await fireEvent.press(rendered.getByText('Pay $100.00'));
+    });
+
+    expect(mockPayReplacement).toHaveBeenCalledWith('r-1');
+    expect(steppedCardLayout().props.loading).toBe(true);
+
+    await act(async () => {
+      answerPayment('notPaid');
+    });
+
+    expect(steppedCardLayout().props.loading).toBe(false);
   });
 
   /** blink-card charges its own fixed fee, and the payment sends only the request. */
