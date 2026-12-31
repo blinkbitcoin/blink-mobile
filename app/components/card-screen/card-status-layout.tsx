@@ -88,14 +88,21 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
         {isAddToWalletShown ? (
           <AddToWalletButton onPress={onAddToWallet} disabled={isAddingToWallet} />
         ) : null}
+        {/* Held while the wallet add runs, so the member cannot leave for another step
+            before its sheet shows. */}
         {buttonLabel ? (
-          <BlinkPrimaryButton title={buttonLabel} onPress={onPrimaryButtonPress} />
+          <BlinkPrimaryButton
+            title={buttonLabel}
+            onPress={onPrimaryButtonPress}
+            disabled={isAddingToWallet}
+          />
         ) : null}
         {secondaryButtonLabel ? (
           <BlinkSecondaryButton
             title={secondaryButtonLabel}
             onPress={onSecondaryButtonPress}
             loading={isSecondaryButtonLoading}
+            disabled={isAddingToWallet}
           />
         ) : null}
       </View>

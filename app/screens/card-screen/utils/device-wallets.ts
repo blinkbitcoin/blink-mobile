@@ -1,6 +1,11 @@
 import { Platform } from 'react-native';
 
-import { type CardholderAddress, type DeviceWallet, WalletAddResult } from '../types';
+import {
+  type CardholderAddress,
+  type DeviceWallet,
+  WalletAddResult,
+  WalletEligibility,
+} from '../types';
 import type { GooglePayAddress, MeaWalletSdk } from './meawallet-sdk';
 
 /** Apple reports the user or the system dismissing its sheet under this domain, with
@@ -24,17 +29,14 @@ const GOOGLE_CANCEL_CODE = 'OPERATION_CANCELLED_BY_USER';
 /**
  * Google Wallet keeps a token for a card it took, and also for one it never finished: a
  * token waiting on identity verification stays when the user leaves Google's check before
- * finishing it. Only a token that holds the card counts as the card being there, and one
- * still being provisioned does too, so a second add does not race it. The tokens are
+ * finishing it. Only a token that holds the card counts as the card being there. One
+ * still being provisioned is told apart, so a second add does not race it. The tokens are
  * found by the card's last four digits, so one an older card with the same digits left
  * behind counts the same. Adding again pushes the card anew; finishing the waiting token
  * through the SDK's tokenize call needs a run on a device with real provisioning data.
  */
-const GOOGLE_HELD_TOKEN_STATES: readonly string[] = [
-  'TOKEN_STATE_ACTIVE',
-  'TOKEN_STATE_SUSPENDED',
-  'TOKEN_STATE_PENDING',
-];
+const GOOGLE_HELD_TOKEN_STATES: readonly string[] = ['TOKEN_STATE_ACTIVE', 'TOKEN_STATE_SUSPENDED'];
+const GOOGLE_PENDING_TOKEN_STATE = 'TOKEN_STATE_PENDING';
 
 const isGoogleSheetDismissed = (err: unknown): boolean => {
   if (!(err instanceof Error)) return false;
@@ -61,15 +63,23 @@ const toGooglePayAddress = (address: CardholderAddress): GooglePayAddress => ({
 });
 
 const appleWallet = (sdk: MeaWalletSdk): DeviceWallet => ({
-  canAdd: async (card) => {
+  /** Apple turns down a card number ending once a pass for it is on the phone or the
+   *  paired watch. */
+  eligibility: async (card) => {
     const canAddPasses = await sdk.applePay.canAddPaymentPass();
-    if (!canAddPasses) return false;
-    return sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix(card.lastFour);
-  },
-  add: async (card, data) => {
-    const tokenization = await sdk.applePay.initializeOemTokenization(
-      sdk.cardWithSecret(card.cardId, data.cardSecret),
+    if (!canAddPasses) return WalletEligibility.Unavailable;
+    const canAddThisCard = await sdk.applePay.canAddPaymentPassWithPrimaryAccountNumberSuffix(
+      card.lastFour,
     );
+    return canAddThisCard ? WalletEligibility.Eligible : WalletEligibility.AlreadyHeld;
+  },
+  add: async (_card, data, isAskerInFront) => {
+    const tokenization = await sdk.applePay.initializeOemTokenization(
+      sdk.cardWithSecret(data.processorCardId, data.cardSecret),
+    );
+    /** A card switched, or a screen left, while Apple prepared the pass opens no sheet
+     *  over whatever is in front now. */
+    if (!isAskerInFront()) return WalletAddResult.Stale;
     try {
       /** Whatever activation state the pass comes back in, Apple Pay now holds it. */
       await sdk.applePay.showAddPaymentPassView(tokenization);
@@ -82,21 +92,28 @@ const appleWallet = (sdk: MeaWalletSdk): DeviceWallet => ({
 });
 
 const googleWallet = (sdk: MeaWalletSdk): DeviceWallet => ({
-  canAdd: async (card) => {
+  eligibility: async (card) => {
     const isAvailable = await sdk.googlePay.isWalletAvailable();
-    if (!isAvailable) return false;
+    if (!isAvailable) return WalletEligibility.Unavailable;
     const tokens = await sdk.googlePay.checkWalletForCardSuffix(card.lastFour);
-    const isCardHeld = tokens.some(({ tokenState }) =>
-      GOOGLE_HELD_TOKEN_STATES.includes(tokenState),
-    );
-    return !isCardHeld;
+    const tokenStates = tokens.map(({ tokenState }) => tokenState);
+    const isCardHeld = tokenStates.some((state) => GOOGLE_HELD_TOKEN_STATES.includes(state));
+    if (isCardHeld) return WalletEligibility.AlreadyHeld;
+    const isTokenPending = tokenStates.includes(GOOGLE_PENDING_TOKEN_STATE);
+    if (isTokenPending) return WalletEligibility.Pending;
+    return WalletEligibility.Eligible;
   },
-  add: async (card, data) => {
+  add: async (_card, data, isAskerInFront) => {
+    /** A card switched, or a screen left, while the data loaded opens no sheet over
+     *  whatever is in front now. */
+    if (!isAskerInFront()) return WalletAddResult.Stale;
+    /** Rain may have no address for the cardholder, and then the wallet gets none. */
+    const address = data.address ? toGooglePayAddress(data.address) : undefined;
     try {
       await sdk.googlePay.push(
-        sdk.cardWithSecret(card.cardId, data.cardSecret),
+        sdk.cardWithSecret(data.processorCardId, data.cardSecret),
         data.displayName,
-        toGooglePayAddress(data.address),
+        address,
       );
       return WalletAddResult.Added;
     } catch (err) {
