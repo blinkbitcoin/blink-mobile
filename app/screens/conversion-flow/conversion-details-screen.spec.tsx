@@ -3443,6 +3443,59 @@ describe('A Transfer asked for the Card Balance while one between the wallets is
     expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(true);
   });
 
+  /** Then a Convert link, with no destination, on the same screen. */
+  it('drains nothing again once a later link opens the usual Transfer', async () => {
+    armMigrationConversion();
+    const { screen, navigationRef } = await renderOnStack();
+    await act(() => {
+      navigationRef.dispatch(CommonActions.setParams({ destination: CARD }));
+    });
+    await waitFor(() => {
+      expect(walletRows().map((row) => row.props.currency)).toEqual([WalletCurrency.Btc, CARD]);
+    });
+
+    await act(() => {
+      navigationRef.dispatch(CommonActions.navigate({ name: 'Test', params: {} }));
+    });
+    await waitFor(() => {
+      expect(walletRows().map((row) => row.props.currency)).toEqual([
+        WalletCurrency.Btc,
+        WalletCurrency.Usd,
+      ]);
+    });
+    await act(() => {
+      jest.advanceTimersByTime(1500);
+    });
+
+    expect(walletRows()[0].props.onPillPress).toBeDefined();
+    expect(screen.getByTestId('Key 5').props.accessibilityState?.disabled).toBe(false);
+    expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(true);
+  });
+
+  /** A card alert tapped while the migration empties the Dollar Balance, and blink-card
+   *  says there is no card. */
+  it('keeps the drain as it was when a link asks for a card there is none of', async () => {
+    mockUseTransferCard.mockReturnValue(NO_CARD);
+    armMigrationConversion();
+    const { screen, navigationRef } = await renderOnStack();
+    await act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    const drainRows = walletRows().map((row) => row.props.currency);
+
+    await act(() => {
+      navigationRef.dispatch(CommonActions.setParams({ destination: CARD }));
+    });
+    await act(() => {
+      jest.advanceTimersByTime(1500);
+    });
+
+    expect(walletRows().map((row) => row.props.currency)).toEqual(drainRows);
+    expect(walletRows()[0].props.onPillPress).toBeUndefined();
+    expect(screen.getByTestId('Key 5').props.accessibilityState?.disabled).toBe(true);
+    expect(screen.getByTestId('convert-100%')).toBeTruthy();
+  });
+
   it('starts its form over for the card, with no balances or amount of the one open', async () => {
     const { screen, navigationRef } = await renderOnStack();
     const rowCurrencies = () => walletRows().map((row) => row.props.currency);

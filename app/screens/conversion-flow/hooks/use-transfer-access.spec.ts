@@ -37,12 +37,12 @@ const guardAnswering =
 
 const accessFor = async ({
   requestedDestination,
-  isDrainConversion = false,
+  isDrainArmed = false,
 }: {
   requestedDestination?: typeof CARD;
-  isDrainConversion?: boolean;
+  isDrainArmed?: boolean;
 } = {}) =>
-  (await renderHook(() => useTransferAccess({ requestedDestination, isDrainConversion }))).result
+  (await renderHook(() => useTransferAccess({ requestedDestination, isDrainArmed }))).result
     .current;
 
 describe('useTransferAccess', () => {
@@ -175,9 +175,36 @@ describe('useTransferAccess', () => {
   it('lets a drain conversion through with the Dollar Balance, whatever the region', async () => {
     mockDollarGate.mockReturnValue(closed);
 
-    const access = await accessFor({ isDrainConversion: true });
+    const access = await accessFor({ isDrainArmed: true });
 
     expect(mockDollarGuard).toHaveBeenCalledWith({ enabled: false });
+    expect(access.isDrainConversion).toBe(true);
     expect(access.isDollarBalanceOffered).toBe(true);
+  });
+
+  describe('a drain a link asks the card for', () => {
+    it('is left behind once the card is the destination', async () => {
+      mockUseTransferCard.mockReturnValue({ card, isPending: false });
+
+      const access = await accessFor({ requestedDestination: CARD, isDrainArmed: true });
+
+      expect(access.destination).toBe(CARD);
+      expect(access.isDrainConversion).toBe(false);
+    });
+
+    it('is kept, with the guards off, when there is no card to switch to', async () => {
+      mockDollarGate.mockReturnValue(closed);
+
+      const access = await accessFor({ requestedDestination: CARD, isDrainArmed: true });
+
+      expect(access.destination).toBeUndefined();
+      expect(access.isDrainConversion).toBe(true);
+      expect(mockDollarGuard).toHaveBeenCalledWith({ enabled: false });
+      expect(access.isDollarBalanceOffered).toBe(true);
+    });
+  });
+
+  it('is no drain conversion when none was armed', async () => {
+    expect((await accessFor()).isDrainConversion).toBe(false);
   });
 });

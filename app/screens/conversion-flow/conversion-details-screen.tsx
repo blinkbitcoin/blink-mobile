@@ -30,6 +30,7 @@ import {
 } from '@app/screens/conversion-flow/use-convert-money-details';
 import { useNonCustodialConversionLimits } from '@app/self-custodial/hooks';
 import {
+  CARD,
   type CardCurrency,
   DisplayCurrency,
   lessThan,
@@ -124,13 +125,15 @@ const BETWEEN_WALLETS = 'betweenWallets';
 export const ConversionDetailsScreen = () => {
   const route = useRoute<RouteProp<RootStackParamList, 'conversionDetails'>>();
   const armedDrain = useConsumeDrainConversionArmed();
-  /** A drain asks for no destination: a link that turns its Transfer into one into the
-   *  Card Balance leaves the drain behind. */
-  const isDestinationAsked = route.params?.destination !== undefined;
-  const drainConversion = isDestinationAsked ? null : armedDrain;
+  /** A drain asks for no destination: once a link turned its Transfer into one into the
+   *  Card Balance, the drain is left behind for good, so a later link to the usual
+   *  Transfer on the same screen opens it empty rather than draining again. */
+  const [isDrainLeft, setIsDrainLeft] = useState(false);
+  const keptDrain = isDrainLeft ? null : armedDrain;
   const {
     card,
     destination,
+    isDrainConversion,
     isDollarBalanceOffered,
     isRefused,
     isPending,
@@ -138,8 +141,13 @@ export const ConversionDetailsScreen = () => {
     retryCardLookup,
   } = useTransferAccess({
     requestedDestination: route.params?.destination,
-    isDrainConversion: drainConversion !== null,
+    isDrainArmed: keptDrain !== null,
   });
+  const drainConversion = isDrainConversion ? keptDrain : null;
+  /** Set in the very render the card's form takes over in, so the drain is never kept
+   *  past it. */
+  const isDrainLeftNow = destination === CARD && !isDrainLeft;
+  if (isDrainLeftNow) setIsDrainLeft(true);
 
   if (isCardUnknown) return <ConversionDetailsCardUnknown onRetry={retryCardLookup} />;
 
