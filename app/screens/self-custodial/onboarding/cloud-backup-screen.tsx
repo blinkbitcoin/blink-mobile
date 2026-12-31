@@ -7,11 +7,13 @@ import { RichText } from '@app/components/rich-text';
 import { Screen } from '@app/components/screen';
 import { useScreenSecurity } from '@app/hooks/use-screen-security';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import {
   MigrationCheckpoint,
   useMigrationBackupCheckpoint,
 } from '@app/screens/account-migration/hooks';
 import { testProps } from '@app/utils/testProps';
+import { type RouteProp, useRoute } from '@react-navigation/native';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -27,6 +29,9 @@ export const CloudBackupScreen: React.FC = () => {
   } = useTheme();
 
   const cloudProvider = getCloudProviderName(LL);
+  const returnToTransactionId =
+    useRoute<RouteProp<RootStackParamList, 'selfCustodialCloudBackup'>>().params
+      ?.returnToTransactionId;
 
   // The encryption password is typed here, and PasswordInput's eye toggle shows it in
   // plain text. Guarded from mount, not from the moment encryption is switched on, so
@@ -47,7 +52,11 @@ export const CloudBackupScreen: React.FC = () => {
     isValid,
   } = useCloudBackupForm();
 
-  const { handleBackup, loading } = useCloudBackup({ isEncrypted, password });
+  const { handleBackup, loading } = useCloudBackup({
+    isEncrypted,
+    password,
+    returnToTransactionId,
+  });
 
   useMigrationBackupCheckpoint(MigrationCheckpoint.CloudBackup);
 

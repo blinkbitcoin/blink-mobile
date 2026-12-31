@@ -55,12 +55,16 @@ type UseCloudBackupParams = {
   isEncrypted: boolean;
   password: string;
   version?: number;
+  /** Started from a transaction's note to self popup: the success names the notes and
+   *  returns to that transaction. */
+  returnToTransactionId?: string;
 };
 
 export const useCloudBackup = ({
   isEncrypted,
   password,
   version = DEFAULT_BACKUP_VERSION,
+  returnToTransactionId,
 }: UseCloudBackupParams) => {
   const { LL } = useI18nContext();
   const completeBackup = useCompleteBackup();
@@ -159,7 +163,13 @@ export const useCloudBackup = ({
     });
     /** Awaited, so the guard below holds until a migration's own writes land:
      *  released earlier, a second backup could start before this one navigates. */
-    await completeBackup({ method: BackupMethod.Cloud });
+    await completeBackup({
+      method: BackupMethod.Cloud,
+      ...(returnToTransactionId && {
+        message: LL.TransactionDetailScreen.noteToSelfBackupSuccess(),
+        returnToTransactionId,
+      }),
+    });
 
     /**
      * A cloud seed backup puts the recovery bundle in the same cloud, with or
@@ -178,6 +188,7 @@ export const useCloudBackup = ({
     isEncrypted,
     password,
     version,
+    returnToTransactionId,
     backupAccountId,
     network,
     startSession,

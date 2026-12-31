@@ -53,6 +53,7 @@ import {
   loadMoreTransactions,
   mergeOrderedTransactions,
 } from '../providers/wallet-snapshot';
+import { emitWalletSynced } from '../providers/wallet-synced';
 import { lostAttemptsWalletId } from '../storage/lost-attempts';
 
 import { useLnurlServer } from './use-lnurl-server';
@@ -322,6 +323,8 @@ export const useSdkLifecycle = (
           if (eventKey) setLastPaymentEventKey(eventKey);
         }
         await refreshWallets();
+        // Once the synced transactions are refreshed: work that waits for them can start.
+        if (event.tag === SdkEventTags.Synced) emitWalletSynced(accountId);
       });
       if (abortRef.current || !mounted) {
         await teardownSdk(connectedSdk, listenerId);

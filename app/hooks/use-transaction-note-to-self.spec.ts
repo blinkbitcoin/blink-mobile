@@ -1,4 +1,8 @@
-import { useTransactionNoteToSelf } from '@app/hooks/use-transaction-note-to-self';
+import {
+  resetNoteToSelfNoticeSessionForTests,
+  useTransactionNoteToSelf,
+} from '@app/hooks/use-transaction-note-to-self';
+import { NoteToSelfNotice } from '@app/types/transaction-note-to-self';
 import { AccountType } from '@app/types/wallet';
 import { it } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
@@ -20,15 +24,22 @@ jest.mock('@app/self-custodial/adapters/transaction-note-to-self', () => ({
   }),
 }));
 
-/** Accounts whose notice has been seen on this install. */
-let mockNoticeSeenBy = new Set<string>();
-/** Set to keep the seen flag loading. */
-let mockNoticeFlag: Promise<boolean> | undefined;
-const mockMarkNoticeSeen = jest.fn();
+/** Each account's recorded popup state on this install. */
+let mockNoticeStates = new Map<string, string>();
+/** Set to keep the popup state loading. */
+let mockNoticeRead: Promise<string> | undefined;
+const mockMarkNotice = jest.fn();
 jest.mock('@app/self-custodial/storage/transaction-note-to-self-notice', () => ({
-  hasSeenTransactionNoteToSelfNotice: (accountId: string) =>
-    mockNoticeFlag ?? Promise.resolve(mockNoticeSeenBy.has(accountId)),
-  markTransactionNoteToSelfNoticeSeen: (...args: unknown[]) => mockMarkNoticeSeen(...args),
+  ...jest.requireActual('@app/self-custodial/storage/transaction-note-to-self-notice'),
+  readTransactionNoteToSelfNotice: (accountId: string) =>
+    mockNoticeRead ?? Promise.resolve(mockNoticeStates.get(accountId) ?? 'unseen'),
+  markTransactionNoteToSelfNotice: (...args: unknown[]) => mockMarkNotice(...args),
+}));
+
+let mockIsCloudBackedUp = false;
+jest.mock('@app/self-custodial/providers/backup-state', () => ({
+  useBackupState: () => ({ backupState: null }),
+  isCloudSeedBackupCompleted: () => mockIsCloudBackedUp,
 }));
 
 let changeApp: (state: AppStateStatus) => void = () => {};
@@ -41,12 +52,14 @@ describe('useTransactionNoteToSelf', () => {
       changeApp = handler as (state: AppStateStatus) => void;
       return { remove: removeListener } as ReturnType<typeof AppState.addEventListener>;
     });
-    mockNoticeSeenBy = new Set();
-    mockNoticeFlag = undefined;
-    mockMarkNoticeSeen.mockReset().mockImplementation(async (accountId: string) => {
-      mockNoticeSeenBy.add(accountId);
+    mockNoticeStates = new Map();
+    mockNoticeRead = undefined;
+    mockMarkNotice.mockReset().mockImplementation(async (accountId: string, state: string) => {
+      mockNoticeStates.set(accountId, state);
       return true;
     });
+    mockIsCloudBackedUp = false;
+    resetNoteToSelfNoticeSessionForTests();
     mockActiveAccount = { id: 'account-1', type: AccountType.SelfCustodial };
     mockLoad.mockReset().mockResolvedValue('');
     mockSave.mockReset().mockResolvedValue(true);
@@ -199,71 +212,117 @@ describe('useTransactionNoteToSelf', () => {
     expect(mockSave).not.toHaveBeenCalled();
   });
 
-  describe('the on-this-phone notice', () => {
+  describe('the popup', () => {
     const dismissKeyboard = jest.spyOn(Keyboard, 'dismiss');
     beforeEach(async () => dismissKeyboard.mockClear());
 
-    it('opens on the first focus and marks itself seen', async () => {
-      const { result } = await renderHook(() => useTransactionNoteToSelf('tx-1'));
+    const focusOnce = async (txId = 'tx-1') => {
+      const hook = await renderHook(() => useTransactionNoteToSelf(txId));
       await act(async () => {});
+      await act(() => hook.result.current.onFocus());
+      return hook;
+    };
 
-      await act(() => result.current.onFocus());
+    describe('without a cloud backup', () => {
+      it('opens "on this phone" at the first focus, keyboard closed, recording nothing', async () => {
+        const { result } = await focusOnce();
 
-      expect(result.current.isNoticeVisible).toBe(true);
-      expect(mockMarkNoticeSeen).toHaveBeenCalledTimes(1);
-      expect(mockMarkNoticeSeen).toHaveBeenCalledWith('account-1');
-      expect(dismissKeyboard).toHaveBeenCalledTimes(1);
+        expect(result.current.notice).toBe(NoteToSelfNotice.OnThisPhone);
+        expect(dismissKeyboard).toHaveBeenCalledTimes(1);
+        expect(mockMarkNotice).not.toHaveBeenCalled();
+      });
 
-      await act(() => result.current.dismissNotice());
-      await act(() => result.current.onFocus());
+      it('opens once per app session, and again in the next one after Close', async () => {
+        const first = await focusOnce();
+        await act(() => first.result.current.dismissNotice());
+        expect(first.result.current.notice).toBeNull();
+        await act(() => first.result.current.onFocus());
+        expect(first.result.current.notice).toBeNull();
+        await first.unmount();
 
-      expect(result.current.isNoticeVisible).toBe(false);
-      expect(mockMarkNoticeSeen).toHaveBeenCalledTimes(1);
+        const sameSession = await focusOnce('tx-2');
+        expect(sameSession.result.current.notice).toBeNull();
+        await sameSession.unmount();
+
+        resetNoteToSelfNoticeSessionForTests();
+        const nextSession = await focusOnce();
+        expect(nextSession.result.current.notice).toBe(NoteToSelfNotice.OnThisPhone);
+      });
+
+      it('records "Turn on backup", and opens again next session if the backup never completed', async () => {
+        const first = await focusOnce();
+        await act(() => first.result.current.turnOnBackup());
+        expect(mockMarkNotice).toHaveBeenCalledWith('account-1', 'turn-on-backup');
+        await first.unmount();
+
+        resetNoteToSelfNoticeSessionForTests();
+        const { result } = await focusOnce();
+        expect(result.current.notice).toBe(NoteToSelfNotice.OnThisPhone);
+      });
+
+      it('opens on each account on its own', async () => {
+        await (await focusOnce()).unmount();
+
+        mockActiveAccount = { id: 'account-2', type: AccountType.SelfCustodial };
+        const { result } = await focusOnce('tx-2');
+
+        expect(result.current.notice).toBe(NoteToSelfNotice.OnThisPhone);
+      });
     });
 
-    it('never opens again once seen on this account', async () => {
-      mockNoticeSeenBy.add('account-1');
-      const { result } = await renderHook(() => useTransactionNoteToSelf('tx-1'));
-      await act(async () => {});
+    describe('with a cloud backup', () => {
+      beforeEach(() => {
+        mockIsCloudBackedUp = true;
+      });
 
-      await act(() => result.current.onFocus());
+      it('opens "backed up" once, recorded as it shows', async () => {
+        const first = await focusOnce();
+        expect(first.result.current.notice).toBe(NoteToSelfNotice.BackedUp);
+        expect(mockMarkNotice).toHaveBeenCalledWith('account-1', 'seen');
+        expect(dismissKeyboard).toHaveBeenCalledTimes(1);
+        await act(() => first.result.current.dismissNotice());
+        await first.unmount();
 
-      expect(result.current.isNoticeVisible).toBe(false);
-      expect(mockMarkNoticeSeen).not.toHaveBeenCalled();
+        resetNoteToSelfNoticeSessionForTests();
+        const { result } = await focusOnce();
+        expect(result.current.notice).toBeNull();
+      });
+
+      it('never opens once "Turn on backup" led to the backup', async () => {
+        mockNoticeStates.set('account-1', 'turn-on-backup');
+
+        const { result } = await focusOnce();
+
+        expect(result.current.notice).toBeNull();
+        expect(mockMarkNotice).not.toHaveBeenCalled();
+      });
+
+      it('opens "backed up" after a cloud restore even if "on this phone" showed this session', async () => {
+        mockIsCloudBackedUp = false;
+        await (await focusOnce()).unmount();
+        mockIsCloudBackedUp = true;
+
+        const { result } = await focusOnce();
+
+        expect(result.current.notice).toBe(NoteToSelfNotice.BackedUp);
+      });
     });
 
-    it('opens once more on another account, which backs up on its own', async () => {
-      const first = await renderHook(() => useTransactionNoteToSelf('tx-1'));
-      await act(async () => {});
-      await act(() => first.result.current.onFocus());
-      await first.unmount();
-
-      mockActiveAccount = { id: 'account-2', type: AccountType.SelfCustodial };
-      const { result } = await renderHook(() => useTransactionNoteToSelf('tx-2'));
-      await act(async () => {});
-      await act(() => result.current.onFocus());
-
-      expect(result.current.isNoticeVisible).toBe(true);
-      expect(mockMarkNoticeSeen).toHaveBeenLastCalledWith('account-2');
-    });
-
-    it('waits for the flag before deciding', async () => {
-      mockNoticeFlag = new Promise(() => {});
+    it("waits for the account's popup state before deciding", async () => {
+      mockNoticeRead = new Promise(() => {});
       const { result } = await renderHook(() => useTransactionNoteToSelf('tx-1'));
 
       await act(() => result.current.onFocus());
 
-      expect(result.current.isNoticeVisible).toBe(false);
+      expect(result.current.notice).toBeNull();
     });
 
     it('never opens on a custodial account', async () => {
       mockActiveAccount = { id: 'account-1', type: AccountType.Custodial };
-      const { result } = await renderHook(() => useTransactionNoteToSelf('tx-1'));
-      await act(async () => {});
 
-      await act(() => result.current.onFocus());
+      const { result } = await focusOnce();
 
-      expect(result.current.isNoticeVisible).toBe(false);
+      expect(result.current.notice).toBeNull();
     });
   });
 });

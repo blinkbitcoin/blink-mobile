@@ -30832,6 +30832,60 @@
       "design": null
     },
     {
+      "id": "transactions-064",
+      "area": "transactions",
+      "group": {
+        "name": "Detail",
+        "slug": "detail"
+      },
+      "title": "A backup from the note popup comes back to the payment",
+      "file": "transactions/transactions-064.feature",
+      "metadata": {},
+      "tags": [
+        "@non-custodial"
+      ],
+      "scenarios": [
+        {
+          "name": "Turn on backup from the note popup",
+          "hash": "sha256:620ea8109fd18c7dfb797f483536426039e4a3a495b74db4bbce9154867ba211"
+        }
+      ],
+      "hash": "sha256:2f28ea39ce6fedf81c32d829bf3e352fa8df01ac51ebde0ee6bc22da41dbf441",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as transactions-010, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
+      "id": "transactions-065",
+      "area": "transactions",
+      "group": {
+        "name": "Detail",
+        "slug": "detail"
+      },
+      "title": "The note popup offers to turn on backup",
+      "file": "transactions/transactions-065.feature",
+      "metadata": {},
+      "tags": [
+        "@non-custodial"
+      ],
+      "scenarios": [
+        {
+          "name": "Close the note popup",
+          "hash": "sha256:7e3a116bf3b6c896e59f791d21fbd4dfafdb17a6b1de6022a46214965c35e8de"
+        }
+      ],
+      "hash": "sha256:a47220b07c5f4631ad2877c7d54dafb594a314406db4c606a6ee1c18411b5a85",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as transactions-010, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
       "id": "transactions-017",
       "area": "transactions",
       "group": {

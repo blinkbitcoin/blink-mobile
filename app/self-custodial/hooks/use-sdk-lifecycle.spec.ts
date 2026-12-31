@@ -4,6 +4,11 @@ import {
   emitSucceededPayment,
   onSucceededPayment,
 } from '@app/self-custodial/providers/succeeded-payments';
+import {
+  hasWalletSynced,
+  onWalletSynced,
+  resetWalletSyncedForTests,
+} from '@app/self-custodial/providers/wallet-synced';
 import { ActiveWalletStatus } from '@app/types/wallet';
 import { Network as mockSparkNetwork } from '@breeztech/breez-sdk-spark-react-native';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
@@ -392,6 +397,33 @@ describe('useSdkLifecycle', () => {
       await waitFor(() => {
         expect(result.current.status).toBe(ActiveWalletStatus.Ready);
       });
+    });
+
+    it("tells the notes backup once per session, after the first sync's refresh", async () => {
+      resetWalletSyncedForTests();
+      const synced = jest.fn();
+      const stop = onWalletSynced(synced);
+      mockInitSdk.mockResolvedValue(buildSdk('sdk-1'));
+      const listener = captureListener();
+      renderHook(() => useSdkLifecycle('acct-1', 0));
+      await waitFor(() => {
+        expect(listener.current).not.toBeNull();
+      });
+
+      await act(async () => {
+        await listener.current?.({ tag: 'PaymentSucceeded' });
+      });
+      expect(hasWalletSynced('acct-1')).toBe(false);
+
+      await act(async () => {
+        await listener.current?.({ tag: 'Synced' });
+        await listener.current?.({ tag: 'Synced' });
+      });
+      stop();
+
+      expect(hasWalletSynced('acct-1')).toBe(true);
+      expect(synced).toHaveBeenCalledTimes(1);
+      expect(synced).toHaveBeenCalledWith('acct-1');
     });
 
     it('transitions to Ready after the first successful snapshot, even when the Synced event never arrives (regression for #3791)', async () => {

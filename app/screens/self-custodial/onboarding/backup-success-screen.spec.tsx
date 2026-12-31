@@ -27,7 +27,10 @@ const mockAddListener = jest.fn((_name: string, listener: (event: BeforeRemoveEv
     mockBeforeRemove = null;
   };
 });
-const mockRouteParams = jest.fn<{ reBackup?: boolean; message?: string } | undefined, []>();
+const mockRouteParams = jest.fn<
+  { reBackup?: boolean; message?: string; returnToTransactionId?: string } | undefined,
+  []
+>();
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ dispatch: mockDispatch, addListener: mockAddListener }),
@@ -44,6 +47,12 @@ loadLocale('en');
 const LL = i18nObject('en');
 
 const SUCCESS_DELAY = successScreenExitMs(SUCCESS_SHORT_HOLD_MS);
+
+/** Back to the existing details screen, its other params kept. */
+const RETURN_TO_TRANSACTION = {
+  type: 'POP_TO',
+  payload: { name: 'transactionDetail', params: { txid: 'tx-1' }, merge: true },
+};
 
 describe('BackupSuccessScreen', () => {
   beforeEach(() => {
@@ -145,6 +154,45 @@ describe('BackupSuccessScreen', () => {
     );
   });
 
+  describe('started from the note to self popup', () => {
+    it('names what was backed up', async () => {
+      mockRouteParams.mockReturnValue({
+        reBackup: true,
+        message: LL.TransactionDetailScreen.noteToSelfBackupSuccess(),
+        returnToTransactionId: 'tx-1',
+      });
+
+      const { getByText, queryByText } = await render(
+        <ContextForScreen>
+          <BackupSuccessScreen />
+        </ContextForScreen>,
+      );
+
+      expect(getByText('Your wallet and notes are backed up')).toBeTruthy();
+      expect(queryByText(LL.common.success())).toBeNull();
+      await flushEffects();
+    });
+
+    it('holds, then goes back to that transaction instead of home', async () => {
+      mockRouteParams.mockReturnValue({ returnToTransactionId: 'tx-1' });
+      jest.useFakeTimers({ doNotFake: ['setImmediate'] });
+      await render(
+        <ContextForScreen>
+          <BackupSuccessScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+
+      await act(() => {
+        jest.advanceTimersByTime(SUCCESS_DELAY);
+      });
+      jest.useRealTimers();
+
+      expect(mockDispatch).toHaveBeenCalledTimes(1);
+      expect(mockDispatch).toHaveBeenCalledWith(RETURN_TO_TRANSACTION);
+    });
+  });
+
   it('leaves any pending migration checkpoint untouched', async () => {
     jest.useFakeTimers({ doNotFake: ['setImmediate'] });
     await render(
@@ -209,6 +257,30 @@ describe('BackupSuccessScreen', () => {
 
       expect(preventDefault).not.toHaveBeenCalled();
       expect(mockDispatch).not.toHaveBeenCalled();
+    });
+
+    it('goes back to the transaction instead when the note to self popup started the backup', async () => {
+      mockRouteParams.mockReturnValue({ returnToTransactionId: 'tx-1' });
+      await render(
+        <ContextForScreen>
+          <BackupSuccessScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+      mockDispatch.mockClear();
+
+      const preventDefault = await removeWith('GO_BACK');
+
+      expect(preventDefault).toHaveBeenCalledTimes(1);
+      expect(mockDispatch).toHaveBeenCalledTimes(1);
+      expect(mockDispatch).toHaveBeenCalledWith(RETURN_TO_TRANSACTION);
+
+      /** That pop removes this screen too, and is not the user's back: it goes through,
+       *  or returning would refuse itself. */
+      const ownPopPreventDefault = await removeWith(mockDispatch.mock.calls[0][0].type);
+
+      expect(ownPopPreventDefault).not.toHaveBeenCalled();
+      expect(mockDispatch).toHaveBeenCalledTimes(1);
     });
 
     it('stops listening once the screen is gone', async () => {
