@@ -5,6 +5,7 @@ import {
   CardType,
 } from '@app/graphql/generated';
 import { ACTIVATION_READ_WAIT_MS, useCardActivation } from '@app/hooks/use-card-activation';
+import { CARD } from '@app/types/amounts';
 import { it } from '@jest/globals';
 import type { NavigationState } from '@react-navigation/native';
 import { act, renderHook } from '@testing-library/react-native';
@@ -709,6 +710,53 @@ describe("useCardActivation's steps", () => {
       expect(routeNamesOf(action)).toEqual(['Primary', 'cardDashboardScreen']);
     });
 
+    it('opens the way the member chose over the dashboard', async () => {
+      answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
+      const { result } = await renderHook(() => useCardActivation());
+
+      await act(async () => {
+        await result.current.complete({
+          chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
+        });
+      });
+
+      const action = resetOn(['Primary', 'cardActivationTopUpScreen']);
+      expect(routeNamesOf(action)).toEqual(['Primary', 'cardDashboardScreen', 'conversionDetails']);
+      expect(action.payload.routes[2].params).toEqual({ destination: CARD });
+      expect(action.payload.index).toBe(2);
+    });
+
+    it('opens the chosen way over the dashboard with the activation unknown', async () => {
+      answerWith(undefined);
+      const { result } = await renderHook(() => useCardActivation());
+
+      await act(async () => {
+        await result.current.complete({
+          chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
+        });
+      });
+
+      const action = resetOn(['Primary', 'cardActivationTopUpScreen']);
+      expect(routeNamesOf(action)).toEqual(['Primary', 'cardDashboardScreen', 'conversionDetails']);
+      expect(action.payload.routes[2].params).toEqual({ destination: CARD });
+      expect(mockReplace).not.toHaveBeenCalled();
+    });
+
+    it('opens nothing more when the completion fails', async () => {
+      answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
+      mockComplete.mockRejectedValue(new Error('Card service unavailable'));
+      const { result } = await renderHook(() => useCardActivation());
+
+      await act(async () => {
+        await result.current.complete({
+          chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
+        });
+      });
+
+      expect(mockDispatch).not.toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
     it('stays on the step and says why when the completion fails', async () => {
       answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
       mockComplete.mockRejectedValue(new Error('Card service unavailable'));
@@ -1296,5 +1344,94 @@ describe('useCardActivation completing with no account read', () => {
 
     expect(mockComplete).toHaveBeenCalledTimes(1);
     expect(mockDispatch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useCardActivation completing with a way chosen', () => {
+  beforeEach(resetMocks);
+
+  it("opens the chosen way even when the completion's answer is read back before it returns", async () => {
+    answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
+    let answer: (value: { data: object }) => void = () => undefined;
+    mockComplete.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const { result, rerender } = await renderHook(() =>
+      useCardActivation({ step: CardActivationStep.TopUp }),
+    );
+    let completing: Promise<void> = Promise.resolve();
+
+    await act(() => {
+      completing = result.current.complete({
+        chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
+      });
+    });
+    answerWith(
+      dataWith({
+        step: CardActivationStep.TopUp,
+        cards: [virtualCardWithPin],
+        setupCompletedAt: '2026-11-20T10:00:00Z',
+      }),
+    );
+    await rerender({});
+    await act(async () => {
+      answer({ data: {} });
+      await completing;
+    });
+
+    expect(mockDispatch).toHaveBeenCalledTimes(1);
+    expect(routeNamesOf(resetOn(['Primary', 'cardActivationTopUpScreen']))).toEqual([
+      'Primary',
+      'cardDashboardScreen',
+      'conversionDetails',
+    ]);
+  });
+
+  /** Something covered Top Up, the lock screen after a while away, as the completion
+   *  answered: the way the member chose opens once Top Up is back in view. */
+  it('opens the chosen way once the step comes back after a completion answered while covered', async () => {
+    answerWith(dataWith({ step: CardActivationStep.TopUp, cards: [virtualCardWithPin] }));
+    let answer: (value: { data: object }) => void = () => undefined;
+    mockComplete.mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    const { result, rerender } = await renderHook(() =>
+      useCardActivation({ step: CardActivationStep.TopUp }),
+    );
+    let completing: Promise<void> = Promise.resolve();
+
+    await act(() => {
+      completing = result.current.complete({
+        chosenWay: { name: 'conversionDetails', params: { destination: CARD } },
+      });
+    });
+    mockIsFocused = false;
+    await rerender({});
+    await act(async () => {
+      answer({ data: {} });
+      await completing;
+    });
+    answerWith(
+      dataWith({
+        step: CardActivationStep.TopUp,
+        cards: [virtualCardWithPin],
+        setupCompletedAt: '2026-11-20T10:00:00Z',
+      }),
+    );
+    await rerender({});
+    expect(mockDispatch).not.toHaveBeenCalled();
+
+    mockIsFocused = true;
+    await rerender({});
+
+    expect(mockComplete).toHaveBeenCalledTimes(1);
+    expect(mockDispatch).toHaveBeenCalledTimes(1);
+    const action = resetOn(['Primary', 'cardActivationTopUpScreen']);
+    expect(routeNamesOf(action)).toEqual(['Primary', 'cardDashboardScreen', 'conversionDetails']);
+    expect(action.payload.routes[2].params).toEqual({ destination: CARD });
   });
 });

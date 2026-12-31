@@ -120,7 +120,8 @@
     "feeError": "Nu s-a putut obține comisionul de transfer"
   },
   "ConversionSuccessScreen": {
-    "message": "Conversie reușită"
+    "message": "Conversie reușită",
+    "onItsWay": "Transferul este pe drum"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3587,6 +3588,30 @@
         "topUpNow": "Reîncarcă acum",
         "skip": "Omite reîncărcarea"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Așteptați {seconds} secunde și încercați din nou.",
+      "tooManyPending": "Aveți prea multe reîncărcări în așteptare. Încercați din nou mai târziu.",
+      "insufficient": "Soldul cardului nu acoperă această sumă.",
+      "inReview": "Verificăm acest transfer. Contactați asistența dacă nu ajunge în curând.",
+      "earlierTransferArrived": "Ultimul transfer a fost efectuat, așa că acesta nu a fost trimis. Verificați soldurile înainte de a muta mai mult.",
+      "earlierTransferPending": "Ultimul transfer este încă în curs de confirmare. Încercați din nou în câteva minute.",
+      "sendAnywayTitle": "Trimiteți totuși acest transfer?",
+      "earlierTopUpWithSupport": "Ultima reîncărcare de {amount} este verificată de asistență și poate ajunge încă în soldul cardului. Dacă trimiteți și aceasta, pot ajunge amândouă.",
+      "earlierTransferUnreadable": "Nu am putut verifica ultimul transfer. Dacă a reușit, trimiterea acestuia poate muta fondurile de două ori.",
+      "earlierTransferUnansweredTitle": "Trimiteți din nou ultimul transfer?",
+      "earlierTransferUnanswered": "Nu am primit răspuns despre ultimul transfer de {amount}, așa că poate nu a plecat. Încercați-l din nou sau trimiteți-l pe acesta în locul lui. Dacă îl trimiteți pe acesta, ultimul poate fi efectuat și el. Amândouă merg în portofelul dvs. Bitcoin.",
+      "retryEarlierTransfer": "Încercați din nou ultimul",
+      "sendThisOneInstead": "Trimiteți-l pe acesta în loc",
+      "earlierTransferInReview": "Verificăm ultimul transfer de {amount}, așa că acesta nu a fost trimis. Contactați asistența dacă nu ajunge în curând.",
+      "transferReversed": "Acest transfer s-a întors în soldul cardului. Portofelul dvs. Bitcoin nu a primit nimic.",
+      "earlierTransferReversed": "Ultimul transfer de {amount} s-a întors în soldul cardului, așa că acesta nu a fost trimis. Încercați din nou ca să-l trimiteți.",
+      "earlierTransferShort": "Soldul cardului nu acoperă ultimul transfer de {amount}, așa că nu a fost trimis, și nici acesta.",
+      "earlierTransferRefused": "Ultimul transfer de {amount} a fost refuzat, așa că nu a fost trimis, și nici acesta. Contactați asistența dacă se repetă.",
+      "sendAnyway": "Trimite totuși",
+      "refused": "Acest transfer a fost refuzat. Contactați asistența dacă se repetă.",
+      "unavailable": "Mutarea fondurilor de pe card nu este încă disponibilă.",
+      "cardUnknown": "Nu am putut încărca cardul. Verificați conexiunea și încercați din nou."
     },
     "ShippingAddress": {
       "title": "Adresa de livrare",

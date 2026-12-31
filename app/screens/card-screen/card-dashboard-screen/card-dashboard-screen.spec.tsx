@@ -1,6 +1,7 @@
 import { CardStatus } from '@app/graphql/generated';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CardDashboardScreen } from '@app/screens/card-screen/card-dashboard-screen';
+import { CARD } from '@app/types/amounts';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
 
@@ -572,9 +573,7 @@ describe('CardDashboardScreen', () => {
       expect(mockHandleFreeze).toHaveBeenCalledWith('card-1', CardStatus.Locked);
     });
 
-    it('calls console.log on add funds press', async () => {
-      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-
+    it('opens the Transfer into the Card Balance on Add funds', async () => {
       const { getByText } = await render(
         <ContextForScreen>
           <CardDashboardScreen />
@@ -587,8 +586,9 @@ describe('CardDashboardScreen', () => {
         await fireEvent.press(getByText('Add funds'));
       });
 
-      expect(consoleSpy).toHaveBeenCalledWith('Add funds pressed');
-      consoleSpy.mockRestore();
+      expect(mockNavigate).toHaveBeenCalledWith('conversionDetails', {
+        destination: CARD,
+      });
     });
   });
 

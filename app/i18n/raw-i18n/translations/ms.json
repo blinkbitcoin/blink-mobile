@@ -120,7 +120,8 @@
     "feeError": "Tidak dapat mendapatkan yuran pemindahan"
   },
   "ConversionSuccessScreen": {
-    "message": "Penukaran telah berjaya"
+    "message": "Penukaran telah berjaya",
+    "onItsWay": "Pemindahan sedang dalam perjalanan"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3587,6 +3588,30 @@
         "topUpNow": "Tambah nilai sekarang",
         "skip": "Langkau tambah nilai"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Sila tunggu {seconds} saat dan cuba lagi.",
+      "tooManyPending": "Anda mempunyai terlalu banyak tambah nilai yang menunggu. Cuba lagi kemudian.",
+      "insufficient": "Baki kad anda tidak mencukupi untuk jumlah ini.",
+      "inReview": "Kami sedang menyemak pemindahan ini. Hubungi sokongan jika ia tidak tiba tidak lama lagi.",
+      "earlierTransferArrived": "Pemindahan terakhir anda berjaya, jadi pemindahan ini tidak dihantar. Semak baki anda sebelum memindahkan lagi.",
+      "earlierTransferPending": "Pemindahan terakhir anda masih disahkan. Cuba lagi dalam beberapa minit.",
+      "sendAnywayTitle": "Hantar juga pemindahan ini?",
+      "earlierTopUpWithSupport": "Tambah nilai terakhir anda sebanyak {amount} sedang disemak oleh sokongan dan mungkin masih sampai ke baki kad anda. Jika anda menghantar yang ini juga, kedua-duanya mungkin sampai.",
+      "earlierTransferUnreadable": "Kami tidak dapat menyemak pemindahan terakhir anda. Jika ia berjaya, menghantar yang ini mungkin memindahkan dana dua kali.",
+      "earlierTransferUnansweredTitle": "Hantar semula pemindahan terakhir anda?",
+      "earlierTransferUnanswered": "Kami tidak menerima jawapan tentang pemindahan terakhir anda sebanyak {amount}, jadi ia mungkin tidak dihantar. Cuba lagi, atau hantar yang ini sebagai gantinya. Jika anda menghantar yang ini, yang terakhir mungkin masih berjaya juga. Kedua-duanya pergi ke dompet Bitcoin anda.",
+      "retryEarlierTransfer": "Cuba yang terakhir sekali lagi",
+      "sendThisOneInstead": "Hantar yang ini sebagai gantinya",
+      "earlierTransferInReview": "Kami sedang menyemak pemindahan terakhir anda sebanyak {amount}, jadi pemindahan ini tidak dihantar. Hubungi sokongan jika ia tidak tiba tidak lama lagi.",
+      "transferReversed": "Pemindahan ini kembali ke baki kad anda. Dompet Bitcoin anda tidak menerima apa-apa.",
+      "earlierTransferReversed": "Pemindahan terakhir anda sebanyak {amount} kembali ke baki kad anda, jadi pemindahan ini tidak dihantar. Cuba lagi untuk menghantarnya.",
+      "earlierTransferShort": "Baki kad anda tidak mencukupi untuk pemindahan terakhir anda sebanyak {amount}, jadi ia tidak dihantar dan yang ini juga tidak.",
+      "earlierTransferRefused": "Pemindahan terakhir anda sebanyak {amount} ditolak, jadi ia tidak dihantar dan yang ini juga tidak. Hubungi sokongan jika ia terus berlaku.",
+      "sendAnyway": "Hantar juga",
+      "refused": "Pemindahan ini telah ditolak. Hubungi sokongan jika ia terus berlaku.",
+      "unavailable": "Memindahkan dana keluar dari kad anda belum tersedia.",
+      "cardUnknown": "Kami tidak dapat memuatkan kad anda. Semak sambungan anda dan cuba lagi."
     },
     "ShippingAddress": {
       "title": "Alamat penghantaran",

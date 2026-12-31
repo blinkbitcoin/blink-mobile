@@ -73,6 +73,17 @@ const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ navigate: mockNavigate }),
+  useRoute: () => ({ params: {} }),
+}));
+
+/** No card: the Transfer here is between the Bitcoin and Dollar Balances. */
+jest.mock('@app/screens/conversion-flow/hooks/use-transfer-card', () => ({
+  useTransferCard: () => ({ card: undefined, isPending: false }),
+}));
+
+/** Only a card holder's Transfer reads this gate; the guards below decide for everyone else. */
+jest.mock('@app/hooks/use-dollar-transfer-gate', () => ({
+  useDollarTransferGate: () => ({ isGated: false, isRegionPending: false }),
 }));
 
 const mockConversionQuery = jest.fn();
@@ -706,7 +717,8 @@ describe('ConversionDetailsScreen self-custodial errors', () => {
     await fireEvent.press(screen.getByTestId('next-button'));
 
     expect(mockNavigate).toHaveBeenCalledWith('conversionConfirmation', {
-      fromWalletCurrency: WalletCurrency.Btc,
+      fromBalance: WalletCurrency.Btc,
+      toBalance: WalletCurrency.Usd,
       moneyAmount: btc(600),
       drainConversion: null,
     });

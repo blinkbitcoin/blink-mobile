@@ -120,7 +120,8 @@
     "feeError": "Nepodařilo se načíst poplatek za převod"
   },
   "ConversionSuccessScreen": {
-    "message": "Úspěšný převod"
+    "message": "Úspěšný převod",
+    "onItsWay": "Převod je na cestě"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3587,6 +3588,30 @@
         "topUpNow": "Dobít nyní",
         "skip": "Přeskočit dobití"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Počkejte prosím {seconds} sekund a zkuste to znovu.",
+      "tooManyPending": "Máte příliš mnoho čekajících dobití. Zkuste to později.",
+      "insufficient": "Zůstatek karty tuto částku nepokryje.",
+      "inReview": "Tento převod kontrolujeme. Pokud brzy nedorazí, kontaktujte podporu.",
+      "earlierTransferArrived": "Váš poslední převod proběhl, proto tento nebyl odeslán. Než převedete další, zkontrolujte své zůstatky.",
+      "earlierTransferPending": "Váš poslední převod se ještě potvrzuje. Zkuste to znovu za pár minut.",
+      "sendAnywayTitle": "Přesto odeslat tento převod?",
+      "earlierTopUpWithSupport": "Vaše poslední dobití ve výši {amount} kontroluje podpora a ještě může dorazit na zůstatek karty. Pokud odešlete i tento, mohou dorazit oba.",
+      "earlierTransferUnreadable": "Poslední převod se nepodařilo ověřit. Pokud proběhl, odesláním tohoto se prostředky mohou přesunout dvakrát.",
+      "earlierTransferUnansweredTitle": "Odeslat poslední převod znovu?",
+      "earlierTransferUnanswered": "K vašemu poslednímu převodu ve výši {amount} jsme nedostali odpověď, takže možná nebyl odeslán. Zkuste ho znovu, nebo místo něj odešlete tento. Pokud odešlete tento, poslední může také ještě proběhnout. Oba jdou do vaší bitcoinové peněženky.",
+      "retryEarlierTransfer": "Zkusit poslední znovu",
+      "sendThisOneInstead": "Odeslat místo něj tento",
+      "earlierTransferInReview": "Kontrolujeme váš poslední převod ve výši {amount}, proto tento nebyl odeslán. Pokud brzy nedorazí, kontaktujte podporu.",
+      "transferReversed": "Tento převod se vrátil na zůstatek karty. Do vaší bitcoinové peněženky nic nepřišlo.",
+      "earlierTransferReversed": "Váš poslední převod ve výši {amount} se vrátil na zůstatek karty, proto tento nebyl odeslán. Zkuste ho odeslat znovu.",
+      "earlierTransferShort": "Zůstatek karty nepokryje váš poslední převod ve výši {amount}, proto nebyl odeslán a tento také ne.",
+      "earlierTransferRefused": "Váš poslední převod ve výši {amount} byl zamítnut, proto nebyl odeslán a tento také ne. Pokud se to opakuje, kontaktujte podporu.",
+      "sendAnyway": "Přesto odeslat",
+      "refused": "Tento převod byl zamítnut. Pokud se to bude opakovat, kontaktujte podporu.",
+      "unavailable": "Přesun peněz z karty zatím není k dispozici.",
+      "cardUnknown": "Vaši kartu se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu."
     },
     "ShippingAddress": {
       "title": "Doručovací adresa",

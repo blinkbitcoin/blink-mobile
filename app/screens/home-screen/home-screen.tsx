@@ -69,6 +69,7 @@ import {
   useDollarBalanceGate,
   useDollarBalanceRestriction,
 } from '@app/hooks/use-dollar-balance-restricted';
+import { useIsCardBackendAvailable } from '@app/hooks/use-is-card-backend-available';
 import { usePriceConversion } from '@app/hooks/use-price-conversion';
 import { useSelfCustodialInfoBulletinState } from '@app/hooks/use-self-custodial-info-bulletin-state';
 import { useTransferGate } from '@app/hooks/use-transfer-blocked';
@@ -340,16 +341,8 @@ export const HomeScreen: React.FC = () => {
       }))
     : dataAuthed?.me?.defaultAccount?.wallets;
 
-  /**
-   * TODO(card): `cards` on ConsumerAccount only exists on the staging backend
-   * today, so gate the home card row to staging until the card service ships to
-   * every instance; then drop `isCardBackendAvailable` from the gate below.
-   * Ref PR #3899.
-   */
   const devScenario = useDevScenario();
-  const isCardBackendAvailable =
-    blinkInstanceId === 'Staging' ||
-    (isDevScenarioAvailable(blinkInstanceId) && (devScenario?.startsWith('card:') ?? false));
+  const isCardBackendAvailable = useIsCardBackendAvailable();
   /** The card belongs to the custodial account, so a self-custodial session leaves it
    *  out like the other custodial queries above, rather than adding another account's
    *  card to its own total. */
@@ -849,11 +842,15 @@ export const HomeScreen: React.FC = () => {
     levelAccount === AccountLevel.Three ||
     (isIos && satsBalance > 0);
 
+  /** A card holder keeps the Transfer wherever they are, since it is how they fund the
+   *  card (D82): a gated Dollar Balance only leaves the Dollar out of its choices. */
+  const isCardHolder = showCardRow;
+  const isDollarTransferGated = isDollarBalanceGated && !isCardHolder;
   /** Disabled while the region resolves so a fast tap cannot reach the gated flow before
    *  the verdict lands; the explanation waits, since it would be wrong for a user who
    *  turns out to be ungated. A sanctioned region disables it outright. */
   const isTransferDisabled =
-    isDollarBalanceGated ||
+    isDollarTransferGated ||
     isRestrictedRegion ||
     isRegionPending ||
     isRestrictedRegionEvaluationPending;
@@ -871,8 +868,9 @@ export const HomeScreen: React.FC = () => {
    *  otherwise ungated. Anon resolves no region, so nothing pends there. The hold costs a
    *  frame: the settings query behind the country is cache-first and the phone parse is
    *  synchronous. */
+  const isTransferOffered = !isTransferGated || isCardHolder;
   const shouldShowTransferButton =
-    passesIosGate && !isTransferRegionPending && (!isTransferGated || isTransferDisabled);
+    passesIosGate && !isTransferRegionPending && (isTransferOffered || isTransferDisabled);
 
   if (shouldShowTransferButton) {
     buttons.unshift({

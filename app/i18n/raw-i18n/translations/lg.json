@@ -120,7 +120,8 @@
     "feeError": "Tekisoboka kuggya ssente z'okuweereza"
   },
   "ConversionSuccessScreen": {
-    "message": "Okukyusa kutuuse kubuwanguzi"
+    "message": "Okukyusa kutuuse kubuwanguzi",
+    "onItsWay": "Okuweereza kuli mu kkubo"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3587,6 +3588,30 @@
         "topUpNow": "Teekako kaakano",
         "skip": "Buuka okuteekako"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Tusaba olinde sekonda {seconds} oddemu ogezeeko.",
+      "tooManyPending": "Olina okujjuzaamu kungi nnyo okulindiridde. Ddamu ogezeeko oluvannyuma.",
+      "insufficient": "Bbalansi ya kaadi yo tetuuka ku ssente zino.",
+      "inReview": "Tukyeekenneenya okuweereza kuno. Tuukirira obuyambi bwe kutatuuka mangu.",
+      "earlierTransferArrived": "Okuweereza kwo okwasembyeyo kwatuuse, kale kuno tekuweerezeddwa. Kebera bbalansi zo nga tonnaweereza ssente endala.",
+      "earlierTransferPending": "Okuweereza kwo okwasembyeyo kukyakakasibwa. Gezaako nate oluvannyuma lw'eddakiika ntono.",
+      "sendAnywayTitle": "Oweereza okuweereza kuno wadde kiri kityo?",
+      "earlierTopUpWithSupport": "Ssente ze wasembyeyo okussa ku kaadi eza {amount} obuyambi bukyazikebera, era ziyinza okutuuka ku bbalansi ya kaadi yo. Bw'oweereza n'eno, zombi ziyinza okutuuka.",
+      "earlierTransferUnreadable": "Tetusobodde kukebera kuweereza kwo okwasembyeyo. Bwe kwatuuka, okuweereza kuno kuyinza okutambuza ssente emirundi ebiri.",
+      "earlierTransferUnansweredTitle": "Oddemu okuweereza kwo okwasembyeyo?",
+      "earlierTransferUnanswered": "Tetufunye kuddibwamu ku kuweereza kwo okwasembyeyo okwa {amount}, kale kiyinzika nga tekwaweerezeddwa. Gezaako nate, oba weereza kuno mu kifo kyakwo. Bw'oweereza kuno, okwasembyeyo nakwo kuyinza okutuuka. Byombi bigenda mu wallet yo eya Bitcoin.",
+      "retryEarlierTransfer": "Gezaako okwasembyeyo nate",
+      "sendThisOneInstead": "Weereza kuno mu kifo kyakwo",
+      "earlierTransferInReview": "Tukyeekenneenya okuweereza kwo okwasembyeyo okwa {amount}, kale kuno tekuweerezeddwa. Tuukirira obuyambi bwe kutatuuka mangu.",
+      "transferReversed": "Okuweereza kuno kuddiddwa ku bbalansi ya kaadi yo. Wallet yo eya Bitcoin tefunye kintu.",
+      "earlierTransferReversed": "Okuweereza kwo okwasembyeyo okwa {amount} kuddiddwa ku bbalansi ya kaadi yo, kale kuno tekuweerezeddwa. Gezaako nate okukuweereza.",
+      "earlierTransferShort": "Bbalansi ya kaadi yo temala kuweereza kwo okwasembyeyo okwa {amount}, kale tekwaweerezeddwa era n'kuno tekuweerezeddwa.",
+      "earlierTransferRefused": "Okuweereza kwo okwasembyeyo okwa {amount} kugaaniddwa, kale tekwaweerezeddwa era n'kuno tekuweerezeddwa. Tuukirira obuyambi bwe kiddamu.",
+      "sendAnyway": "Weereza wadde kiri kityo",
+      "refused": "Okuweereza kuno kugaaniddwa. Tuukirira obuyambi bwe kiddamu okubaawo.",
+      "unavailable": "Okuggya ssente ku kaadi yo tekunnabaawo.",
+      "cardUnknown": "Tetusobodde kutikka kaadi yo. Kebera omutimbagano gwo oddemu ogezeeko."
     },
     "ShippingAddress": {
       "title": "Endagiriro y'okutumira",

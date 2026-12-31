@@ -10,28 +10,39 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useIntraLedgerConversion } from '@app/hooks/use-intra-ledger-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { resumeLockDecision } from '@app/navigation/resume-lock-decision';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
 import { staticSurface } from '@app/rne-theme/surfaces';
-import { toBtcMoneyAmount } from '@app/types/amounts';
+import { CARD, toBtcMoneyAmount } from '@app/types/amounts';
 import type { WalletDescriptor } from '@app/types/wallets.types';
 import {
   CommonActions,
   type NavigationProp,
   type RouteProp,
+  useIsFocused,
   useNavigation,
 } from '@react-navigation/native';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useMemo } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, type AppStateStatus, TouchableOpacity, View } from 'react-native';
 import { GestureDetector, ScrollView, usePanGesture } from 'react-native-gesture-handler';
+import { CardMoveConfirmationModal } from './card-move-confirmation-modal';
 import { ConversionFeeRow } from './conversion-fee-row';
-import { useSelfCustodialConversion } from './hooks';
+import { useCardTopUp, useCardWithdrawal, useSelfCustodialConversion } from './hooks';
+import { CardMoveOutcome } from './hooks/card-move';
+import { settlementCurrencyOf, type TransferBalance } from './transfer-balances';
 
 type Props = {
   route: RouteProp<RootStackParamList, 'conversionConfirmation'>;
 };
+
+/** The app's states in which nothing on screen is seen: in the background, or covered
+ *  by the system on its way there. */
+const OUT_OF_VIEW_APP_STATES: readonly AppStateStatus[] = ['background', 'inactive'];
+const isAppInForeground = () =>
+  !OUT_OF_VIEW_APP_STATES.some((state) => state === AppState.currentState);
 
 export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   // Catches horizontal drags around the slide-to-confirm button, so the screen's
@@ -48,7 +59,15 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     useDisplayCurrency();
   const { convertMoneyAmount } = usePriceConversion();
 
-  const { fromWalletCurrency, moneyAmount, drainConversion } = route.params;
+  const { fromBalance, toBalance, moneyAmount, drainConversion } = route.params;
+  const fromCurrency = settlementCurrencyOf(fromBalance);
+  const toCurrency = settlementCurrencyOf(toBalance);
+  const isCardTopUp = toBalance === CARD;
+  const isCardWithdrawal = fromBalance === CARD;
+  const isCardMove = isCardTopUp || isCardWithdrawal;
+  /** Sats into or out of a bitcoin Card Balance move as they are, so the amount on the
+   *  other side is exact rather than an estimate (design 160). */
+  const isSameCurrency = fromCurrency === toCurrency;
   const isAuthed = useIsAuthed();
   const { isSelfCustodial, wallets: activeWallets } = useActiveWallet();
 
@@ -89,81 +108,223 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     });
   }, [convertMoneyAmount, formatMoneyAmount]);
 
+  /** The card move sent from here keeps that the member saw how it ended: until then,
+   *  the next swipe shows it again instead of moving anything. */
+  const markCardMoveShown = useRef<(() => Promise<void>) | undefined>(undefined);
+
   /** Resets to Home with the success screen on top, dropping the convert screens. A migration
    *  conversion tags the success screen so it hands off to the migration entry (as the Settings
-   *  row does) instead of ending on Home. */
-  const navigateToSuccess = () =>
+   *  row does) instead of ending on Home. A card move blink-card still has to finish is
+   *  shown on its way. */
+  const showSuccess = (outcome: CardMoveOutcome) => {
+    markCardMoveShown.current?.();
     navigation.dispatch((state) => {
+      const isOnItsWay = outcome === CardMoveOutcome.OnItsWay;
+      const params = {
+        ...(drainConversion ? { returnTo: drainConversion } : {}),
+        ...(isOnItsWay ? { isOnItsWay } : {}),
+      };
+      const hasParams = Object.keys(params).length > 0;
       const routes = [
         { name: 'Primary' },
-        {
-          name: 'conversionSuccess',
-          ...(drainConversion ? { params: { returnTo: drainConversion } } : {}),
-        },
+        { name: 'conversionSuccess', ...(hasParams ? { params } : {}) },
       ];
       return CommonActions.reset({ ...state, routes, index: routes.length - 1 });
     });
+  };
+
+  /** The member sees this screen: it's in front, with the app in the foreground, and no
+   *  app lock is being decided that may yet cover it. Only then is an outcome shown, and
+   *  only then does it count as seen. */
+  const isInFrontNow = () => {
+    const isOnScreen = navigation.isFocused() && isAppInForeground();
+    return isOnScreen && !resumeLockDecision.isDeciding();
+  };
+
+  /** For a card move's message or question: waits out a lock being decided, so it reaches
+   *  this screen once the lock let it be, or nobody if the lock covered it. */
+  const isInFront = async () => {
+    await resumeLockDecision.whenDecided();
+    return navigation.isFocused() && isAppInForeground();
+  };
+
+  /** A move that ends while another screen covers this one, such as the lock screen after
+   *  a minute away, or while the app is in the background, shows its success once this
+   *  one is back in view. One that ends after the member left this confirmation leaves
+   *  them where they are. Until it shows, the slider takes no other swipe: the move is
+   *  done. */
+  const pendingSuccess = useRef<CardMoveOutcome | undefined>(undefined);
+  const [isSuccessPending, setIsSuccessPending] = useState(false);
+  const showSuccessLatest = useRef(showSuccess);
+  useEffect(() => {
+    showSuccessLatest.current = showSuccess;
+  });
+  const navigateToSuccess = (outcome: CardMoveOutcome = CardMoveOutcome.Done) => {
+    if (isInFrontNow()) {
+      showSuccess(outcome);
+      return;
+    }
+    pendingSuccess.current = outcome;
+    setIsSuccessPending(true);
+  };
+  useEffect(() => {
+    const showPendingSuccess = () => {
+      const outcome = pendingSuccess.current;
+      const isInView = navigation.isFocused() && isAppInForeground();
+      const isShowable = outcome !== undefined && isInView && !resumeLockDecision.isDeciding();
+      if (!isShowable) return;
+      pendingSuccess.current = undefined;
+      showSuccessLatest.current(outcome);
+    };
+    /** Looked at on the next tick: back from the background, the app lock has started
+     *  deciding by then, and once it decided, a lock it raised is in front. */
+    let nextLook: ReturnType<typeof setTimeout> | undefined;
+    const showPendingSuccessNextTick = () => {
+      clearTimeout(nextLook);
+      nextLook = setTimeout(showPendingSuccess, 0);
+    };
+    const showPendingSuccessOnceActive = (nextAppState: AppStateStatus) => {
+      if (nextAppState === 'active') showPendingSuccessNextTick();
+    };
+    const showPendingSuccessOnceDecided = () => {
+      if (!resumeLockDecision.isDeciding()) showPendingSuccessNextTick();
+    };
+    const stopFocus = navigation.addListener('focus', showPendingSuccess);
+    const appState = AppState.addEventListener('change', showPendingSuccessOnceActive);
+    const stopLockDecision = resumeLockDecision.subscribe(showPendingSuccessOnceDecided);
+    return () => {
+      stopFocus();
+      appState.remove();
+      stopLockDecision();
+      clearTimeout(nextLook);
+    };
+  }, [navigation]);
+  /** A held move's question shows only while this screen is the one in front: never over
+   *  the lock screen. */
+  const isScreenFocused = useIsFocused();
 
   const nonCustodialConversion = useSelfCustodialConversion({
-    fromCurrency: fromWalletCurrency,
+    fromCurrency,
     moneyAmount,
     enabled: isSelfCustodial,
     onSuccess: navigateToSuccess,
   });
 
   const intraLedgerConversion = useIntraLedgerConversion({ onSuccess: navigateToSuccess });
+  const cardTopUp = useCardTopUp({ onSuccess: navigateToSuccess, isInFront });
+  const cardWithdrawal = useCardWithdrawal({ onSuccess: navigateToSuccess, isInFront });
 
-  const activeConversion = isSelfCustodial ? nonCustodialConversion : intraLedgerConversion;
+  /** A card move's sats, priced once when the confirmation opens. A retry after a lost
+   *  answer then goes out with the same sats, so it pays the same invoice or asks for the
+   *  same withdrawal instead of reading as a new move when the price has moved. */
+  const [cardMoveSats, setCardMoveSats] = useState<number>();
+  const isCardMovePriced = cardMoveSats !== undefined;
+  /** A price that can't convert the amount yet gives no sats, and the next one is tried.
+   *  Priced during the render, once: the guard keeps it from running again. */
+  const isCardMoveToPrice = isCardMove && !isCardMovePriced;
+  const openingSats =
+    isCardMoveToPrice && convertMoneyAmount
+      ? convertMoneyAmount(moneyAmount, WalletCurrency.Btc).amount
+      : undefined;
+  const isOpeningPriceable = openingSats !== undefined && Number.isFinite(openingSats);
+  if (isOpeningPriceable) setCardMoveSats(openingSats);
+  const isCardMovePricing = isCardMove && !isCardMovePriced;
+
+  const activeConversion = (() => {
+    if (isSelfCustodial) return nonCustodialConversion;
+    if (isCardTopUp) return cardTopUp;
+    if (isCardWithdrawal) return cardWithdrawal;
+    return intraLedgerConversion;
+  })();
   const isLoading = activeConversion.loading;
+  /** The card move this confirmation sends, which can hold for the member's go-ahead. */
+  const activeCardMove = (() => {
+    if (isCardTopUp) return cardTopUp;
+    if (isCardWithdrawal) return cardWithdrawal;
+    return undefined;
+  })();
+  const shownCardMoveQuestion = isScreenFocused ? activeCardMove?.confirmation : undefined;
+  const retryEarlierCardMove = isCardWithdrawal ? cardWithdrawal.retryEarlier : undefined;
+  const outcomeShown = activeCardMove?.outcomeShown;
+  useEffect(() => {
+    markCardMoveShown.current = outcomeShown;
+  }, [outcomeShown]);
 
   if ((!isSelfCustodial && !data?.me) || !usdWallet || !btcWallet || !convertMoneyAmount) {
     // TODO: handle errors and or provide some loading state
     return null;
   }
 
-  const fromWallet: WalletDescriptor<WalletCurrency> =
-    fromWalletCurrency === WalletCurrency.Btc
+  const walletOf = (currency: WalletCurrency): WalletDescriptor<WalletCurrency> =>
+    currency === WalletCurrency.Btc
       ? { id: btcWallet.id, currency: WalletCurrency.Btc }
       : { id: usdWallet.id, currency: WalletCurrency.Usd };
+  const fromWallet = walletOf(fromCurrency);
+  const toWallet = walletOf(toCurrency);
 
-  const toWallet: WalletDescriptor<WalletCurrency> =
-    fromWalletCurrency === WalletCurrency.Btc
-      ? { id: usdWallet.id, currency: WalletCurrency.Usd }
-      : { id: btcWallet.id, currency: WalletCurrency.Btc };
-
-  const fromAmount = convertMoneyAmount(moneyAmount, fromWallet.currency);
+  /** A card move goes out in the sats priced on open, any other move in the amount
+   *  entered. */
+  const movedAmount = isCardMovePriced ? toBtcMoneyAmount(cardMoveSats) : moneyAmount;
+  const fromAmount = convertMoneyAmount(movedAmount, fromCurrency);
   /** A self-custodial transfer shows what its quote delivers once it has one: from 0.32
-   *  the provider rounds dollars down to the cent, under the amount entered. */
-  const toAmount =
-    nonCustodialConversion.toAmount ?? convertMoneyAmount(moneyAmount, toWallet.currency);
+   *  the provider rounds dollars down to the cent, under the amount entered. A card move
+   *  is custodial and goes out in its own sats, so a quote never sets it. */
+  const quotedToAmount = isCardMove ? undefined : nonCustodialConversion.toAmount;
+  const toAmount = quotedToAmount ?? convertMoneyAmount(movedAmount, toCurrency);
 
-  const fromWalletLabel =
-    fromWallet.currency === WalletCurrency.Btc ? LL.common.bitcoin() : LL.common.dollar();
-  const toWalletLabel =
-    toWallet.currency === WalletCurrency.Btc ? LL.common.bitcoin() : LL.common.dollar();
+  const balanceLabels: Record<TransferBalance, string> = {
+    [WalletCurrency.Btc]: LL.common.bitcoin(),
+    [WalletCurrency.Usd]: LL.common.dollar(),
+    [CARD]: LL.common.card(),
+  };
+  const fromWalletLabel = balanceLabels[fromBalance];
+  const toWalletLabel = balanceLabels[toBalance];
 
-  const fromWalletBalanceFormatted = formatMoneyAmount({ moneyAmount: fromAmount });
+  /** A top-up from the Dollar wallet fixes the sats, and the wallet pays them at its own
+   *  rate, so the dollars it takes are an estimate. */
+  const isFromAmountApproximate = isCardTopUp && !isSameCurrency;
+  const fromWalletBalanceFormatted = formatMoneyAmount({
+    moneyAmount: fromAmount,
+    isApproximate: isFromAmountApproximate,
+  });
   const fromSatsFormatted =
-    fromWallet.currency === WalletCurrency.Usd && displayCurrency === WalletCurrency.Usd
+    fromCurrency === WalletCurrency.Usd && displayCurrency === WalletCurrency.Usd
       ? null
       : moneyAmountToDisplayCurrencyString({
           moneyAmount: fromAmount,
           isApproximate: true,
         });
 
+  /** The sats a top-up of the card buys are fixed, so they are exact like any sats moved
+   *  as they are. */
+  const isToAmountApproximate = !isSameCurrency && !isCardTopUp;
   const toWalletBalanceFormatted = formatMoneyAmount({
     moneyAmount: toAmount,
-    isApproximate: true,
+    isApproximate: isToAmountApproximate,
   });
-  const toSatsFormatted =
-    toWallet.currency === WalletCurrency.Usd && displayCurrency === WalletCurrency.Usd
-      ? null
-      : moneyAmountToDisplayCurrencyString({
-          moneyAmount: toAmount,
-          isApproximate: true,
-        });
+  const isToAlreadyInDisplayCurrency =
+    toCurrency === WalletCurrency.Usd && displayCurrency === WalletCurrency.Usd;
+  const isToDisplayAmountShown = isToAmountApproximate && !isToAlreadyInDisplayCurrency;
+  const toSatsFormatted = isToDisplayAmountShown
+    ? moneyAmountToDisplayCurrencyString({
+        moneyAmount: toAmount,
+        isApproximate: true,
+      })
+    : null;
+
+  /** The estimate on screen: the receiving side, or the dollars a top-up of the card
+   *  takes. */
+  const isEstimateShown = isToAmountApproximate || isFromAmountApproximate;
+  const estimateCurrency = isFromAmountApproximate ? fromCurrency : toCurrency;
+  const isBitcoinEstimate = estimateCurrency === WalletCurrency.Btc;
+  const estimateInfo = isBitcoinEstimate
+    ? LL.ConversionConfirmationScreen.infoBitcoin()
+    : LL.ConversionConfirmationScreen.infoDollar();
 
   const payWallet = async () => {
+    /** A move that is done only waits to show its success. */
+    const isMoveDone = pendingSuccess.current !== undefined;
+    if (isMoveDone) return;
     if (isSelfCustodial) {
       /** A failed conversion invalidates the pinned quote, so the next swipe
        *  retries the quote instead of stranding a permanently disabled slider. */
@@ -172,6 +333,14 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
         return;
       }
       await nonCustodialConversion.execute();
+      return;
+    }
+    if (isCardTopUp) {
+      await cardTopUp.execute({ walletId: fromWallet.id, amountSats: toAmount.amount });
+      return;
+    }
+    if (isCardWithdrawal) {
+      await cardWithdrawal.execute({ amountSats: fromAmount.amount });
       return;
     }
     await intraLedgerConversion.execute({
@@ -186,7 +355,9 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   const isSelfCustodialQuotePending =
     isSelfCustodial && !nonCustodialConversion.canExecute && !nonCustodialConversion.hasQuoteError;
 
-  const isSliderDisabled = isLoading || isSelfCustodialQuotePending;
+  /** A move under way, or done and waiting to show its success. */
+  const isSliderBusy = isLoading || isSuccessPending;
+  const isSliderDisabled = isSliderBusy || isSelfCustodialQuotePending || isCardMovePricing;
 
   return (
     <Screen>
@@ -199,10 +370,10 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
         <View style={styles.conversionInfoCard}>
           <View style={styles.fromFieldContainer}>
             <CurrencyPill
-              currency={fromWallet.currency}
+              currency={fromBalance}
               containerSize="medium"
               containerStyle={pillWidthStyle}
-              onLayout={onPillLayout(fromWallet.currency)}
+              onLayout={onPillLayout(fromBalance)}
             />
 
             <View style={styles.walletSelectorBalanceContainer}>
@@ -218,14 +389,16 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
           </View>
           <View style={styles.toFieldContainer}>
             <CurrencyPill
-              currency={toWallet.currency}
+              currency={toBalance}
               containerSize="medium"
               containerStyle={pillWidthStyle}
-              onLayout={onPillLayout(toWallet.currency)}
+              onLayout={onPillLayout(toBalance)}
             />
             <View style={styles.walletSelectorBalanceContainer}>
               <Text style={styles.conversionInfoFieldValue}>{toWalletBalanceFormatted}</Text>
-              <Text style={styles.conversionInfoFieldConvertValue}>{toSatsFormatted}</Text>
+              {toSatsFormatted && (
+                <Text style={styles.conversionInfoFieldConvertValue}>{toSatsFormatted}</Text>
+              )}
             </View>
           </View>
         </View>
@@ -236,23 +409,21 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
             hasError={nonCustodialConversion.hasQuoteError}
           />
         )}
+        {isEstimateShown && (
+          <View style={styles.infoContainer}>
+            <Text style={styles.conversionInfoFieldTitle}>{estimateInfo}</Text>
+          </View>
+        )}
         {visibleErrorMessage && (
           <View style={styles.errorContainer}>
             <Text style={styles.errorText}>{visibleErrorMessage}</Text>
           </View>
         )}
-        <View style={styles.infoContainer}>
-          <Text style={styles.conversionInfoFieldTitle}>
-            {toWallet.currency === WalletCurrency.Btc
-              ? LL.ConversionConfirmationScreen.infoBitcoin()
-              : LL.ConversionConfirmationScreen.infoDollar()}
-          </Text>
-        </View>
       </ScrollView>
       <GestureDetector gesture={sliderAreaPan}>
         <View style={styles.sliderContainer}>
           <BlinkSliderButton
-            isLoading={isLoading}
+            isLoading={isSliderBusy}
             initialText={LL.ConversionConfirmationScreen.transferButtonText({
               fromWallet: fromWalletLabel,
               toWallet: toWalletLabel,
@@ -263,6 +434,14 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
           />
         </View>
       </GestureDetector>
+      {activeCardMove && (
+        <CardMoveConfirmationModal
+          confirmation={shownCardMoveQuestion}
+          onConfirm={activeCardMove.confirm}
+          onRetryEarlier={retryEarlierCardMove}
+          onDismiss={activeCardMove.dismiss}
+        />
+      )}
     </Screen>
   );
 };

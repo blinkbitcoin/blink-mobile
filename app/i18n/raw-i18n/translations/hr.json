@@ -120,7 +120,8 @@
     "feeError": "Nije bilo moguće dohvatiti naknadu za prijenos"
   },
   "ConversionSuccessScreen": {
-    "message": "Konverzija uspješna"
+    "message": "Konverzija uspješna",
+    "onItsWay": "Prijenos je na putu"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3587,6 +3588,30 @@
         "topUpNow": "Nadoplati sada",
         "skip": "Preskoči nadoplatu"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Pričekajte {seconds} sekundi i pokušajte ponovno.",
+      "tooManyPending": "Imate previše nadoplata na čekanju. Pokušajte ponovno kasnije.",
+      "insufficient": "Saldo kartice ne pokriva ovaj iznos.",
+      "inReview": "Provjeravamo ovaj prijenos. Obratite se podršci ako uskoro ne stigne.",
+      "earlierTransferArrived": "Vaš posljednji prijenos je izvršen, pa ovaj nije poslan. Provjerite svoja stanja prije nego što prebacite još.",
+      "earlierTransferPending": "Vaš posljednji prijenos još se potvrđuje. Pokušajte ponovno za nekoliko minuta.",
+      "sendAnywayTitle": "Ipak poslati ovaj prijenos?",
+      "earlierTopUpWithSupport": "Vašu posljednju nadoplatu od {amount} provjerava podrška i još može stići na saldo kartice. Ako pošaljete i ovu, mogu stići obje.",
+      "earlierTransferUnreadable": "Nismo mogli provjeriti vaš posljednji prijenos. Ako je prošao, slanjem ovog sredstva se mogu prenijeti dvaput.",
+      "earlierTransferUnansweredTitle": "Ponovno poslati posljednji prijenos?",
+      "earlierTransferUnanswered": "Nismo dobili odgovor o vašem posljednjem prijenosu od {amount}, pa možda nije poslan. Pokušajte ponovno ili umjesto njega pošaljite ovaj. Ako pošaljete ovaj, posljednji također još može proći. Oba idu u vaš Bitcoin novčanik.",
+      "retryEarlierTransfer": "Ponovno pokušaj posljednji",
+      "sendThisOneInstead": "Umjesto njega pošalji ovaj",
+      "earlierTransferInReview": "Provjeravamo vaš posljednji prijenos od {amount}, pa ovaj nije poslan. Obratite se podršci ako uskoro ne stigne.",
+      "transferReversed": "Ovaj prijenos vraćen je na saldo kartice. Vaš Bitcoin novčanik nije ništa primio.",
+      "earlierTransferReversed": "Vaš posljednji prijenos od {amount} vraćen je na saldo kartice, pa ovaj nije poslan. Pokušajte ponovno da ga pošaljete.",
+      "earlierTransferShort": "Saldo kartice ne pokriva vaš posljednji prijenos od {amount}, pa nije poslan, a ni ovaj.",
+      "earlierTransferRefused": "Vaš posljednji prijenos od {amount} je odbijen, pa nije poslan, a ni ovaj. Obratite se podršci ako se to nastavi.",
+      "sendAnyway": "Ipak pošalji",
+      "refused": "Ovaj prijenos je odbijen. Obratite se podršci ako se to ponovi.",
+      "unavailable": "Prijenos novca s kartice još nije dostupan.",
+      "cardUnknown": "Nismo mogli učitati vašu karticu. Provjerite vezu i pokušajte ponovno."
     },
     "ShippingAddress": {
       "title": "Adresa za dostavu",

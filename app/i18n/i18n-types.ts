@@ -330,6 +330,10 @@ type RootTranslation = {
 		 * T​r​a​n​s​f​e​r​ ​s​u​c​c​e​s​s​f​u​l
 		 */
 		message: string
+		/**
+		 * T​r​a​n​s​f​e​r​ ​o​n​ ​i​t​s​ ​w​a​y
+		 */
+		onItsWay: string
 	}
 	EarnScreen: {
 		/**
@@ -11947,6 +11951,103 @@ type RootTranslation = {
 				skip: string
 			}
 		}
+		CardBalanceTransfer: {
+			/**
+			 * P​l​e​a​s​e​ ​w​a​i​t​ ​{​s​e​c​o​n​d​s​}​ ​s​e​c​o​n​d​s​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+			 * @param {number} seconds
+			 */
+			waitAndRetry: RequiredParams<'seconds'>
+			/**
+			 * Y​o​u​ ​h​a​v​e​ ​t​o​o​ ​m​a​n​y​ ​t​o​p​-​u​p​s​ ​w​a​i​t​i​n​g​.​ ​T​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
+			 */
+			tooManyPending: string
+			/**
+			 * Y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​ ​d​o​e​s​n​'​t​ ​c​o​v​e​r​ ​t​h​i​s​ ​a​m​o​u​n​t​.
+			 */
+			insufficient: string
+			/**
+			 * W​e​'​r​e​ ​c​h​e​c​k​i​n​g​ ​t​h​i​s​ ​t​r​a​n​s​f​e​r​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​d​o​e​s​n​'​t​ ​a​r​r​i​v​e​ ​s​o​o​n​.
+			 */
+			inReview: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​w​e​n​t​ ​t​h​r​o​u​g​h​,​ ​s​o​ ​t​h​i​s​ ​o​n​e​ ​w​a​s​n​'​t​ ​s​e​n​t​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​b​a​l​a​n​c​e​s​ ​b​e​f​o​r​e​ ​y​o​u​ ​m​o​v​e​ ​m​o​r​e​.
+			 */
+			earlierTransferArrived: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​i​s​ ​s​t​i​l​l​ ​b​e​i​n​g​ ​c​o​n​f​i​r​m​e​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​.
+			 */
+			earlierTransferPending: string
+			/**
+			 * S​e​n​d​ ​t​h​i​s​ ​t​r​a​n​s​f​e​r​ ​a​n​y​w​a​y​?
+			 */
+			sendAnywayTitle: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​o​p​-​u​p​ ​o​f​ ​{​a​m​o​u​n​t​}​ ​i​s​ ​u​n​d​e​r​ ​r​e​v​i​e​w​ ​w​i​t​h​ ​s​u​p​p​o​r​t​ ​a​n​d​ ​m​a​y​ ​s​t​i​l​l​ ​r​e​a​c​h​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​.​ ​I​f​ ​y​o​u​ ​s​e​n​d​ ​t​h​i​s​ ​o​n​e​ ​t​o​o​,​ ​b​o​t​h​ ​m​a​y​ ​a​r​r​i​v​e​.
+			 * @param {string} amount
+			 */
+			earlierTopUpWithSupport: RequiredParams<'amount'>
+			/**
+			 * W​e​ ​c​o​u​l​d​n​'​t​ ​c​h​e​c​k​ ​y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​.​ ​I​f​ ​i​t​ ​w​e​n​t​ ​t​h​r​o​u​g​h​,​ ​s​e​n​d​i​n​g​ ​t​h​i​s​ ​o​n​e​ ​m​a​y​ ​m​o​v​e​ ​f​u​n​d​s​ ​t​w​i​c​e​.
+			 */
+			earlierTransferUnreadable: string
+			/**
+			 * S​e​n​d​ ​y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​a​g​a​i​n​?
+			 */
+			earlierTransferUnansweredTitle: string
+			/**
+			 * W​e​ ​d​i​d​n​'​t​ ​h​e​a​r​ ​b​a​c​k​ ​a​b​o​u​t​ ​y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​o​f​ ​{​a​m​o​u​n​t​}​,​ ​s​o​ ​i​t​ ​m​a​y​ ​n​o​t​ ​h​a​v​e​ ​g​o​n​e​ ​o​u​t​.​ ​T​r​y​ ​i​t​ ​a​g​a​i​n​,​ ​o​r​ ​s​e​n​d​ ​t​h​i​s​ ​o​n​e​ ​i​n​s​t​e​a​d​.​ ​I​f​ ​y​o​u​ ​s​e​n​d​ ​t​h​i​s​ ​o​n​e​,​ ​t​h​e​ ​l​a​s​t​ ​o​n​e​ ​m​a​y​ ​s​t​i​l​l​ ​g​o​ ​t​h​r​o​u​g​h​ ​t​o​o​.​ ​B​o​t​h​ ​g​o​ ​t​o​ ​y​o​u​r​ ​B​i​t​c​o​i​n​ ​w​a​l​l​e​t​.
+			 * @param {string} amount
+			 */
+			earlierTransferUnanswered: RequiredParams<'amount'>
+			/**
+			 * T​r​y​ ​t​h​e​ ​l​a​s​t​ ​o​n​e​ ​a​g​a​i​n
+			 */
+			retryEarlierTransfer: string
+			/**
+			 * S​e​n​d​ ​t​h​i​s​ ​o​n​e​ ​i​n​s​t​e​a​d
+			 */
+			sendThisOneInstead: string
+			/**
+			 * W​e​'​r​e​ ​c​h​e​c​k​i​n​g​ ​y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​o​f​ ​{​a​m​o​u​n​t​}​,​ ​s​o​ ​t​h​i​s​ ​o​n​e​ ​w​a​s​n​'​t​ ​s​e​n​t​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​d​o​e​s​n​'​t​ ​a​r​r​i​v​e​ ​s​o​o​n​.
+			 * @param {string} amount
+			 */
+			earlierTransferInReview: RequiredParams<'amount'>
+			/**
+			 * T​h​i​s​ ​t​r​a​n​s​f​e​r​ ​w​e​n​t​ ​b​a​c​k​ ​t​o​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​.​ ​Y​o​u​r​ ​B​i​t​c​o​i​n​ ​w​a​l​l​e​t​ ​w​a​s​n​'​t​ ​p​a​i​d​.
+			 */
+			transferReversed: string
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​o​f​ ​{​a​m​o​u​n​t​}​ ​w​e​n​t​ ​b​a​c​k​ ​t​o​ ​y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​,​ ​s​o​ ​t​h​i​s​ ​o​n​e​ ​w​a​s​n​'​t​ ​s​e​n​t​.​ ​T​r​y​ ​a​g​a​i​n​ ​t​o​ ​s​e​n​d​ ​i​t​.
+			 * @param {string} amount
+			 */
+			earlierTransferReversed: RequiredParams<'amount'>
+			/**
+			 * Y​o​u​r​ ​C​a​r​d​ ​B​a​l​a​n​c​e​ ​d​o​e​s​n​'​t​ ​c​o​v​e​r​ ​y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​o​f​ ​{​a​m​o​u​n​t​}​,​ ​s​o​ ​i​t​ ​d​i​d​n​'​t​ ​g​o​ ​o​u​t​ ​a​n​d​ ​t​h​i​s​ ​o​n​e​ ​w​a​s​n​'​t​ ​s​e​n​t​.
+			 * @param {string} amount
+			 */
+			earlierTransferShort: RequiredParams<'amount'>
+			/**
+			 * Y​o​u​r​ ​l​a​s​t​ ​t​r​a​n​s​f​e​r​ ​o​f​ ​{​a​m​o​u​n​t​}​ ​w​a​s​ ​r​e​f​u​s​e​d​,​ ​s​o​ ​i​t​ ​d​i​d​n​'​t​ ​g​o​ ​o​u​t​ ​a​n​d​ ​t​h​i​s​ ​o​n​e​ ​w​a​s​n​'​t​ ​s​e​n​t​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​k​e​e​p​s​ ​h​a​p​p​e​n​i​n​g​.
+			 * @param {string} amount
+			 */
+			earlierTransferRefused: RequiredParams<'amount'>
+			/**
+			 * S​e​n​d​ ​a​n​y​w​a​y
+			 */
+			sendAnyway: string
+			/**
+			 * T​h​i​s​ ​t​r​a​n​s​f​e​r​ ​w​a​s​ ​r​e​f​u​s​e​d​.​ ​C​o​n​t​a​c​t​ ​s​u​p​p​o​r​t​ ​i​f​ ​i​t​ ​k​e​e​p​s​ ​h​a​p​p​e​n​i​n​g​.
+			 */
+			refused: string
+			/**
+			 * M​o​v​i​n​g​ ​f​u​n​d​s​ ​o​f​f​ ​y​o​u​r​ ​c​a​r​d​ ​i​s​n​'​t​ ​a​v​a​i​l​a​b​l​e​ ​y​e​t​.
+			 */
+			unavailable: string
+			/**
+			 * W​e​ ​c​o​u​l​d​n​'​t​ ​l​o​a​d​ ​y​o​u​r​ ​c​a​r​d​.​ ​C​h​e​c​k​ ​y​o​u​r​ ​c​o​n​n​e​c​t​i​o​n​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+			 */
+			cardUnknown: string
+		}
 		ShippingAddress: {
 			/**
 			 * S​h​i​p​p​i​n​g​ ​a​d​d​r​e​s​s
@@ -15185,6 +15286,10 @@ export type TranslationFunctions = {
 		 * Transfer successful
 		 */
 		message: () => LocalizedString
+		/**
+		 * Transfer on its way
+		 */
+		onItsWay: () => LocalizedString
 	}
 	EarnScreen: {
 		/**
@@ -26648,6 +26753,96 @@ export type TranslationFunctions = {
 				 */
 				skip: () => LocalizedString
 			}
+		}
+		CardBalanceTransfer: {
+			/**
+			 * Please wait {seconds} seconds and try again.
+			 */
+			waitAndRetry: (arg: { seconds: number }) => LocalizedString
+			/**
+			 * You have too many top-ups waiting. Try again later.
+			 */
+			tooManyPending: () => LocalizedString
+			/**
+			 * Your Card Balance doesn't cover this amount.
+			 */
+			insufficient: () => LocalizedString
+			/**
+			 * We're checking this transfer. Contact support if it doesn't arrive soon.
+			 */
+			inReview: () => LocalizedString
+			/**
+			 * Your last transfer went through, so this one wasn't sent. Check your balances before you move more.
+			 */
+			earlierTransferArrived: () => LocalizedString
+			/**
+			 * Your last transfer is still being confirmed. Try again in a few minutes.
+			 */
+			earlierTransferPending: () => LocalizedString
+			/**
+			 * Send this transfer anyway?
+			 */
+			sendAnywayTitle: () => LocalizedString
+			/**
+			 * Your last top-up of {amount} is under review with support and may still reach your Card Balance. If you send this one too, both may arrive.
+			 */
+			earlierTopUpWithSupport: (arg: { amount: string }) => LocalizedString
+			/**
+			 * We couldn't check your last transfer. If it went through, sending this one may move funds twice.
+			 */
+			earlierTransferUnreadable: () => LocalizedString
+			/**
+			 * Send your last transfer again?
+			 */
+			earlierTransferUnansweredTitle: () => LocalizedString
+			/**
+			 * We didn't hear back about your last transfer of {amount}, so it may not have gone out. Try it again, or send this one instead. If you send this one, the last one may still go through too. Both go to your Bitcoin wallet.
+			 */
+			earlierTransferUnanswered: (arg: { amount: string }) => LocalizedString
+			/**
+			 * Try the last one again
+			 */
+			retryEarlierTransfer: () => LocalizedString
+			/**
+			 * Send this one instead
+			 */
+			sendThisOneInstead: () => LocalizedString
+			/**
+			 * We're checking your last transfer of {amount}, so this one wasn't sent. Contact support if it doesn't arrive soon.
+			 */
+			earlierTransferInReview: (arg: { amount: string }) => LocalizedString
+			/**
+			 * This transfer went back to your Card Balance. Your Bitcoin wallet wasn't paid.
+			 */
+			transferReversed: () => LocalizedString
+			/**
+			 * Your last transfer of {amount} went back to your Card Balance, so this one wasn't sent. Try again to send it.
+			 */
+			earlierTransferReversed: (arg: { amount: string }) => LocalizedString
+			/**
+			 * Your Card Balance doesn't cover your last transfer of {amount}, so it didn't go out and this one wasn't sent.
+			 */
+			earlierTransferShort: (arg: { amount: string }) => LocalizedString
+			/**
+			 * Your last transfer of {amount} was refused, so it didn't go out and this one wasn't sent. Contact support if it keeps happening.
+			 */
+			earlierTransferRefused: (arg: { amount: string }) => LocalizedString
+			/**
+			 * Send anyway
+			 */
+			sendAnyway: () => LocalizedString
+			/**
+			 * This transfer was refused. Contact support if it keeps happening.
+			 */
+			refused: () => LocalizedString
+			/**
+			 * Moving funds off your card isn't available yet.
+			 */
+			unavailable: () => LocalizedString
+			/**
+			 * We couldn't load your card. Check your connection and try again.
+			 */
+			cardUnknown: () => LocalizedString
 		}
 		ShippingAddress: {
 			/**

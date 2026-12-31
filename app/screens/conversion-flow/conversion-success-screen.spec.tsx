@@ -12,7 +12,7 @@ import { ContextForScreen } from '../../../__tests__/screens/helper';
 const mockPopToTop = jest.fn();
 const mockReplace = jest.fn();
 const mockDispatch = jest.fn();
-let mockRouteParams: { returnTo?: 'migration' | 'modeSelection' } | undefined;
+let mockRouteParams: { returnTo?: 'migration' | 'modeSelection'; isOnItsWay?: boolean } | undefined;
 
 jest.mock('@react-navigation/native', () => {
   const actualNav = jest.requireActual('@react-navigation/native');
@@ -69,6 +69,21 @@ describe('ConversionSuccessScreen', () => {
         <ConversionSuccessScreen />
       </ContextForScreen>,
     );
+
+  it('says the transfer was successful', async () => {
+    const { getByText } = await renderScreen();
+
+    expect(getByText('Transfer successful')).toBeTruthy();
+  });
+
+  it('says a card move blink-card still has to finish is on its way', async () => {
+    mockRouteParams = { isOnItsWay: true };
+
+    const { getByText, queryByText } = await renderScreen();
+
+    expect(getByText('Transfer on its way')).toBeTruthy();
+    expect(queryByText('Transfer successful')).toBeNull();
+  });
 
   it('returns to Home after the delay for a standalone conversion', async () => {
     await renderScreen();

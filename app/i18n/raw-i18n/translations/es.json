@@ -120,7 +120,8 @@
         "feeError": "No se pudo obtener la comisión de transferencia"
     },
     "ConversionSuccessScreen": {
-        "message": "Transferencia exitosa"
+        "message": "Transferencia exitosa",
+        "onItsWay": "Transferencia en camino"
     },
     "EarnScreen": {
         "satoshi": "sat",
@@ -3587,6 +3588,30 @@
                 "topUpNow": "Recargar ahora",
                 "skip": "Omitir recarga"
             }
+        },
+        "CardBalanceTransfer": {
+            "waitAndRetry": "Espera {seconds} segundos e inténtalo de nuevo.",
+            "tooManyPending": "Tienes demasiadas recargas pendientes. Inténtalo más tarde.",
+            "insufficient": "El saldo de tu tarjeta no cubre este monto.",
+            "inReview": "Estamos revisando esta transferencia. Contacta a soporte si no llega pronto.",
+            "earlierTransferArrived": "Tu última transferencia se realizó, así que esta no se envió. Revisa tus saldos antes de mover más.",
+            "earlierTransferPending": "Tu última transferencia aún se está confirmando. Inténtalo de nuevo en unos minutos.",
+            "sendAnywayTitle": "¿Enviar esta transferencia igual?",
+            "earlierTopUpWithSupport": "Tu última recarga de {amount} está en revisión con soporte y todavía puede llegar al saldo de tu tarjeta. Si envías esta también, pueden llegar las dos.",
+            "earlierTransferUnreadable": "No pudimos revisar tu última transferencia. Si se realizó, enviar esta puede mover los fondos dos veces.",
+            "earlierTransferUnansweredTitle": "¿Enviar de nuevo tu última transferencia?",
+            "earlierTransferUnanswered": "No recibimos respuesta sobre tu última transferencia de {amount}, así que puede que no se haya enviado. Inténtala de nuevo o envía esta en su lugar. Si envías esta, la última también puede realizarse. Las dos van a tu billetera de Bitcoin.",
+            "retryEarlierTransfer": "Intentar la última de nuevo",
+            "sendThisOneInstead": "Enviar esta en su lugar",
+            "earlierTransferInReview": "Estamos revisando tu última transferencia de {amount}, así que esta no se envió. Contacta a soporte si no llega pronto.",
+            "transferReversed": "Esta transferencia volvió al saldo de tu tarjeta. Tu billetera de Bitcoin no recibió nada.",
+            "earlierTransferReversed": "Tu última transferencia de {amount} volvió al saldo de tu tarjeta, así que esta no se envió. Inténtalo de nuevo para enviarla.",
+            "earlierTransferShort": "El saldo de tu tarjeta no cubre tu última transferencia de {amount}, así que no se envió y esta tampoco.",
+            "earlierTransferRefused": "Tu última transferencia de {amount} fue rechazada, así que no se envió y esta tampoco. Contacta a soporte si sigue pasando.",
+            "sendAnyway": "Enviar igual",
+            "refused": "Esta transferencia fue rechazada. Contacta a soporte si vuelve a pasar.",
+            "unavailable": "Todavía no se puede sacar dinero de tu tarjeta.",
+            "cardUnknown": "No pudimos cargar tu tarjeta. Revisa tu conexión e inténtalo de nuevo."
         },
         "ShippingAddress": {
             "title": "Dirección de envío",

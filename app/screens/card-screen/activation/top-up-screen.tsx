@@ -4,57 +4,125 @@ import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-but
 import { SettingItemRow } from '@app/components/card-screen';
 import { IconHero } from '@app/components/icon-hero';
 import { StepLayout } from '@app/components/step-layout';
-import { CardActivationStep } from '@app/graphql/generated';
+import { CardActivationStep, WalletCurrency } from '@app/graphql/generated';
 import { useCardActivation } from '@app/hooks';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
+import type { ChosenWay } from '@app/hooks/use-card-activation';
+import { useDollarTransferGate } from '@app/hooks/use-dollar-transfer-gate';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
+import { CARD } from '@app/types/amounts';
 import { Divider, makeStyles, Text, useTheme } from '@rn-vui/themed';
-import React from 'react';
-import { View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
-type TopUpWay = {
-  icon: IconNamesType;
-  title: string;
+const TopUpWay = {
+  Balance: 'balance',
+  Deposit: 'deposit',
+} as const;
+
+type TopUpWay = (typeof TopUpWay)[keyof typeof TopUpWay];
+
+/** Where each way goes once the activation is complete, in the order the ways are shown
+ *  and preselected. The deposit is shown but not offered until Receive can fill the Card
+ *  Balance. */
+const TOP_UP_ROUTES: Record<TopUpWay, ChosenWay | null> = {
+  [TopUpWay.Balance]: { name: 'conversionDetails', params: { destination: CARD } },
+  [TopUpWay.Deposit]: null,
 };
 
+const WAY_ICONS: Record<TopUpWay, IconNamesType> = {
+  [TopUpWay.Balance]: 'transfer',
+  [TopUpWay.Deposit]: 'receive',
+};
+
+const WAYS = Object.values(TopUpWay);
 const DIVIDER_WIDTH = 1;
 const WAY_ROW_HEIGHT = 62;
+const SELECTED_BORDER_WIDTH = 1;
 
-/** The activation's last step. Funds only reach the card through deposits blink-card can
- *  verify, so until those exist both ways show as unavailable and the step can only be
- *  skipped. */
+/** The activation's last step. The member tops the card up from the Bitcoin or Dollar
+ *  Balance, or skips; either completes the activation. */
 export const CardTopUpScreen: React.FC = () => {
   const styles = useStyles();
   const {
     theme: { colors },
   } = useTheme();
   const { LL } = useI18nContext();
-  /** Skipping waits for the activation's first read, so the flow is completed from a
-   *  step that is known. */
+  /** Topping up and skipping wait for the activation's first read, so the flow is
+   *  completed from a step that is known. One that stalled frees both, and they then
+   *  only read it again: the step is completed only from a read that answered. */
   const { complete, isCompleting, isWaiting, isReadStalled, retryRead } = useCardActivation({
     step: CardActivationStep.TopUp,
   });
-  /** A first read that stalled frees Skip, which then only reads it again: the step is
-   *  completed only from a read that answered. */
-  const isSkipHeld = isWaiting && !isReadStalled;
-  const handleSkip = isReadStalled ? retryRead : complete;
+  const isReadHeld = isWaiting && !isReadStalled;
+  const { wallets } = useActiveWallet();
+  const [chosenWay, setChosenWay] = useState<TopUpWay | null>(null);
+  const [isToppingUp, setIsToppingUp] = useState(false);
 
-  const ways: TopUpWay[] = [
-    { icon: 'transfer', title: LL.CardFlow.Activation.TopUp.fromBalance() },
-    { icon: 'receive', title: LL.CardFlow.Activation.TopUp.deposit() },
-  ];
+  const dollarTransferGate = useDollarTransferGate();
+  /** The Transfer leaves the dollars out where they can't move, so they only count where
+   *  it offers them, and wait while the region is unknown. */
+  const isDollarOffered = !dollarTransferGate.isGated && !dollarTransferGate.isRegionPending;
+  const hasFunds = wallets.some(({ walletCurrency, balance }) => {
+    const isDollarLeftOut = walletCurrency === WalletCurrency.Usd && !isDollarOffered;
+    return balance.amount > 0 && !isDollarLeftOut;
+  });
+  const isWayOffered = (way: TopUpWay) => {
+    const isRouted = TOP_UP_ROUTES[way] !== null;
+    const isBalanceEmpty = way === TopUpWay.Balance && !hasFunds;
+    return isRouted && !isBalanceEmpty;
+  };
+  /** The member's pick while it is still offered, the first offered way otherwise. */
+  const isChosenWayOffered = chosenWay !== null && isWayOffered(chosenWay);
+  const selectedWay = isChosenWayOffered ? chosenWay : (WAYS.find(isWayOffered) ?? null);
+  const selectedRoute = selectedWay ? TOP_UP_ROUTES[selectedWay] : null;
+
+  const isTopUpRunning = isCompleting && isToppingUp;
+  const isSkipRunning = isCompleting && !isToppingUp;
+  const isTopUpDisabled = selectedRoute === null || isSkipRunning || isReadHeld;
+  const isSkipDisabled = isTopUpRunning || isReadHeld;
+
+  const wayTitles: Record<TopUpWay, string> = {
+    [TopUpWay.Balance]: LL.CardFlow.Activation.TopUp.fromBalance(),
+    [TopUpWay.Deposit]: LL.CardFlow.Activation.TopUp.deposit(),
+  };
+
+  const startTopUp = (route: ChosenWay) => {
+    if (isReadStalled) {
+      retryRead();
+      return;
+    }
+    setIsToppingUp(true);
+    complete({ chosenWay: route });
+  };
+  const topUp = selectedRoute ? () => startTopUp(selectedRoute) : undefined;
+
+  const skip = () => {
+    if (isReadStalled) {
+      retryRead();
+      return;
+    }
+    setIsToppingUp(false);
+    complete();
+  };
 
   return (
     <StepLayout
       footer={
         <>
-          <BlinkPrimaryButton title={LL.CardFlow.Activation.TopUp.topUpNow()} disabled />
+          <BlinkPrimaryButton
+            title={LL.CardFlow.Activation.TopUp.topUpNow()}
+            onPress={topUp}
+            loading={isTopUpRunning}
+            disabled={isTopUpDisabled}
+          />
           <BlinkSecondaryButton
             title={LL.CardFlow.Activation.TopUp.skip()}
-            onPress={handleSkip}
-            loading={isCompleting}
-            disabled={isSkipHeld}
+            onPress={skip}
+            loading={isSkipRunning}
+            disabled={isSkipDisabled}
           />
         </>
       }
@@ -70,26 +138,37 @@ export const CardTopUpScreen: React.FC = () => {
         }
       />
       <View style={styles.waysCard}>
-        {ways.map((way, index) => {
-          const hasDivider = index > 0;
+        {WAYS.map((way, index) => {
+          const isSelected = way === selectedWay;
+          const isUnavailable = !isWayOffered(way);
+          const isNextToSelection = isSelected || WAYS[index - 1] === selectedWay;
+          const hasDivider = index > 0 && !isNextToSelection;
 
           return (
-            <React.Fragment key={way.icon}>
-              {hasDivider && <Divider color={colors.neutral} width={DIVIDER_WIDTH} />}
-              <View
-                style={styles.unavailableWay}
-                accessible
-                accessibilityLabel={way.title}
-                accessibilityState={{ disabled: true }}
+            <React.Fragment key={way}>
+              {hasDivider && (
+                <Divider color={colors.neutral} width={DIVIDER_WIDTH} style={styles.divider} />
+              )}
+              <Pressable
+                onPress={() => setChosenWay(way)}
+                disabled={isUnavailable}
+                accessibilityRole="radio"
+                accessibilityLabel={wayTitles[way]}
+                accessibilityState={{ selected: isSelected, disabled: isUnavailable }}
+                style={[
+                  styles.way,
+                  isSelected && styles.selectedWay,
+                  isUnavailable && styles.unavailableWay,
+                ]}
               >
                 <SettingItemRow
-                  leftIcon={way.icon}
-                  title={way.title}
+                  leftIcon={WAY_ICONS[way]}
+                  title={wayTitles[way]}
                   rightIcon={null}
                   containerStyle={styles.wayRow}
                   titleStyle={styles.wayTitle}
                 />
-              </View>
+              </Pressable>
             </React.Fragment>
           );
         })}
@@ -110,11 +189,23 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.default,
     overflow: 'hidden',
   },
+  way: {
+    borderRadius: radius.default,
+    borderWidth: SELECTED_BORDER_WIDTH,
+    borderColor: colors.transparent,
+  },
+  selectedWay: {
+    borderColor: colors.accent,
+    backgroundColor: colors.surfacePressed,
+  },
   unavailableWay: {
     opacity: 0.5,
   },
+  divider: {
+    marginHorizontal: 14,
+  },
   wayRow: {
-    minHeight: WAY_ROW_HEIGHT,
+    minHeight: WAY_ROW_HEIGHT - 2 * SELECTED_BORDER_WIDTH,
   },
   wayTitle: {
     fontFamily: fonts.bold,

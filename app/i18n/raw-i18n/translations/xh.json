@@ -120,7 +120,8 @@
     "feeError": "Ayikwazanga ukufumana imali yokudlulisela"
   },
   "ConversionSuccessScreen": {
-    "message": "Uguqulo luphumelele"
+    "message": "Uguqulo luphumelele",
+    "onItsWay": "Ukuthumela kusendleleni"
   },
   "EarnScreen": {
     "satoshi": "sat",
@@ -3587,6 +3588,30 @@
         "topUpNow": "Faka imali ngoku",
         "skip": "Tsiba ukufaka imali"
       }
+    },
+    "CardBalanceTransfer": {
+      "waitAndRetry": "Nceda ulinde imizuzwana eyi-{seconds} uze uzame kwakhona.",
+      "tooManyPending": "Uneentlawulo ezininzi kakhulu zokongeza ezilindileyo. Zama kwakhona kamva.",
+      "insufficient": "Ibhalansi yekhadi lakho ayiyigqumi le mali.",
+      "inReview": "Siyayihlola le ntlawulo. Qhagamshelana nenkxaso ukuba ayifiki kungekudala.",
+      "earlierTransferArrived": "Ukuthumela kwakho kokugqibela kuphumelele, ngoko oku akuthunyelwanga. Jonga iibhalansi zakho phambi kokuba uthumele ngakumbi.",
+      "earlierTransferPending": "Ukuthumela kwakho kokugqibela kusaqinisekiswa. Zama kwakhona emva kwemizuzu embalwa.",
+      "sendAnywayTitle": "Uthumele le ntlawulo noko?",
+      "earlierTopUpWithSupport": "Ukufaka kwakho kokugqibela kwe-{amount} kuhlolwa yinkxaso kwaye kusenokufika kwibhalansi yekhadi lakho. Ukuba uthumela nale, zombini zingafika.",
+      "earlierTransferUnreadable": "Asikwazanga ukuhlola intlawulo yakho yokugqibela. Ukuba iphumelele, ukuthumela le kungashukumisa imali kabini.",
+      "earlierTransferUnansweredTitle": "Thumela kwakhona ukuthumela kwakho kokugqibela?",
+      "earlierTransferUnanswered": "Asifumananga mpendulo malunga nokuthumela kwakho kokugqibela kwe-{amount}, ngoko kusenokwenzeka ukuba akuthunyelwanga. Zama kwakhona, okanye uthumele oku endaweni yako. Ukuba uthumela oku, okokugqibela kusenokuphumelela nako. Zombini ziya kwi-wallet yakho ye-Bitcoin.",
+      "retryEarlierTransfer": "Zama okokugqibela kwakhona",
+      "sendThisOneInstead": "Thumela oku endaweni yako",
+      "earlierTransferInReview": "Sihlola ukuthumela kwakho kokugqibela kwe-{amount}, ngoko oku akuthunyelwanga. Qhagamshelana nenkxaso ukuba akufiki kungekudala.",
+      "transferReversed": "Oku kuthumela kubuyele kwibhalansi yekhadi lakho. I-wallet yakho ye-Bitcoin ayifumananga nto.",
+      "earlierTransferReversed": "Ukuthumela kwakho kokugqibela kwe-{amount} kubuyele kwibhalansi yekhadi lakho, ngoko oku akuthunyelwanga. Zama kwakhona ukukuthumela.",
+      "earlierTransferShort": "Ibhalansi yekhadi lakho ayanele ukuthumela kwakho kokugqibela kwe-{amount}, ngoko akuthunyelwanga, nale ayithunyelwanga.",
+      "earlierTransferRefused": "Ukuthumela kwakho kokugqibela kwe-{amount} kwaliwe, ngoko akuthunyelwanga, nale ayithunyelwanga. Qhagamshelana nenkxaso ukuba kuyaqhubeka.",
+      "sendAnyway": "Thumela noko",
+      "refused": "Le ntlawulo yaliwe. Qhagamshelana nenkxaso ukuba iyaqhubeka isenzeka.",
+      "unavailable": "Ukususa imali ekhadini lakho akukafumaneki okwangoku.",
+      "cardUnknown": "Asikwazanga ukulayisha ikhadi lakho. Jonga uqhagamshelo lwakho uze uzame kwakhona."
     },
     "ShippingAddress": {
       "title": "Idilesi yokuthumela",
