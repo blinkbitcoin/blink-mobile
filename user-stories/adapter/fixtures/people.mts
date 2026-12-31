@@ -32,7 +32,7 @@ const HOLDER =
 const DELETE = `mutation remove($input: AccountForceDeleteInput!) {
   accountForceDelete(input: $input) { success errors { message } }
 }`;
-const PAY = `mutation pay($input: IntraLedgerPaymentSendInput!) {
+export const PAY = `mutation pay($input: IntraLedgerPaymentSendInput!) {
   intraLedgerPaymentSend(input: $input) { status errors { message } }
 }`;
 const SET_ALIAS = `mutation setAlias($input: UserContactUpdateAliasInput!) {

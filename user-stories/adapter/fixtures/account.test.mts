@@ -36,6 +36,10 @@ const fakeBackend = (answers: Record<string, unknown[]>) => {
     enableQuizRewards: async (phone) => {
       calls.push({ api: 'quizRewards', query: phone });
     },
+    completeQuizPayer: async () => {
+      calls.push({ api: 'quizPayer', query: 'completeQuizPayer' });
+      return 'quiz-payer-btc';
+    },
     completeAllQuizzes: async (phone) => {
       calls.push({ api: 'allQuizzes', query: phone });
     },
@@ -86,6 +90,13 @@ const SETUP_STARTED = {
 const twoFactor = (enabled: boolean) => ({
   userTotpRegistrationValidate: { me: { totpEnabled: enabled }, errors: [] },
 });
+/** What the backend answers while the account that pays the quiz rewards is given money. */
+const quizPayerFilled = () => ({
+  invoice: [{ lnInvoiceCreate: { invoice: { paymentRequest: 'lnbcrt9' }, errors: [] } }],
+  wallets: [wallets(0), wallets(100_000)],
+  pay: [{ intraLedgerPaymentSend: { status: 'SUCCESS', errors: [] } }],
+});
+
 const operations = (calls: readonly Call[]) =>
   calls.map((call) => /(?:mutation|query) (\w+)/.exec(call.query)?.[1]);
 
@@ -356,6 +367,7 @@ describe('account fixture', () => {
       login: [LOGGED_IN, LOGGED_IN],
       available: [{ usernameAvailable: true }],
       username: [{ userUpdateUsername: { errors: [] } }],
+      ...quizPayerFilled(),
     });
     await accountFixture(depsWith(backend))({
       kind: 'custodial',
@@ -365,6 +377,41 @@ describe('account fixture', () => {
     assert.ok(calls.some((call) => call.api === 'quizRewards' && call.query === '+50370001234'));
     await accountFixture(depsWith(backend))({ kind: 'custodial', allQuizzes: 'true' });
     assert.ok(calls.some((call) => call.api === 'allQuizzes' && call.query === '+50370001234'));
+  });
+
+  it('gives the account that pays the quiz rewards money first, once for all accounts', async () => {
+    const { backend, calls, paid } = fakeBackend({ login: [LOGGED_IN], ...quizPayerFilled() });
+    const account = accountFixture(depsWith(backend));
+    await account({ kind: 'custodial' });
+    assert.deepEqual(paid, []);
+    const asked = { kind: 'custodial', quizRewards: 'true' };
+    await Promise.all([account(asked), account(asked)]);
+    await account(asked);
+    assert.deepEqual(paid, ['lnbcrt9']);
+    const sent = calls.filter((call) => call.query.includes('intraLedgerPaymentSend'));
+    assert.deepEqual(
+      sent.map((call) => call.variables),
+      [{ input: { walletId: 'btc-1', recipientWalletId: 'quiz-payer-btc', amount: 100_000 } }],
+    );
+    const order = calls.map((call) => call.api);
+    assert.ok(order.lastIndexOf('quizPayer') < order.indexOf('quizRewards'));
+    assert.equal(order.filter((api) => api === 'quizRewards').length, 3);
+  });
+
+  it('tries again to give the quiz payer money after it failed', async () => {
+    const { backend } = fakeBackend({ login: [LOGGED_IN], ...quizPayerFilled() });
+    let failures = 1;
+    const account = accountFixture(
+      depsWith({
+        ...backend,
+        completeQuizPayer: async () => {
+          if (failures-- > 0) throw new Error('no database');
+          return 'quiz-payer-btc';
+        },
+      }),
+    );
+    await assert.rejects(account({ kind: 'custodial', quizRewards: 'true' }), /no database/);
+    await account({ kind: 'custodial', quizRewards: 'true' });
   });
 
   it('turns two-factor on as a person would: the setup key, then the code an authenticator shows', async () => {

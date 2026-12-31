@@ -233,6 +233,31 @@ export const localBackend = ({ gateway, project, fetch, exec }: LocalBackendOpti
       // every story claims from this one.
       await startCountOver('add_quiz_attempt_ip');
     },
+    completeQuizPayer: async () => {
+      // The quickstart imports it from before accounts had a status, a level, a display currency
+      // or a Dollar wallet, and the backend pays nothing out of an account that lacks one.
+      const script = [
+        `const a = db.accounts.findOne({ role: 'funder' });`,
+        `if (!a) throw new Error('the backend has no account that pays quiz rewards');`,
+        `if (a.statusHistory.at(-1)?.status !== 'active') db.accounts.updateOne({ _id: a._id }, { $push: { statusHistory: { status: 'active', comment: 'Completed for the user stories', updatedAt: new Date() } }, $set: { level: 1, displayCurrency: 'USD' } });`,
+        `if (!db.wallets.findOne({ accountId: a.id, currency: 'USD' })) db.wallets.insertOne({ _accountId: a._id, accountId: a.id, id: '${randomUUID()}', currency: 'USD', type: 'checking', onchain: [], __v: 0 });`,
+        `print(db.wallets.findOne({ accountId: a.id, currency: 'BTC' }).id);`,
+      ].join(' ');
+      const walletId = (
+        await exec('docker', [
+          'exec',
+          `${project}-mongodb-1`,
+          'mongosh',
+          '--quiet',
+          'galoy',
+          '--eval',
+          script,
+        ])
+      ).trim();
+      if (!UUID.test(walletId))
+        throw new Error(`completeQuizPayer: "${walletId}" is not a wallet id`);
+      return walletId;
+    },
     completeAllQuizzes: async (phone) => {
       if (!/^\+[0-9]{8,15}$/.test(phone))
         throw new Error(`completeAllQuizzes: "${phone}" is not an E.164 phone number`);

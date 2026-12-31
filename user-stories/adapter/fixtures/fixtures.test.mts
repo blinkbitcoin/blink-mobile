@@ -13,6 +13,7 @@ const noBackend = {
   startLoginCountOver: async () => {},
   createDeviceAccount: async () => '',
   enableQuizRewards: async () => {},
+  completeQuizPayer: async () => '',
   completeAllQuizzes: async () => {},
 };
 

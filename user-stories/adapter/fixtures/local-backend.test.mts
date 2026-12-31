@@ -222,4 +222,21 @@ describe('localBackend', () => {
     assert.match(String(runs[2]?.at(-1)), /db\.quizzes\.insertMany/);
     await assert.rejects(backend.completeAllQuizzes('bad-phone'), /is not an E\.164 phone number/);
   });
+
+  it('completes the account that pays the quiz rewards, and answers its Bitcoin wallet', async () => {
+    const runs: string[][] = [];
+    const answers = ['4d6e006f-bf0f-4324-9d22-e5d7a4a73603\n', 'undefined\n'];
+    const exec: Exec = async (file, args) => {
+      runs.push([file, ...args]);
+      return String(answers.shift());
+    };
+    const backend = localBackend({ ...OPTIONS, ...fakeFetch([]), exec });
+    assert.equal(await backend.completeQuizPayer(), '4d6e006f-bf0f-4324-9d22-e5d7a4a73603');
+    assert.equal(runs[0]?.[2], 'stack-mongodb-1');
+    const script = String(runs[0]?.at(-1));
+    assert.match(script, /role: 'funder'/);
+    assert.match(script, /status: 'active'/);
+    assert.match(script, /currency: 'USD', type: 'checking'/);
+    await assert.rejects(backend.completeQuizPayer(), /"undefined" is not a wallet id/);
+  });
 });

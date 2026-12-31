@@ -27,6 +27,11 @@ export type Backend = {
   createDeviceAccount(): Promise<string>;
   /** Marks a local custodial phone user eligible for quiz rewards (mobile carrier + SV residential IP). */
   enableQuizRewards(phone: string): Promise<void>;
+  /**
+   * Completes the account that pays the quiz rewards, which a fresh stack has half made, so it
+   * can take money and pay; answers its Bitcoin wallet, still empty.
+   */
+  completeQuizPayer(): Promise<string>;
   /** Marks every Learn quiz question completed for a local custodial phone user in MongoDB. */
   completeAllQuizzes(phone: string): Promise<void>;
 };

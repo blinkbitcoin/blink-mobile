@@ -3,7 +3,7 @@ import catalog from './catalog.mts';
 import type { Backend } from './internal/backend.mts';
 import { COUNTRY_CODE, login, payload, setUsername } from './internal/blink-api.mts';
 import { totpCode } from './internal/totp.mts';
-import { claimEmail, claimUsername, payContacts, usernamesOf, userWallet } from './people.mts';
+import { claimEmail, claimUsername, PAY, payContacts, usernamesOf, userWallet } from './people.mts';
 
 /*
  * `account`: the account a flow starts in, made fresh on the local backend for every flow, so
@@ -76,6 +76,8 @@ export type AccountDeps = {
 };
 
 const SETTLE_CHECKS = 30;
+/** What the quiz payer is given, once for each fixture service: a reward is a few sats. */
+const QUIZ_PAYER_SATS = 100_000;
 const LEVELS: Readonly<Record<string, string>> = { '1': 'ONE', '2': 'TWO' };
 /** The parameters it takes: the catalog's, which propose holds steps to. */
 const KNOWN: ReadonlySet<string> = new Set(Object.keys(catalog.account.params));
@@ -202,7 +204,37 @@ const turnTwoFactorOn = async (deps: AccountDeps, token: string): Promise<void> 
   if (!me?.totpEnabled) throw new Error('account: two-factor did not come on');
 };
 
-const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<AccountResult> => {
+/** Gives the account that pays the quiz rewards money, as another user sending it some. */
+const fillQuizPayer = async (deps: AccountDeps): Promise<void> => {
+  const recipientWalletId = await deps.backend.completeQuizPayer();
+  const token = await login(deps.backend, `${COUNTRY_CODE}${deps.newNationalNumber()}`);
+  await fund(deps, token, { currency: 'BTC', amount: QUIZ_PAYER_SATS });
+  const { id: walletId } = await walletOf(deps.backend, token, 'BTC');
+  payload(
+    await deps.backend.graphql(token, PAY, {
+      input: { walletId, recipientWalletId, amount: QUIZ_PAYER_SATS },
+    }),
+    'intraLedgerPaymentSend',
+  );
+};
+
+/** Does the work on the first call and never again; a call that failed is made anew. */
+const once = (work: () => Promise<void>): (() => Promise<void>) => {
+  let done: Promise<void> | null = null;
+  return () => {
+    done ??= work().catch((error: unknown) => {
+      done = null;
+      throw error;
+    });
+    return done;
+  };
+};
+
+const custodial = async (
+  deps: AccountDeps,
+  quizPayer: () => Promise<void>,
+  params: FixtureParams,
+): Promise<AccountResult> => {
   const { level, username = 'none' } = params;
   if (level === '0' && params.twoFactor === 'true')
     throw new Error(
@@ -235,7 +267,10 @@ const custodial = async (deps: AccountDeps, params: FixtureParams): Promise<Acco
   const phone = `${COUNTRY_CODE}${nationalNumber}`;
   const token = await login(deps.backend, phone);
   if (level !== undefined) await setLevel(deps.backend, phone, level);
-  if (params.quizRewards === 'true') await deps.backend.enableQuizRewards(phone);
+  if (params.quizRewards === 'true') {
+    await quizPayer();
+    await deps.backend.enableQuizRewards(phone);
+  }
   if (params.allQuizzes === 'true') await deps.backend.completeAllQuizzes(phone);
   if (username !== 'none') {
     await claimUsername(deps.backend, username);
@@ -307,12 +342,12 @@ const nonCustodial = async (deps: AccountDeps, params: FixtureParams): Promise<A
 };
 
 /** The account fixture over a backend. */
-export const accountFixture =
-  (deps: AccountDeps) =>
-  async (params: FixtureParams): Promise<AccountResult> => {
+export const accountFixture = (deps: AccountDeps) => {
+  const quizPayer = once(() => fillQuizPayer(deps));
+  return async (params: FixtureParams): Promise<AccountResult> => {
     unsupported(params);
     const { kind } = params;
-    if (kind === 'custodial') return custodial(deps, params);
+    if (kind === 'custodial') return custodial(deps, quizPayer, params);
     if (kind === 'logged-out') {
       await deps.backend.startLoginCountOver();
       return params.loggedOutTabs === 'true' ? { kind, loggedOutTabs: 'true' } : { kind };
@@ -320,3 +355,4 @@ export const accountFixture =
     if (kind === 'non-custodial') return nonCustodial(deps, params);
     throw new Error(`account: no kind "${String(kind)}" (custodial, non-custodial or logged-out)`);
   };
+};

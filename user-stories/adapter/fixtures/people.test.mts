@@ -33,6 +33,7 @@ const fakeBackend = (available: boolean, deleted = true, status = 'ACTIVE') => {
     startLoginCountOver: async () => {},
     createDeviceAccount: async () => '',
     enableQuizRewards: async () => {},
+    completeQuizPayer: async () => '',
     completeAllQuizzes: async () => {},
   };
   return { backend, asked };
