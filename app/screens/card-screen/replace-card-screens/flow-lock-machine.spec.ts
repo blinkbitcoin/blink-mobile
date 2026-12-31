@@ -65,6 +65,8 @@ const EVENTS: Record<string, FlowLockEvent> = {
   },
   'the card seen unlocked': { type: 'LOCK_GONE' },
   'the member taking the card over': { type: 'RELEASED' },
+  "the flow's lock given back by a refused request": { type: 'GIVEN_BACK', flowLock: HELD },
+  'no lock given back by a refused request': { type: 'GIVEN_BACK', flowLock: NO_FLOW_LOCK },
 };
 
 /** Every state × event: what the flow knows of its lock afterwards. */
@@ -86,6 +88,8 @@ const TRANSITIONS: Record<string, Record<string, FlowLock>> = {
     'an unlock whose answer was lost': SENT_WHILE_FREE,
     'the card seen unlocked': NO_FLOW_LOCK,
     'the member taking the card over': NO_FLOW_LOCK,
+    "the flow's lock given back by a refused request": HELD,
+    'no lock given back by a refused request': NO_FLOW_LOCK,
   },
   "the flow's lock": {
     'a read of LOCKED': HELD,
@@ -104,6 +108,8 @@ const TRANSITIONS: Record<string, Record<string, FlowLock>> = {
     'an unlock whose answer was lost': SENT_WHILE_HELD,
     'the card seen unlocked': NO_FLOW_LOCK,
     'the member taking the card over': NO_FLOW_LOCK,
+    "the flow's lock given back by a refused request": HELD,
+    'no lock given back by a refused request': NO_FLOW_LOCK,
   },
   'a lock unconfirmed': {
     'a read of LOCKED': HELD,
@@ -122,6 +128,8 @@ const TRANSITIONS: Record<string, Record<string, FlowLock>> = {
     'an unlock whose answer was lost': SENT_WHILE_FREE,
     'the card seen unlocked': SENT_WHILE_FREE,
     'the member taking the card over': NO_FLOW_LOCK,
+    "the flow's lock given back by a refused request": HELD,
+    'no lock given back by a refused request': NO_FLOW_LOCK,
   },
   'an unlock unconfirmed': {
     'a read of LOCKED': HELD,
@@ -140,6 +148,8 @@ const TRANSITIONS: Record<string, Record<string, FlowLock>> = {
     'an unlock whose answer was lost': SENT_WHILE_HELD,
     'the card seen unlocked': SENT_WHILE_FREE,
     'the member taking the card over': NO_FLOW_LOCK,
+    "the flow's lock given back by a refused request": HELD,
+    'no lock given back by a refused request': NO_FLOW_LOCK,
   },
 };
 

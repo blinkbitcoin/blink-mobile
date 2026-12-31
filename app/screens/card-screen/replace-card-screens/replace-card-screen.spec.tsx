@@ -2403,6 +2403,89 @@ describe('ReplaceCardScreen with its request out', () => {
     expect(mockCardStatus).toBe('LOCKED');
   });
 
+  /** The card's read right before the request fails once the member left, so the request
+   *  never goes. */
+  it('gives the lock back to the flow when the read before the request fails after the screen is left', async () => {
+    mockRouteCardId = 'card-read-fails-after-leaving';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    let failRead: () => void = () => undefined;
+    mockRefetchCards.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          failRead = () => reject(new Error('Network error'));
+        }),
+    );
+    await submitFromDelivery(first);
+    await waitOutThePreviousDecision();
+    expect((await pressBack()).preventDefault).not.toHaveBeenCalled();
+    await first.unmount();
+    await act(async () => failRead());
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockCardReplace).not.toHaveBeenCalled();
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardStatus).toBe('ACTIVE');
+  });
+
+  /** blink-card refuses the request once the member left. */
+  it('gives the lock back to the flow when the request is refused after the screen is left', async () => {
+    mockRouteCardId = 'card-refused-after-leaving';
+    let refuse: () => void = () => undefined;
+    mockCardReplace.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          refuse = () => resolve('failed');
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await submitFromDelivery(first);
+    expect(mockCardReplace).toHaveBeenCalledTimes(1);
+    await waitOutThePreviousDecision();
+    await first.unmount();
+    await act(async () => refuse());
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardStatus).toBe('ACTIVE');
+  });
+
+  /** The member froze the card elsewhere while the request was out, and it's refused. */
+  it("leaves the member's own freeze when the request is refused after they took the card over", async () => {
+    mockRouteCardId = 'card-refused-after-member-froze';
+    let refuse: () => void = () => undefined;
+    mockCardReplace.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          refuse = () => resolve('failed');
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await submitFromDelivery(first);
+    await waitOutThePreviousDecision();
+    await first.unmount();
+    forgetFlowLock(mockRouteCardId);
+    await act(async () => refuse());
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
   /** The lock the next lost decision stopped waiting for lands once the request went. */
   it('leaves the lock to the request when a lock left behind lands after it went', async () => {
     mockRouteCardId = 'card-late-lock-after-request';
@@ -2470,6 +2553,92 @@ describe('ReplaceCardScreen with its request out', () => {
     await pressText(third, 'Continue');
 
     expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+});
+
+/** A request that may have gone, or one already open, keeps the lock until it's known:
+ *  only blink-card's refusal gives it back to the flow. */
+describe('ReplaceCardScreen after a request that did not go through', () => {
+  beforeEach(resetMocks);
+
+  afterEach(async () => {
+    await flushEffects();
+  });
+
+  /** Lost, the request, then Back to the first step and Damaged. */
+  const reportDamagedAfterLostRequest = async (cardId: string) => {
+    mockRouteCardId = cardId;
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    expect(mockCardStatus).toBe('LOCKED');
+    await submitFromDelivery(rendered);
+    expect(mockCardReplace).toHaveBeenCalledTimes(1);
+    await goBack();
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    return rendered;
+  };
+
+  it.each([
+    ['whose answer was lost', 'unknown'],
+    ['refused as one already open', 'alreadyRequested'],
+  ])('keeps the lock with a request %s, through Back and Damaged', async (_, outcome) => {
+    mockCardReplace.mockResolvedValueOnce(outcome);
+
+    const rendered = await reportDamagedAfterLostRequest(`card-request-${outcome}`);
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(rendered.getByText('Delivery options')).toBeTruthy();
+  });
+
+  it('warns the card stays locked after a request whose answer was lost', async () => {
+    mockRouteCardId = 'card-request-lost-warning';
+    mockCardReplace.mockResolvedValueOnce('unknown');
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+
+    await submitFromDelivery(rendered);
+
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          'Your card was locked but the replacement failed. Please contact support for assistance.',
+      }),
+    );
+  });
+
+  it('gives the lock back to the flow once blink-card refuses the request, so Damaged undoes it', async () => {
+    mockCardReplace.mockResolvedValueOnce('failed');
+
+    await reportDamagedAfterLostRequest('card-request-refused');
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardStatus).toBe('ACTIVE');
+  });
+
+  /** A first request whose answer was lost, then a second one refused. */
+  it('keeps the lock with an earlier request that may have gone when a later one is refused', async () => {
+    mockRouteCardId = 'card-lost-then-refused';
+    mockCardReplace.mockResolvedValueOnce('unknown').mockResolvedValueOnce('failed');
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    await submitFromDelivery(rendered);
+    await pressText(rendered, 'Submit request');
+    expect(mockCardReplace).toHaveBeenCalledTimes(2);
+
+    await goBack();
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
     expect(mockCardStatus).toBe('LOCKED');
   });
 });

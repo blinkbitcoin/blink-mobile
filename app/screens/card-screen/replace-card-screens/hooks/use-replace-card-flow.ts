@@ -244,6 +244,9 @@ type UseReplaceCardFlowReturn = {
     wantsLock: boolean,
     decide: (decision: FlowLockDecision) => Promise<T>,
   ) => Promise<T>;
+  /** Hands the flow's lock to the request about to go, and returns what gives it back
+   *  should blink-card refuse the request. */
+  handLockToRequest: () => () => void;
   completeFlow: () => void;
 };
 
@@ -302,33 +305,31 @@ export const useReplaceCardFlow = ({
     setUseKycAddress((prev) => !prev);
   }, []);
 
-  /** Once the request goes, the lock belongs to the replacement, not to the flow. The
-   *  member didn't take the card over, so the request's reason still stands: a late
-   *  unlock from an earlier decision is still locked again. */
+  /** Once the request goes, the lock belongs to the replacement, not to the flow, also
+   *  while it's out and after an answer that never came: a visit then, from this screen
+   *  or one opened again, never undoes it. The member didn't take the card over, so the
+   *  request's reason still stands: a late unlock from an earlier decision is still
+   *  locked again. Only a refusal gives back the lock the flow held then, unless the
+   *  member froze or unfroze the card since, or an earlier request of this session may
+   *  have gone. */
   const handLockToRequest = useCallback(() => {
+    const heldLock = readFlowLock(cardId);
+    const generation = readFlowLockGeneration(cardId);
+    const isRequestedBefore = requestedCards.has(cardId);
     requestedCards.add(cardId);
     applyFlowLockEvent(cardId, RELEASED_EVENT);
+    return () => {
+      const isTakenOver = readFlowLockGeneration(cardId) !== generation;
+      const isKeptByRequest = isTakenOver || isRequestedBefore;
+      if (isKeptByRequest) return;
+      requestedCards.delete(cardId);
+      applyFlowLockEvent(cardId, { type: 'GIVEN_BACK', flowLock: heldLock });
+    };
   }, [cardId]);
   const completeFlow = useCallback(() => {
     isCompleteRef.current = true;
     handLockToRequest();
   }, [handLockToRequest]);
-
-  /** A screen left while its request is out may still see it go: the lock is the
-   *  request's, so a later visit never undoes it. */
-  const readSubmitStartedAtRef = useRef(readSubmitStartedAt);
-  const handLockToRequestRef = useRef(handLockToRequest);
-  useEffect(() => {
-    readSubmitStartedAtRef.current = readSubmitStartedAt;
-    handLockToRequestRef.current = handLockToRequest;
-  }, [readSubmitStartedAt, handLockToRequest]);
-  useEffect(
-    () => () => {
-      const isRequestOut = readSubmitStartedAtRef.current?.() !== undefined;
-      if (isRequestOut) handLockToRequestRef.current();
-    },
-    [],
-  );
 
   useEffect(() => {
     return navigation.addListener('beforeRemove', (e) => {
@@ -368,6 +369,7 @@ export const useReplaceCardFlow = ({
     markFlowLockGone,
     readFlowLock: readCardFlowLock,
     queueFlowLockDecision: queueCardFlowLockDecision,
+    handLockToRequest,
     completeFlow,
   };
 };

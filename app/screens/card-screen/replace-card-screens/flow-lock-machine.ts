@@ -32,7 +32,10 @@ export type FlowLockEvent =
   | { type: 'LOCK_GONE' }
   /** The member froze or unfroze the card, or the request went: nothing of the flow's is
    *  left on the card. */
-  | { type: 'RELEASED' };
+  | { type: 'RELEASED' }
+  /** blink-card refused the request the lock was handed to: the flow holds again the lock
+   *  it held when the request went. */
+  | { type: 'GIVEN_BACK'; flowLock: FlowLock };
 
 /** What a decision on the first step records: what it read, sent or was answered. */
 export type FlowLockDecisionEvent = Extract<
@@ -77,6 +80,8 @@ export const flowLockReducer = (state: FlowLock, event: FlowLockEvent): FlowLock
       return { ...state, isLocked: false };
     case 'RELEASED':
       return NO_FLOW_LOCK;
+    case 'GIVEN_BACK':
+      return event.flowLock;
     default: {
       const unhandled: never = event;
       return unhandled;

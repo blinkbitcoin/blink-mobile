@@ -95,6 +95,7 @@ export const ReplaceCardScreen: React.FC = () => {
     markFlowLockGone,
     readFlowLock,
     queueFlowLockDecision,
+    handLockToRequest,
     completeFlow,
   } = useReplaceCardFlow({
     cardId,
@@ -264,17 +265,23 @@ export const ReplaceCardScreen: React.FC = () => {
       ? undefined
       : toShippingAddressInput(shippingAddress, phone, { includeFullName: false });
 
+    /** The flow's lock as it is now: the read right before the request may have locked
+     *  the card. It goes with the request from here on. */
+    const isLockedByFlowBeforeRequest = readFlowLock().isLocked;
+    const giveLockBack = handLockToRequest();
     const outcome = await replaceCard({
       cardId,
       issue: state.selectedIssue,
       shippingAddress: shippingAddressInput,
     });
+    /** Only a refusal says the request didn't go. An open one, or one whose answer was
+     *  lost, keeps the lock until it's known, so Damaged never undoes it meanwhile. */
+    if (outcome === ReplaceCardOutcome.Failed) giveLockBack();
     if (outcome === ReplaceCardOutcome.AlreadyRequested) return;
 
-    if (outcome === ReplaceCardOutcome.Failed) {
-      /** The flow's lock as it is now: the read right before the request may have
-       *  locked the card. */
-      if (readFlowLock().isLocked) {
+    const isNotRequested = outcome !== ReplaceCardOutcome.Requested;
+    if (isNotRequested) {
+      if (isLockedByFlowBeforeRequest) {
         toastShow({
           message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
           LL,
@@ -298,6 +305,7 @@ export const ReplaceCardScreen: React.FC = () => {
   }, [
     queueFlowLockDecision,
     decideReportIssue,
+    handLockToRequest,
     replaceCard,
     cardId,
     state.selectedIssue,

@@ -32,7 +32,10 @@ const REPLACEMENT_REASONS: Record<IssueType, CardReplacementReason> = {
 export const ReplaceCardOutcome = {
   Requested: 'requested',
   AlreadyRequested: 'alreadyRequested',
+  /** blink-card answered and refused the request, so it didn't go. */
   Failed: 'failed',
+  /** No answer says whether the request went, as when the network lost it: it may have. */
+  Unknown: 'unknown',
 } as const;
 
 export type ReplaceCardOutcomeType = (typeof ReplaceCardOutcome)[keyof typeof ReplaceCardOutcome];
@@ -50,6 +53,11 @@ const graphQLErrorsOf = (error: unknown): readonly GraphQLFormattedError[] =>
 
 const hasAlreadyRequestedCode = (errors: readonly GraphQLFormattedError[]): boolean =>
   errors.some(({ extensions }) => extensions?.code === REPLACEMENT_ALREADY_REQUESTED);
+
+/** Only blink-card's own refusal says the request didn't go; one lost on the way may
+ *  have reached it. */
+const outcomeOfFailure = (error: unknown): ReplaceCardOutcomeType =>
+  CombinedGraphQLErrors.is(error) ? ReplaceCardOutcome.Failed : ReplaceCardOutcome.Unknown;
 
 /**
  * Asks blink-card to replace the card with the reason, the address and the delivery the
@@ -88,12 +96,13 @@ export const useReplaceCard = () => {
 
         if (error) {
           toastShow({ message: getErrorMessages(error), LL });
-          return ReplaceCardOutcome.Failed;
+          return outcomeOfFailure(error);
         }
 
+        /** An answer without the request says nothing of whether it went. */
         if (!data?.cardReplace) {
           toastShow({ message: LL.CardFlow.ReplaceCard.errors.replaceFailed(), LL });
-          return ReplaceCardOutcome.Failed;
+          return ReplaceCardOutcome.Unknown;
         }
 
         return ReplaceCardOutcome.Requested;
@@ -103,7 +112,7 @@ export const useReplaceCard = () => {
         if (err instanceof Error) {
           toastShow({ message: err.message, LL });
         }
-        return ReplaceCardOutcome.Failed;
+        return outcomeOfFailure(err);
       }
     },
     [cardReplaceMutation, refuseAsAlreadyRequested, LL],

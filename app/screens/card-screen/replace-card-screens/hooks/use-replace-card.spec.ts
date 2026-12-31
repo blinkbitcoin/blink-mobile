@@ -119,6 +119,14 @@ describe('useReplaceCard', () => {
     });
   });
 
+  it('leaves the outcome unknown when the answer carries a network error', async () => {
+    mockMutate.mockResolvedValue({ data: null, error: new Error('Network error') });
+
+    const outcome = await replace();
+
+    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
+  });
+
   it("shows the server's message when the request is refused", async () => {
     mockMutate.mockResolvedValue({ data: null, error: graphQLErrors('Some error') });
 
@@ -160,32 +168,33 @@ describe('useReplaceCard', () => {
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid address' }));
   });
 
-  it('fails with the generic message when the answer has no request', async () => {
+  it('leaves the outcome unknown, with the generic message, when the answer has no request', async () => {
     mockMutate.mockResolvedValue({ data: { cardReplace: null }, error: undefined });
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed);
+    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'Failed to replace card. Please try again.' }),
     );
   });
 
-  it("shows a network error's message", async () => {
+  /** The request may have reached blink-card before the network lost its answer. */
+  it("leaves the outcome unknown, with a network error's message", async () => {
     mockMutate.mockRejectedValue(new Error('Network error'));
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed);
+    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Network error' }));
   });
 
-  it('fails quietly on a throw that is not an error', async () => {
+  it('leaves the outcome unknown, quietly, on a throw that is not an error', async () => {
     mockMutate.mockRejectedValue('boom');
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed);
+    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
     expect(toastShow).not.toHaveBeenCalled();
   });
 });
