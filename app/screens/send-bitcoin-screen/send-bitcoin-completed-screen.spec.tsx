@@ -28,6 +28,12 @@ jest.mock('@app/hooks', () => ({
   }),
 }));
 
+// The owner's username, which the hook reads per account type (its own spec covers that)
+const mockOwnUsername: string | null = 'test1';
+jest.mock('@app/hooks/use-own-username', () => ({
+  useOwnUsername: () => mockOwnUsername,
+}));
+
 jest.mock('react-native-view-shot', () => {
   return {
     __esModule: true,
@@ -657,7 +663,7 @@ describe('SendBitcoinCompletedScreen', () => {
     expect(screen.getByText(`${plaintext} ${description}`)).toBeTruthy();
   });
 
-  it("renders the sender's note for a regular payment with no success action", async () => {
+  it("renders the sender's message for a regular payment with no success action", async () => {
     const note = 'Dinner split with Alice';
     const regularPaymentRoute = {
       key: 'sendBitcoinCompleted',
@@ -689,8 +695,8 @@ describe('SendBitcoinCompletedScreen', () => {
     expect(screen.getByText(note)).toBeTruthy();
   });
 
-  it("prefers the success action over the sender's note when both are present", async () => {
-    const note = 'Private memo to self';
+  it("prefers the success action over the sender's message when both are present", async () => {
+    const note = 'Invoice 42';
     const successMessage = 'Thanks for your support.';
     const bothRoute = {
       key: 'sendBitcoinCompleted',
@@ -731,7 +737,7 @@ describe('SendBitcoinCompletedScreen', () => {
     expect(screen.queryByText(note)).toBeNull();
   });
 
-  it('hides the Note when there is neither a note nor a success action', async () => {
+  it('hides Message when there is neither a memo nor a success action', async () => {
     const noNoteRoute = {
       key: 'sendBitcoinCompleted',
       name: 'sendBitcoinCompleted',
@@ -760,7 +766,7 @@ describe('SendBitcoinCompletedScreen', () => {
     expect(screen.queryByText(LL.SendBitcoinScreen.noteLabel())).toBeNull();
   });
 
-  it('treats a whitespace-only note as empty and hides the Note', async () => {
+  it('treats a whitespace-only memo as empty and hides Message', async () => {
     const whitespaceNoteRoute = {
       key: 'sendBitcoinCompleted',
       name: 'sendBitcoinCompleted',
@@ -788,6 +794,42 @@ describe('SendBitcoinCompletedScreen', () => {
     });
 
     expect(screen.queryByText(LL.SendBitcoinScreen.noteLabel())).toBeNull();
+  });
+
+  // An on-chain memo reaches no one but the sender, so it is a note to self (blink-wip#2774)
+  it('keeps an on-chain memo off the receipt', async () => {
+    const onchainNoteRoute = {
+      key: 'sendBitcoinCompleted',
+      name: 'sendBitcoinCompleted',
+      params: {
+        status: 'SUCCESS',
+        note: 'Rent for March',
+        currencyAmount: '$0.03',
+        satAmount: '25 SAT',
+        currencyFeeAmount: '$0.00',
+        satFeeAmount: '0 SAT',
+        destination: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
+        paymentType: 'onchain',
+        createdAt: 1747691078,
+      },
+    } as const;
+
+    await render(
+      <ContextForScreen>
+        <SuccessAction route={onchainNoteRoute} />
+      </ContextForScreen>,
+    );
+
+    await act(() => {
+      jest.advanceTimersByTime(2300);
+    });
+
+    expect(screen.queryByText('Rent for March')).toBeNull();
+    expect(screen.queryByText(LL.SendBitcoinScreen.noteLabel())).toBeNull();
+  });
+
+  it('labels the memo Message, never Note', () => {
+    expect(LL.SendBitcoinScreen.noteLabel()).toBe('Message');
   });
 
   describe('transaction time', () => {
