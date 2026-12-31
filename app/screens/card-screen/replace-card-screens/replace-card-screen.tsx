@@ -56,9 +56,6 @@ type StepConfig = {
   isButtonDisabled: boolean;
 };
 
-/** A request whose lock already went with it has nothing to give back. */
-const keepLockWithRequest = (): void => undefined;
-
 export const ReplaceCardScreen: React.FC = () => {
   const styles = useStyles();
   const {
@@ -133,6 +130,8 @@ export const ReplaceCardScreen: React.FC = () => {
     readFlowLock,
     queueFlowLockDecision,
     handLockToRequest,
+    keepLockWithRequest,
+    handLockToKeptRequest,
     completeFlow,
   } = useReplaceCardFlow({
     cardId,
@@ -387,8 +386,8 @@ export const ReplaceCardScreen: React.FC = () => {
       isVisitCurrent: () => boolean,
     ) => {
       const keptId = readUnpaidReplacement(cardId, requestKey);
-      /** A kept request's lock went with it when its payment didn't go through. */
-      if (keptId) return { replacementId: keptId, giveLockBack: keepLockWithRequest };
+      /** A kept request's lock went with it when it was asked for. */
+      if (keptId) return { replacementId: keptId, giveLockBack: handLockToKeptRequest(keptId) };
 
       /** The flow's lock as it is now: the read right before the request may have
        *  locked the card. It goes with the request from here on. */
@@ -413,7 +412,7 @@ export const ReplaceCardScreen: React.FC = () => {
       }
       return undefined;
     },
-    [cardId, readFlowLock, handLockToRequest, replaceCard, LL],
+    [cardId, readFlowLock, handLockToRequest, handLockToKeptRequest, replaceCard, LL],
   );
 
   /** Each time the member reaches the confirmation or leaves it is a visit of its own. A
@@ -473,6 +472,7 @@ export const ReplaceCardScreen: React.FC = () => {
     }
 
     keepUnpaidReplacement(cardId, requestKey, replacementId);
+    keepLockWithRequest(replacementId, giveLockBack);
     const outcome = await payReplacement(replacementId);
     const isRequestWaiting = outcome === PayReplacementOutcome.NotPaid;
     if (!isRequestWaiting) forgetUnpaidReplacement(cardId, replacementId);
@@ -516,6 +516,7 @@ export const ReplaceCardScreen: React.FC = () => {
     finishRequest,
     isMounted,
     cardId,
+    keepLockWithRequest,
     payReplacement,
     LL,
     replacementFee,

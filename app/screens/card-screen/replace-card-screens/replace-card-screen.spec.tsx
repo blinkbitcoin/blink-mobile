@@ -3412,4 +3412,86 @@ describe('ReplaceCardScreen after a request that did not go through', () => {
     expect(mockUnlockCard).not.toHaveBeenCalled();
     expect(mockCardStatus).toBe('LOCKED');
   });
+
+  /** The kept request is paid again on the next tap, and that payment ends it. */
+  it.each([
+    ['ends it with the fee back', 'refunded'],
+    ['finds no such request', 'notFound'],
+  ])(
+    'gives the lock back to the flow once a kept request paid again %s, so Damaged undoes it',
+    async (_name, paid) => {
+      mockRouteCardId = `card-kept-payment-${paid}`;
+      mockPayReplacement.mockResolvedValueOnce('notPaid').mockResolvedValueOnce(paid);
+      const rendered = await renderReplaceScreen();
+      await reachConfirm(rendered, 'Lost card');
+      await pressText(rendered, 'Pay $100.00');
+      await pressText(rendered, 'Pay $100.00');
+      expect(mockCardReplace).toHaveBeenCalledTimes(1);
+      expect(mockPayReplacement).toHaveBeenCalledTimes(2);
+
+      await reportDamaged(rendered);
+
+      expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+      expect(mockCardStatus).toBe('ACTIVE');
+    },
+  );
+
+  /** The member unfroze the card while a request was kept unpaid, reported it lost
+   *  again, and paid the kept request once more. */
+  it('hands the lock of a card taken over since to the kept request as it is paid again', async () => {
+    mockRouteCardId = 'card-kept-after-take-over';
+    mockPayReplacement.mockResolvedValueOnce('notPaid').mockResolvedValueOnce('notPaid');
+    const first = await renderReplaceScreen();
+    await reachConfirm(first, 'Lost card');
+    await pressText(first, 'Pay $100.00');
+    await first.unmount();
+    forgetFlowLock(mockRouteCardId);
+    mockCardStatus = 'ACTIVE';
+
+    const second = await renderReplaceScreen();
+    await reachConfirm(second, 'Lost card');
+    expect(mockCardStatus).toBe('LOCKED');
+    await pressText(second, 'Pay $100.00');
+    expect(mockCardReplace).toHaveBeenCalledTimes(1);
+    expect(mockPayReplacement).toHaveBeenCalledTimes(2);
+    await reportDamaged(second);
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  /** A first visit's payment answers once the member asked for another request on a new
+   *  visit. */
+  it("keeps the lock with a newer request when an older one's payment ends it late", async () => {
+    mockRouteCardId = 'card-older-payment-ends-late';
+    let refundOlder: () => void = () => undefined;
+    mockPayReplacement
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            refundOlder = () => resolve('refunded');
+          }),
+      )
+      .mockResolvedValueOnce('notPaid');
+    mockCardReplace
+      .mockResolvedValueOnce(REQUESTED)
+      .mockResolvedValueOnce({ outcome: 'requested', replacementId: 'r-2' });
+    const first = await renderReplaceScreen();
+    await reachConfirm(first, 'Lost card');
+    await pressText(first, 'Pay $100.00');
+    await first.unmount();
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await typeAddress(second, { line1: '7 Calle Ñandú', postalCode: '10002' });
+    await pressText(second, 'Continue');
+    await pressText(second, 'Pay $100.00');
+    expect(mockPayReplacement).toHaveBeenLastCalledWith('r-2');
+
+    await act(async () => refundOlder());
+    await reportDamaged(second);
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
 });
