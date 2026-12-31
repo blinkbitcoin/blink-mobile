@@ -2598,10 +2598,10 @@ describe('ReplaceCardScreen with its request out', () => {
       .mockImplementationOnce(
         () =>
           new Promise((resolve) => {
-            refuseOlder = () => resolve('failed');
+            refuseOlder = () => resolve(FAILED);
           }),
       )
-      .mockImplementationOnce(() => Promise.resolve('unknown'));
+      .mockImplementationOnce(() => Promise.resolve(UNKNOWN));
     const first = await renderReplaceScreen();
     await pressText(first, 'Lost card');
     await pressText(first, 'Continue');
