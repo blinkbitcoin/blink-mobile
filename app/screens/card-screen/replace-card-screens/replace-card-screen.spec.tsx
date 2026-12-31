@@ -3300,6 +3300,43 @@ describe('ReplaceCardScreen payment', () => {
 
 /** A request that may have gone, or one already open, keeps the lock until it's known:
  *  only blink-card's refusal, or a payment that ends the request, gives it back. */
+/** A virtual card's request, asked for while another screen opens over the replacement. */
+describe('ReplaceCardScreen with a virtual card covered while its request is out', () => {
+  beforeEach(resetMocks);
+
+  afterEach(async () => {
+    await flushEffects();
+  });
+
+  it('shows the request done once the replacement is in front again', async () => {
+    mockUseCardData.mockReturnValue({
+      card: { ...VIRTUAL_CARD, status: 'ACTIVE' },
+      cards: [{ ...VIRTUAL_CARD, status: 'ACTIVE' }],
+      loading: false,
+      refetch: mockRefetchCards,
+    });
+    let answerRequest: (value: unknown) => void = () => undefined;
+    mockCardReplace.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerRequest = resolve;
+        }),
+    );
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await pressText(rendered, 'Submit request');
+
+    await leaveForAnotherScreen();
+    await act(async () => answerRequest(REQUESTED));
+    expect(mockReplace).not.toHaveBeenCalled();
+    await comeBackFromAnotherScreen();
+
+    expect(mockReplace).toHaveBeenCalledTimes(1);
+    expect(mockReplace).toHaveBeenCalledWith('cardStatusScreen', expect.anything());
+  });
+});
+
 describe('ReplaceCardScreen after a request that did not go through', () => {
   beforeEach(resetMocks);
 

@@ -461,15 +461,16 @@ export const ReplaceCardScreen: React.FC = () => {
     if (!requested) return;
     const { replacementId, giveLockBack } = requested;
 
-    /** A screen or a confirmation left meanwhile pays nothing: the request waits unpaid,
-     *  and the same choices get it back from blink-card. */
-    if (!isVisitCurrent()) return;
-
-    /** blink-card doesn't charge or send a virtual card's replacement yet. */
+    /** blink-card doesn't charge or send a virtual card's replacement yet: it's done once
+     *  asked for, and shown once this screen is in front again. */
     if (isVirtualCard) {
       finishRequest();
       return;
     }
+
+    /** A screen or a confirmation left meanwhile pays nothing: the request waits unpaid,
+     *  and the same choices get it back from blink-card. */
+    if (!isVisitCurrent()) return;
 
     keepUnpaidReplacement(cardId, requestKey, replacementId);
     keepLockWithRequest(replacementId, giveLockBack);
