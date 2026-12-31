@@ -9,4 +9,4 @@ permissions:
 jobs:
   dependency-age:
     name: Dependency age
-    uses: blinkbitcoin/shared-workflows/.github/workflows/check-dependency-age.yml@de1444d958bfcb4aa442c5ef2ae4cd3b045df02c # v0.37.1
+    uses: blinkbitcoin/shared-workflows/.github/workflows/check-dependency-age.yml@460eb27ac5e25c784e138639d526dd0fb7fcf3c4 # v0.38.0
