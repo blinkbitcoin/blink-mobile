@@ -1,1 +1,1 @@
-export { StableBalanceSettingsScreen } from "./stable-balance-settings-screen"
+export { StableBalanceSettingsScreen } from './stable-balance-settings-screen';

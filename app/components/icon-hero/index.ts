@@ -1,1 +1,1 @@
-export { IconHero } from "./icon-hero"
+export { IconHero } from './icon-hero';

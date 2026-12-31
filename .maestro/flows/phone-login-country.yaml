@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+tags: [smoke]
+---
+# Phone login as far as the country picker, with no backend call: the picker
+# (react-native-country-picker-modal) renders its flags and searches its list
+# locally, and nothing is submitted. Every step finds what a person sees.
+- tapOn: 'Log in / Restore'
+- tapOn: 'Custodial'
+# The suite runs against staging, where this button reads "Continue" (production's
+# feature flags make it "Choose method").
+- tapOn: 'Continue'
+- tapOn: 'Use SMS'
+- extendedWaitUntil:
+    visible: 'Enter your phone number.*'
+    timeout: 30000
+# The preselected country follows the device's location, so any calling code.
+- tapOn: '\+[0-9]{1,4}'
+- inputText: 'germ'
+- tapOn: 'Germany \(\+49\)'
+- assertVisible: '\+49'

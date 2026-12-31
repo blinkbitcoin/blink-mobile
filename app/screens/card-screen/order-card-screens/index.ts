@@ -1,1 +1,1 @@
-export { OrderCardScreen } from "./order-card-screen"
+export { OrderCardScreen } from './order-card-screen';

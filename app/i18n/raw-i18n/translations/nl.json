@@ -37,7 +37,7 @@
     "discardSecretBody": "Dit is de enige keer dat het geheim wordt getoond. Als je nu weggaat, kan de sleutel niet worden hersteld en moet je een nieuwe aanmaken.",
     "done": "Klaar"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Betaling ontvangen door gebruik te maken van:",
     "buttonTitle": "Stel je adres in",
     "yourLightningAddress": "Jouw Lightning-adres",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink-logo",
     "logInCreateAccount": "Inloggen / account aanmaken",
     "createAccount": "Creëer een nieuw account",
     "exploreWallet": "Ontdek portemonnee",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "Wissel {amountToRedeem: string} van {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Scan een QR-code uit je foto's",
     "invalidContent": "We hebben gevonden:\n\n{found: string}\n\nDit is geen geldig Bitcoin-adres of Lightning-factuur",
     "expiredContent": "We hebben gevonden:\n\n{found: string}\n\nDeze factuur is verlopen",
     "unresolvedContent": "We vonden:\n\n{found: string}\n\nWe konden deze code niet verwerken. Mogelijk is hij verlopen of is de dienst tijdelijk niet beschikbaar. Vraag om een nieuwe code of probeer het later opnieuw.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "Account voor deze betaling zoeken...",
     "txNotFoundInAccounts": "Deze betaling is in geen enkel account op dit apparaat gevonden. Mogelijk hoort deze bij een uitgelogd account.",
     "txLoadFailed": "Kan deze betaling niet laden. Controleer uw verbinding en probeer het opnieuw.",
-    "switchedForPayment": "Overgeschakeld naar {identifier: string} om deze betaling te tonen"
+    "switchedForPayment": "Overgeschakeld naar {identifier: string} om deze betaling te tonen",
+    "copy": "{entry: string} kopiëren",
+    "openInBrowser": "{entry: string} openen in de browser"
   },
   "FeeRatesScreen": {
     "title": "Kostentarieven",
@@ -3198,6 +3202,18 @@
     "tapToSetAmount": "Stel bedrag in"
   },
   "Accessibility": {
+    "amountIn": "Bedrag in {currency: string}",
+    "clear": "Wissen",
+    "copyInviteLink": "Uitnodigingslink kopiëren",
+    "hideBalance": "Saldo verbergen",
+    "hidePassword": "Wachtwoord verbergen",
+    "loading": "Laden",
+    "mapPlace": "Plek die bitcoin accepteert",
+    "moreInfo": "Meer informatie",
+    "openInBrowser": "Openen in browser",
+    "showBalance": "Saldo tonen",
+    "showPassword": "Wachtwoord tonen",
+    "swapAccounts": "Rekeningen omwisselen",
     "deleteKey": "Wissen",
     "swapCurrencyHint": "Wisselt de valuta waarin je het bedrag invoert",
     "switchToWallet": "Overschakelen naar {wallet: string}",

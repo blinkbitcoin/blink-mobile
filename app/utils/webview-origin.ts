@@ -11,34 +11,32 @@
  * default ports, so matching is structural — never a substring comparison.
  */
 export const originOf = (url: string | undefined | null): string | null => {
-  if (!url) return null
+  if (!url) return null;
   try {
-    const parsed = new URL(url)
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null
-    return parsed.origin
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    return parsed.origin;
   } catch {
-    return null
+    return null;
   }
-}
+};
 
 /** Exact-origin membership test. Unparseable url or empty allowlist => false. */
 export const isAllowedOrigin = (
   url: string | undefined | null,
   allowedOrigins: readonly string[],
 ): boolean => {
-  const origin = originOf(url)
-  if (origin === null) return false
-  return allowedOrigins.includes(origin)
-}
+  const origin = originOf(url);
+  if (origin === null) return false;
+  return allowedOrigins.includes(origin);
+};
 
 /**
  * Origins of the given URLs, deduplicated. Unparseable entries are dropped —
  * a misconfigured (e.g. Custom-instance) URL must shrink the allowlist, not
  * open it.
  */
-export const originsFromUrls = (
-  urls: readonly (string | undefined | null)[],
-): string[] => {
-  const origins = urls.map(originOf).filter((origin): origin is string => origin !== null)
-  return [...new Set(origins)]
-}
+export const originsFromUrls = (urls: readonly (string | undefined | null)[]): string[] => {
+  const origins = urls.map(originOf).filter((origin): origin is string => origin !== null);
+  return [...new Set(origins)];
+};
