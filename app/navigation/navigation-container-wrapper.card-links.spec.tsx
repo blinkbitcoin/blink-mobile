@@ -1,11 +1,13 @@
 jest.mock('react-native-bootsplash', () => ({
   __esModule: true,
-  default: { hide: jest.fn() },
+  hide: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/analytics', () => () => ({
-  logScreenView: jest.fn(),
-}));
+jest.mock('@react-native-firebase/analytics', () =>
+  jest.requireActual('@mocks/firebase-modular').fromNamespaced('getAnalytics', () => ({
+    logScreenView: jest.fn(),
+  })),
+);
 
 jest.mock('@react-native-firebase/app-check', () => ({
   __esModule: true,
