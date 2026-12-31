@@ -1,5 +1,9 @@
 import { useAddToWallet } from '@app/screens/card-screen/hooks/use-add-to-wallet';
-import { WalletAddResult, WalletEligibility } from '@app/screens/card-screen/types';
+import {
+  WalletAddResult,
+  type WalletCard,
+  WalletEligibility,
+} from '@app/screens/card-screen/types';
 import { PENDING_WALLET_WATCH_MS } from '@app/screens/card-screen/utils/wallet-token-watch';
 import { it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
@@ -1104,6 +1108,46 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
     expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
     expect(mockAddCardToWallet).not.toHaveBeenCalled();
   });
+
+  /** The first check of the card answers that the wallet holds it only after the screen
+   *  moved off it, while another card's add held the wallet. */
+  it.each([
+    ['a card switched in', 'switch'],
+    ['Back', 'unmount'],
+  ])(
+    'records a card the wallet holds, learned of after %s, again after a record turned away as busy',
+    async (_, leave) => {
+      const firstCheck = deferred<WalletEligibility>();
+      const cardId = newHeldCardId();
+      mockCheckWalletEligibility
+        .mockReset()
+        .mockReturnValueOnce(firstCheck.promise)
+        .mockImplementation(async (card: WalletCard) =>
+          card.cardId === cardId ? WalletEligibility.AlreadyHeld : WalletEligibility.Eligible,
+        );
+      mockConfirmCardInWallet
+        .mockResolvedValueOnce(WalletAddResult.Busy)
+        .mockResolvedValue(WalletAddResult.Added);
+      const { rerender, unmount } = await renderWithCard(cardId);
+      if (leave === 'switch') await rerender({ id: newHeldCardId(), digits: '1111' });
+      else await unmount();
+      await act(async () => {
+        firstCheck.resolve(WalletEligibility.AlreadyHeld);
+      });
+      expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
+
+      await waitForRecheck();
+      await waitForRecheck();
+      await waitForRecheck();
+
+      expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(2);
+      expect(mockConfirmCardInWallet).toHaveBeenLastCalledWith(
+        { cardId, lastFour: '4242' },
+        expect.any(Function),
+      );
+      expect(mockAddCardToWallet).not.toHaveBeenCalled();
+    },
+  );
 
   it('shares one watch between the screens that show the card, and records it once', async () => {
     const cardId = newHeldCardId();

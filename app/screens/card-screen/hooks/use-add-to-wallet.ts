@@ -224,6 +224,17 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
     watchPendingToken(card, record, ignoreWatchNews);
   }, []);
 
+  /** Records a card the wallet holds once its screen moved off it. One turned away because
+   *  another card's add held the wallet is left to the card's watch, which records it
+   *  again while it runs. */
+  const recordAfterLeaving = useCallback(
+    async (card: WalletCard) => {
+      const { isTurnedAway } = await recordHeldCardAnywhereRef.current(card);
+      if (isTurnedAway) watchLeftToken(card);
+    },
+    [watchLeftToken],
+  );
+
   /** A card the wallet already holds, as after an add whose record failed, possibly
    *  before a restart, is recorded rather than pushed to the wallet again. A record that
    *  does not land leaves the button to try only the record again, as after an add. */
@@ -280,7 +291,7 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
       if (answer === WalletEligibility.Pending) watchLeftToken(walletCard);
       /** A card the wallet already holds is recorded too once the screen moved off it. */
       const isHeldAfterLeaving = answer === WalletEligibility.AlreadyHeld && !isCurrent;
-      if (isHeldAfterLeaving) recordHeldCardAnywhereRef.current(walletCard);
+      if (isHeldAfterLeaving) recordAfterLeaving(walletCard);
       if (isCurrent) settleAnswer(walletCard, STATE_OF_ANSWER[answer]);
     };
     checkWallet();
@@ -288,7 +299,7 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
     return () => {
       isCurrent = false;
     };
-  }, [walletCard, checkEligibility, watchLeftToken, settleAnswer]);
+  }, [walletCard, checkEligibility, watchLeftToken, recordAfterLeaving, settleAnswer]);
 
   const isProvisioning = walletState === WalletState.Provisioning;
   const isTokenWatched = TOKEN_STATES.includes(walletState);
