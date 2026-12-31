@@ -11,8 +11,8 @@ import path from 'node:path';
 const ONE_WAY_UPGRADES: { name: string; floor: string; why: string }[] = [
   {
     name: '@react-native-async-storage/async-storage',
-    floor: '3.0.0',
-    why: "On Android, v3 copies everything the app stored (the self-custodial wallet index, backup state, settings, the Apollo cache) from v2's SQLite file into its own Room database once, then uses only the copy. v2 would read the frozen file: anything stored since would seem to vanish.",
+    floor: '3.2.1',
+    why: "On Android, v3 copies everything the app stored (the self-custodial wallet index, backup state, settings, the Apollo cache) from v2's SQLite file into its own Room database once, then uses only the copy. v2 would read the frozen file: anything stored since would seem to vanish. Before 3.2.1 the copy leaves out what Android 9 still holds in the write-ahead log, which loses the latest writes for good.",
   },
   {
     name: '@breeztech/breez-sdk-spark-react-native',

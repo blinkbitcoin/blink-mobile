@@ -2,7 +2,11 @@ import { gql } from '@apollo/client';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { useDevScenario } from '@app/config/dev-scenario';
-import { useAccountDefaultWalletLazyQuery, useRealtimePriceQuery } from '@app/graphql/generated';
+import {
+  useAccountDefaultWalletLazyQuery,
+  useRealtimePriceQuery,
+  useUsernameAvailableLazyQuery,
+} from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useScanContext } from '@app/hooks/use-scan-context';
@@ -85,6 +89,14 @@ gql`
   }
 `;
 
+const DEV_CLIPBOARD_PREFIX = 'send:clipboard:';
+
+/** The clipboard text a story asked for, or null when the device's own is to be read. */
+const devClipboardOf = (scenario: string | null): string | null =>
+  __DEV__ && scenario?.startsWith(DEV_CLIPBOARD_PREFIX)
+    ? scenario.slice(DEV_CLIPBOARD_PREFIX.length)
+    : null;
+
 export const ScanningQRCodeScreen: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList, 'sendBitcoinDestination'>>();
@@ -109,6 +121,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
   const [accountDefaultWalletQuery] = useAccountDefaultWalletLazyQuery({
     fetchPolicy: 'no-cache',
   });
+  const [usernameAvailableQuery] = useUsernameAvailableLazyQuery({ fetchPolicy: 'no-cache' });
 
   const { LL } = useI18nContext();
   const insets = useSafeAreaInsets();
@@ -195,8 +208,15 @@ export const ScanningQRCodeScreen: React.FC = () => {
           },
           { sdk, network: sparkNetwork, accountId: connectedAccountId },
           lnAddressHostname,
+          usernameAvailableQuery,
         );
         logParseDestinationResult(destination);
+
+        // the answer came after the user left, so it neither moves nor alerts the screen they are on
+        if (!navigation.isFocused()) {
+          setPending(false);
+          return;
+        }
 
         if (destination.valid) {
           if (isMerchantChoiceDestination(destination)) {
@@ -243,6 +263,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
               ],
             );
             break;
+          case InvalidDestinationReason.DestinationUnverifiable:
           case 'LnurlServiceError':
             Alert.alert(
               LL.ScanningQRCodeScreen.unresolvedTitle(),
@@ -325,6 +346,10 @@ export const ScanningQRCodeScreen: React.FC = () => {
          *  What was rejected goes to error reporting rather than into the dialog, which
          *  would otherwise show the user a serialized native payload. */
         reportError('scanning-qrcode', toError(err));
+        if (!navigation.isFocused()) {
+          setPending(false);
+          return;
+        }
         Alert.alert(LL.errors.unexpectedError(), '', [
           {
             text: LL.common.ok(),
@@ -344,6 +369,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
     myWalletIds,
     lnurlDomains,
     accountDefaultWalletQuery,
+    usernameAvailableQuery,
     displayCurrency,
     sdk,
     connectedAccountId,
@@ -369,7 +395,7 @@ export const ScanningQRCodeScreen: React.FC = () => {
 
   const handleInvoicePaste = async () => {
     try {
-      const data = await Clipboard.getString();
+      const data = devClipboardOf(devScenario) ?? (await Clipboard.getString());
       processInvoice(data);
     } catch (err: unknown) {
       reportError('scanning-qrcode', toError(err));

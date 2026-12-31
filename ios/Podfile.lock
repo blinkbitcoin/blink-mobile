@@ -11,7 +11,7 @@ PODS:
     - PromisesObjC (~> 2.4)
     - PromisesSwift (~> 2.4)
     - RecaptchaInterop (~> 101.0)
-  - AsyncStorage (3.1.1):
+  - AsyncStorage (3.2.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -3692,7 +3692,7 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   AppAuth: b19b479e4e20f31869ce3fc2302312dc3fce98b8
   AppCheckCore: be8fce5469f68d7f6a29aa94b25f097409ff7fdc
-  AsyncStorage: 57d577478754c010cedb54795731ca01ca943329
+  AsyncStorage: e428d332792156991d5ee552bb11784ed665d2fe
   boost: 8502bfdc46e2804408af2e163049ece181009af4
   BreezSdkSparkReactNative: 2c4846e9cef961cda594a25814d48552015f1f8e
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70

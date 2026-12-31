@@ -870,6 +870,13 @@ export type SendBitcoinDestinationQuery = { readonly __typename: 'Query', readon
         | { readonly __typename: 'UsdWallet', readonly id: string }
       > }, readonly contacts: ReadonlyArray<{ readonly __typename: 'UserContact', readonly id: string, readonly handle: string, readonly username: string, readonly alias: string | null, readonly transactionsCount: number }> } | null };
 
+export type UsernameAvailableQueryVariables = Exact<{
+  username: string;
+}>;
+
+
+export type UsernameAvailableQuery = { readonly __typename: 'Query', readonly usernameAvailable: boolean | null };
+
 export type AccountDefaultWalletQueryVariables = Exact<{
   walletCurrency?: Types.WalletCurrency | null | undefined;
   username: string;
@@ -5904,6 +5911,39 @@ export function useSendBitcoinDestinationLazyQuery(baseOptions?: ApolloReactHook
 export type SendBitcoinDestinationQueryHookResult = ReturnType<typeof useSendBitcoinDestinationQuery>;
 export type SendBitcoinDestinationLazyQueryHookResult = ReturnType<typeof useSendBitcoinDestinationLazyQuery>;
 export type SendBitcoinDestinationQueryResult = ApolloReactCommon.QueryResult<SendBitcoinDestinationQuery, SendBitcoinDestinationQueryVariables>;
+export const UsernameAvailableDocument = gql`
+    query usernameAvailable($username: Username!) {
+  usernameAvailable(username: $username)
+}
+    `;
+
+/**
+ * __useUsernameAvailableQuery__
+ *
+ * To run a query within a React component, call `useUsernameAvailableQuery` and pass it any options that fit your needs.
+ * When your component renders, `useUsernameAvailableQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useUsernameAvailableQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useUsernameAvailableQuery(baseOptions: ApolloReactHooks.QueryHookOptions<UsernameAvailableQuery, UsernameAvailableQueryVariables> & ({ variables: UsernameAvailableQueryVariables; skip?: boolean; } | { skip: boolean; }) ) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<UsernameAvailableQuery, UsernameAvailableQueryVariables>(UsernameAvailableDocument, options);
+      }
+export function useUsernameAvailableLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<UsernameAvailableQuery, UsernameAvailableQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<UsernameAvailableQuery, UsernameAvailableQueryVariables>(UsernameAvailableDocument, options);
+        }
+export type UsernameAvailableQueryHookResult = ReturnType<typeof useUsernameAvailableQuery>;
+export type UsernameAvailableLazyQueryHookResult = ReturnType<typeof useUsernameAvailableLazyQuery>;
+export type UsernameAvailableQueryResult = ApolloReactCommon.QueryResult<UsernameAvailableQuery, UsernameAvailableQueryVariables>;
 export const AccountDefaultWalletDocument = gql`
     query accountDefaultWallet($walletCurrency: WalletCurrency, $username: Username!) {
   accountDefaultWallet(walletCurrency: $walletCurrency, username: $username) {

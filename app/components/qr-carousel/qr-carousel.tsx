@@ -3,12 +3,24 @@ import type React from 'react';
 import { forwardRef, useMemo } from 'react';
 import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import Animated, { interpolate, type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
-import { Carousel, type CarouselRef } from 'react-native-reanimated-carousel';
+import {
+  Carousel,
+  type CarouselPanGesture,
+  type CarouselRef,
+} from 'react-native-reanimated-carousel';
 
 // Ratios based on design spec (360px reference width)
 const QR_TO_SCREEN_RATIO = 250 / 360;
 const PARALLAX_TO_SCREEN_RATIO = 94 / 360;
 const PAGES = [0, 1];
+const MIN_SWIPE_DISTANCE = 10;
+
+/** A drag with no sideways movement that lands while the page is still settling cancels the
+ *  snap, and the carousel then shows a page it never reported. Only a sideways drag may
+ *  start the gesture. */
+const requireSidewaysDrag = (gesture: CarouselPanGesture): void => {
+  gesture.activeOffsetX([-MIN_SWIPE_DISTANCE, MIN_SWIPE_DISTANCE]);
+};
 
 type QRCarouselProps = {
   page0: React.ReactNode;
@@ -77,6 +89,7 @@ export const QRCarousel = forwardRef<CarouselRef, QRCarouselProps>(
         style={{ width: screenWidth, height: qrContainerSize }}
         loop={false}
         layout={{ type: 'parallax', scale: 1, offset: parallaxOffset }}
+        onConfigurePanGesture={requireSidewaysDrag}
         onSnapToItem={onSnap}
       />
     );

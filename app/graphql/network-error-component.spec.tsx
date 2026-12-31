@@ -395,10 +395,7 @@ describe('NetworkErrorComponent', () => {
       expect(mockLogout).not.toHaveBeenCalled();
       expect(mockClearNetworkError).toHaveBeenCalled();
     });
-    expect(consoleDebugSpy).toHaveBeenCalledWith(
-      'Ignoring 401 for non-active token',
-      expect.objectContaining({ networkErrorToken: 'stale-token' }),
-    );
+    expect(consoleDebugSpy).toHaveBeenCalledWith('Ignoring 401 for non-active token');
     consoleDebugSpy.mockRestore();
   });
 

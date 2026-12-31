@@ -1,3 +1,8 @@
+import {
+  OutageMode,
+  resetSimulatedOutageForTests,
+  setSimulatedOutage,
+} from '@app/config/simulated-outage';
 import { fetchLnurlPayJson, LNURL_REQUEST_TIMEOUT_MS } from '@app/utils/lnurl-fetch';
 import axios from 'axios';
 
@@ -15,6 +20,7 @@ const mockAxiosGet = axios.get as jest.MockedFunction<typeof axios.get>;
 describe('shared lnurl fetcher', () => {
   beforeEach(() => {
     mockAxiosGet.mockReset();
+    resetSimulatedOutageForTests();
   });
 
   it('bounds the request and passes the query params', async () => {
@@ -42,5 +48,22 @@ describe('shared lnurl fetcher', () => {
       message: 'swap provider unavailable',
       isLnurlServiceFailure: true,
     });
+  });
+
+  it('fails a Blink address like a network error while the address server is simulated as down', async () => {
+    setSimulatedOutage({ lnurlServer: OutageMode.Refused });
+
+    await expect(
+      fetchLnurlPayJson({ url: 'https://blink.sv/.well-known/lnurlp/maria' }),
+    ).rejects.toMatchObject({ message: 'Network Error', isAxiosError: true });
+  });
+
+  it('still reaches other services while the address server is simulated as down', async () => {
+    setSimulatedOutage({ lnurlServer: OutageMode.Refused });
+    mockAxiosGet.mockResolvedValue({ data: { tag: 'payRequest' } });
+
+    await expect(
+      fetchLnurlPayJson({ url: 'https://example.com/.well-known/lnurlp/maria' }),
+    ).resolves.toEqual({ tag: 'payRequest' });
   });
 });

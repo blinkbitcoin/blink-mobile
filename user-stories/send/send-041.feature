@@ -6,7 +6,8 @@
 @any
 Feature: As a Blink user, I want an outage told apart from a wrong name, so that I do not go and correct a spelling that was right.
 
-  When Blink's servers do not answer the **username** lookup, the name is not reported as missing:
+  When Blink's servers do not answer the **username** lookup, neither the address server nor the check
+  of whether the name is taken, the name is not reported as missing:
   the field reads "We couldn't check {name}@blink.sv right now — Blink's servers aren't
   responding." and the tooltip says the address may well be fine.
 

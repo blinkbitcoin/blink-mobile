@@ -2579,6 +2579,10 @@ query transactionOwnershipProbe($first: Int) {
   }
 }
 
+query usernameAvailable($username: Username!) {
+  usernameAvailable(username: $username)
+}
+
 query walletOverviewScreen {
   me {
     id

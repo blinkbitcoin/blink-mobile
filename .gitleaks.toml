@@ -21,3 +21,7 @@ description = "Not secrets: the earn quiz's 'privateKey' section named next to i
 regexTarget = "line"
 # Either quote style: the history has the line before and after Biome's single quotes.
 regexes = ['''\[["']privateKey["'], ["']302-03-private-key\.svg["']\]''']
+
+[[allowlists]]
+description = "Not a secret: the example key RFC 6238 prints in its appendix B, which the authenticator code's tests use"
+regexes = ['''^GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ$''']

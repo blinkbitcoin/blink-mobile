@@ -24,7 +24,8 @@ const parsedPaymentDestination = (
   return undefined;
 };
 
-const intraledgerHandle = (result: ParseDestinationResult): string | undefined => {
+/** The Blink username or phone number a result names, when it names one. */
+export const intraledgerHandle = (result: ParseDestinationResult): string | undefined => {
   const destination = parsedPaymentDestination(result);
   if (!destination) return undefined;
   if (
