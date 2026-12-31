@@ -200,6 +200,8 @@ let mockRouteCardId = 'card-123';
 const mockNavigate = jest.fn();
 const mockReplace = jest.fn();
 const mockAddListener = jest.fn().mockReturnValue(jest.fn());
+/** Whether the replacement is the screen in front. */
+let mockIsFocused = true;
 
 jest.mock('@react-navigation/native', () => {
   const actualNav = jest.requireActual('@react-navigation/native');
@@ -209,6 +211,7 @@ jest.mock('@react-navigation/native', () => {
       navigate: mockNavigate,
       replace: mockReplace,
       addListener: mockAddListener,
+      isFocused: () => mockIsFocused,
     }),
     useRoute: () => ({ params: { cardId: mockRouteCardId } }),
   };
@@ -242,6 +245,7 @@ const resetMocks = () => {
   jest.clearAllMocks();
   mockDeviceCountry.mockReturnValue('US');
   mockAddListener.mockReturnValue(jest.fn());
+  mockIsFocused = true;
   mockHookLoading.replace = false;
   mockHookLoading.lock = false;
   mockCardReplace.mockResolvedValue(REQUESTED);
@@ -778,8 +782,19 @@ const forceSubmit = async () => {
 const leaveForAnotherScreen = async () => {
   const listeners = mockAddListener.mock.calls.filter(([event]) => event === 'blur');
   const [, onBlur] = listeners[listeners.length - 1];
+  mockIsFocused = false;
   await act(async () => {
     onBlur();
+  });
+};
+
+/** The screen opened over the replacement is closed, so it's in front again. */
+const comeBackFromAnotherScreen = async () => {
+  const listeners = mockAddListener.mock.calls.filter(([event]) => event === 'focus');
+  const [, onFocus] = listeners[listeners.length - 1];
+  mockIsFocused = true;
+  await act(async () => {
+    onFocus();
   });
 };
 
@@ -2784,6 +2799,59 @@ describe('ReplaceCardScreen payment', () => {
 
     expect(mockPayReplacement).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  /** A link opened another screen over the confirmation once the payment was out. */
+  describe('a payment that lands while another screen is over the confirmation', () => {
+    const payThenCover = async () => {
+      let answerPayment: (outcome: string) => void = () => {};
+      mockPayReplacement.mockImplementationOnce(
+        () =>
+          new Promise<string>((resolve) => {
+            answerPayment = resolve;
+          }),
+      );
+      const rendered = await renderReplaceScreen();
+      await reachConfirm(rendered);
+      await pressText(rendered, 'Pay $100.00');
+      expect(mockPayReplacement).toHaveBeenCalledWith('r-1');
+      await leaveForAnotherScreen();
+      await act(async () => answerPayment('paid'));
+      return rendered;
+    };
+
+    it('leaves the screen on top in place, and shows the request done once back', async () => {
+      await payThenCover();
+      expect(mockReplace).not.toHaveBeenCalled();
+
+      await comeBackFromAnotherScreen();
+
+      expect(mockReplace).toHaveBeenCalledTimes(1);
+      expect(mockReplace).toHaveBeenCalledWith(
+        'cardStatusScreen',
+        expect.objectContaining({ navigateTo: 'cardDashboardScreen' }),
+      );
+      expect(mockPayReplacement).toHaveBeenCalledTimes(1);
+      expect(mockCardReplace).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the request done once only, however often the screen comes back', async () => {
+      await payThenCover();
+
+      await comeBackFromAnotherScreen();
+      await leaveForAnotherScreen();
+      await comeBackFromAnotherScreen();
+
+      expect(mockReplace).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows nothing once the screen is gone before it comes back', async () => {
+      const rendered = await payThenCover();
+
+      await rendered.unmount();
+
+      expect(mockReplace).not.toHaveBeenCalled();
+    });
   });
 
   /** Another screen over the confirmation keeps it mounted: the request asked for on that

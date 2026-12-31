@@ -339,9 +339,7 @@ export const ReplaceCardScreen: React.FC = () => {
   ]);
 
   /** The request is done with: the lock, if any, belongs to the replacement now. */
-  const finishRequest = useCallback(() => {
-    completeFlow();
-    if (!isMounted()) return;
+  const showRequestDone = useCallback(() => {
     navigation.replace('cardStatusScreen', {
       title: LL.CardFlow.ReplaceCard.Status.title(),
       subtitle: LL.CardFlow.ReplaceCard.Status.subtitle(),
@@ -353,7 +351,30 @@ export const ReplaceCardScreen: React.FC = () => {
       showCard: false,
       showAddToWallet: false,
     });
-  }, [completeFlow, isMounted, navigation, LL, colors.success]);
+  }, [navigation, LL, colors.success]);
+  /** A request done while another screen is open over this one, such as a link, waits
+   *  for this screen to be in front again: replacing it now would drop the one on top.
+   *  It goes with the screen. */
+  const isRequestDoneWaitingRef = useRef(false);
+  const finishRequest = useCallback(() => {
+    completeFlow();
+    if (!isMounted()) return;
+    const isCovered = !navigation.isFocused();
+    if (isCovered) {
+      isRequestDoneWaitingRef.current = true;
+      return;
+    }
+    showRequestDone();
+  }, [completeFlow, isMounted, navigation, showRequestDone]);
+  useEffect(
+    () =>
+      navigation.addListener('focus', () => {
+        if (!isRequestDoneWaitingRef.current) return;
+        isRequestDoneWaitingRef.current = false;
+        showRequestDone();
+      }),
+    [navigation, showRequestDone],
+  );
 
   /** Asks for the replacement, or takes the one kept for the same choices whose payment
    *  didn't go through, with what gives the flow its lock back should the request turn
