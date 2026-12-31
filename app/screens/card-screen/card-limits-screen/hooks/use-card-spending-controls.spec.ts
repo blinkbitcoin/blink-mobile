@@ -13,6 +13,8 @@ import {
 import { it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 
+import { graphQLErrors, networkFailure } from '../../../../../__tests__/helpers/apollo-errors';
+
 const mockUseControlsQuery = jest.fn();
 const mockUseLimitSetMutation = jest.fn();
 const mockUseLimitRemoveMutation = jest.fn();
@@ -42,8 +44,8 @@ jest.mock('@app/hooks/use-display-currency', () => ({
 }));
 
 jest.mock('@app/graphql/utils', () => ({
-  getErrorMessages: (errors: ReadonlyArray<{ message: string }>) =>
-    errors.map((e) => e.message).join(', '),
+  getErrorMessages: (error: { errors: readonly { message: string }[] }) =>
+    error.errors.map((e) => e.message).join(', '),
 }));
 
 jest.mock('@app/i18n/i18n-react', () => ({
@@ -121,7 +123,7 @@ const isWindowFor = (window: Window, slot: LimitSlot) =>
 
 /** The server answers every window, set or not, so the ones a test doesn't name come
  *  back with no limit. */
-const windowsWith = (windows: ReadonlyArray<Window>) =>
+const windowsWith = (windows: readonly Window[]) =>
   SLOTS.map(
     (slot) => windows.find((window) => isWindowFor(window, slot)) ?? limitWindow(slot, null),
   );
@@ -139,8 +141,8 @@ const buildControls = ({
   toggles = [],
 }: {
   cardId?: string;
-  windows?: ReadonlyArray<Window>;
-  toggles?: ReadonlyArray<Toggle>;
+  windows?: readonly Window[];
+  toggles?: readonly Toggle[];
 }): CardSpendingControlsQuery => ({
   __typename: 'Query',
   me: {
@@ -200,13 +202,6 @@ const deferred = <T>() => {
 };
 
 const mockRefetch = jest.fn();
-
-/** A request lost on the network, the way Apollo throws it: an error carrying a truthy
- *  networkError, as opposed to a refusal it throws with the server's GraphQL errors. */
-const networkFailure = () =>
-  Object.assign(new Error('Network request failed'), {
-    networkError: new Error('offline'),
-  });
 
 const givenControls = (data: CardSpendingControlsQuery | undefined) =>
   mockUseControlsQuery.mockReturnValue({ data, loading: false, refetch: mockRefetch });
@@ -861,8 +856,8 @@ describe('useCardSpendingControls saves', () => {
 
     it("shows the server's errors and skips the confirmation", async () => {
       mockLimitSet.mockResolvedValue({
-        data: null,
-        errors: [{ message: 'Card not found' }, { message: 'Try again' }],
+        data: undefined,
+        error: graphQLErrors('Card not found', 'Try again'),
       });
       const { result } = renderHook(() => useCardSpendingControls('card-1'));
 
@@ -881,8 +876,8 @@ describe('useCardSpendingControls saves', () => {
      *  server holds and there is nothing to read again. */
     it('keeps the controls after the server refuses a save', async () => {
       mockLimitSet.mockResolvedValue({
-        data: null,
-        errors: [{ message: 'Card not found' }],
+        data: undefined,
+        error: graphQLErrors('Card not found'),
       });
       const { result } = renderHook(() => useCardSpendingControls('card-1'));
 

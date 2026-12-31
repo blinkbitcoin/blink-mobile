@@ -1,10 +1,4 @@
-import {
-  type ApolloCache,
-  type DefaultContext,
-  type FetchResult,
-  gql,
-  type NormalizedCacheObject,
-} from '@apollo/client';
+import { type ApolloCache, type ApolloClient, type DefaultContext, gql } from '@apollo/client';
 import {
   type CardSpendingControlsFragment,
   CardSpendingControlsFragmentDoc,
@@ -145,7 +139,7 @@ const withToggle =
 /** The mutations answer with the saved control alone, not the card, so each answer
  *  is written into the cached card and the screen reads it back from there. */
 const updateCachedCard = (
-  cache: ApolloCache<NormalizedCacheObject>,
+  cache: ApolloCache,
   cardId: string,
   update: (card: CardControls) => CardControls,
 ) =>
@@ -356,7 +350,7 @@ export const useCardSpendingControls = (cardId: string) => {
    *  before it. */
   const applyUpdate = useCallback(
     async <T>(
-      mutate: (context: SaveContext) => Promise<FetchResult<T>>,
+      mutate: (context: SaveContext) => Promise<ApolloClient.MutateResult<T>>,
       failureMessage: string,
     ): Promise<boolean> => {
       const context = { save: (latestSaveByCard.get(cardId) ?? 0) + 1 };
@@ -374,9 +368,9 @@ export const useCardSpendingControls = (cardId: string) => {
           };
           saving.then(readIfOvertaken, readIfOvertaken);
         } else {
-          const { data: result, errors } = answer;
-          if (errors) {
-            toastShow({ message: getErrorMessages(errors), LL });
+          const { data: result, error } = answer;
+          if (error) {
+            toastShow({ message: getErrorMessages(error), LL });
             return false;
           }
           if (result) return true;
@@ -395,7 +389,10 @@ export const useCardSpendingControls = (cardId: string) => {
   );
 
   const saveLimit = useCallback(
-    async <T>(slot: LimitSlot, mutate: (context: SaveContext) => Promise<FetchResult<T>>) => {
+    async <T>(
+      slot: LimitSlot,
+      mutate: (context: SaveContext) => Promise<ApolloClient.MutateResult<T>>,
+    ) => {
       isSavingRef.current = true;
       setUpdatingLimit(slot);
       const isSaved = await applyUpdate(mutate, LL.CardFlow.CardLimits.limitUpdateError());
