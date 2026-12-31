@@ -47,6 +47,7 @@ jest.mock('@app/graphql/generated', () => ({
 const mockMoveOn = jest.fn();
 const mockUseCardActivation = jest.fn();
 let mockIsPending = true;
+let mockIsMovingOn = false;
 jest.mock('@app/hooks/use-card-activation', () => ({
   useCardActivation: (options: Record<string, unknown>) => {
     mockUseCardActivation(options);
@@ -54,6 +55,7 @@ jest.mock('@app/hooks/use-card-activation', () => ({
     return {
       isPending: mockIsPending,
       moveOn: (...args: readonly unknown[]) => mockMoveOn(...args),
+      isMovingOn: mockIsMovingOn,
     };
   },
 }));
@@ -97,6 +99,7 @@ describe('CardWalletOfferScreen', () => {
     mockCards = [physicalCard];
     mockCardReadError = undefined;
     mockIsPending = true;
+    mockIsMovingOn = false;
     mockWallet = walletReady;
   });
 
@@ -183,6 +186,19 @@ describe('CardWalletOfferScreen', () => {
     });
 
     expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay);
+  });
+
+  /** The activation may still be reading when the member skips: Skip shows it, and a
+   *  second tap does nothing. */
+  it('shows Skip under way, taking no second tap, while the activation moves on', async () => {
+    mockIsMovingOn = true;
+    const { getByTestId } = await renderScreen();
+    const skipButton = getByTestId('Skip for now');
+
+    await fireEvent.press(skipButton);
+
+    expect(mockMoveOn).not.toHaveBeenCalled();
+    expect(skipButton.props.accessibilityState).toMatchObject({ busy: true });
   });
 
   describe('a phone whose wallet cannot take the card', () => {

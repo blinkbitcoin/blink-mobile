@@ -16,7 +16,7 @@ export const CardWalletOfferScreen: React.FC = () => {
   /** The newest card blink-card has not given up on: a failed order or a canceled card
    *  is never the one offered to the wallet. */
   const { pinCard: card, hasLoaded, loading } = useCardData();
-  const { isPending, moveOn } = useCardActivation({
+  const { isPending, moveOn, isMovingOn } = useCardActivation({
     step: CardActivationStep.OfferOtherWay,
   });
   /** Skip waits while the wallet is asked about the card, for a while as Google is still
@@ -64,6 +64,7 @@ export const CardWalletOfferScreen: React.FC = () => {
       subtitle={LL.CardFlow.AddToMobileWallet.addYourCardDescription()}
       secondaryButtonLabel={LL.CardFlow.Activation.skipForNow()}
       onSecondaryButtonPress={handleSkipPress}
+      isSecondaryButtonLoading={isMovingOn}
       iconName="physical-card"
       cardId={card?.id}
       cardNumber={card?.lastFour}
