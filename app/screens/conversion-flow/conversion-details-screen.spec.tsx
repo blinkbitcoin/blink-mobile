@@ -3397,7 +3397,7 @@ describe('A Transfer asked for the Card Balance while one between the wallets is
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Test">
               {() => (
-                <MockedProvider mocks={mocks} cache={createCache()} addTypename={true}>
+                <MockedProvider mocks={mocks} cache={createCache()}>
                   <TypesafeI18n locale="en">
                     <IsAuthedContextProvider value={true}>
                       <ConversionDetailsScreen />
