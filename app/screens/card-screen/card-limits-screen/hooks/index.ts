@@ -1,5 +1,4 @@
 export {
-  type LimitCategory,
   type LimitSlot,
   type LimitWindow,
   type ToggleCategory,

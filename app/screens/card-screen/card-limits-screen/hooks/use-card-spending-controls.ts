@@ -89,7 +89,7 @@ type CardToggle = CardControls['spendingControls']['toggles'][number];
 
 /** What a limit applies to: every card payment, ATM withdrawals included, or ATM
  *  withdrawals alone. */
-export type LimitCategory = typeof SpendingCategory.Spending | typeof SpendingCategory.Atm;
+type LimitCategory = typeof SpendingCategory.Spending | typeof SpendingCategory.Atm;
 
 /** What a toggle turns on or off. */
 export type ToggleCategory =
