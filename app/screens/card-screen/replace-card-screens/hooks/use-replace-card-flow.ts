@@ -79,7 +79,7 @@ const applyFlowLockEvent = (cardId: string, event: FlowLockEvent) => {
   const isEmpty = !next.isLocked && !next.isUnconfirmed;
   if (isEmpty) flowLocks.delete(cardId);
   else flowLocks.set(cardId, next);
-  flowLockListeners.forEach((listener) => listener());
+  for (const listener of flowLockListeners) listener();
 };
 
 const subscribeFlowLocks = (listener: () => void) => {
@@ -317,9 +317,11 @@ export const useReplaceCardFlow = ({
   /** A screen left while its request is out may still see it go: the lock is the
    *  request's, so a later visit never undoes it. */
   const readSubmitStartedAtRef = useRef(readSubmitStartedAt);
-  readSubmitStartedAtRef.current = readSubmitStartedAt;
   const handLockToRequestRef = useRef(handLockToRequest);
-  handLockToRequestRef.current = handLockToRequest;
+  useEffect(() => {
+    readSubmitStartedAtRef.current = readSubmitStartedAt;
+    handLockToRequestRef.current = handLockToRequest;
+  }, [readSubmitStartedAt, handLockToRequest]);
   useEffect(
     () => () => {
       const isRequestOut = readSubmitStartedAtRef.current?.() !== undefined;
