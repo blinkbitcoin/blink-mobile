@@ -1,6 +1,22 @@
 import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { Dimensions, StyleSheet } from 'react-native';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 
 import { TransactionReceipt } from './transaction-receipt';
+
+// Keeps the capture's style, which the shared mock drops
+jest.mock('react-native-view-shot', () => {
+  const { View: MockView } = jest.requireActual('react-native');
+  return {
+    __esModule: true,
+    default: ({ children, style }: { children: React.ReactNode; style: object }) => (
+      <MockView testID="receipt-shot" style={style}>
+        {children}
+      </MockView>
+    ),
+  };
+});
 
 jest.mock('@rn-vui/themed', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockThemedText(),
@@ -11,9 +27,9 @@ jest.mock('@app/i18n/i18n-react', () =>
     .mockI18n({ 'common.blinkUser': 'Blink user' }),
 );
 
-let mockUsername: string | undefined;
-jest.mock('@app/graphql/generated', () => ({
-  useSettingsScreenQuery: () => ({ data: { me: { username: mockUsername } } }),
+let mockUsername: string | null;
+jest.mock('@app/hooks/use-own-username', () => ({
+  useOwnUsername: () => mockUsername,
 }));
 
 const mockPaymentDetails = jest.fn();
@@ -68,11 +84,26 @@ describe('TransactionReceipt', () => {
   });
 
   it('stands in "Blink user" for an account without a username', async () => {
-    mockUsername = undefined;
+    mockUsername = null;
     await render(<TransactionReceipt {...receipt} counterParty={undefined} isReceive />);
 
     expect(mockPaymentDetails).toHaveBeenLastCalledWith(
       expect.objectContaining({ usernameTitle: '', destination: 'Blink user' }),
     );
+  });
+
+  // The capture is the logo and the cards, not a screen of black under them
+  it('is cut to its content: screen wide, no screen height, 10 above the logo, 20 below', async () => {
+    const { getByTestId } = await render(<TransactionReceipt {...receipt} isReceive={false} />);
+
+    const shot = getByTestId('receipt-shot');
+    const shotStyle = StyleSheet.flatten(shot.props.style);
+    expect(shotStyle.width).toBe(Dimensions.get('window').width);
+    expect(shotStyle.height).toBeUndefined();
+
+    // The last card's own 12 bottom margin plus this 8 makes the 20 below it
+    const content = shot.children[0] as ReactTestInstance;
+    const contentStyle = StyleSheet.flatten(content.props.style);
+    expect(contentStyle).toEqual(expect.objectContaining({ paddingTop: 10, paddingBottom: 8 }));
   });
 });

@@ -1,6 +1,6 @@
 import LogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
 import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
-import { useSettingsScreenQuery } from '@app/graphql/generated';
+import { useOwnUsername } from '@app/hooks/use-own-username';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { PaymentDetailType } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
 import {
@@ -54,9 +54,7 @@ export const TransactionReceipt = React.forwardRef<ViewShotRef, TransactionRecei
       theme: { mode },
     } = useTheme();
     const { LL } = useI18nContext();
-    const { data } = useSettingsScreenQuery({ fetchPolicy: 'cache-first' });
-
-    const ownUsername = data?.me?.username || LL.common.blinkUser();
+    const ownUsername = useOwnUsername() || LL.common.blinkUser();
     const Logo = mode === 'dark' ? LogoDarkMode : LogoLightMode;
 
     return (

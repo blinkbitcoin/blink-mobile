@@ -30805,6 +30805,33 @@
       "design": null
     },
     {
+      "id": "transactions-063",
+      "area": "transactions",
+      "group": {
+        "name": "Detail",
+        "slug": "detail"
+      },
+      "title": "Share sends the receipt of a settled payment",
+      "file": "transactions/transactions-063.feature",
+      "metadata": {},
+      "tags": [
+        "@custodial"
+      ],
+      "scenarios": [
+        {
+          "name": "Share a payment to a username",
+          "hash": "sha256:2d2d5c53fc42e4aa0459bf0d782503b40baade69cbd643a05f5466d51e0af7ce"
+        }
+      ],
+      "hash": "sha256:d3bc2c68b2f8dbe0972170f2fcf3426f7e3ee06fac7c594ca63fbb4cce33b72b",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "the shared image leaves the app through the share sheet; not photographed"
+      },
+      "design": null
+    },
+    {
       "id": "transactions-017",
       "area": "transactions",
       "group": {
