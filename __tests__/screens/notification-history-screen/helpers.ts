@@ -1,4 +1,4 @@
-import { Icon } from "@app/graphql/generated"
+import type { Icon } from '@app/graphql/generated';
 
 /**
  * An icon the backend can send but the app ships no asset for.
@@ -7,4 +7,4 @@ import { Icon } from "@app/graphql/generated"
  * keeps every spec that renders it honest. Two copies could drift, and the day a rocket
  * asset lands only the copy next to the guard would notice.
  */
-export const UNMAPPED_ICON = "ROCKET" as Icon
+export const UNMAPPED_ICON = 'ROCKET' as Icon;

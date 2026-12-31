@@ -1,1 +1,1 @@
-export * from "./success-screen"
+export * from './success-screen';

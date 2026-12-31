@@ -1,111 +1,108 @@
-import React, { useEffect, useState } from "react"
-import { View } from "react-native"
-import { TouchableWithoutFeedback } from "react-native-gesture-handler"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text } from "@rn-vui/themed"
-
-import { radius } from "@app/rne-theme/radius"
-import { AmountInput } from "@app/components/amount-input"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { Screen } from "@app/components/screen"
-import { usePaymentRequestQuery, WalletCurrency } from "@app/graphql/generated"
-import { getBtcWallet } from "@app/graphql/wallets-utils"
-import { usePriceConversion } from "@app/hooks"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { usePayments } from "@app/hooks/use-payments"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { AmountInput } from '@app/components/amount-input';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { Screen } from '@app/components/screen';
+import { usePaymentRequestQuery, WalletCurrency } from '@app/graphql/generated';
+import { getBtcWallet } from '@app/graphql/wallets-utils';
+import { usePriceConversion } from '@app/hooks';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { usePayments } from '@app/hooks/use-payments';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import {
   DisplayCurrency,
-  MoneyAmount,
+  type MoneyAmount,
   toBtcMoneyAmount,
-  WalletOrDisplayCurrency,
-} from "@app/types/amounts"
-import { AccountType } from "@app/types/wallet"
-import { msatsToSats } from "@app/utils/amounts"
-import { testProps } from "@app/utils/testProps"
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
+import { AccountType } from '@app/types/wallet';
+import { msatsToSats } from '@app/utils/amounts';
+import { testProps } from '@app/utils/testProps';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { Pressable } from 'react-native-gesture-handler';
 
 type Prop = {
-  route: RouteProp<RootStackParamList, "redeemBitcoinDetail">
-}
+  route: RouteProp<RootStackParamList, 'redeemBitcoinDetail'>;
+};
 
 const RedeemBitcoinDetailScreen: React.FC<Prop> = ({ route }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList, "redeemBitcoinDetail">>()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'redeemBitcoinDetail'>>();
 
-  const { formatMoneyAmount } = useDisplayCurrency()
+  const { formatMoneyAmount } = useDisplayCurrency();
 
   const { callback, domain, defaultDescription, k1, minWithdrawable, maxWithdrawable } =
-    route.params.receiveDestination.validDestination
+    route.params.receiveDestination.validDestination;
 
-  const minWithdrawableSatoshis = toBtcMoneyAmount(msatsToSats(minWithdrawable))
-  const maxWithdrawableSatoshis = toBtcMoneyAmount(msatsToSats(maxWithdrawable))
+  const minWithdrawableSatoshis = toBtcMoneyAmount(msatsToSats(minWithdrawable));
+  const maxWithdrawableSatoshis = toBtcMoneyAmount(msatsToSats(maxWithdrawable));
 
-  const amountIsFlexible =
-    minWithdrawableSatoshis.amount !== maxWithdrawableSatoshis.amount
+  const amountIsFlexible = minWithdrawableSatoshis.amount !== maxWithdrawableSatoshis.amount;
 
-  const [receiveCurrency, setReceiveCurrency] = useState<WalletCurrency>(
-    WalletCurrency.Btc,
-  )
+  const [receiveCurrency, setReceiveCurrency] = useState<WalletCurrency>(WalletCurrency.Btc);
 
-  const { LL } = useI18nContext()
-  const { accountType } = usePayments()
-  const isSelfCustodial = accountType === AccountType.SelfCustodial
+  const { LL } = useI18nContext();
+  const { accountType } = usePayments();
+  const isSelfCustodial = accountType === AccountType.SelfCustodial;
   const { data } = usePaymentRequestQuery({
-    fetchPolicy: "cache-first",
+    fetchPolicy: 'cache-first',
     skip: isSelfCustodial,
-  })
+  });
 
-  const btcWallet = getBtcWallet(data?.me?.defaultAccount?.wallets)
+  const btcWallet = getBtcWallet(data?.me?.defaultAccount?.wallets);
 
-  const btcWalletId = btcWallet?.id
+  const btcWalletId = btcWallet?.id;
 
-  const usdWalletId = null // TODO: enable receiving USD when USD invoices support satoshi amounts
+  const usdWalletId = null; // TODO: enable receiving USD when USD invoices support satoshi amounts
 
   useEffect(() => {
     if (receiveCurrency === WalletCurrency.Usd) {
-      navigation.setOptions({ title: LL.RedeemBitcoinScreen.usdTitle() })
+      navigation.setOptions({ title: LL.RedeemBitcoinScreen.usdTitle() });
     }
 
     if (receiveCurrency === WalletCurrency.Btc) {
-      navigation.setOptions({ title: LL.RedeemBitcoinScreen.title() })
+      navigation.setOptions({ title: LL.RedeemBitcoinScreen.title() });
     }
-  }, [receiveCurrency, navigation, LL])
+  }, [receiveCurrency, navigation, LL]);
 
-  const [unitOfAccountAmount, setUnitOfAccountAmount] = useState<
-    MoneyAmount<WalletOrDisplayCurrency>
-  >(minWithdrawableSatoshis)
-  const { convertMoneyAmount } = usePriceConversion()
+  const [unitOfAccountAmount, setUnitOfAccountAmount] =
+    useState<MoneyAmount<WalletOrDisplayCurrency>>(minWithdrawableSatoshis);
+  const { convertMoneyAmount } = usePriceConversion();
 
   if (!convertMoneyAmount) {
-    console.log("convertMoneyAmount is undefined")
-    return null
+    // biome-ignore lint/suspicious/noConsole: deliberate diagnostic when price conversion is unavailable (pinned by a test)
+    console.log('convertMoneyAmount is undefined');
+    return null;
   }
 
-  const btcMoneyAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc)
+  const btcMoneyAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc);
 
   const validAmount =
     btcMoneyAmount.amount !== null &&
     btcMoneyAmount.amount <= maxWithdrawableSatoshis.amount &&
-    btcMoneyAmount.amount >= minWithdrawableSatoshis.amount
+    btcMoneyAmount.amount >= minWithdrawableSatoshis.amount;
 
   const navigate = () => {
     if (receiveCurrency !== WalletCurrency.Btc) {
-      return
+      return;
     }
 
     if (!isSelfCustodial && !btcWalletId) {
-      return
+      return;
     }
 
     const receivingWalletDescriptor = btcWalletId
       ? { id: btcWalletId, currency: receiveCurrency }
-      : undefined
+      : undefined;
 
-    navigation.replace("redeemBitcoinResult", {
+    navigation.replace('redeemBitcoinResult', {
       callback,
       domain,
       k1,
@@ -116,32 +113,28 @@ const RedeemBitcoinDetailScreen: React.FC<Prop> = ({ route }) => {
       unitOfAccountAmount,
       settlementAmount: btcMoneyAmount,
       displayAmount: convertMoneyAmount(btcMoneyAmount, DisplayCurrency),
-    })
-  }
+    });
+  };
 
   return (
     <Screen preset="scroll" style={styles.contentContainer}>
       {usdWalletId && (
         <View style={styles.tabRow}>
-          <TouchableWithoutFeedback
-            onPress={() => setReceiveCurrency(WalletCurrency.Btc)}
-          >
+          <Pressable onPress={() => setReceiveCurrency(WalletCurrency.Btc)}>
             <View>
               <Text>BTC</Text>
             </View>
-          </TouchableWithoutFeedback>
-          <TouchableWithoutFeedback
-            onPress={() => setReceiveCurrency(WalletCurrency.Usd)}
-          >
+          </Pressable>
+          <Pressable onPress={() => setReceiveCurrency(WalletCurrency.Usd)}>
             <View>
               <Text>USD</Text>
             </View>
-          </TouchableWithoutFeedback>
+          </Pressable>
         </View>
       )}
       <View style={[styles.inputForm, styles.container]}>
         {defaultDescription && (
-          <Text {...testProps("description")} style={styles.withdrawableDescriptionText}>
+          <Text {...testProps('description')} style={styles.withdrawableDescriptionText}>
             {defaultDescription}
           </Text>
         )}
@@ -179,23 +172,23 @@ const RedeemBitcoinDetailScreen: React.FC<Prop> = ({ route }) => {
           )}
         </View>
 
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.RedeemBitcoinScreen.redeemBitcoin()}
           disabled={!validAmount}
           onPress={navigate}
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
-export default RedeemBitcoinDetailScreen
+export default RedeemBitcoinDetailScreen;
 
 const useStyles = makeStyles(({ colors }) => ({
   tabRow: {
-    flexDirection: "row",
-    flexWrap: "nowrap",
-    justifyContent: "center",
+    flexDirection: 'row',
+    flexWrap: 'nowrap',
+    justifyContent: 'center',
     marginTop: 14,
   },
   container: {
@@ -220,18 +213,18 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   withdrawableDescriptionText: {
     fontSize: 16,
-    textAlign: "center",
+    textAlign: 'center',
   },
   withdrawableAmountToRedeemText: {
     fontSize: 16,
-    textAlign: "center",
+    textAlign: 'center',
   },
   currencyInput: {
-    flexDirection: "column",
+    flexDirection: 'column',
     flex: 1,
   },
   toggle: {
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
   },
   button: {
     height: 60,
@@ -242,4 +235,4 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 20,
     flexGrow: 1,
   },
-}))
+}));

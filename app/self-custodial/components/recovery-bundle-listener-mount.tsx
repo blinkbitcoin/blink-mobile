@@ -1,7 +1,7 @@
-import React from "react"
+import type React from 'react';
 
-import { useNotesToSelfCloudSync } from "../hooks/use-notes-to-self-cloud-sync"
-import { useRecoveryBundleRefresh } from "../hooks/use-recovery-bundle-refresh"
+import { useNotesToSelfCloudSync } from '../hooks/use-notes-to-self-cloud-sync';
+import { useRecoveryBundleRefresh } from '../hooks/use-recovery-bundle-refresh';
 
 /**
  * Root-level host for the recovery-bundle refresh listener so the
@@ -10,7 +10,7 @@ import { useRecoveryBundleRefresh } from "../hooks/use-recovery-bundle-refresh"
  * cloud seed backup.
  */
 export const RecoveryBundleListenerMount: React.FC = () => {
-  useRecoveryBundleRefresh()
-  useNotesToSelfCloudSync()
-  return null
-}
+  useRecoveryBundleRefresh();
+  useNotesToSelfCloudSync();
+  return null;
+};

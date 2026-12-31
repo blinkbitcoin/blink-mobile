@@ -1,1 +1,1 @@
-export * from "./icon-transactions"
+export * from './icon-transactions';

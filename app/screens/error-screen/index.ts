@@ -1,1 +1,1 @@
-export * from "./error-screen"
+export * from './error-screen';

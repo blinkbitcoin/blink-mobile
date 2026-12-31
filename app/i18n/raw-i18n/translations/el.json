@@ -37,7 +37,7 @@
     "discardSecretBody": "Αυτή είναι η μόνη φορά που εμφανίζεται το μυστικό. Αν φύγετε τώρα, το κλειδί δεν μπορεί να ανακτηθεί και θα χρειαστεί να δημιουργήσετε ένα νέο.",
     "done": "Έτοιμο"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Λάβετε πληρωμή χρησιμοποιώντας:",
     "buttonTitle": "Ορίστε την διεύθυνσή σας",
     "yourLightningAddress": "Η διεύθυνσή σας στο Lightning",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Λογότυπο Blink",
     "logInCreateAccount": "Είσοδος / δημιουργία λογαριασμού",
     "createAccount": "Δημιουργήστε καινούργιο λογαριασμό",
     "exploreWallet": "Εξερευνήστε το πορτοφόλι ",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "Εξαργύρωση {amountToRedeem: string} από {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Σκανάρετε κωδικό QR από τις φωτογραφίες σας",
     "invalidContent": "Βρήκαμε:\n\n{found: string}\n\nΑυτή δεν είναι έγκυρη διεύθυνση Bitcoin ή τιμολόγιο Lightning",
     "expiredContent": "Βρήκαμε:\n\n{found: string}\n\nΑυτό το τιμολόγιο έχει λήξει",
     "unresolvedContent": "Βρήκαμε:\n\n{found: string}\n\nΔεν μπορέσαμε να επεξεργαστούμε αυτόν τον κωδικό. Ίσως έχει λήξει ή η υπηρεσία να μην είναι προσωρινά διαθέσιμη. Ζητήστε νέο κωδικό ή δοκιμάστε ξανά αργότερα.",
@@ -2490,7 +2492,8 @@
       "acceptFee": "Αποδοχή τελών"
     },
     "copiedDestination": "Αντιγραφή προορισμού στο πρόχειρο",
-    "pendingPayment": "Η πληρωμή έχει σταλεί, αλλά δεν έχει επιβεβαιωθεί ακόμη.\n\nΕίναι πιθανό η πληρωμή να μην επιβεβαιωθεί, οπότε τα χρήματα θα επιστραφούν στο λογαριασμό σας.",
+    "pendingTitle": "Συναλλαγή σε εκκρεμότητα",
+    "pendingBody": "Δώσε της λίγο χρόνο, θα πρέπει να ολοκληρωθεί σύντομα.",
     "copySuccessMessage": "Copy success message to clipboard",
     "openSuccessUrl": "Άνοιγμα της διεύθυνσης URL επιτυχίας στο πρόγραμμα περιήγησης",
     "copySecretMessage": "Αντιγραφή κρυφού μηνύματος στο πρόχειρο",
@@ -2792,7 +2795,9 @@
     "message": "Μήνυμα",
     "address": "Διεύθυνση",
     "stillPending": "Η συναλλαγή είναι ακόμη σε αναμονή",
-    "failedToSettle": "Η συναλλαγή δεν ολοκληρώθηκε"
+    "failedToSettle": "Η συναλλαγή δεν ολοκληρώθηκε",
+    "copy": "Αντιγραφή {entry: string}",
+    "openInBrowser": "Άνοιγμα {entry: string} στο πρόγραμμα περιήγησης"
   },
   "FeeRatesScreen": {
     "title": "Ποσοστά τελών",
@@ -3218,6 +3223,18 @@
     "tapToSetAmount": "Ορίστε ποσό"
   },
   "Accessibility": {
+    "amountIn": "Ποσό σε {currency: string}",
+    "clear": "Εκκαθάριση",
+    "copyInviteLink": "Αντιγραφή συνδέσμου πρόσκλησης",
+    "hideBalance": "Απόκρυψη υπολοίπου",
+    "hidePassword": "Απόκρυψη κωδικού πρόσβασης",
+    "loading": "Φόρτωση",
+    "mapPlace": "Μέρος που δέχεται bitcoin",
+    "moreInfo": "Περισσότερες πληροφορίες",
+    "openInBrowser": "Άνοιγμα στο πρόγραμμα περιήγησης",
+    "showBalance": "Εμφάνιση υπολοίπου",
+    "showPassword": "Εμφάνιση κωδικού πρόσβασης",
+    "swapAccounts": "Εναλλαγή λογαριασμών",
     "deleteKey": "Διαγραφή",
     "swapCurrencyHint": "Αλλάζει το νόμισμα στο οποίο πληκτρολογείτε το ποσό",
     "switchToWallet": "Αλλαγή σε {wallet: string}",

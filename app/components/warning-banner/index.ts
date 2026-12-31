@@ -1,1 +1,1 @@
-export * from "./warning-banner"
+export * from './warning-banner';

@@ -37,7 +37,7 @@
     "discardSecretBody": "Ini satu-satunya kali rahsia ditunjukkan. Jika anda pergi sekarang, kunci tidak dapat dipulihkan dan anda perlu membuat yang baharu.",
     "done": "Selesai"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Terima Bayaran Dengan Menggunakan:",
     "buttonTitle": "Tetapkan Alamat LN Anda",
     "yourLightningAddress": "Alamat Lightning anda",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Logo Blink",
     "logInCreateAccount": "Daftar masuk / Buat akaun baharu",
     "createAccount": "Buat akaun baru",
     "exploreWallet": "Teroka dompet wallet",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "Tebus {jumlahUntukDitebus: string} dari {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Imbas kod QR daripada foto anda",
     "invalidContent": "Kami jumpa:\n\n{jumpa: string}\n\nIni bukan alamat Bitcoin atau invois Lightning yang betul",
     "expiredContent": "Kami jumpa:\n\n{jumpa: string}\n\nInvois telah tamat tempoh",
     "unresolvedContent": "Kami menemui:\n\n{found: string}\n\nKami tidak dapat memproses kod ini. Ia mungkin telah tamat tempoh, atau perkhidmatan tidak tersedia buat sementara waktu. Minta kod baharu atau cuba lagi nanti.",
@@ -2490,7 +2492,8 @@
       "acceptFee": "Terima cas"
     },
     "copiedDestination": "Destinasi telah disalin ke clipboard",
-    "pendingPayment": "Bayaran telah dihantar, tetapi belum disahkan lagi.\n\nKemungkinan bayaran tidak akan disahkan, dan dalam kes itu dana akan dikembalikan ke akaun anda.",
+    "pendingTitle": "Transaksi sedang menunggu",
+    "pendingBody": "Tunggu sebentar, ia sepatutnya berjaya tidak lama lagi.",
     "copySuccessMessage": "Salin mesej berjaya ke clipboard",
     "openSuccessUrl": "Buka URL kejayaan dalam pelayar",
     "copySecretMessage": "Salin mesej rahsia ke clipboard",
@@ -2792,7 +2795,9 @@
     "message": "Mesej",
     "address": "Alamat",
     "stillPending": "Transaksi masih belum selesai",
-    "failedToSettle": "Transaksi ini gagal diselesaikan"
+    "failedToSettle": "Transaksi ini gagal diselesaikan",
+    "copy": "Salin {entry: string}",
+    "openInBrowser": "Buka {entry: string} dalam pelayar"
   },
   "FeeRatesScreen": {
     "title": "Kadar caj",
@@ -3218,6 +3223,18 @@
     "tapToSetAmount": "Tetapkan amaun"
   },
   "Accessibility": {
+    "amountIn": "Jumlah dalam {currency: string}",
+    "clear": "Kosongkan",
+    "copyInviteLink": "Salin pautan jemputan",
+    "hideBalance": "Sembunyikan baki",
+    "hidePassword": "Sembunyikan kata laluan",
+    "loading": "Memuatkan",
+    "mapPlace": "Tempat yang menerima bitcoin",
+    "moreInfo": "Maklumat lanjut",
+    "openInBrowser": "Buka dalam pelayar",
+    "showBalance": "Tunjukkan baki",
+    "showPassword": "Tunjukkan kata laluan",
+    "swapAccounts": "Tukar akaun",
     "deleteKey": "Padam",
     "swapCurrencyHint": "Menukar mata wang untuk menaip amaun",
     "switchToWallet": "Tukar kepada {wallet: string}",

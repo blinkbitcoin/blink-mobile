@@ -1,1 +1,1 @@
-export { NetworkStatusBanner } from "./network-status-banner"
+export { NetworkStatusBanner } from './network-status-banner';

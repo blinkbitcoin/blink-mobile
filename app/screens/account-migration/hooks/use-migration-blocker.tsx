@@ -1,17 +1,18 @@
-import React, { createContext, useContext } from "react"
+import type React from 'react';
+import { createContext, useContext } from 'react';
 
-import { useMigrationLock } from "./use-migration-lock"
-import { useSelfCustodialDisabled } from "./use-self-custodial-disabled"
-import { useWindDownGateArmed } from "./use-wind-down-gate-armed"
+import { useMigrationLock } from './use-migration-lock';
+import { useSelfCustodialDisabled } from './use-self-custodial-disabled';
+import { useWindDownGateArmed } from './use-wind-down-gate-armed';
 
 type MigrationBlocker = {
-  isVisible: boolean
-}
+  isVisible: boolean;
+};
 
 /** One shared answer for the two consumers (the container wrapper's deeplink reset and the
  *  primary navigator's gate): separate no-cache reads could disagree and leave a deeplinked
  *  screen operating over a locked account. */
-const MigrationBlockerContext = createContext<MigrationBlocker>({ isVisible: false })
+const MigrationBlockerContext = createContext<MigrationBlocker>({ isVisible: false });
 
 /**
  * Decides the forced root blocker, from two independent server signals. The armed gate
@@ -25,31 +26,26 @@ const MigrationBlockerContext = createContext<MigrationBlocker>({ isVisible: fal
  * migration whose destination is gone.
  */
 const useComputeMigrationBlocker = (): MigrationBlocker => {
-  const isSelfCustodialDisabled = useSelfCustodialDisabled()
-  const isGateArmed = useWindDownGateArmed()
+  const isSelfCustodialDisabled = useSelfCustodialDisabled();
+  const isGateArmed = useWindDownGateArmed();
 
   /** Deliberately ignores the lock's loading: waiting here would put a spinner in front
    *  of every custodial launch to spare the rare unlocked user a frame of the app they
    *  are entitled to. The gate below waits, because it would render the wrong screen. */
-  const { isLocked } = useMigrationLock()
+  const { isLocked } = useMigrationLock();
 
-  if (isSelfCustodialDisabled) return { isVisible: false }
+  if (isSelfCustodialDisabled) return { isVisible: false };
 
-  const isBlocking = isGateArmed || isLocked
-  return { isVisible: isBlocking }
-}
+  const isBlocking = isGateArmed || isLocked;
+  return { isVisible: isBlocking };
+};
 
 /** Reads the blocker signals once and shares them, so the two consumers never disagree. */
-export const MigrationBlockerProvider: React.FC<React.PropsWithChildren> = ({
-  children,
-}) => {
-  const blocker = useComputeMigrationBlocker()
+export const MigrationBlockerProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const blocker = useComputeMigrationBlocker();
   return (
-    <MigrationBlockerContext.Provider value={blocker}>
-      {children}
-    </MigrationBlockerContext.Provider>
-  )
-}
+    <MigrationBlockerContext.Provider value={blocker}>{children}</MigrationBlockerContext.Provider>
+  );
+};
 
-export const useMigrationBlocker = (): MigrationBlocker =>
-  useContext(MigrationBlockerContext)
+export const useMigrationBlocker = (): MigrationBlocker => useContext(MigrationBlockerContext);
