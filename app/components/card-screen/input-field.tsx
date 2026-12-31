@@ -227,13 +227,20 @@ export const InputField: React.FC<InputFieldProps> = ({
     content
   );
 
+  /** A picker is never typed in or blurred, so its error shows as soon as it has one:
+   *  otherwise a value the member cannot type over would block the form unexplained. */
+  const pickerHelperText = errorMessage ?? helperText;
+  const isPickerError = errorMessage !== undefined || isError;
+
   return (
     <View style={styles.container} testID={testID}>
       <Text style={styles.label}>{label}</Text>
       {pressableContent}
-      {helperText ? (
-        <Text style={[styles.helperText, styles.helperSpacing, isError && styles.helperTextError]}>
-          {helperText}
+      {pickerHelperText ? (
+        <Text
+          style={[styles.helperText, styles.helperSpacing, isPickerError && styles.helperTextError]}
+        >
+          {pickerHelperText}
         </Text>
       ) : null}
     </View>

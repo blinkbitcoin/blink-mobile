@@ -6,7 +6,7 @@ import {
   type CardDesignType,
   type ShippingAddress,
 } from '@app/screens/card-screen/types';
-import { addressToLines } from '@app/screens/card-screen/utils';
+import { addressToLines, romanizeAddress } from '@app/screens/card-screen/utils';
 import { Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { View } from 'react-native';
@@ -58,7 +58,11 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({
 
       <View style={sharedStyles.section}>
         <Text style={sharedStyles.sectionTitle}>{confirmLL.shippingAddress()}</Text>
-        <MultiLineField lines={addressToLines(shippingAddress, true)} leftIcon="map-pin" />
+        {/* As it is sent: in the plain letters Rain ships with. */}
+        <MultiLineField
+          lines={addressToLines(romanizeAddress(shippingAddress), true)}
+          leftIcon="map-pin"
+        />
       </View>
     </>
   );

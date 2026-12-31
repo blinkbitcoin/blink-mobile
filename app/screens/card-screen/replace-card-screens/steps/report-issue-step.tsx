@@ -10,11 +10,14 @@ import { Issue, type IssueType } from './types';
 type ReportIssueStepProps = {
   selectedIssue: IssueType | null;
   onSelectIssue: (issue: IssueType) => void;
+  /** Off while the card is being locked or unlocked. */
+  isDisabled?: boolean;
 };
 
 export const ReportIssueStep: React.FC<ReportIssueStepProps> = ({
   selectedIssue,
   onSelectIssue,
+  isDisabled = false,
 }) => {
   const styles = useSharedStepStyles();
   const {
@@ -40,6 +43,7 @@ export const ReportIssueStep: React.FC<ReportIssueStepProps> = ({
                 subtitle={LL.CardFlow.ReplaceCard.ReportIssue.lostCardDescription()}
                 isSelected={selectedIssue === Issue.Lost}
                 onPress={() => onSelectIssue(Issue.Lost)}
+                isDisabled={isDisabled}
               />
             ),
             () => (
@@ -50,6 +54,7 @@ export const ReportIssueStep: React.FC<ReportIssueStepProps> = ({
                 subtitle={LL.CardFlow.ReplaceCard.ReportIssue.stolenCardDescription()}
                 isSelected={selectedIssue === Issue.Stolen}
                 onPress={() => onSelectIssue(Issue.Stolen)}
+                isDisabled={isDisabled}
               />
             ),
             () => (
@@ -60,6 +65,7 @@ export const ReportIssueStep: React.FC<ReportIssueStepProps> = ({
                 subtitle={LL.CardFlow.ReplaceCard.ReportIssue.damagedCardDescription()}
                 isSelected={selectedIssue === Issue.Damaged}
                 onPress={() => onSelectIssue(Issue.Damaged)}
+                isDisabled={isDisabled}
               />
             ),
           ]}
@@ -71,7 +77,6 @@ export const ReportIssueStep: React.FC<ReportIssueStepProps> = ({
         bulletItems={[
           LL.CardFlow.ReplaceCard.ReportIssue.bullet1(),
           LL.CardFlow.ReplaceCard.ReportIssue.bullet2(),
-          LL.CardFlow.ReplaceCard.ReportIssue.bullet3(),
         ]}
         showIcon={false}
         size="lg"

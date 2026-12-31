@@ -1,12 +1,12 @@
 import { getDevScenario } from '@app/config/dev-scenario';
 import useDeviceLocation from '@app/hooks/use-device-location';
 import type { ShippingAddress } from '@app/screens/card-screen/types';
-import { getRegionsByCountry } from '@app/utils/address-metadata';
+import { getShippableRegions } from '@app/screens/card-screen/utils/address-schema';
 import { type Dispatch, type SetStateAction, useCallback, useState } from 'react';
 
 const FALLBACK_COUNTRY = 'US';
 
-const firstRegionOf = (countryCode: string) => getRegionsByCountry(countryCode)[0]?.value ?? '';
+const firstRegionOf = (countryCode: string) => getShippableRegions(countryCode)[0]?.value ?? '';
 
 const shouldPrefillDevAddress = () =>
   __DEV__ && (getDevScenario() === 'card:active' || getDevScenario() === 'card:physical');

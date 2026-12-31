@@ -248,6 +248,43 @@ describe('InputField', () => {
       const { queryByText } = await render(<InputField label="Name" value="Satoshi" />);
       expect(queryByText('This is your legal name')).toBeNull();
     });
+
+    /** A picker is never typed in or blurred, so its error cannot wait for that. */
+    it("shows a picker's error at once, in the error style", async () => {
+      const { getByText } = await render(
+        <InputField label="State" value="TX" onPress={jest.fn()} errorMessage="Invalid" />,
+      );
+
+      expect(flat(getByText('Invalid').props.style).color).toBe('#E00');
+    });
+
+    it("shows a picker's error over its helper text", async () => {
+      const { getByText, queryByText } = await render(
+        <InputField
+          label="State"
+          value="TX"
+          onPress={jest.fn()}
+          helperText="Where the card goes"
+          errorMessage="Invalid"
+        />,
+      );
+
+      expect(getByText('Invalid')).toBeTruthy();
+      expect(queryByText('Where the card goes')).toBeNull();
+    });
+
+    it("keeps a picker's helper text in the plain style without an error", async () => {
+      const { getByText } = await render(
+        <InputField
+          label="State"
+          value="NY"
+          onPress={jest.fn()}
+          helperText="Where the card goes"
+        />,
+      );
+
+      expect(flat(getByText('Where the card goes').props.style).color).not.toBe('#E00');
+    });
   });
 
   describe('edge cases', () => {

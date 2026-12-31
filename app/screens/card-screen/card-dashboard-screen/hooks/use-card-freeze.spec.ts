@@ -5,6 +5,11 @@ import { graphQLErrors } from '../../../../../__tests__/helpers/apollo-errors';
 
 const mockMutate = jest.fn();
 const mockToastShow = jest.fn();
+const mockForgetFlowLock = jest.fn();
+
+jest.mock('@app/screens/card-screen/replace-card-screens/hooks/use-replace-card-flow', () => ({
+  forgetFlowLock: (cardId: string) => mockForgetFlowLock(cardId),
+}));
 
 jest.mock('@app/graphql/generated', () => ({
   ...jest.requireActual('@app/graphql/generated'),
@@ -47,6 +52,45 @@ describe('useCardFreeze', () => {
 
     expect(typeof result.current.handleFreeze).toBe('function');
     expect(result.current.loading).toBe(false);
+  });
+
+  /** The member's own freeze takes the card over from a replacement flow left mid-way. */
+  it("takes the card over from the replacement flow's lock once the change is made", async () => {
+    const { result } = await renderHook(() => useCardFreeze());
+
+    await act(async () => {
+      await result.current.handleFreeze('card-1', CardStatus.Active);
+    });
+
+    expect(mockForgetFlowLock).toHaveBeenCalledWith('card-1');
+  });
+
+  it("leaves the replacement flow's lock when the change fails", async () => {
+    mockMutate.mockResolvedValue({ data: { cardUpdate: null }, errors: undefined });
+    const { result } = await renderHook(() => useCardFreeze());
+
+    await act(async () => {
+      await result.current.handleFreeze('card-1', CardStatus.Active);
+    });
+
+    expect(mockForgetFlowLock).not.toHaveBeenCalled();
+  });
+
+  it("leaves the replacement flow's lock when blink-card answers another status", async () => {
+    mockMutate.mockResolvedValue({
+      data: { cardUpdate: { id: 'card-1', status: 'ACTIVE' } },
+      errors: undefined,
+    });
+    const { result } = await renderHook(() => useCardFreeze());
+
+    await act(async () => {
+      await result.current.handleFreeze('card-1', CardStatus.Active);
+    });
+
+    expect(mockForgetFlowLock).not.toHaveBeenCalled();
+    expect(mockToastShow).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Could not update card status' }),
+    );
   });
 
   it('calls mutation with Locked status when card is Active', async () => {

@@ -1,5 +1,5 @@
 import { Screen } from '@app/components/screen';
-import { CardType } from '@app/graphql/generated';
+import { CardStatus, CardType } from '@app/graphql/generated';
 import { useCardData } from '@app/hooks';
 import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -9,12 +9,30 @@ import { type RouteProp, useNavigation, useRoute } from '@react-navigation/nativ
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useShippingAddressData } from '../card-shipping-address-screen/hooks';
 import { SteppedCardLayout } from '../stepped-card-layout';
-import { isAddressValid } from '../utils';
-import { Step, type StepName, useLockCard, useReplaceCard, useReplaceCardFlow } from './hooks';
+import { isAddressValid, toShippingAddressInput } from '../utils';
+import {
+  type FlowLockDecisionEvent,
+  flowLockReducer,
+  isSettledByRead,
+  nextReportIssueAction,
+  ReportIssueAction,
+  type ReportIssueView,
+  shouldLockAgainAfterLateUnlock,
+} from './flow-lock-machine';
+import {
+  CardStatusChange,
+  type FlowLockDecision,
+  ReplaceCardOutcome,
+  Step,
+  type StepName,
+  useLockCard,
+  useReplaceCard,
+  useReplaceCardFlow,
+} from './hooks';
 import { ConfirmStep, DeliveryStep, Issue, ReportIssueStep } from './steps';
 
 type StepConfig = {
@@ -37,14 +55,32 @@ export const ReplaceCardScreen: React.FC = () => {
   const route = useRoute<RouteProp<RootStackParamList, 'replaceCardScreen'>>();
   const { cardId } = route.params;
 
-  const { card, cards, loading: cardLoading } = useCardData();
+  const { card, cards, loading: cardLoading, refetch: refetchCards } = useCardData();
   const { initialAddress, kycAddress, phone, loading: addressLoading } = useShippingAddressData();
   const { replaceCard, loading: replaceLoading } = useReplaceCard();
-  const { lockCard, loading: lockLoading } = useLockCard();
-
   /** The card being replaced, which need not be the account's first one. */
   const replacedCard = cards?.find(({ id }) => id === cardId) ?? card;
   const isVirtualCard = replacedCard?.cardType === CardType.Virtual;
+  const isReplacedCardFrozen = replacedCard?.status === CardStatus.Locked;
+
+  /** The card's status as blink-card has it now, or none when it can't be read. */
+  const readFreshCardStatus = useCallback(
+    async (id: string): Promise<CardStatus | undefined> => {
+      try {
+        const { data } = await refetchCards();
+        return data?.me?.defaultAccount?.cards?.find((fresh) => fresh.id === id)?.status;
+      } catch {
+        return undefined;
+      }
+    },
+    [refetchCards],
+  );
+  const { lockCard, unlockCard, loading: lockLoading } = useLockCard(readFreshCardStatus);
+
+  /** One request at a time, and the steps hold while it's on its way. */
+  const submitGuard = useInFlightGuard();
+  const submitStartedAtRef = useRef<number | undefined>(undefined);
+  const readSubmitStartedAt = useCallback(() => submitStartedAtRef.current, []);
 
   const {
     currentStep,
@@ -56,8 +92,17 @@ export const ReplaceCardScreen: React.FC = () => {
     toggleUseKycAddress,
     setCustomAddress,
     goToNextStep,
+    markFlowLockGone,
+    readFlowLock,
+    queueFlowLockDecision,
+    handLockToRequest,
     completeFlow,
-  } = useReplaceCardFlow({ isVirtualCard, initialAddress });
+  } = useReplaceCardFlow({
+    cardId,
+    isVirtualCard,
+    initialAddress,
+    readSubmitStartedAt,
+  });
 
   const stepLabels = useMemo(() => {
     const labelMap: Record<StepName, string> = {
@@ -68,53 +113,175 @@ export const ReplaceCardScreen: React.FC = () => {
     return stepOrder.map((step) => labelMap[step]);
   }, [LL, stepOrder]);
 
-  /** A virtual card ships nothing, yet blink-card takes an address: the one on file. A
-   *  physical card ships to the KYC address once the member picks it, else to the
+  /** A physical card ships to the KYC address once the member picks it, else to the
    *  address they typed, which never starts as home (D42). */
-  const isCustomAddressSent = !isVirtualCard && !state.useKycAddress;
-  const chosenAddress = state.useKycAddress ? kycAddress : state.customAddress;
-  const shippingAddress = isVirtualCard ? initialAddress : chosenAddress;
+  const chosenKycAddress = state.useKycAddress ? kycAddress : null;
+  const shippingAddress = chosenKycAddress ?? state.customAddress;
   const isCustomAddressValid = useMemo(
     () => isAddressValid(state.customAddress, { checkFullName: false }),
     [state.customAddress],
   );
-  /** A typed address has to pass the form's checks; one on file only has to exist. */
-  const isShippingAddressReady = isCustomAddressSent
-    ? isCustomAddressValid
-    : shippingAddress !== null;
-  const hasPhoneNumber = phone !== '';
-  /** Everything the request sends: the address and the courier's phone. */
-  const isRequestReady = isShippingAddressReady && hasPhoneNumber;
-  /** Only a request with everything it needs goes out. */
-  const requestAddress = isRequestReady ? shippingAddress : null;
+  /** A virtual card ships nothing; a typed address has to pass the form's checks. */
+  const isTypedAddressSent = !isVirtualCard && chosenKycAddress === null;
+  const isRequestReady = !isTypedAddressSent || isCustomAddressValid;
+
+  /** Once the card is seen unlocked, the flow's lock is gone for good: a later freeze is
+   *  the member's own. */
+  const isReplacedCardKnown = replacedCard !== undefined;
+  const isFlowLockGone = state.isLockedByFlow && isReplacedCardKnown && !isReplacedCardFrozen;
+  useEffect(() => {
+    if (isFlowLockGone) markFlowLockGone();
+  }, [isFlowLockGone, markFlowLockGone]);
+
+  /** Locks the card again once a late unlock may have undone the lock a newer lost or
+   *  stolen decision went on with. One that isn't confirmed leaves the card to be read
+   *  by the next decision. */
+  const lockAgain = useCallback(
+    async ({ recordLockAgain }: FlowLockDecision) => {
+      recordLockAgain({ type: 'CHANGE_SENT' });
+      const change = await lockCard(cardId);
+      const isLockedAgain = change === CardStatusChange.Done;
+      recordLockAgain(
+        isLockedAgain
+          ? { type: 'CHANGE_ANSWERED', change, isLockedOnceDone: true }
+          : { type: 'CHANGE_SENT' },
+      );
+    },
+    [lockCard, cardId],
+  );
+
+  /** Runs the first step's decision as `nextReportIssueAction` takes it. It waits for one
+   *  still on its way for this card, from a screen left since, and reads the flow's lock
+   *  only then, so the lock or unlock that one sent has landed and counts. After one, the
+   *  status the screen read before is out of date. A decision the member or a newer
+   *  decision has taken the card from while it read sends nothing. Once the change lands,
+   *  the reason is the one it was made for. An unlock answered after a newer lost or
+   *  stolen decision went on locks the card again. */
+  const decideReportIssue = useCallback(
+    async (isDamaged: boolean, decision: FlowLockDecision): Promise<boolean> => {
+      const { isAfterAnother, record, isCurrent, isOvertaken } = decision;
+      let view: ReportIssueView = {
+        isDamaged,
+        flowLock: readFlowLock(),
+        cachedStatus: isAfterAnother ? undefined : replacedCard?.status,
+      };
+      const apply = (event: FlowLockDecisionEvent) => {
+        view = { ...view, flowLock: flowLockReducer(view.flowLock, event) };
+        record(event);
+      };
+
+      for (;;) {
+        const action = nextReportIssueAction(view);
+        switch (action) {
+          case ReportIssueAction.ReadCard: {
+            const status = await readFreshCardStatus(cardId);
+            const isSettling = isSettledByRead(view.flowLock, status);
+            view = { ...view, freshStatus: status ?? null };
+            if (isSettling) apply({ type: 'CARD_READ', status });
+            break;
+          }
+          case ReportIssueAction.Stop:
+            toastShow({ message: LL.CardFlow.CardDashboard.cardUpdateError(), LL });
+            return false;
+          case ReportIssueAction.GoOn:
+            return true;
+          case ReportIssueAction.Lock:
+          case ReportIssueAction.Unlock: {
+            if (!isCurrent()) return false;
+            const isLock = action === ReportIssueAction.Lock;
+            apply({ type: 'CHANGE_SENT' });
+            const change = await (isLock ? lockCard : unlockCard)(cardId);
+            apply({ type: 'CHANGE_ANSWERED', change, isLockedOnceDone: isLock });
+            const isLateUnlock = !isLock && isOvertaken();
+            const isLockUndone =
+              isLateUnlock &&
+              shouldLockAgainAfterLateUnlock({
+                change,
+                isLockWanted: decision.isLockWanted(),
+              });
+            if (isLockUndone) {
+              await lockAgain(decision);
+              return false;
+            }
+            return change === CardStatusChange.Done;
+          }
+          default: {
+            const unhandled: never = action;
+            return unhandled;
+          }
+        }
+      }
+    },
+    [
+      readFlowLock,
+      readFreshCardStatus,
+      replacedCard?.status,
+      cardId,
+      lockCard,
+      unlockCard,
+      lockAgain,
+      LL,
+    ],
+  );
 
   const handleReportIssueContinue = useCallback(async () => {
-    if (!state.selectedIssue) return;
+    const issue = state.selectedIssue;
+    if (!issue) return;
 
-    if (state.selectedIssue === Issue.Damaged) {
-      goToNextStep();
-      return;
-    }
+    const isDamaged = issue === Issue.Damaged;
+    const isDecided = await queueFlowLockDecision(!isDamaged, (decision) =>
+      decideReportIssue(isDamaged, decision),
+    );
+    if (!isDecided) return;
 
-    const locked = await lockCard(cardId);
-    if (!locked) return;
-
+    setSelectedIssue(issue);
     goToNextStep();
-  }, [state.selectedIssue, lockCard, cardId, goToNextStep]);
+  }, [
+    state.selectedIssue,
+    queueFlowLockDecision,
+    decideReportIssue,
+    setSelectedIssue,
+    goToNextStep,
+  ]);
 
   const handleSubmit = useCallback(async () => {
     if (!state.selectedIssue) return;
     /** Fails closed on the same check that enables the buttons. */
-    if (!requestAddress) return;
+    if (!isRequestReady) return;
 
-    const isRequested = await replaceCard({
+    /** A lost or stolen card is read again right before its request goes, and locked
+     *  again if it's active: an earlier decision's unlock may have landed since the
+     *  first step. One that can't be shown locked asks for nothing yet. */
+    const isLockWanted = state.selectedIssue !== Issue.Damaged;
+    if (isLockWanted) {
+      const isLocked = await queueFlowLockDecision(true, (decision) =>
+        decideReportIssue(false, decision),
+      );
+      if (!isLocked) return;
+    }
+
+    /** A virtual card has nothing to ship, so its request goes without an address. */
+    const shippingAddressInput = isVirtualCard
+      ? undefined
+      : toShippingAddressInput(shippingAddress, phone, { includeFullName: false });
+
+    /** The flow's lock as it is now: the read right before the request may have locked
+     *  the card. It goes with the request from here on. */
+    const isLockedByFlowBeforeRequest = readFlowLock().isLocked;
+    const giveLockBack = handLockToRequest();
+    const outcome = await replaceCard({
       cardId,
       issue: state.selectedIssue,
-      shippingAddress: requestAddress,
-      phoneNumber: phone,
+      shippingAddress: shippingAddressInput,
     });
-    if (!isRequested) {
-      if (state.selectedIssue !== Issue.Damaged) {
+    /** Only a refusal says the request didn't go. An open one, or one whose answer was
+     *  lost, keeps the lock until it's known, so Damaged never undoes it meanwhile. */
+    if (outcome === ReplaceCardOutcome.Failed) giveLockBack();
+    if (outcome === ReplaceCardOutcome.AlreadyRequested) return;
+
+    const isNotRequested = outcome !== ReplaceCardOutcome.Requested;
+    if (isNotRequested) {
+      if (isLockedByFlowBeforeRequest) {
         toastShow({
           message: LL.CardFlow.ReplaceCard.errors.replaceFailedCardLocked(),
           LL,
@@ -136,10 +303,16 @@ export const ReplaceCardScreen: React.FC = () => {
       showAddToWallet: false,
     });
   }, [
+    queueFlowLockDecision,
+    decideReportIssue,
+    handLockToRequest,
     replaceCard,
     cardId,
     state.selectedIssue,
-    requestAddress,
+    readFlowLock,
+    isRequestReady,
+    isVirtualCard,
+    shippingAddress,
     phone,
     completeFlow,
     navigation,
@@ -148,10 +321,35 @@ export const ReplaceCardScreen: React.FC = () => {
   ]);
 
   /** A second tap can land before the loading state disables the button. */
-  const { run: runSubmitOnce } = useInFlightGuard();
-  const submitOnce = useCallback(() => runSubmitOnce(handleSubmit), [runSubmitOnce, handleSubmit]);
+  const { run: runSubmitOnce, isRunning: isSubmitRunning } = submitGuard;
+  /** Busy from the tap until the submit ends: the card's fresh read before a lost or
+   *  stolen request has no loading of its own, nor has the time between requests. */
+  const isSubmitBusy = useSyncExternalStore(submitGuard.subscribe, isSubmitRunning);
+  const submitOnce = useCallback(
+    () =>
+      runSubmitOnce(async () => {
+        submitStartedAtRef.current = Date.now();
+        try {
+          await handleSubmit();
+        } finally {
+          submitStartedAtRef.current = undefined;
+        }
+      }),
+    [runSubmitOnce, handleSubmit],
+  );
+  const reportIssueGuard = useInFlightGuard();
+  const { run: runReportIssueOnce } = reportIssueGuard;
+  const continueReportIssueOnce = useCallback(
+    () => runReportIssueOnce(handleReportIssueContinue),
+    [runReportIssueOnce, handleReportIssueContinue],
+  );
+  /** While the card is read, locked or unlocked, the reasons can't be changed. */
+  const isReportIssueBusy = useSyncExternalStore(
+    reportIssueGuard.subscribe,
+    reportIssueGuard.isRunning,
+  );
 
-  const loading = replaceLoading || lockLoading;
+  const loading = replaceLoading || lockLoading || isReportIssueBusy || isSubmitBusy;
 
   const stepConfig = useMemo((): StepConfig => {
     switch (currentStep) {
@@ -162,7 +360,7 @@ export const ReplaceCardScreen: React.FC = () => {
           title: LL.CardFlow.ReplaceCard.ReportIssue.title(),
           subtitle: LL.CardFlow.ReplaceCard.ReportIssue.subtitle(),
           buttonLabel: LL.common.continue(),
-          onButtonPress: handleReportIssueContinue,
+          onButtonPress: continueReportIssueOnce,
           isButtonDisabled: !state.selectedIssue,
         };
       case Step.Delivery:
@@ -191,7 +389,7 @@ export const ReplaceCardScreen: React.FC = () => {
     currentStep,
     colors,
     LL,
-    handleReportIssueContinue,
+    continueReportIssueOnce,
     state.selectedIssue,
     isRequestReady,
     goToNextStep,
@@ -202,7 +400,11 @@ export const ReplaceCardScreen: React.FC = () => {
     switch (currentStep) {
       case Step.ReportIssue:
         return (
-          <ReportIssueStep selectedIssue={state.selectedIssue} onSelectIssue={setSelectedIssue} />
+          <ReportIssueStep
+            selectedIssue={state.selectedIssue}
+            onSelectIssue={setSelectedIssue}
+            isDisabled={isReportIssueBusy}
+          />
         );
       case Step.Delivery:
         return (
@@ -218,17 +420,25 @@ export const ReplaceCardScreen: React.FC = () => {
         );
       case Step.Confirm:
         if (!state.selectedIssue) return null;
-        return <ConfirmStep issueType={state.selectedIssue} isVirtualCard={isVirtualCard} />;
+        return (
+          <ConfirmStep
+            issueType={state.selectedIssue}
+            isVirtualCard={isVirtualCard}
+            shippingAddress={shippingAddress}
+          />
+        );
     }
   }, [
     currentStep,
     state,
     setSelectedIssue,
+    isReportIssueBusy,
     setSelectedDelivery,
     kycAddress,
     toggleUseKycAddress,
     setCustomAddress,
     isVirtualCard,
+    shippingAddress,
   ]);
 
   if (cardLoading || addressLoading) {

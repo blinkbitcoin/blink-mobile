@@ -3,10 +3,11 @@ import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import type { ShippingAddress } from '@app/screens/card-screen/types';
 import {
   getPostalLabelKey,
+  getShippableRegions,
   getStateLabelKey,
   validateAddress,
 } from '@app/screens/card-screen/utils';
-import { getAllCountries, getCountryLabel, getRegionsByCountry } from '@app/utils/address-metadata';
+import { getAllCountries, getCountryLabel } from '@app/utils/address-metadata';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles } from '@rn-vui/themed';
@@ -39,7 +40,10 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
         {
           required: LL.common.validation.required(),
           minChars: LL.common.validation.minChars,
+          maxChars: LL.common.validation.maxChars,
           noPOBoxes: LL.CardFlow.ShippingAddress.noPOBoxes(),
+          addressCharacters: LL.CardFlow.ShippingAddress.addressCharacters(),
+          nameCharacters: LL.CardFlow.ShippingAddress.nameCharacters(),
           invalidPostalCode: LL.common.validation.invalidPostalCode(),
           invalidRegion: LL.common.validation.invalidRegion(),
         },
@@ -56,7 +60,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
     onAddressChange({ ...address, [field]: value });
   };
 
-  const regions = getRegionsByCountry(address.countryCode);
+  const regions = getShippableRegions(address.countryCode);
   const countryHasRegions = regions.length > 0;
   const labels = LL.CardFlow.ShippingAddress.labels;
 
@@ -84,7 +88,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
       options: getAllCountries(),
       selectedValue: address.countryCode,
       onSelect: (value: string) => {
-        const firstRegion = getRegionsByCountry(value)[0]?.value ?? '';
+        const firstRegion = getShippableRegions(value)[0]?.value ?? '';
         onAddressChange({
           ...address,
           countryCode: value,
@@ -156,6 +160,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
               rightIcon="caret-down"
               valueStyle={ValueStyle.Regular}
               onPress={handleStateSelect}
+              errorMessage={errors.region}
             />
           ) : (
             <InputField
@@ -164,6 +169,7 @@ export const ShippingAddressForm: React.FC<ShippingAddressFormProps> = ({
               rightIcon="pencil"
               onChangeText={(text) => handleFieldChange('region', text)}
               valueStyle={ValueStyle.Regular}
+              errorMessage={errors.region}
             />
           )}
         </View>

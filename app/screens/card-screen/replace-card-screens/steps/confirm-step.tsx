@@ -1,18 +1,28 @@
-import { InfoCard, InfoSection } from '@app/components/card-screen';
+import { InfoCard, InfoSection, MultiLineField } from '@app/components/card-screen';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { useCourierDelivery } from '@app/screens/card-screen/hooks';
-import { useTheme } from '@rn-vui/themed';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
+import { addressToLines, romanizeAddress } from '@app/screens/card-screen/utils';
+import { Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import { useMemo } from 'react';
+import { View } from 'react-native';
 
+import { useSharedStepStyles } from './shared-styles';
 import { Issue, type IssueType } from './types';
 
 type ConfirmStepProps = {
   issueType: IssueType;
   isVirtualCard: boolean;
+  shippingAddress: ShippingAddress;
 };
 
-export const ConfirmStep: React.FC<ConfirmStepProps> = ({ issueType, isVirtualCard }) => {
+export const ConfirmStep: React.FC<ConfirmStepProps> = ({
+  issueType,
+  isVirtualCard,
+  shippingAddress,
+}) => {
+  const sharedStyles = useSharedStepStyles();
   const {
     theme: { colors },
   } = useTheme();
@@ -63,6 +73,18 @@ export const ConfirmStep: React.FC<ConfirmStepProps> = ({ issueType, isVirtualCa
   return (
     <>
       <InfoSection title={confirmLL.requestSummary()} items={summaryItems} />
+
+      {/* As it is sent: in the plain letters Rain ships with, without the name, which the
+          replacement does not ask for. */}
+      {!isVirtualCard && (
+        <View style={sharedStyles.section}>
+          <Text style={sharedStyles.sectionTitle}>{confirmLL.shippingAddress()}</Text>
+          <MultiLineField
+            lines={addressToLines(romanizeAddress(shippingAddress), false)}
+            leftIcon="map-pin"
+          />
+        </View>
+      )}
 
       {/* Only the PIN is known to stay (D122, D126); whether the numbers change and what
           happens to the current card wait for the issuer's answer (P5). */}

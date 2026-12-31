@@ -1,8 +1,78 @@
-import type { ShippingAddress as GqlShippingAddress } from '@app/graphql/generated';
+import type {
+  ShippingAddress as GqlShippingAddress,
+  ShippingAddressInput,
+} from '@app/graphql/generated';
 import type { ShippingAddress } from '@app/screens/card-screen/types';
 import { getCountryLabel } from '@app/utils/address-metadata';
 
-import { buildAddressSchema, type FieldRule } from './address-schema';
+import {
+  ALLOWED_CHARACTERS,
+  buildAddressSchema,
+  CharacterSet,
+  type CharacterSetType,
+  type FieldRule,
+  romanize,
+} from './address-schema';
+
+type PostalCodePrefix = {
+  /** How the prefix is written on a shipment. */
+  shipped: string;
+  /** The ways members type it, which are read as the shipped one. */
+  typed: RegExp;
+};
+
+/** The prefix a country's postal codes carry on a shipment, which few members type: El
+ *  Salvador's read "CP 1101", members know them as "1101", and those who add the prefix
+ *  write it "cp 1101", "CP1101" or "C.P. 1101". */
+const POSTAL_CODE_PREFIXES: Record<string, PostalCodePrefix> = {
+  SV: { shipped: 'CP ', typed: /^c\.?\s*p\.?\s*/i },
+};
+
+const DIGITS_ONLY = /^\d+$/;
+
+/** The postal code as the country writes it on a shipment: its digits, typed with or
+ *  without the prefix, get the shipped prefix, and anything else is left as typed. */
+const toShippedPostalCode = (countryCode: string, postalCode: string): string => {
+  const prefix = POSTAL_CODE_PREFIXES[countryCode];
+  if (!prefix) return postalCode;
+  const digits = postalCode.replace(prefix.typed, '');
+  const isDigitsOnly = DIGITS_ONLY.test(digits);
+  return isDigitsOnly ? `${prefix.shipped}${digits}` : postalCode;
+};
+
+/** A field as it is sent: romanized and trimmed, before and after, since a mark that
+ *  romanizing drops can leave a space at either end. */
+const toSentText = (text: string): string => romanize(text.trim()).trim();
+
+/** The address as it is checked, shown on Confirm and sent: romanized and trimmed, with
+ *  the postal code in the country's format, so a value the checks passed is the value
+ *  blink-card gets. */
+export const romanizeAddress = (address: ShippingAddress): ShippingAddress => ({
+  firstName: toSentText(address.firstName),
+  lastName: toSentText(address.lastName),
+  line1: toSentText(address.line1),
+  line2: toSentText(address.line2),
+  city: toSentText(address.city),
+  region: toSentText(address.region),
+  postalCode: toShippedPostalCode(address.countryCode, toSentText(address.postalCode)),
+  countryCode: address.countryCode,
+});
+
+/** The address as blink-card takes it, in the letters Rain ships with. Neither the form
+ *  nor the design asks for a phone, so the account's phone goes with it. An account
+ *  without one sends none, and blink-card ships with the phone Rain has for the
+ *  cardholder. */
+export const toShippingAddressInput = (
+  address: ShippingAddress,
+  phoneNumber: string,
+  { includeFullName = true }: { includeFullName?: boolean } = {},
+): ShippingAddressInput => {
+  const { firstName, lastName, ...lines } = romanizeAddress(address);
+  const fullName = includeFullName ? { firstName, lastName } : {};
+  const hasPhone = phoneNumber.length > 0;
+  const phone = hasPhone ? { phoneNumber } : {};
+  return { ...fullName, ...lines, ...phone };
+};
 
 // Multilingual PO Box patterns:
 // English: P.O. Box, PO Box, POB, Post Office Box
@@ -18,22 +88,37 @@ const isPOBox = (value: string): boolean => PO_BOX_REGEX.test(value);
 type FieldCheck = {
   trimmed: string;
   raw: string;
+  /** What is sent for the field: trimmed, romanized and in the country's format. */
+  sent: string;
   rule: FieldRule;
 };
 
+const CHARACTER_MESSAGES: Record<CharacterSetType, 'addressCharacters' | 'nameCharacters'> = {
+  [CharacterSet.Address]: 'addressCharacters',
+  [CharacterSet.Name]: 'nameCharacters',
+};
+
+/** Rain's length, character and postal rules apply to what is sent. */
 const validateField = (
-  { trimmed, raw, rule }: FieldCheck,
+  { trimmed, raw, sent, rule }: FieldCheck,
   messages: ValidationMessages,
 ): string | undefined => {
-  if (rule.required && trimmed.length === 0) return messages.required;
-  if (trimmed.length === 0) return undefined;
+  if (rule.required && sent.length === 0) return messages.required;
+  if (sent.length === 0) return undefined;
 
-  if (rule.minLength && trimmed.length < rule.minLength)
+  if (rule.minLength && sent.length < rule.minLength)
     return messages.minChars({ min: rule.minLength });
+
+  /** A postal code in the wrong format is wrong whatever its length. */
+  if (rule.pattern && !rule.pattern.test(sent)) return messages.invalidPostalCode;
+
+  if (rule.maxLength && sent.length > rule.maxLength)
+    return messages.maxChars({ max: rule.maxLength });
 
   if (rule.noPOBox && isPOBox(raw)) return messages.noPOBoxes;
 
-  if (rule.pattern && !rule.pattern.test(trimmed)) return messages.invalidPostalCode;
+  if (rule.characters && !ALLOWED_CHARACTERS[rule.characters].test(sent))
+    return messages[CHARACTER_MESSAGES[rule.characters]];
 
   if (rule.enum && !rule.enum.includes(trimmed)) return messages.invalidRegion;
 
@@ -43,7 +128,10 @@ const validateField = (
 export type ValidationMessages = {
   required: string;
   minChars: (params: { min: number }) => string;
+  maxChars: (params: { max: number }) => string;
   noPOBoxes: string;
+  addressCharacters: string;
+  nameCharacters: string;
   invalidPostalCode: string;
   invalidRegion: string;
 };
@@ -53,7 +141,6 @@ export type AddressErrors = Partial<Record<keyof ShippingAddress, string>>;
 export type AddressValidation = {
   errors: AddressErrors;
   isValid: boolean;
-  isPostalCodeRequired: boolean;
 };
 
 export const validateAddress = (
@@ -62,6 +149,7 @@ export const validateAddress = (
   { checkFullName = true }: { checkFullName?: boolean } = {},
 ): AddressValidation => {
   const schema = buildAddressSchema(address.countryCode);
+  const sentAddress = romanizeAddress(address);
   const errors: AddressErrors = {};
 
   const fieldsToCheck: (keyof ShippingAddress)[] = checkFullName
@@ -72,21 +160,24 @@ export const validateAddress = (
     const rule = schema.fields[field];
     const raw = address[field];
     const trimmed = raw.trim();
-    const error = validateField({ trimmed, raw, rule }, messages);
+    const sent = sentAddress[field];
+    const error = validateField({ trimmed, raw, sent, rule }, messages);
     if (error !== undefined) errors[field] = error;
   }
 
   return {
     errors,
     isValid: Object.keys(errors).length === 0,
-    isPostalCodeRequired: schema.fields.postalCode.required,
   };
 };
 
 const EMPTY_MESSAGES: ValidationMessages = {
   required: '',
   minChars: () => '',
+  maxChars: () => '',
   noPOBoxes: '',
+  addressCharacters: '',
+  nameCharacters: '',
   invalidPostalCode: '',
   invalidRegion: '',
 };

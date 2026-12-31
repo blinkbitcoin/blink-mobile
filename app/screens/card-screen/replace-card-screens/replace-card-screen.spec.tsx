@@ -1,5 +1,10 @@
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import {
+  forgetFlowLock,
+  PREVIOUS_DECISION_WAIT_MS,
+} from '@app/screens/card-screen/replace-card-screens/hooks/use-replace-card-flow';
 import { ReplaceCardScreen } from '@app/screens/card-screen/replace-card-screens/replace-card-screen';
+import { toastShow } from '@app/utils/toast';
 import { it } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
@@ -52,68 +57,44 @@ jest.mock('@app/screens/card-screen/utils', () => ({
   >('../../../../__tests__/screens/card-screen/helpers/mock-address-utils').mockAddressToLines,
 }));
 
-/** The form itself is covered by its own spec; here it shows the line it was given and
- *  hands back a changed address. */
-jest.mock('@app/components/card-screen', () => {
-  const actual = jest.requireActual('@app/components/card-screen');
-  const { Pressable, Text, View: RNView } = jest.requireActual('react-native');
-  const typed = {
-    line1: '500 Market Street',
-    line2: '',
-    city: 'San Francisco',
-    region: 'CA',
-    postalCode: '94105',
-    countryCode: 'US',
-  };
-  return {
-    ...actual,
-    ShippingAddressForm: ({
-      address,
-      onAddressChange,
-    }: {
-      address: Record<string, string>;
-      onAddressChange: (address: Record<string, string>) => void;
-    }) => (
-      <RNView>
-        <Text>{`Form line 1: ${address.line1}`}</Text>
-        <Pressable onPress={() => onAddressChange({ ...address, ...typed })}>
-          <Text>Type another address</Text>
-        </Pressable>
-        <Pressable onPress={() => onAddressChange({ ...address, city: '' })}>
-          <Text>Clear the city</Text>
-        </Pressable>
-        <Pressable onPress={() => onAddressChange({ ...address, ...typed, line1: 'PO Box 123' })}>
-          <Text>Type a PO box</Text>
-        </Pressable>
-        <Pressable onPress={() => onAddressChange({ ...address, ...typed, postalCode: 'ABCDE' })}>
-          <Text>Type a bad ZIP</Text>
-        </Pressable>
-      </RNView>
-    ),
-  };
-});
-
 jest.mock('@app/utils/helper', () => ({
   isIos: false,
+}));
+
+jest.mock('@app/utils/toast', () => ({
+  toastShow: jest.fn(),
+}));
+
+/** The device is in the US unless a test says otherwise, so the draft address starts
+ *  there. */
+const mockDeviceCountry = jest.fn(() => 'US');
+
+jest.mock('@app/hooks/use-device-location', () => ({
+  __esModule: true,
+  default: () => ({ countryCode: mockDeviceCountry() }),
 }));
 
 const mockCardReplace = jest.fn();
 const mockLockCard = jest.fn();
 const mockHookLoading = { replace: false, lock: false };
+const mockUnlockCard = jest.fn();
+/** The reader the screen hands the lock hook, to read a lost answer back. */
+let mockLockCardReader: (cardId: string) => Promise<string | undefined> = async () => undefined;
 
 const PHYSICAL_CARD = { id: 'card-123', cardType: 'PHYSICAL' };
+
+/** The card's status as blink-card has it: the lock and the unlock change it, and the
+ *  screen reads it from the cache and fresh from blink-card. */
+let mockCardStatus = 'ACTIVE';
+let mockFreshCardStatus: string | null = null;
+const mockRefetchCards = jest.fn();
+const VIRTUAL_CARD = { id: 'card-123', cardType: 'VIRTUAL' };
 const mockUseCardData = jest.fn();
 
 jest.mock('@app/hooks/use-card-data', () => ({
   useCardData: () => mockUseCardData(),
 }));
 
-const mockToastShow = jest.fn();
-jest.mock('@app/utils/toast', () => ({
-  toastShow: (...args: unknown[]) => mockToastShow(...args),
-}));
-
-/** The address on file: the card's stored shipping address. */
 const ADDRESS_ON_FILE = {
   firstName: 'Satoshi',
   lastName: 'Nakamoto',
@@ -125,31 +106,7 @@ const ADDRESS_ON_FILE = {
   countryCode: 'US',
 };
 
-const KYC_ADDRESS = {
-  firstName: 'Satoshi',
-  lastName: 'Nakamoto',
-  line1: '9 Verified Lane',
-  line2: '',
-  city: 'Miami',
-  region: 'FL',
-  postalCode: '33101',
-  countryCode: 'US',
-};
-
-/** What the stub types, on a draft that keeps the cardholder's name. */
-const TYPED_ADDRESS = {
-  firstName: 'Satoshi',
-  lastName: 'Nakamoto',
-  line1: '500 Market Street',
-  line2: '',
-  city: 'San Francisco',
-  region: 'CA',
-  postalCode: '94105',
-  countryCode: 'US',
-};
-
-const PHONE = '+15555550123';
-
+const PHONE = '+15555550100';
 const mockUseShippingAddressData = jest.fn();
 
 jest.mock('@app/screens/card-screen/card-shipping-address-screen/hooks', () => ({
@@ -161,7 +118,14 @@ const mockUseReplaceCardFlow = jest.fn();
 jest.mock('@app/screens/card-screen/replace-card-screens/hooks', () => ({
   ...jest.requireActual('@app/screens/card-screen/replace-card-screens/hooks'),
   useReplaceCard: () => ({ replaceCard: mockCardReplace, loading: mockHookLoading.replace }),
-  useLockCard: () => ({ lockCard: mockLockCard, loading: mockHookLoading.lock }),
+  useLockCard: (reader: typeof mockLockCardReader) => {
+    mockLockCardReader = reader;
+    return {
+      lockCard: mockLockCard,
+      unlockCard: mockUnlockCard,
+      loading: mockHookLoading.lock,
+    };
+  },
   useReplaceCardFlow: (...args: unknown[]) => mockUseReplaceCardFlow(...args),
 }));
 
@@ -207,6 +171,7 @@ const latestProps = (recorder: jest.Mock) => {
 const deliveryStep = () => latestProps(mockDeliveryStep);
 const steppedCardLayout = () => latestProps(mockSteppedCardLayout);
 
+let mockRouteCardId = 'card-123';
 const mockNavigate = jest.fn();
 const mockReplace = jest.fn();
 const mockAddListener = jest.fn().mockReturnValue(jest.fn());
@@ -220,24 +185,64 @@ jest.mock('@react-navigation/native', () => {
       replace: mockReplace,
       addListener: mockAddListener,
     }),
-    useRoute: () => ({ params: { cardId: 'card-123' } }),
+    useRoute: () => ({ params: { cardId: mockRouteCardId } }),
   };
 });
+
+type Rendered = Awaited<ReturnType<typeof render>>;
+
+/** The address a member types on the delivery step, with an accent Rain does not take.
+ *  One field at a time, as the form spreads the address it last rendered. */
+const fillAddress = async ({ getByLabelText }: Rendered) => {
+  const fields: [string, string][] = [
+    ['Address line 1', '12 Rue Hélène'],
+    ['City', 'New York'],
+    ['ZIP code', '10001'],
+  ];
+  for (const [label, text] of fields) {
+    await act(async () => {
+      await fireEvent.changeText(getByLabelText(label), text);
+    });
+  }
+};
 
 /** The defaults every test starts from. */
 const resetMocks = () => {
   loadLocale('en');
   jest.clearAllMocks();
+  mockDeviceCountry.mockReturnValue('US');
   mockAddListener.mockReturnValue(jest.fn());
   mockHookLoading.replace = false;
   mockHookLoading.lock = false;
-  mockCardReplace.mockResolvedValue(true);
-  mockLockCard.mockResolvedValue(true);
+  mockCardReplace.mockResolvedValue('requested');
+  mockRouteCardId = 'card-123';
+  /** What the flow knows of its lock outlives a screen, so each test starts clean. */
+  forgetFlowLock(mockRouteCardId);
+  mockCardStatus = 'ACTIVE';
+  mockFreshCardStatus = null;
+  mockLockCard.mockImplementation(async () => {
+    mockCardStatus = 'LOCKED';
+    return 'done';
+  });
+  mockUnlockCard.mockImplementation(async () => {
+    mockCardStatus = 'ACTIVE';
+    return 'done';
+  });
+  /** As Apollo does, a fresh read also writes what it reads into the cache. */
+  mockRefetchCards.mockImplementation(async () => {
+    mockCardStatus = mockFreshCardStatus ?? mockCardStatus;
+    return {
+      data: {
+        me: {
+          defaultAccount: { cards: [{ id: mockRouteCardId, status: mockCardStatus }] },
+        },
+      },
+    };
+  });
   mockUseReplaceCardFlow.mockImplementation(actualUseReplaceCardFlow);
-  mockUseCardData.mockReturnValue({
-    card: PHYSICAL_CARD,
-    cards: [PHYSICAL_CARD],
-    loading: false,
+  mockUseCardData.mockImplementation(() => {
+    const card = { ...PHYSICAL_CARD, status: mockCardStatus };
+    return { card, cards: [card], loading: false, refetch: mockRefetchCards };
   });
   mockUseShippingAddressData.mockReturnValue({
     initialAddress: ADDRESS_ON_FILE,
@@ -245,45 +250,6 @@ const resetMocks = () => {
     phone: PHONE,
     loading: false,
   });
-};
-
-const renderScreen = () =>
-  render(
-    <ContextForScreen>
-      <ReplaceCardScreen />
-    </ContextForScreen>,
-  );
-
-type GetByText = Awaited<ReturnType<typeof render>>['getByText'];
-
-const press = async (getByText: GetByText, label: string) => {
-  await act(async () => {
-    await fireEvent.press(getByText(label));
-  });
-};
-
-/** Damaged needs no lock, so it reaches the Delivery step straight away. */
-const toDelivery = async (getByText: GetByText) => {
-  await press(getByText, 'Damaged card');
-  await press(getByText, 'Continue');
-};
-
-const toConfirmWithTypedAddress = async (getByText: GetByText) => {
-  await toDelivery(getByText);
-  await press(getByText, 'Type another address');
-  await press(getByText, 'Continue');
-};
-
-const VIRTUAL_CARD = { id: 'card-123', cardType: 'VIRTUAL' };
-
-/** The flow already on Confirm with Damaged picked, whatever the screen allows. */
-const flowOnConfirmForDamaged = (...args: unknown[]) => {
-  const flow = actualUseReplaceCardFlow(...args);
-  return {
-    ...flow,
-    currentStep: 'Confirm',
-    state: { ...flow.state, selectedIssue: 'damaged' },
-  };
 };
 
 describe('ReplaceCardScreen', () => {
@@ -294,18 +260,51 @@ describe('ReplaceCardScreen', () => {
   });
 
   describe('rendering', () => {
-    it('renders at step 1 with report issue content and Continue', async () => {
-      const { getByText } = await renderScreen();
+    it('renders without crashing', async () => {
+      const { toJSON } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+
+      expect(toJSON()).toBeTruthy();
+    });
+
+    it('renders at step 1 with report issue content', async () => {
+      const { getByText } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
       await flushEffects();
 
       expect(getByText('Report card Issue')).toBeTruthy();
+    });
+
+    it('displays continue button', async () => {
+      const { getByText } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+
       expect(getByText('Continue')).toBeTruthy();
     });
   });
 
   describe('step 1 - report issue', () => {
     it('displays issue options', async () => {
-      const { getByText } = await renderScreen();
+      const { getByText } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
       await flushEffects();
 
       expect(getByText('Lost card')).toBeTruthy();
@@ -314,57 +313,137 @@ describe('ReplaceCardScreen', () => {
     });
 
     it('selects Damaged and advances to step 2 (delivery for physical)', async () => {
-      const { getByText } = await renderScreen();
+      const { getByText } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
       await flushEffects();
 
-      await toDelivery(getByText);
+      await act(async () => {
+        await fireEvent.press(getByText('Damaged card'));
+      });
 
-      expect(getByText('Courier delivery')).toBeTruthy();
+      await act(async () => {
+        await fireEvent.press(getByText('Continue'));
+      });
+
+      expect(getByText('Delivery options')).toBeTruthy();
     });
   });
 
   describe('lock on lost/stolen', () => {
-    it.each(['Lost card', 'Stolen card'])('locks the card for %s', async (label) => {
-      const { getByText } = await renderScreen();
+    it('calls lockCard when Lost selected and Continue pressed', async () => {
+      const { getByText } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
       await flushEffects();
 
-      await press(getByText, label);
-      await press(getByText, 'Continue');
+      await act(async () => {
+        await fireEvent.press(getByText('Lost card'));
+      });
+
+      await act(async () => {
+        await fireEvent.press(getByText('Continue'));
+      });
 
       expect(mockLockCard).toHaveBeenCalledWith('card-123');
-      expect(getByText('Courier delivery')).toBeTruthy();
+
+      expect(getByText('Delivery options')).toBeTruthy();
+    });
+
+    it('calls lockCard when Stolen selected', async () => {
+      const { getByText } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
+      await flushEffects();
+
+      await act(async () => {
+        await fireEvent.press(getByText('Stolen card'));
+      });
+
+      await act(async () => {
+        await fireEvent.press(getByText('Continue'));
+      });
+
+      expect(mockLockCard).toHaveBeenCalledWith('card-123');
+
+      expect(getByText('Delivery options')).toBeTruthy();
     });
 
     it('does NOT call lockCard when Damaged selected', async () => {
-      const { getByText } = await renderScreen();
+      const { getByText } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
       await flushEffects();
 
-      await toDelivery(getByText);
+      await act(async () => {
+        await fireEvent.press(getByText('Damaged card'));
+      });
+
+      await act(async () => {
+        await fireEvent.press(getByText('Continue'));
+      });
 
       expect(mockLockCard).not.toHaveBeenCalled();
     });
 
     it('stays on step 1 when lock fails', async () => {
-      mockLockCard.mockResolvedValueOnce(false);
+      mockLockCard.mockResolvedValueOnce('failed');
 
-      const { getByText, queryByText } = await renderScreen();
+      const { getByText, queryByText } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
       await flushEffects();
 
-      await press(getByText, 'Lost card');
-      await press(getByText, 'Continue');
+      await act(async () => {
+        await fireEvent.press(getByText('Lost card'));
+      });
+
+      await act(async () => {
+        await fireEvent.press(getByText('Continue'));
+      });
 
       expect(mockLockCard).toHaveBeenCalledWith('card-123');
-      expect(queryByText('Courier delivery')).toBeNull();
+      expect(queryByText('Delivery options')).toBeNull();
       expect(getByText('Report card Issue')).toBeTruthy();
     });
   });
 
   describe('step 2 - delivery (physical)', () => {
-    it('offers the courier, with snail mail shown as not offered', async () => {
-      const { getByText } = await renderScreen();
+    const advanceToStep2 = async (getByText: Awaited<ReturnType<typeof render>>['getByText']) => {
+      await act(async () => {
+        await fireEvent.press(getByText('Damaged card'));
+      });
+
+      await act(async () => {
+        await fireEvent.press(getByText('Continue'));
+      });
+    };
+
+    it('displays delivery options after advancing from step 1', async () => {
+      const { getByText } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
       await flushEffects();
 
-      await toDelivery(getByText);
+      await advanceToStep2(getByText);
 
       expect(getByText('Snail mail delivery')).toBeTruthy();
       expect(getByText('Courier delivery')).toBeTruthy();
@@ -372,63 +451,120 @@ describe('ReplaceCardScreen', () => {
 
     /** A new address, never the one on file, under the tip (D42, D123). */
     it('shows the privacy tip and an empty address form', async () => {
-      const { getByText, queryByText } = await renderScreen();
+      const { getByText, queryByText } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
       await flushEffects();
 
-      await toDelivery(getByText);
+      await advanceToStep2(getByText);
 
       expect(getByText('Privacy tip')).toBeTruthy();
-      expect(getByText('Form line 1:')).toBeTruthy();
+      expect(getByText('Address line 1')).toBeTruthy();
       expect(queryByText('123 Main Street')).toBeNull();
     });
 
-    it('keeps Continue off until an address is typed', async () => {
-      const { getByText, queryByText } = await renderScreen();
+    /** blink-card refuses an incomplete address, so the step waits for a complete one. */
+    it('holds Continue until the address is complete', async () => {
+      const rendered = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
       await flushEffects();
 
-      await toDelivery(getByText);
-      await press(getByText, 'Continue');
+      await advanceToStep2(rendered.getByText);
 
-      expect(queryByText('Confirm replacement')).toBeNull();
-    });
+      await act(async () => {
+        await fireEvent.press(rendered.getByText('Continue'));
+      });
+      expect(rendered.queryByText('Confirm replacement')).toBeNull();
 
-    it('keeps Continue off while the typed address misses a required field', async () => {
-      const { getByText, queryByText } = await renderScreen();
-      await flushEffects();
-
-      await toDelivery(getByText);
-      await press(getByText, 'Type another address');
-      await press(getByText, 'Clear the city');
-      await press(getByText, 'Continue');
-
-      expect(queryByText('Confirm replacement')).toBeNull();
+      await fillAddress(rendered);
+      await act(async () => {
+        await fireEvent.press(rendered.getByText('Continue'));
+      });
+      expect(rendered.getByText('Confirm replacement')).toBeTruthy();
     });
   });
 
   describe('step 3 - confirm', () => {
-    it('displays confirm content once an address is typed', async () => {
-      const { getByText } = await renderScreen();
-      await flushEffects();
+    const advanceToStep3 = async (rendered: Rendered, reason = 'Damaged card') => {
+      await act(async () => {
+        await fireEvent.press(rendered.getByText(reason));
+      });
 
-      await toConfirmWithTypedAddress(getByText);
+      await act(async () => {
+        await fireEvent.press(rendered.getByText('Continue'));
+      });
+
+      await fillAddress(rendered);
+
+      await act(async () => {
+        await fireEvent.press(rendered.getByText('Continue'));
+      });
+    };
+
+    const renderAtConfirm = async (reason?: string) => {
+      const rendered = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+      await flushEffects();
+      await advanceToStep3(rendered, reason);
+      return rendered;
+    };
+
+    it('displays confirm content after completing flow', async () => {
+      const { getByText } = await renderAtConfirm();
 
       expect(getByText('Confirm replacement')).toBeTruthy();
       expect(getByText('Request summary')).toBeTruthy();
     });
 
-    it('submits the typed address and phone, and shows the request with no card yet', async () => {
-      const { getByText } = await renderScreen();
-      await flushEffects();
+    it('shows the address as it is sent, without the accent', async () => {
+      const { getByText, queryByText } = await renderAtConfirm();
 
-      await toConfirmWithTypedAddress(getByText);
-      await press(getByText, 'Submit request');
+      expect(getByText('Shipping address')).toBeTruthy();
+      expect(getByText('12 Rue Helene')).toBeTruthy();
+      expect(queryByText('Satoshi Nakamoto')).toBeNull();
+    });
+
+    it("sends the reason, the romanized address and the account's phone", async () => {
+      const { getByText } = await renderAtConfirm();
+
+      await act(async () => {
+        await fireEvent.press(getByText('Submit request'));
+      });
 
       expect(mockCardReplace).toHaveBeenCalledWith({
         cardId: 'card-123',
         issue: 'damaged',
-        shippingAddress: TYPED_ADDRESS,
-        phoneNumber: PHONE,
+        shippingAddress: {
+          line1: '12 Rue Helene',
+          line2: '',
+          city: 'New York',
+          region: 'NY',
+          postalCode: '10001',
+          countryCode: 'US',
+          phoneNumber: '+15555550100',
+        },
       });
+    });
+
+    /** The new card does not exist yet: blink-card keeps the request and creates it
+     *  later, so there is no card to show or add to a wallet. */
+    it('confirms the request without a card or a wallet', async () => {
+      const { getByText } = await renderAtConfirm();
+
+      await act(async () => {
+        await fireEvent.press(getByText('Submit request'));
+      });
+
       expect(mockReplace).toHaveBeenCalledWith('cardStatusScreen', {
         title: 'Your new card is on the way!',
         subtitle: 'Order for delivery of your Blink Card has been submitted.',
@@ -442,108 +578,48 @@ describe('ReplaceCardScreen', () => {
     });
 
     it('stays on screen when replace fails', async () => {
-      mockCardReplace.mockResolvedValueOnce(false);
+      mockCardReplace.mockResolvedValueOnce('failed');
 
-      const { getByText } = await renderScreen();
-      await flushEffects();
+      const { getByText } = await renderAtConfirm();
 
-      await toConfirmWithTypedAddress(getByText);
-      await press(getByText, 'Submit request');
+      await act(async () => {
+        await fireEvent.press(getByText('Submit request'));
+      });
 
-      expect(mockCardReplace).toHaveBeenCalledTimes(1);
       expect(mockReplace).not.toHaveBeenCalled();
+      expect(toastShow).not.toHaveBeenCalled();
     });
 
-    it('requests nothing while no issue is picked', async () => {
-      mockUseReplaceCardFlow.mockImplementation((...args: unknown[]) => ({
-        ...actualUseReplaceCardFlow(...args),
-        currentStep: 'Confirm',
-      }));
-      mockUseCardData.mockReturnValue({
-        card: VIRTUAL_CARD,
-        cards: [VIRTUAL_CARD],
-        loading: false,
+    it("says the card stays locked when a lost card's request fails", async () => {
+      mockCardReplace.mockResolvedValueOnce('failed');
+
+      const { getByText } = await renderAtConfirm('Lost card');
+
+      await act(async () => {
+        await fireEvent.press(getByText('Submit request'));
       });
 
-      const { getByText } = await renderScreen();
-      await flushEffects();
-
-      await press(getByText, 'Submit request');
-
-      expect(mockCardReplace).not.toHaveBeenCalled();
-    });
-
-    describe('with no phone for the courier', () => {
-      beforeEach(() => {
-        mockUseShippingAddressData.mockReturnValue({
-          initialAddress: ADDRESS_ON_FILE,
-          kycAddress: null,
-          phone: '',
-          loading: false,
-        });
-      });
-
-      it('keeps Continue off even with a full address', async () => {
-        const { getByText, queryByText } = await renderScreen();
-        await flushEffects();
-
-        await toConfirmWithTypedAddress(getByText);
-
-        expect(queryByText('Confirm replacement')).toBeNull();
-      });
-
-      /** The button's handler is called past its disabled state, to prove the submit checks on its own. */
-      it('sends nothing even when Submit is pressed', async () => {
-        mockUseReplaceCardFlow.mockImplementation(flowOnConfirmForDamaged);
-
-        await renderScreen();
-        await flushEffects();
-
-        // The layout disables the button, so its handler is called directly
-        await act(async () => {
-          await steppedCardLayout().props.onButtonPress();
-        });
-
-        expect(mockCardReplace).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  /** The KYC address is a choice, never the default (D42, D123). */
-  describe('KYC address', () => {
-    beforeEach(() => {
-      mockUseShippingAddressData.mockReturnValue({
-        initialAddress: ADDRESS_ON_FILE,
-        kycAddress: KYC_ADDRESS,
-        phone: PHONE,
-        loading: false,
-      });
-    });
-
-    it('ships to the KYC address once it is picked', async () => {
-      const { getByText } = await renderScreen();
-      await flushEffects();
-
-      await toDelivery(getByText);
-      await press(getByText, 'Use KYC address as shipping address');
-      await press(getByText, 'Continue');
-      await press(getByText, 'Submit request');
-
-      expect(mockCardReplace).toHaveBeenCalledWith(
-        expect.objectContaining({ shippingAddress: KYC_ADDRESS }),
+      expect(mockReplace).not.toHaveBeenCalled();
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message:
+            'Your card was locked but the replacement failed. Please contact support for assistance.',
+        }),
       );
     });
 
-    it('needs a typed address again once it is unticked', async () => {
-      const { getByText, queryByText } = await renderScreen();
-      await flushEffects();
+    /** The open request stands, so the card is being replaced: no failure to report. */
+    it('stays on screen without the locked warning when a request is already open', async () => {
+      mockCardReplace.mockResolvedValueOnce('alreadyRequested');
 
-      await toDelivery(getByText);
-      await press(getByText, 'Use KYC address as shipping address');
-      await press(getByText, 'Use KYC address as shipping address');
-      await press(getByText, 'Continue');
+      const { getByText } = await renderAtConfirm('Stolen card');
 
-      expect(queryByText('Confirm replacement')).toBeNull();
+      await act(async () => {
+        await fireEvent.press(getByText('Submit request'));
+      });
+
+      expect(mockReplace).not.toHaveBeenCalled();
+      expect(toastShow).not.toHaveBeenCalled();
     });
   });
 
@@ -557,100 +633,148 @@ describe('ReplaceCardScreen', () => {
     });
 
     it('skips delivery step: ReportIssue then Confirm directly', async () => {
-      const { getByText, queryByText } = await renderScreen();
+      const { getByText, queryByText } = await render(
+        <ContextForScreen>
+          <ReplaceCardScreen />
+        </ContextForScreen>,
+      );
+
       await flushEffects();
 
-      await toDelivery(getByText);
+      expect(getByText('Report card Issue')).toBeTruthy();
 
-      expect(queryByText('Courier delivery')).toBeNull();
+      await act(async () => {
+        await fireEvent.press(getByText('Damaged card'));
+      });
+
+      await act(async () => {
+        await fireEvent.press(getByText('Continue'));
+      });
+
+      expect(queryByText('Delivery options')).toBeNull();
       expect(getByText('Confirm replacement')).toBeTruthy();
     });
 
-    it('sends the address on file, as blink-card takes one even with nothing to ship', async () => {
-      const { getByText } = await renderScreen();
-      await flushEffects();
-
-      await toDelivery(getByText);
-      await press(getByText, 'Submit request');
-
-      expect(mockCardReplace).toHaveBeenCalledWith({
-        cardId: 'card-123',
-        issue: 'damaged',
-        shippingAddress: ADDRESS_ON_FILE,
-        phoneNumber: PHONE,
-      });
-    });
-
-    /** The flow takes its first render while the address still loads. */
-    it('sends the address on file that arrived after the flow started', async () => {
-      mockUseShippingAddressData.mockReturnValueOnce({
-        initialAddress: null,
-        kycAddress: null,
-        phone: '',
-        loading: true,
-      });
-
-      const { getByText, rerender } = await renderScreen();
-      await rerender(
+    it('sends the request without an address, since there is nothing to ship', async () => {
+      const { getByText } = await render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
       );
       await flushEffects();
 
-      await toDelivery(getByText);
-      await press(getByText, 'Submit request');
-
-      expect(mockCardReplace).toHaveBeenCalledWith(
-        expect.objectContaining({ shippingAddress: ADDRESS_ON_FILE }),
-      );
-    });
-
-    it('requests nothing when there is no phone for the courier', async () => {
-      mockUseShippingAddressData.mockReturnValue({
-        initialAddress: ADDRESS_ON_FILE,
-        kycAddress: null,
-        phone: '',
-        loading: false,
+      await act(async () => {
+        await fireEvent.press(getByText('Damaged card'));
+      });
+      await act(async () => {
+        await fireEvent.press(getByText('Continue'));
+      });
+      await act(async () => {
+        await fireEvent.press(getByText('Submit request'));
       });
 
-      const { getByText, getByRole } = await renderScreen();
-      await flushEffects();
-
-      await toDelivery(getByText);
-      await press(getByText, 'Submit request');
-
-      expect(getByRole('button', { name: 'Submit request' }).props.accessibilityState).toEqual(
-        expect.objectContaining({ disabled: true }),
-      );
-      expect(mockCardReplace).not.toHaveBeenCalled();
-    });
-
-    it('requests nothing when there is no address on file to send', async () => {
-      mockUseShippingAddressData.mockReturnValue({
-        initialAddress: null,
-        kycAddress: null,
-        phone: PHONE,
-        loading: false,
+      expect(mockCardReplace).toHaveBeenCalledWith({
+        cardId: 'card-123',
+        issue: 'damaged',
+        shippingAddress: undefined,
       });
-
-      const { getByText } = await renderScreen();
-      await flushEffects();
-
-      await toDelivery(getByText);
-      await press(getByText, 'Submit request');
-
-      expect(getByText('Confirm replacement')).toBeTruthy();
-      expect(mockCardReplace).not.toHaveBeenCalled();
     });
   });
 });
+
+/** The address typed one field at a time, as the form spreads the address it last rendered. */
+const typeAddress = async (
+  { getByLabelText }: Rendered,
+  { line1, postalCode }: { line1: string; postalCode: string },
+) => {
+  const fields: [string, string][] = [
+    ['Address line 1', line1],
+    ['City', 'New York'],
+    ['ZIP code', postalCode],
+  ];
+  for (const [label, text] of fields) {
+    await act(async () => {
+      await fireEvent.changeText(getByLabelText(label), text);
+    });
+  }
+};
+
+const pressText = async ({ getByText }: Rendered, label: string) => {
+  await act(async () => {
+    await fireEvent.press(getByText(label));
+  });
+};
+
+const renderReplaceScreen = async () => {
+  const rendered = await render(
+    <ContextForScreen>
+      <ReplaceCardScreen />
+    </ContextForScreen>,
+  );
+  await flushEffects();
+  return rendered;
+};
+
+/** The flow already on Confirm with Damaged picked, whatever the screen allows. */
+const flowOnConfirmForDamaged = (...args: unknown[]) => {
+  const flow = actualUseReplaceCardFlow(...args);
+  return {
+    ...flow,
+    currentStep: 'Confirm',
+    state: { ...flow.state, selectedIssue: 'damaged' },
+  };
+};
+
+/** The layout's button handler called past its disabled state, to prove the submit
+ *  checks on its own. */
+const forceSubmit = async () => {
+  await act(async () => {
+    await steppedCardLayout().props.onButtonPress();
+  });
+};
+
+/** The back gesture or button, which the flow turns into the previous step. */
+const goBack = async () => {
+  const listeners = mockAddListener.mock.calls.filter(([event]) => event === 'beforeRemove');
+  const [, onBeforeRemove] = listeners[listeners.length - 1];
+  await act(async () => {
+    onBeforeRemove({ preventDefault: jest.fn() });
+  });
+};
+
+/** The flow on Confirm with damaged picked while its own lock still holds, and the KYC
+ *  address chosen. */
+const flowOnConfirmForDamagedWhileLocked = (...args: unknown[]) => {
+  const flow = flowOnConfirmForDamaged(...args);
+  return {
+    ...flow,
+    state: { ...flow.state, isLockedByFlow: true, useKycAddress: true },
+    readFlowLock: () => ({ isLocked: true, isUnconfirmed: false }),
+  };
+};
+
+/** From the first step to Submit, with the address typed. */
+const submitFromDelivery = async (rendered: Rendered) => {
+  await typeAddress(rendered, { line1: '12 Rue Hélène', postalCode: '10001' });
+  await pressText(rendered, 'Continue');
+  await pressText(rendered, 'Submit request');
+};
+
+const ROMANIZED_ADDRESS = {
+  line1: '12 Rue Helene',
+  line2: '',
+  city: 'New York',
+  region: 'NY',
+  postalCode: '10001',
+  countryCode: 'US',
+};
 
 /** Every input the request carries, swept one case at a time. */
 describe('ReplaceCardScreen request inputs', () => {
   beforeEach(resetMocks);
 
   afterEach(async () => {
+    jest.restoreAllMocks();
     await flushEffects();
   });
 
@@ -659,21 +783,28 @@ describe('ReplaceCardScreen request inputs', () => {
       .mockReturnValueOnce({ card: undefined, cards: undefined, loading: true })
       .mockReturnValue({ card: VIRTUAL_CARD, cards: [VIRTUAL_CARD], loading: false });
 
-    const { getByText, queryByText, rerender } = await renderScreen();
-    await rerender(
+    const rendered = await render(
+      <ContextForScreen>
+        <ReplaceCardScreen />
+      </ContextForScreen>,
+    );
+    await rendered.rerender(
       <ContextForScreen>
         <ReplaceCardScreen />
       </ContextForScreen>,
     );
     await flushEffects();
 
-    await toDelivery(getByText);
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await pressText(rendered, 'Submit request');
 
-    expect(queryByText('Courier delivery')).toBeNull();
-    await press(getByText, 'Submit request');
-    expect(mockCardReplace).toHaveBeenCalledWith(
-      expect.objectContaining({ shippingAddress: ADDRESS_ON_FILE }),
-    );
+    expect(rendered.queryByText('Courier delivery')).toBeNull();
+    expect(mockCardReplace).toHaveBeenCalledWith({
+      cardId: 'card-123',
+      issue: 'damaged',
+      shippingAddress: undefined,
+    });
   });
 
   it("reads the type of the card being replaced, not the account's first card", async () => {
@@ -684,105 +815,937 @@ describe('ReplaceCardScreen request inputs', () => {
       loading: false,
     });
 
-    const { getByText } = await renderScreen();
-    await flushEffects();
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
 
-    await toDelivery(getByText);
-
-    expect(getByText('Courier delivery')).toBeTruthy();
+    expect(rendered.getByText('Courier delivery')).toBeTruthy();
   });
 
-  it.each(['Type a PO box', 'Type a bad ZIP'])(
-    'keeps Continue off for an address the form rejects (%s)',
-    async (typeAddress) => {
-      const { getByText, queryByText } = await renderScreen();
-      await flushEffects();
+  it.each([
+    { name: 'a PO box', line1: 'PO Box 123', postalCode: '10001' },
+    { name: 'an invalid ZIP', line1: '12 Main Street', postalCode: 'ABCDE' },
+  ])('keeps Continue off for $name', async ({ line1, postalCode }) => {
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await typeAddress(rendered, { line1, postalCode });
+    await pressText(rendered, 'Continue');
 
-      await toDelivery(getByText);
-      await press(getByText, typeAddress);
-      await press(getByText, 'Continue');
+    expect(rendered.queryByText('Confirm replacement')).toBeNull();
+  });
 
-      expect(queryByText('Confirm replacement')).toBeNull();
+  /** blink-card refuses a physical shipment without a street, a city, a region and a
+   *  postal code, even where the country's format leaves one out. */
+  it.each([
+    { countryCode: 'SV', missing: 'Postal code', value: '1101' },
+    { countryCode: 'JP', missing: 'City', value: 'Shibuya' },
+    { countryCode: 'GB', missing: 'Region', value: 'England' },
+  ])(
+    'holds Continue in $countryCode until the $missing is typed',
+    async ({ countryCode, missing, value }) => {
+      mockDeviceCountry.mockReturnValue(countryCode);
+      const address: Record<string, Record<string, string>> = {
+        SV: { City: 'San Salvador', Region: 'San Salvador' },
+        JP: { Region: 'Tokyo', 'Postal code': '150-0002' },
+        GB: { City: 'London', 'Postal code': 'SW1A 1AA' },
+      };
+      const rendered = await renderReplaceScreen();
+      await pressText(rendered, 'Damaged card');
+      await pressText(rendered, 'Continue');
+      const typed = { 'Address line 1': '12 Main Street', ...address[countryCode] };
+      for (const [label, text] of Object.entries(typed)) {
+        await act(async () => {
+          await fireEvent.changeText(rendered.getByLabelText(label), text);
+        });
+      }
+
+      await pressText(rendered, 'Continue');
+      expect(rendered.queryByText('Confirm replacement')).toBeNull();
+
+      await act(async () => {
+        await fireEvent.changeText(rendered.getByLabelText(missing), value);
+      });
+      await pressText(rendered, 'Continue');
+      expect(rendered.getByText('Confirm replacement')).toBeTruthy();
     },
   );
 
-  it('sends nothing when the address and phone failed to load', async () => {
+  it('sends nothing for an address not yet typed, even when Submit is pressed', async () => {
+    mockUseReplaceCardFlow.mockImplementation(flowOnConfirmForDamaged);
+    await renderReplaceScreen();
+    await forceSubmit();
+
+    expect(mockCardReplace).not.toHaveBeenCalled();
+  });
+
+  it('requests nothing while no issue is picked', async () => {
+    mockUseReplaceCardFlow.mockImplementation((...args: unknown[]) => ({
+      ...actualUseReplaceCardFlow(...args),
+      currentStep: 'Confirm',
+    }));
+    await renderReplaceScreen();
+    await forceSubmit();
+
+    expect(mockCardReplace).not.toHaveBeenCalled();
+  });
+
+  /** blink-card takes the phone Rain keeps for the cardholder when the account has none. */
+  it('sends the address without a phone when the account has none', async () => {
     mockUseShippingAddressData.mockReturnValue({
-      initialAddress: null,
+      initialAddress: ADDRESS_ON_FILE,
       kycAddress: null,
       phone: '',
       loading: false,
     });
 
-    const { getByText, queryByText } = await renderScreen();
-    await flushEffects();
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await typeAddress(rendered, { line1: '12 Rue Hélène', postalCode: '10001' });
+    await pressText(rendered, 'Continue');
+    await pressText(rendered, 'Submit request');
 
-    await toConfirmWithTypedAddress(getByText);
-
-    expect(queryByText('Confirm replacement')).toBeNull();
-    expect(mockCardReplace).not.toHaveBeenCalled();
+    expect(mockCardReplace).toHaveBeenCalledWith(
+      expect.objectContaining({ shippingAddress: ROMANIZED_ADDRESS }),
+    );
   });
 
   it.each([
     { label: 'Lost card', issue: 'lost', locks: true },
     { label: 'Stolen card', issue: 'stolen', locks: true },
     { label: 'Damaged card', issue: 'damaged', locks: false },
-  ])('requests $label by courier with the address and phone', async ({ label, issue, locks }) => {
-    const { getByText } = await renderScreen();
-    await flushEffects();
-
-    await press(getByText, label);
-    await press(getByText, 'Continue');
-    await press(getByText, 'Type another address');
-    await press(getByText, 'Continue');
-    await press(getByText, 'Submit request');
+  ])('requests $label by courier with the typed address', async ({ label, issue, locks }) => {
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, label);
+    await pressText(rendered, 'Continue');
+    await typeAddress(rendered, { line1: '12 Rue Hélène', postalCode: '10001' });
+    await pressText(rendered, 'Continue');
+    await pressText(rendered, 'Submit request');
 
     expect(mockLockCard).toHaveBeenCalledTimes(locks ? 1 : 0);
     expect(mockCardReplace).toHaveBeenCalledWith({
       cardId: 'card-123',
       issue,
-      shippingAddress: TYPED_ADDRESS,
-      phoneNumber: PHONE,
+      shippingAddress: { ...ROMANIZED_ADDRESS, phoneNumber: PHONE },
     });
   });
 
-  it.each([
-    ['Lost card', 1],
-    ['Damaged card', 0],
-  ] as const)('says the card stayed locked only when it was locked (%s)', async (label, toasts) => {
-    mockCardReplace.mockResolvedValueOnce(false);
+  /** The damaged reason keeps the card working until the new one arrives, so going back
+   *  from lost to damaged unlocks what the flow locked. */
+  it('unlocks the card and asks for a damaged one when the member goes back from lost', async () => {
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await submitFromDelivery(rendered);
 
-    const { getByText } = await renderScreen();
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockUnlockCard).toHaveBeenCalledWith('card-123');
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'damaged' }));
+  });
+
+  it("doesn't say the card stays locked once going back to damaged unlocked it", async () => {
+    mockCardReplace.mockResolvedValueOnce('failed');
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await submitFromDelivery(rendered);
+
+    expect(mockCardReplace).toHaveBeenCalled();
+    expect(toastShow).not.toHaveBeenCalled();
+  });
+
+  it('stays on the first step, still locked, when the unlock fails', async () => {
+    mockUnlockCard.mockResolvedValueOnce('failed');
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+
+    expect(rendered.getByText('Report card Issue')).toBeTruthy();
+    expect(rendered.queryByText('Delivery options')).toBeNull();
+  });
+
+  it('locks once when the member goes back from lost to stolen', async () => {
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    await goBack();
+    await pressText(rendered, 'Stolen card');
+    await pressText(rendered, 'Continue');
+    await submitFromDelivery(rendered);
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'stolen' }));
+  });
+
+  /** The member's own freeze isn't the flow's to undo. */
+  it('neither locks again nor unlocks a card the member froze before', async () => {
+    mockRouteCardId = 'card-frozen';
+    mockCardStatus = 'LOCKED';
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+
+    expect(mockLockCard).not.toHaveBeenCalled();
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(rendered.getByText('Delivery options')).toBeTruthy();
+  });
+
+  it("says the card stays locked when the request fails while the flow's lock holds", async () => {
+    mockCardStatus = 'LOCKED';
+    mockUseReplaceCardFlow.mockImplementation(flowOnConfirmForDamagedWhileLocked);
+    mockUseShippingAddressData.mockReturnValue({
+      initialAddress: ADDRESS_ON_FILE,
+      kycAddress: ADDRESS_ON_FILE,
+      phone: PHONE,
+      loading: false,
+    });
+    mockCardReplace.mockResolvedValueOnce('failed');
+    await renderReplaceScreen();
+    await forceSubmit();
+
+    expect(mockCardReplace).toHaveBeenCalled();
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          'Your card was locked but the replacement failed. Please contact support for assistance.',
+      }),
+    );
+  });
+
+  /** The reasons are off while the card is locked or unlocked, and what was done
+   *  decides the reason. */
+  it('asks for the lost card it locked when damaged is tapped while the lock is on its way', async () => {
+    let finishLock: () => void = () => {};
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishLock = () => {
+            mockCardStatus = 'LOCKED';
+            resolve('done');
+          };
+        }),
+    );
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    await pressText(rendered, 'Damaged card');
+    await act(async () => finishLock());
+    await submitFromDelivery(rendered);
+
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+  });
+
+  it('asks for the damaged card it unlocked when lost is tapped while the unlock is on its way', async () => {
+    let finishUnlock: () => void = () => {};
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishUnlock = () => {
+            mockCardStatus = 'ACTIVE';
+            resolve('done');
+          };
+        }),
+    );
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await pressText(rendered, 'Lost card');
+    await act(async () => finishUnlock());
+    await submitFromDelivery(rendered);
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'damaged' }));
+  });
+
+  /** A freeze made on another device after the screen loaded is read fresh before the
+   *  lock, so the flow never takes it for its own. */
+  it('leaves a card frozen elsewhere since the screen opened as the member left it', async () => {
+    mockFreshCardStatus = 'LOCKED';
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    mockCardStatus = 'LOCKED';
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+
+    expect(mockLockCard).not.toHaveBeenCalled();
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(rendered.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** A card not activated yet isn't locked, so the flow never turns it on. */
+  it("doesn't lock a card not activated yet", async () => {
+    mockCardStatus = 'NOT_ACTIVATED';
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+
+    expect(mockLockCard).not.toHaveBeenCalled();
+    expect(rendered.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** The lock hook reads a lost answer back with the status blink-card has now. */
+  it("hands the lock hook a reader of the card's fresh status", async () => {
+    mockFreshCardStatus = 'LOCKED';
+
+    await renderReplaceScreen();
+
+    await expect(mockLockCardReader('card-123')).resolves.toBe('LOCKED');
+  });
+
+  it("reads no status when blink-card can't be reached", async () => {
+    mockRefetchCards.mockRejectedValue(new Error('Network error'));
+
+    await renderReplaceScreen();
+
+    await expect(mockLockCardReader('card-123')).resolves.toBeUndefined();
+  });
+
+  /** A lost card whose status can't be read at all is still locked, never left usable. */
+  it("locks a card whose status can't be read", async () => {
+    mockUseCardData.mockImplementation(() => ({
+      card: undefined,
+      cards: undefined,
+      loading: false,
+      refetch: mockRefetchCards,
+    }));
+    mockRefetchCards.mockRejectedValue(new Error('Network error'));
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+
+    expect(mockLockCard).toHaveBeenCalledWith('card-123');
+  });
+
+  /** A lock whose answer was lost and that couldn't be read back is found on the next try,
+   *  and kept as the flow's, so damaged can still undo it. */
+  it("takes a lock it couldn't confirm as its own once the card reads locked", async () => {
+    mockLockCard.mockImplementationOnce(async () => {
+      mockFreshCardStatus = 'LOCKED';
+      return 'unconfirmed';
+    });
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    expect(rendered.queryByText('Delivery options')).toBeNull();
+
+    await pressText(rendered, 'Continue');
+    expect(rendered.getByText('Delivery options')).toBeTruthy();
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
+
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+  });
+
+  /** The flow's lock counts only while the card reads locked: one unlocked since, here
+   *  or elsewhere, has no lock of the flow's left to undo. */
+  it("doesn't unlock a card that reads unlocked although the flow locked it earlier", async () => {
+    mockRouteCardId = 'card-unlocked-elsewhere';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    mockCardStatus = 'ACTIVE';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** After a lock it couldn't confirm, the next try reads the card first, whatever reason
+   *  it's for: a lock that landed is the flow's, so damaged undoes it. */
+  it("unlocks a lock it couldn't confirm when the member then picks damaged", async () => {
+    mockLockCard.mockImplementationOnce(async () => {
+      mockFreshCardStatus = 'LOCKED';
+      return 'unconfirmed';
+    });
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await submitFromDelivery(rendered);
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'damaged' }));
+  });
+
+  /** An unlock it couldn't confirm that landed leaves no lock of the flow's, so lost locks
+   *  the card again. */
+  it("locks again after an unlock it couldn't confirm when the member picks lost", async () => {
+    mockUnlockCard.mockImplementationOnce(async () => {
+      mockFreshCardStatus = 'ACTIVE';
+      return 'unconfirmed';
+    });
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await pressText(rendered, 'Lost card');
+    const readsBefore = mockRefetchCards.mock.calls.length;
+    await pressText(rendered, 'Continue');
+
+    expect(mockRefetchCards.mock.calls.length - readsBefore).toBe(1);
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(rendered.getByText('Delivery options')).toBeTruthy();
+  });
+
+  it("stays on the first step while a change it couldn't confirm still can't be read", async () => {
+    mockRouteCardId = 'card-unconfirmed-unread';
+    mockLockCard.mockImplementationOnce(async () => 'unconfirmed');
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    mockRefetchCards.mockRejectedValue(new Error('Network error'));
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(rendered.getByText('Report card Issue')).toBeTruthy();
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Could not update card status' }),
+    );
+  });
+});
+
+/** The flow's lock outlives the screen: leaving and coming back, a lock or unlock still on
+ *  its way, a change it couldn't confirm, and taps while it's busy. */
+describe('ReplaceCardScreen lock across visits', () => {
+  beforeEach(resetMocks);
+
+  afterEach(async () => {
+    jest.restoreAllMocks();
+    await flushEffects();
+  });
+
+  /** The cards are fetched fresh when the screen opens: while they load, the flow's lock
+   *  from an earlier visit is kept, not taken for gone. */
+  it('keeps its lock from an earlier visit while the cards load again', async () => {
+    mockRouteCardId = 'card-loading';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    let isLoading = true;
+    mockUseCardData.mockImplementation(() => {
+      if (isLoading)
+        return {
+          card: undefined,
+          cards: undefined,
+          loading: true,
+          refetch: mockRefetchCards,
+        };
+      const card = { ...PHYSICAL_CARD, status: mockCardStatus };
+      return { card, cards: [card], loading: false, refetch: mockRefetchCards };
+    });
+    const second = await renderReplaceScreen();
+    isLoading = false;
+    await second.rerender(
+      <ContextForScreen>
+        <ReplaceCardScreen />
+      </ContextForScreen>,
+    );
+    await flushEffects();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockUnlockCard).toHaveBeenCalledWith('card-loading');
+  });
+
+  /** A lock of the flow's on a card unlocked since is gone: lost locks it again. */
+  it('locks again a card unlocked since its earlier lock', async () => {
+    mockRouteCardId = 'card-relocked';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    mockCardStatus = 'ACTIVE';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+  });
+
+  /** The member unfroze the card on another device while this screen still shows it
+   *  locked by the flow. */
+  it("reads the card before stolen goes on under the flow's earlier lock, and locks it again", async () => {
+    mockRouteCardId = 'card-unfrozen-elsewhere';
+    const screen = await renderReplaceScreen();
+    await pressText(screen, 'Lost card');
+    await pressText(screen, 'Continue');
+    await goBack();
+
+    mockFreshCardStatus = 'ACTIVE';
+    await pressText(screen, 'Stolen card');
+    await pressText(screen, 'Continue');
+
+    expect(mockRefetchCards).toHaveBeenCalled();
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(screen.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** What the screen read before may be out of date: only a lock blink-card answers makes
+   *  a lost card safe to go on with. */
+  it("stays on the step and asks to try again when the card can't be read and only the screen's earlier read says it's locked", async () => {
+    mockRouteCardId = 'card-unreadable';
+    mockCardStatus = 'LOCKED';
+    mockRefetchCards.mockRejectedValueOnce(new Error('Network request failed'));
+    const screen = await renderReplaceScreen();
+
+    await pressText(screen, 'Lost card');
+    await pressText(screen, 'Continue');
+
+    expect(mockLockCard).not.toHaveBeenCalled();
+    expect(toastShow).toHaveBeenCalled();
+    expect(screen.queryByText('Delivery options')).toBeNull();
+
+    await pressText(screen, 'Continue');
+
+    expect(screen.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** An earlier decision's unlock may land after the first step went on. */
+  it('reads a lost card again right before its request goes, and locks it again when it reads active', async () => {
+    mockRouteCardId = 'card-active-at-submit';
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+
+    mockFreshCardStatus = 'ACTIVE';
+    await submitFromDelivery(rendered);
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+  });
+
+  /** Back while the read before the request is out: the request owns the steps until it
+   *  answers, so no damaged decision can unlock the card meanwhile. */
+  it('holds the steps while a lost request is on its way', async () => {
+    mockRouteCardId = 'card-back-during-submit';
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    let answerRead: (status: string) => void = () => {};
+    mockRefetchCards.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerRead = (status) =>
+            resolve({
+              data: {
+                me: { defaultAccount: { cards: [{ id: mockRouteCardId, status }] } },
+              },
+            });
+        }),
+    );
+    await typeAddress(rendered, { line1: '12 Rue Hélène', postalCode: '10001' });
+    await pressText(rendered, 'Continue');
+    await act(async () => {
+      await fireEvent.press(rendered.getByText('Submit request'));
+    });
+    expect(mockRefetchCards).toHaveBeenCalledTimes(2);
+
+    const listeners = mockAddListener.mock.calls.filter(([event]) => event === 'beforeRemove');
+    const [, onBeforeRemove] = listeners[listeners.length - 1];
+    const backEvent = { preventDefault: jest.fn() };
+    await act(() => onBeforeRemove(backEvent));
+
+    expect(backEvent.preventDefault).toHaveBeenCalled();
+    expect(rendered.getByText('Confirm replacement')).toBeTruthy();
+    await act(async () => {
+      answerRead('LOCKED');
+    });
     await flushEffects();
 
-    await press(getByText, label);
-    await press(getByText, 'Continue');
-    await press(getByText, 'Type another address');
-    await press(getByText, 'Continue');
-    await press(getByText, 'Submit request');
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+  });
 
-    expect(mockToastShow).toHaveBeenCalledTimes(toasts);
-    expect(mockReplace).not.toHaveBeenCalled();
+  /** The card's fresh read before a lost or stolen request has no loading of its own. */
+  it('shows the Submit button busy for the whole submit, the read before the request included', async () => {
+    mockRouteCardId = 'card-busy-during-read';
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    let answerRead: (status: string) => void = () => {};
+    mockRefetchCards.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerRead = (status) =>
+            resolve({
+              data: {
+                me: { defaultAccount: { cards: [{ id: mockRouteCardId, status }] } },
+              },
+            });
+        }),
+    );
+    await typeAddress(rendered, { line1: '12 Rue Hélène', postalCode: '10001' });
+    await pressText(rendered, 'Continue');
+    expect(steppedCardLayout().props.loading).toBe(false);
+
+    await act(async () => {
+      await fireEvent.press(rendered.getByText('Submit request'));
+    });
+
+    expect(mockRefetchCards).toHaveBeenCalledTimes(2);
+    expect(steppedCardLayout().props.loading).toBe(true);
+
+    await act(async () => {
+      answerRead('LOCKED');
+    });
+    await flushEffects();
+
+    expect(mockCardReplace).toHaveBeenCalledTimes(1);
+    expect(steppedCardLayout().props.loading).toBe(false);
+  });
+
+  /** A card the member froze, unfrozen elsewhere, is locked by the read right before the
+   *  request: when the request then fails, the member learns the card stays locked. */
+  it('says the card stays locked when a request fails after the read before it locked the card', async () => {
+    mockRouteCardId = 'card-locked-at-submit';
+    mockCardStatus = 'LOCKED';
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    mockFreshCardStatus = 'ACTIVE';
+    mockCardReplace.mockResolvedValueOnce('failed');
+
+    await submitFromDelivery(rendered);
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          'Your card was locked but the replacement failed. Please contact support for assistance.',
+      }),
+    );
+  });
+
+  it("asks for nothing while a lost card that reads active can't be locked again", async () => {
+    mockRouteCardId = 'card-unlockable-at-submit';
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+
+    mockFreshCardStatus = 'ACTIVE';
+    mockLockCard.mockResolvedValueOnce('failed');
+    await submitFromDelivery(rendered);
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardReplace).not.toHaveBeenCalled();
+  });
+
+  /** A lock of the flow's that the member undid elsewhere is gone, so a later freeze of
+   *  theirs is never unlocked. */
+  it('forgets its lock once the card is seen unlocked', async () => {
+    mockRouteCardId = 'card-undone';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    mockCardStatus = 'ACTIVE';
+    const unlockedSince = await renderReplaceScreen();
+    await unlockedSince.unmount();
+
+    mockCardStatus = 'LOCKED';
+    const frozenAgain = await renderReplaceScreen();
+    await pressText(frozenAgain, 'Damaged card');
+    await pressText(frozenAgain, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+  });
+
+  /** Leaving the screen after the lock and coming back still knows the lock is the
+   *  flow's, so damaged unlocks it. */
+  it('unlocks its own lock after the screen is left and opened again', async () => {
+    mockRouteCardId = 'card-reopened';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockUnlockCard).toHaveBeenCalledWith('card-reopened');
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** A lock still on its way when the member leaves lands after they come back: the
+   *  new screen waits for it, so damaged then finds the flow's lock and undoes it. */
+  it('waits for a lock still on its way from a screen left since, and unlocks it for damaged', async () => {
+    mockRouteCardId = 'card-late-lock';
+    let finishLock: () => void = () => {};
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishLock = () => {
+            mockCardStatus = 'LOCKED';
+            resolve('done');
+          };
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(second.queryByText('Delivery options')).toBeNull();
+
+    await act(async () => finishLock());
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockUnlockCard).toHaveBeenCalledWith('card-late-lock');
+    expect(mockCardStatus).toBe('ACTIVE');
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** The other way round: an unlock still on its way lands after the member comes back
+   *  and picks lost, which then locks the card again. */
+  it('waits for an unlock still on its way from a screen left since, and locks again for lost', async () => {
+    mockRouteCardId = 'card-late-unlock';
+    let finishUnlock: () => void = () => {};
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishUnlock = () => {
+            mockCardStatus = 'ACTIVE';
+            resolve('done');
+          };
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await goBack();
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
+
+    await act(async () => finishUnlock());
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** After an unlock that lands from a screen left since, the status read before it is
+   *  out of date: a lost card that then can't be read is locked, never left usable. */
+  it("locks a lost card that can't be read after an unlock lands from a screen left since", async () => {
+    mockRouteCardId = 'card-late-unlock-unread';
+    let finishUnlock: () => void = () => {};
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishUnlock = () => {
+            mockCardStatus = 'ACTIVE';
+            resolve('done');
+          };
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await goBack();
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    mockRefetchCards.mockRejectedValue(new Error('Network error'));
+    await act(async () => finishUnlock());
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** The member froze the card on the dashboard while the flow's lock was on its way: the
+   *  freeze is theirs, so damaged never unlocks it. */
+  it("leaves a card the member froze while the flow's lock was on its way", async () => {
+    mockRouteCardId = 'card-frozen-meanwhile';
+    let finishLock: () => void = () => {};
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishLock = () => {
+            mockCardStatus = 'LOCKED';
+            resolve('done');
+          };
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    forgetFlowLock('card-frozen-meanwhile');
+    await act(async () => finishLock());
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** A lock whose answer was lost and that couldn't be read back is still the flow's to
+   *  check after the member leaves and comes back: the card reading locked then is the
+   *  flow's lock, not a freeze of theirs, so damaged undoes it, once. */
+  it("unlocks a lock it couldn't confirm after the screen is left and opened again", async () => {
+    mockRouteCardId = 'card-unconfirmed-reopened';
+    mockLockCard.mockImplementationOnce(async () => {
+      mockFreshCardStatus = 'LOCKED';
+      return 'unconfirmed';
+    });
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    expect(first.queryByText('Delivery options')).toBeNull();
+    await first.unmount();
+
+    mockCardStatus = 'LOCKED';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockUnlockCard).toHaveBeenCalledWith('card-unconfirmed-reopened');
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  it('turns the reasons off while the card is being locked', async () => {
+    let finishLock: () => void = () => {};
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishLock = () => {
+            mockCardStatus = 'LOCKED';
+            resolve('done');
+          };
+        }),
+    );
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+
+    const damaged = rendered.getByRole('radio', { name: /Damaged card/ });
+    expect(damaged.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+
+    await act(async () => finishLock());
+  });
+
+  it('locks once and stops at delivery for a double tap on Continue', async () => {
+    let finishLock: () => void = () => {};
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          finishLock = () => {
+            mockCardStatus = 'LOCKED';
+            resolve('done');
+          };
+        }),
+    );
+
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    // fireEvent runs the handler inside act() but does not wait for the promise it returns,
+    // so the lock stays out until finishLock(): let the first press settle, then tap again.
+    const continueButton = rendered.getByText('Continue');
+    const firstPress = fireEvent.press(continueButton);
+    await new Promise<void>((resolve) => {
+      setImmediate(resolve);
+    });
+    await act(async () => {
+      await fireEvent.press(continueButton);
+    });
+    await act(async () => {
+      finishLock();
+      await firstPress;
+    });
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
+    expect(rendered.getByText('Delivery options')).toBeTruthy();
+    expect(rendered.queryByText('Confirm replacement')).toBeNull();
   });
 
   it('sends one request for a double tap on Submit', async () => {
-    let finish: (isRequested: boolean) => void = () => {};
+    let finish: (outcome: string) => void = () => {};
     mockCardReplace.mockImplementationOnce(
       () =>
-        new Promise<boolean>((resolve) => {
+        new Promise<string>((resolve) => {
           finish = resolve;
         }),
     );
 
-    const { getByText } = await renderScreen();
-    await flushEffects();
-
-    await toConfirmWithTypedAddress(getByText);
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await typeAddress(rendered, { line1: '12 Rue Hélène', postalCode: '10001' });
+    await pressText(rendered, 'Continue');
     await act(async () => {
-      await fireEvent.press(getByText('Submit request'));
-      await fireEvent.press(getByText('Submit request'));
+      await fireEvent.press(rendered.getByText('Submit request'));
     });
-    await act(async () => finish(true));
+    /** The button is busy now: a second tap that landed before reaches the handler. */
+    await forceSubmit();
+    await act(async () => finish('requested'));
 
     expect(mockCardReplace).toHaveBeenCalledTimes(1);
     expect(mockReplace).toHaveBeenCalledTimes(1);
@@ -899,13 +1862,14 @@ describe('ReplaceCardScreen request inputs', () => {
     });
 
     it('keeps Continue on the delivery step until the address is ready', async () => {
-      const { getByText } = await render(
+      const rendered = await render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
       );
 
       await flushEffects();
+      const { getByText } = rendered;
 
       await act(async () => {
         await fireEvent.press(getByText('Damaged card'));
@@ -919,9 +1883,7 @@ describe('ReplaceCardScreen request inputs', () => {
       expect(layout.props.isButtonDisabled).toBe(true);
       expect(layout.props.icon).toBe('delivery');
 
-      await act(async () => {
-        await fireEvent.press(getByText('Type another address'));
-      });
+      await fillAddress(rendered);
 
       expect(steppedCardLayout().props.buttonLabel).toBe('Continue');
       expect(steppedCardLayout().props.isButtonDisabled).toBe(false);
@@ -997,15 +1959,16 @@ describe('ReplaceCardScreen request inputs', () => {
 
   describe('replace failure after locking', () => {
     it('tells the user the card is locked when replace fails for a lost card', async () => {
-      mockCardReplace.mockResolvedValueOnce(false);
+      mockCardReplace.mockResolvedValueOnce('failed');
 
-      const { getByText } = await render(
+      const rendered = await render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
       );
 
       await flushEffects();
+      const { getByText } = rendered;
 
       await act(async () => {
         await fireEvent.press(getByText('Lost card'));
@@ -1013,9 +1976,7 @@ describe('ReplaceCardScreen request inputs', () => {
       await act(async () => {
         await fireEvent.press(getByText('Continue'));
       });
-      await act(async () => {
-        await fireEvent.press(getByText('Type another address'));
-      });
+      await fillAddress(rendered);
       await act(async () => {
         await fireEvent.press(getByText('Continue'));
       });
@@ -1023,8 +1984,8 @@ describe('ReplaceCardScreen request inputs', () => {
         await fireEvent.press(getByText('Submit request'));
       });
 
-      expect(mockToastShow).toHaveBeenCalledTimes(1);
-      expect(mockToastShow).toHaveBeenCalledWith(
+      expect(toastShow).toHaveBeenCalledTimes(1);
+      expect(toastShow).toHaveBeenCalledWith(
         expect.objectContaining({
           message:
             'Your card was locked but the replacement failed. Please contact support for assistance.',
@@ -1034,15 +1995,16 @@ describe('ReplaceCardScreen request inputs', () => {
     });
 
     it('does not show the locked-card toast when replace fails for a damaged card', async () => {
-      mockCardReplace.mockResolvedValueOnce(false);
+      mockCardReplace.mockResolvedValueOnce('failed');
 
-      const { getByText } = await render(
+      const rendered = await render(
         <ContextForScreen>
           <ReplaceCardScreen />
         </ContextForScreen>,
       );
 
       await flushEffects();
+      const { getByText } = rendered;
 
       await act(async () => {
         await fireEvent.press(getByText('Damaged card'));
@@ -1050,9 +2012,7 @@ describe('ReplaceCardScreen request inputs', () => {
       await act(async () => {
         await fireEvent.press(getByText('Continue'));
       });
-      await act(async () => {
-        await fireEvent.press(getByText('Type another address'));
-      });
+      await fillAddress(rendered);
       await act(async () => {
         await fireEvent.press(getByText('Continue'));
       });
@@ -1060,7 +2020,660 @@ describe('ReplaceCardScreen request inputs', () => {
         await fireEvent.press(getByText('Submit request'));
       });
 
-      expect(mockToastShow).not.toHaveBeenCalled();
+      expect(toastShow).not.toHaveBeenCalled();
     });
+  });
+});
+
+/** A lock, an unlock or a read the network never answers: the screen opened again goes
+ *  on after the wait, reading the card fresh only when the stuck decision sent a change. */
+describe('ReplaceCardScreen after a request that never answers', () => {
+  beforeEach(() => {
+    resetMocks();
+    /** Only the wait is faked: rendering settles on the real immediates. */
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+  });
+
+  afterEach(async () => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+    await flushEffects();
+  });
+
+  const waitOutThePreviousDecision = () =>
+    act(async () => {
+      jest.advanceTimersByTime(PREVIOUS_DECISION_WAIT_MS);
+    });
+
+  it('reads the card fresh after a lock that never answered, and unlocks it for damaged', async () => {
+    mockRouteCardId = 'card-hung-lock';
+    mockLockCard.mockImplementationOnce(() => new Promise<string>(() => {}));
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    mockFreshCardStatus = 'LOCKED';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    await waitOutThePreviousDecision();
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** The accepted limit: a lock sent and still unanswered past the wait can reach
+   *  blink-card after the next decision read the card, and the app can't call it back.
+   *  The flow sends nothing more for it and stays where the member is. */
+  it('sends nothing more when a lock that never answered lands after the next decision read the card unlocked', async () => {
+    mockRouteCardId = 'card-late-opposite-lock';
+    let landLock: () => void = () => {};
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          landLock = () => {
+            mockCardStatus = 'LOCKED';
+            resolve('done');
+          };
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    mockFreshCardStatus = 'ACTIVE';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    expect(second.getByText('Delivery options')).toBeTruthy();
+
+    await act(async () => landLock());
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** A fresh read that answers only when the test says so. */
+  const holdNextRead = () => {
+    let answer: (status: string) => void = () => {};
+    mockRefetchCards.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = (status) =>
+            resolve({
+              data: {
+                me: { defaultAccount: { cards: [{ id: mockRouteCardId, status }] } },
+              },
+            });
+        }),
+    );
+    return (status: string) => act(async () => answer(status));
+  };
+
+  /** A decision the next one stopped waiting for sends nothing once its read answers: a
+   *  late unlock would leave the lost card the member then reported usable. */
+  it('sends no unlock from a damaged decision the next one stopped waiting for', async () => {
+    mockRouteCardId = 'card-overtaken-unlock';
+    mockLockCard.mockImplementationOnce(async () => {
+      mockCardStatus = 'LOCKED';
+      mockFreshCardStatus = 'LOCKED';
+      return 'unconfirmed';
+    });
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    const answerRead = holdNextRead();
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    expect(second.getByText('Delivery options')).toBeTruthy();
+    await answerRead('LOCKED');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  /** Nor a late lock, which would leave the card the member then reported damaged
+   *  locked. */
+  it('sends no lock from a lost decision the next one stopped waiting for', async () => {
+    mockRouteCardId = 'card-overtaken-lock';
+    const answerRead = holdNextRead();
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    expect(second.getByText('Delivery options')).toBeTruthy();
+    await answerRead('ACTIVE');
+
+    expect(mockLockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('ACTIVE');
+  });
+
+  /** The member froze the card on the dashboard while the flow's read was on its way: the
+   *  card is theirs now, so the flow sends nothing. */
+  it("sends no unlock once the member freezes the card during the flow's read", async () => {
+    mockRouteCardId = 'card-frozen-during-read';
+    mockLockCard.mockImplementationOnce(async () => 'unconfirmed');
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    const answerRead = holdNextRead();
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    mockCardStatus = 'LOCKED';
+    forgetFlowLock('card-frozen-during-read');
+    await answerRead('LOCKED');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  /** An unlock that landed but never answered is read fresh, so lost locks the card again
+   *  even while the screen still shows it locked. */
+  it('reads the card fresh after an unlock that never answered, and locks it again for lost', async () => {
+    mockRouteCardId = 'card-hung-unlock';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await goBack();
+    mockUnlockCard.mockImplementationOnce(() => {
+      mockFreshCardStatus = 'ACTIVE';
+      return new Promise<string>(() => {});
+    });
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** Lost, then damaged, left while the unlock is out. The next lost decision stops
+   *  waiting for it and reads the card still locked; the unlock then lands. */
+  it('locks the card again when an unlock the next lost decision stopped waiting for lands late', async () => {
+    mockRouteCardId = 'card-late-unlock';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await goBack();
+    let landUnlock: () => void = () => {};
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          landUnlock = () => {
+            mockCardStatus = 'ACTIVE';
+            resolve('done');
+          };
+        }),
+    );
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    mockFreshCardStatus = 'LOCKED';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    expect(second.getByText('Delivery options')).toBeTruthy();
+    mockFreshCardStatus = null;
+    await act(async () => landUnlock());
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+
+  /** The request went before the late unlock answered: its reason still stands. */
+  it('locks the card again when an unlock the next lost decision stopped waiting for lands after the request went', async () => {
+    mockRouteCardId = 'card-late-unlock-after-request';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await goBack();
+    let landUnlock: () => void = () => {};
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          landUnlock = () => {
+            mockCardStatus = 'ACTIVE';
+            resolve('done');
+          };
+        }),
+    );
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    mockFreshCardStatus = 'LOCKED';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    await submitFromDelivery(second);
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    mockFreshCardStatus = null;
+    await act(async () => landUnlock());
+
+    expect(mockLockCard).toHaveBeenCalledTimes(2);
+    expect(mockCardStatus).toBe('LOCKED');
+
+    /** That lock belongs to the request: a later visit has no lock of its own to undo. */
+    await second.unmount();
+    const third = await renderReplaceScreen();
+    await pressText(third, 'Damaged card');
+    await pressText(third, 'Continue');
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  it('sends no lock again for a late unlock once the member froze or unfroze the card since', async () => {
+    mockRouteCardId = 'card-late-unlock-taken-over';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await goBack();
+    let landUnlock: () => void = () => {};
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          landUnlock = () => {
+            mockCardStatus = 'ACTIVE';
+            resolve('done');
+          };
+        }),
+    );
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    mockFreshCardStatus = 'LOCKED';
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    forgetFlowLock('card-late-unlock-taken-over');
+    await act(async () => landUnlock());
+
+    expect(mockLockCard).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a card the member froze when the stuck decision only read it', async () => {
+    mockRouteCardId = 'card-hung-read';
+    mockCardStatus = 'LOCKED';
+    mockRefetchCards.mockImplementationOnce(() => new Promise(() => {}));
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+
+    expect(mockLockCard).not.toHaveBeenCalled();
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(second.getByText('Delivery options')).toBeTruthy();
+  });
+});
+
+/** A request still out: the steps hold for a while, and the lock is the request's once
+ *  it went or may have gone. */
+describe('ReplaceCardScreen with its request out', () => {
+  beforeEach(() => {
+    resetMocks();
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick', 'queueMicrotask'] });
+  });
+
+  afterEach(async () => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+    await flushEffects();
+  });
+
+  const waitOutThePreviousDecision = () =>
+    act(async () => {
+      jest.advanceTimersByTime(PREVIOUS_DECISION_WAIT_MS);
+    });
+
+  const pressBack = async () => {
+    const listeners = mockAddListener.mock.calls.filter(([event]) => event === 'beforeRemove');
+    const [, onBeforeRemove] = listeners[listeners.length - 1];
+    const backEvent = { preventDefault: jest.fn(), data: { action: { type: 'GO_BACK' } } };
+    await act(() => onBeforeRemove(backEvent));
+    return backEvent;
+  };
+
+  it('lets the member leave a request that never answers once the hold is over, never stepping back', async () => {
+    mockRouteCardId = 'card-request-never-answers';
+    mockCardReplace.mockImplementationOnce(() => new Promise(() => {}));
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    await submitFromDelivery(rendered);
+
+    expect((await pressBack()).preventDefault).toHaveBeenCalled();
+    await waitOutThePreviousDecision();
+
+    expect((await pressBack()).preventDefault).not.toHaveBeenCalled();
+    expect(rendered.getByText('Confirm replacement')).toBeTruthy();
+  });
+
+  /** The request may still go once the screen is gone: a later damaged keeps the lock. */
+  it('leaves the lock to a lost request still out when the screen is left', async () => {
+    mockRouteCardId = 'card-left-with-request-out';
+    mockCardReplace.mockImplementationOnce(() => new Promise(() => {}));
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await submitFromDelivery(first);
+    await first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  /** The card's read right before the request fails once the member left, so the request
+   *  never goes. */
+  it('gives the lock back to the flow when the read before the request fails after the screen is left', async () => {
+    mockRouteCardId = 'card-read-fails-after-leaving';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    let failRead: () => void = () => undefined;
+    mockRefetchCards.mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          failRead = () => reject(new Error('Network error'));
+        }),
+    );
+    await submitFromDelivery(first);
+    await waitOutThePreviousDecision();
+    expect((await pressBack()).preventDefault).not.toHaveBeenCalled();
+    await first.unmount();
+    await act(async () => failRead());
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockCardReplace).not.toHaveBeenCalled();
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardStatus).toBe('ACTIVE');
+  });
+
+  /** blink-card refuses the request once the member left. */
+  it('gives the lock back to the flow when the request is refused after the screen is left', async () => {
+    mockRouteCardId = 'card-refused-after-leaving';
+    let refuse: () => void = () => undefined;
+    mockCardReplace.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          refuse = () => resolve('failed');
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await submitFromDelivery(first);
+    expect(mockCardReplace).toHaveBeenCalledTimes(1);
+    await waitOutThePreviousDecision();
+    await first.unmount();
+    await act(async () => refuse());
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardStatus).toBe('ACTIVE');
+  });
+
+  /** The member left a request out, asked again on a new visit, and the first one is
+   *  refused after the second went. */
+  it('keeps the lock with a newer request when an older one is refused after it went', async () => {
+    mockRouteCardId = 'card-older-refused-after-newer';
+    let refuseOlder: () => void = () => undefined;
+    mockCardReplace
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            refuseOlder = () => resolve('failed');
+          }),
+      )
+      .mockImplementationOnce(() => Promise.resolve('unknown'));
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await submitFromDelivery(first);
+    await waitOutThePreviousDecision();
+    await first.unmount();
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await submitFromDelivery(second);
+    expect(mockCardReplace).toHaveBeenCalledTimes(2);
+    await second.unmount();
+
+    await act(async () => refuseOlder());
+    const third = await renderReplaceScreen();
+    await pressText(third, 'Damaged card');
+    await pressText(third, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  /** The member froze the card elsewhere while the request was out, and it's refused. */
+  it("leaves the member's own freeze when the request is refused after they took the card over", async () => {
+    mockRouteCardId = 'card-refused-after-member-froze';
+    let refuse: () => void = () => undefined;
+    mockCardReplace.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          refuse = () => resolve('failed');
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await submitFromDelivery(first);
+    await waitOutThePreviousDecision();
+    await first.unmount();
+    forgetFlowLock(mockRouteCardId);
+    await act(async () => refuse());
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Damaged card');
+    await pressText(second, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  /** The lock the next lost decision stopped waiting for lands once the request went. */
+  it('leaves the lock to the request when a lock left behind lands after it went', async () => {
+    mockRouteCardId = 'card-late-lock-after-request';
+    let landLock: () => void = () => undefined;
+    mockLockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          landLock = () => {
+            mockCardStatus = 'LOCKED';
+            resolve('done');
+          };
+        }),
+    );
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    await submitFromDelivery(second);
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    await act(async () => landLock());
+    await second.unmount();
+
+    const third = await renderReplaceScreen();
+    await pressText(third, 'Damaged card');
+    await pressText(third, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  /** blink-card refuses the unlock the next lost decision stopped waiting for. */
+  it('leaves the lock to the request when an unlock left behind is refused after it went', async () => {
+    mockRouteCardId = 'card-late-refused-unlock-after-request';
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await goBack();
+    let refuseUnlock: () => void = () => undefined;
+    mockUnlockCard.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          refuseUnlock = () => resolve('failed');
+        }),
+    );
+    await pressText(first, 'Damaged card');
+    await pressText(first, 'Continue');
+    await first.unmount();
+
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await waitOutThePreviousDecision();
+    await submitFromDelivery(second);
+    expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+    await act(async () => refuseUnlock());
+    await second.unmount();
+
+    const third = await renderReplaceScreen();
+    await pressText(third, 'Damaged card');
+    await pressText(third, 'Continue');
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+});
+
+/** A request that may have gone, or one already open, keeps the lock until it's known:
+ *  only blink-card's refusal gives it back to the flow. */
+describe('ReplaceCardScreen after a request that did not go through', () => {
+  beforeEach(resetMocks);
+
+  afterEach(async () => {
+    await flushEffects();
+  });
+
+  /** Lost, the request, then Back to the first step and Damaged. */
+  const reportDamagedAfterLostRequest = async (cardId: string) => {
+    mockRouteCardId = cardId;
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    expect(mockCardStatus).toBe('LOCKED');
+    await submitFromDelivery(rendered);
+    expect(mockCardReplace).toHaveBeenCalledTimes(1);
+    await goBack();
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+    return rendered;
+  };
+
+  it.each([
+    ['whose answer was lost', 'unknown'],
+    ['refused as one already open', 'alreadyRequested'],
+  ])('keeps the lock with a request %s, through Back and Damaged', async (_, outcome) => {
+    mockCardReplace.mockResolvedValueOnce(outcome);
+
+    const rendered = await reportDamagedAfterLostRequest(`card-request-${outcome}`);
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(rendered.getByText('Delivery options')).toBeTruthy();
+  });
+
+  it('warns the card stays locked after a request whose answer was lost', async () => {
+    mockRouteCardId = 'card-request-lost-warning';
+    mockCardReplace.mockResolvedValueOnce('unknown');
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+
+    await submitFromDelivery(rendered);
+
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          'Your card was locked but the replacement failed. Please contact support for assistance.',
+      }),
+    );
+  });
+
+  it('gives the lock back to the flow once blink-card refuses the request, so Damaged undoes it', async () => {
+    mockCardReplace.mockResolvedValueOnce('failed');
+
+    await reportDamagedAfterLostRequest('card-request-refused');
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardStatus).toBe('ACTIVE');
+  });
+
+  /** A first request whose answer was lost, then a second one refused. */
+  it('keeps the lock with an earlier request that may have gone when a later one is refused', async () => {
+    mockRouteCardId = 'card-lost-then-refused';
+    mockCardReplace.mockResolvedValueOnce('unknown').mockResolvedValueOnce('failed');
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    await submitFromDelivery(rendered);
+    await pressText(rendered, 'Submit request');
+    expect(mockCardReplace).toHaveBeenCalledTimes(2);
+
+    await goBack();
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
   });
 });

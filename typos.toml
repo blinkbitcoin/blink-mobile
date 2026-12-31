@@ -20,6 +20,10 @@ unparseable = "unparseable"
 governement = "governement"
 # Spanish test data ("Frase de recuperación").
 frase = "frase"
+# Spanish and Vietnamese place names in the card address specs ("Calle Ñandú 5",
+# "Bà Rịa" romanized as "Ba Ria").
+calle = "calle"
+ba = "ba"
 # UK postcode pattern ("GIR 0AA") in address metadata test fixtures.
 gir = "gir"
 # User-facing English copy in app/i18n/en/index.ts ("How does Lighning work?").
