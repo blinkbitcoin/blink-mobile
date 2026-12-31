@@ -52,11 +52,10 @@ const renderApp = async (initialUrl: string | null) => {
       </Stack.Navigator>
     </NavigationContainer>,
   );
+  const rootRoutes = () => navigationRef.getRootState()?.routes ?? [];
   const routes = () =>
-    navigationRef
-      .getRootState()
-      .routes.map(({ name, params }) => `${name} ${JSON.stringify(params ?? {})}`);
-  const keys = () => navigationRef.getRootState().routes.map(({ key }) => key);
+    rootRoutes().map(({ name, params }) => `${name} ${JSON.stringify(params ?? {})}`);
+  const keys = () => rootRoutes().map(({ key }) => key);
   /** As a screen navigates: to a route by name, with its params. */
   const navigate = (name: keyof RootStackParamList, params?: object) =>
     act(() => navigationRef.dispatch(CommonActions.navigate({ name, params })));
