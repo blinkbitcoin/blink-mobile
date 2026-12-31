@@ -1,12 +1,11 @@
-import * as React from 'react';
-import { Linking, Pressable } from 'react-native';
-
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { IconTextButton } from '@app/components/icon-text-button';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { Linking, Pressable } from 'react-native';
 
 import { DetailCard, DetailRow } from './detail-row';
 
