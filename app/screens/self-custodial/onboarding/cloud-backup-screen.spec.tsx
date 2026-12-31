@@ -40,6 +40,12 @@ jest.mock('@app/screens/self-custodial/onboarding/hooks', () => ({
   },
 }));
 
+let mockRouteParams: { returnToTransactionId?: string } | undefined;
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useRoute: () => ({ params: mockRouteParams }),
+}));
+
 const mockReleaseScreenSecurity = jest.fn(() => Promise.resolve());
 const mockAcquireScreenSecurity = jest.fn();
 jest.mock('@app/utils/screen-security', () => ({
@@ -101,6 +107,18 @@ describe('CloudBackupScreen', () => {
     mockLoading = false;
     mockIsValid = true;
     mockIsEncrypted = false;
+    mockRouteParams = undefined;
+  });
+
+  it('hands the note to self transaction it was opened from on to the backup', async () => {
+    mockRouteParams = { returnToTransactionId: 'tx-1' };
+    await renderScreen();
+
+    expect(mockUseCloudBackup).toHaveBeenLastCalledWith({
+      isEncrypted: false,
+      password: 'ValidPass1234!',
+      returnToTransactionId: 'tx-1',
+    });
   });
 
   it('renders title and subtitle', async () => {

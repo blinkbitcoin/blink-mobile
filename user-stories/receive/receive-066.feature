@@ -14,5 +14,5 @@ Feature: As a Blink user, I want to open the payment from its announcement, so t
     And a payment splash confirmation is shown
     When I wait 2 seconds
     And I tap "Details"
-    Then I see "Receiving Balance"
-    And I see "Date"
+    Then I see "Received to"
+    And I see "Time"

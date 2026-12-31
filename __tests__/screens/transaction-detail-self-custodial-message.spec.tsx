@@ -128,7 +128,7 @@ const renderWith = async (raw: NormalizedTransaction) => {
   return { ...(await render(<TransactionDetailScreen route={route} />)), fragment };
 };
 
-const receiptNote = () => mockReceiptProps.mock.calls.at(-1)?.[0].note;
+const receiptMessage = () => mockReceiptProps.mock.calls.at(-1)?.[0].message;
 
 // A self-custodial fragment's memo is the list's description: "Lightning Payment" or
 // "Spark Transfer" when the payer wrote nothing. The Message row and the receipt's
@@ -151,7 +151,7 @@ describe('TransactionDetailScreen self-custodial message', () => {
       await fireEvent.press(getByTestId('message'));
 
       expect(mockCopyToClipboard).not.toHaveBeenCalled();
-      expect(receiptNote()).toBeUndefined();
+      expect(receiptMessage()).toBeUndefined();
     });
   });
 
@@ -162,7 +162,7 @@ describe('TransactionDetailScreen self-custodial message', () => {
     await fireEvent.press(getByTestId('message'));
 
     expect(mockCopyToClipboard.mock.calls[0][0].content).toBe('Coffee');
-    expect(receiptNote()).toBe('Coffee');
+    expect(receiptMessage()).toBe('Coffee');
   });
 
   it("keeps a real memo that reads like the list's label", async () => {
@@ -173,6 +173,6 @@ describe('TransactionDetailScreen self-custodial message', () => {
     await fireEvent.press(getByTestId('message'));
 
     expect(mockCopyToClipboard.mock.calls[0][0].content).toBe(label);
-    expect(receiptNote()).toBe(label);
+    expect(receiptMessage()).toBe(label);
   });
 });

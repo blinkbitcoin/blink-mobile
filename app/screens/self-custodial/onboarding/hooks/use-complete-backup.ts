@@ -20,6 +20,8 @@ import { useCallback } from 'react';
 type CompleteBackupOptions = {
   method: BackupMethod;
   message?: string;
+  /** The transaction the success screen returns to, instead of Home. */
+  returnToTransactionId?: string;
 };
 
 /**
@@ -46,7 +48,7 @@ export const useCompleteBackup = () => {
   const isMigrating = !isSelfCustodialAccount && migrationCheckpoint !== null && !isAlreadyBackedUp;
 
   return useCallback(
-    async ({ method, message }: CompleteBackupOptions) => {
+    async ({ method, message, returnToTransactionId }: CompleteBackupOptions) => {
       if (isMigrating && !migrationAccountId) {
         /** A checkpoint without its provisioned account means the resume state was lost;
          *  a fake standalone success would dead-end the migration silently, so surface
@@ -91,6 +93,7 @@ export const useCompleteBackup = () => {
       navigation.navigate('selfCustodialBackupSuccess', {
         reBackup: isAlreadyBackedUp,
         message,
+        returnToTransactionId,
       });
     },
     [

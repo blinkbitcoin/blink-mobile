@@ -1,13 +1,12 @@
-import { PaymentType as ReceiptPaymentType } from '@blinkbitcoin/blink-client';
-
 import {
   canShareReceipt,
-  shareUnavailableMessage,
   messageOf,
   receiptContentOf,
+  shareUnavailableMessage,
   showsMessage,
 } from '@app/screens/transaction-detail-screen/transaction-receipt-content';
 import { PaymentType } from '@app/types/transaction';
+import { PaymentType as ReceiptPaymentType } from '@blinkbitcoin/blink-client';
 
 // Under the 50-character cut, so the address stays whole
 const ADDRESS = 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq';
@@ -76,64 +75,34 @@ describe('shareUnavailableMessage', () => {
 });
 
 describe('receiptContentOf', () => {
-  // The receipt's other side is what the payer paid to, in both directions, so a
-  // receive's receipt matches the one the payer holds.
+  // A send goes to what it paid; a receive keeps what the payer paid, so a receive's
+  // receipt matches the one the payer holds, and names the payer only by username.
   describe('other side', () => {
-    const cases: [string, Parameters<typeof receiptContentOf>[0], string][] = [
+    const onChainVia = { __typename: 'InitiationViaOnChain', address: ADDRESS } as never;
+    const lightningVia = { __typename: 'InitiationViaLn', paymentRequest: INVOICE } as never;
+    const cases: [string, Parameters<typeof receiptContentOf>[0], object][] = [
       [
-        'on-chain send: the address paid to',
-        {
-          ...base,
-          isReceive: false,
-          settlementVia: onChain,
-          initiationVia: {
-            __typename: 'InitiationViaOnChain',
-            address: ADDRESS,
-          } as never,
-        },
-        ADDRESS,
+        'on-chain send: to the address paid',
+        { ...base, isReceive: false, settlementVia: onChain, initiationVia: onChainVia },
+        { counterParty: ADDRESS, paidTo: undefined },
       ],
       [
-        'on-chain receive: the address the payer paid to',
-        {
-          ...base,
-          isReceive: true,
-          settlementVia: onChain,
-          initiationVia: {
-            __typename: 'InitiationViaOnChain',
-            address: ADDRESS,
-          } as never,
-        },
-        ADDRESS,
+        'on-chain receive: the address the payer paid, no payer',
+        { ...base, isReceive: true, settlementVia: onChain, initiationVia: onChainVia },
+        { counterParty: undefined, paidTo: ADDRESS },
       ],
       [
-        'Lightning send: the invoice paid',
-        {
-          ...base,
-          isReceive: false,
-          settlementVia: lightning,
-          initiationVia: {
-            __typename: 'InitiationViaLn',
-            paymentRequest: INVOICE,
-          } as never,
-        },
-        'lnbc10u1p0exa...00enough',
+        'Lightning send: to the invoice paid, whole',
+        { ...base, isReceive: false, settlementVia: lightning, initiationVia: lightningVia },
+        { counterParty: INVOICE, paidTo: undefined },
       ],
       [
-        'Lightning receive: the invoice the payer paid',
-        {
-          ...base,
-          isReceive: true,
-          settlementVia: lightning,
-          initiationVia: {
-            __typename: 'InitiationViaLn',
-            paymentRequest: INVOICE,
-          } as never,
-        },
-        'lnbc10u1p0exa...00enough',
+        'Lightning receive: the invoice the payer paid, whole, no payer',
+        { ...base, isReceive: true, settlementVia: lightning, initiationVia: lightningVia },
+        { counterParty: undefined, paidTo: INVOICE },
       ],
       [
-        'intraledger: the username',
+        'intraledger receive: from the username',
         {
           ...base,
           isReceive: true,
@@ -141,18 +110,19 @@ describe('receiptContentOf', () => {
           settlementVia: intraLedger,
           initiationVia: { __typename: 'InitiationViaIntraLedger' } as never,
         },
-        'alice',
+        { counterParty: 'alice', paidTo: undefined },
       ],
       [
-        'nothing known: empty',
+        'nothing known: neither',
         { ...base, isReceive: true, settlementVia: lightning, initiationVia: null },
-        '',
+        { counterParty: undefined, paidTo: undefined },
       ],
     ];
 
     cases.forEach(([name, input, expected]) => {
       it(name, () => {
-        expect(receiptContentOf(input).counterParty).toBe(expected);
+        const { counterParty, paidTo } = receiptContentOf(input);
+        expect({ counterParty, paidTo }).toEqual(expected);
       });
     });
   });
@@ -196,9 +166,9 @@ describe('receiptContentOf', () => {
     expect(noFee.satFeeAmount).toBeUndefined();
   });
 
-  it('puts only the real memo in the Note card', async () => {
+  it('puts only the real memo in Message', async () => {
     const content = (memo: string | null) =>
-      receiptContentOf({ ...base, memo, isReceive: false, settlementVia: lightning }).note;
+      receiptContentOf({ ...base, memo, isReceive: false, settlementVia: lightning }).message;
 
     expect(content('Coffee')).toBe('Coffee');
     expect(content(null)).toBeUndefined();
@@ -212,7 +182,7 @@ describe('receiptContentOf', () => {
         memo: 'Rent',
         isReceive: false,
         settlementVia: onChain,
-      }).note,
+      }).message,
     ).toBeUndefined();
   });
 });

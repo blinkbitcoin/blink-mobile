@@ -277,6 +277,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     return (
       <Screen unsafe preset="fixed">
         <View style={[styles.outerContainer, { paddingBottom: insets.bottom }]}>
+          <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
           <View style={styles.resolveContainer}>
             {resolving ? (
               <>
@@ -298,7 +299,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               </>
             )}
           </View>
-          <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
         </View>
       </Screen>
     );
@@ -478,6 +478,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   return (
     <Screen unsafe preset="fixed">
       <View style={[styles.outerContainer, { paddingTop: insets.top }]}>
+        <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
         <ScrollView contentContainerStyle={styles.body}>
           <View style={styles.section}>
             <View style={styles.hero}>
@@ -653,8 +654,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
           </Pressable>
         </View>
 
-        {/* What Share captures: the send receipt, drawn off screen at the size of the
-            screen and only while the capture runs. */}
+        {/* What Share captures: the send receipt, drawn off screen, cut to its content
+            and only while the capture runs. */}
         {isTakingScreenshot && <TransactionReceipt ref={viewRef} {...receipt} />}
 
         <TransactionNoteToSelfNoticeModal
@@ -662,11 +663,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
           onDismiss={dismissNoteToSelfNotice}
           onTurnOnBackup={() => {
             turnOnNoteToSelfBackup();
-            navigation.navigate('selfCustodialCloudBackup');
+            navigation.navigate('selfCustodialCloudBackup', { returnToTransactionId: txid });
           }}
         />
-
-        <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
       </View>
     </Screen>
   );

@@ -181,13 +181,16 @@ describe('TransactionDetailScreen note to self field', () => {
     },
   );
 
-  it('records Turn on backup and opens the cloud backup screen', async () => {
+  /** The finished backup comes back to this transaction, so the screen names it. */
+  it('records Turn on backup and opens the cloud backup screen for this transaction', async () => {
     mockNotice = 'on-this-phone';
     await renderScreen();
 
     await act(() => mockNoticeModal.mock.lastCall[0].onTurnOnBackup());
 
     expect(mockTurnOnBackup).toHaveBeenCalledTimes(1);
-    expect(mockNavigate).toHaveBeenCalledWith('selfCustodialCloudBackup');
+    expect(mockNavigate).toHaveBeenCalledWith('selfCustodialCloudBackup', {
+      returnToTransactionId: 'tx-1',
+    });
   });
 });

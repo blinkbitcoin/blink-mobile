@@ -72,9 +72,10 @@ describe('receiptContentOf', () => {
       currencyFeeAmount: undefined,
       satFeeAmount: undefined,
       counterParty: 'alice',
+      paidTo: undefined,
       createdAt: 1_700_000_000,
       paymentType: ReceiptPaymentType.Intraledger,
-      note: 'lunch',
+      message: 'lunch',
     });
   });
 
@@ -95,22 +96,23 @@ describe('receiptContentOf', () => {
 
     expect(content.counterParty).toBe('bc1qshort');
     expect(content.paymentType).toBe(ReceiptPaymentType.Onchain);
-    expect(content.note).toBeUndefined();
+    expect(content.message).toBeUndefined();
   });
 
-  it('puts the invoice first, cut in the middle when long', () => {
+  // The receipt cuts a long invoice itself, so the content keeps it whole for the copy
+  it('keeps the invoice a receive was paid to, whole, apart from the payer', () => {
     const content = receiptContentOf({
       ...base,
       isReceive: true,
+      counterParty: '',
       initiationVia: { __typename: 'InitiationViaLn', paymentRequest: LONG_INVOICE },
       settlementVia: { __typename: 'SettlementViaLn' },
     });
 
-    expect(content.counterParty).not.toBe(LONG_INVOICE);
-    expect(content.counterParty?.startsWith('lnbc')).toBe(true);
-    expect(content.counterParty?.endsWith('end')).toBe(true);
+    expect(content.paidTo).toBe(LONG_INVOICE);
+    expect(content.counterParty).toBeUndefined();
     expect(content.paymentType).toBe(ReceiptPaymentType.Lightning);
-    expect(content.note).toBeUndefined();
+    expect(content.message).toBeUndefined();
   });
 
   it('falls back to the username when the initiation has no address or invoice', () => {

@@ -2523,7 +2523,7 @@ const en: BaseTranslation = {
     orBySMS: 'Or Mobile Number',
     orSaved: 'Or Saved',
     feeLabel: 'Fee',
-    noteLabel: 'Note',
+    noteLabel: 'Message',
     sender: 'Sender',
     recipient: 'Recipient',
     time: 'Time',
@@ -2888,6 +2888,7 @@ const en: BaseTranslation = {
     noteToSelfNoticeBody: 'If you reinstall the app, they will all be lost.',
     noteToSelfNoticeTurnOnBackup: 'Turn on backup',
     noteToSelfNoticeBackedUpTitle: 'Your notes are backed up',
+    noteToSelfBackupSuccess: 'Your wallet and notes are backed up',
     noteToSelfNoticeBackedUpBody:
       "They're saved on this phone and in your {provider: string} backup, so they come back when you restore your wallet.",
     openInExplorer: 'Open in explorer',
