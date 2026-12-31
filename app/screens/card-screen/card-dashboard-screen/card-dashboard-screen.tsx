@@ -9,11 +9,11 @@ import {
 import { headerIconTouchArea, headerRightNoGlass } from '@app/components/header-no-glass';
 import { Screen } from '@app/components/screen';
 import { useDevScenario } from '@app/config/dev-scenario';
-import { useCardBalance, useCardData } from '@app/hooks';
+import { useCardActivation, useCardBalance, useCardData } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toastShow } from '@app/utils/toast';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
@@ -27,7 +27,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { isCardFrozen, isCardUsable } from '../utils/card-display';
+import { isCardFrozen } from '../utils/card-display';
 
 import { useCardFreeze, useCardTransactions } from './hooks';
 
@@ -51,7 +51,7 @@ const CardDashboardScreenContent: React.FC = () => {
     theme: { colors },
   } = useTheme();
 
-  const { card, loading: cardLoading, error: cardError } = useCardData();
+  const { card, usableCard, loading: cardLoading, error: cardError } = useCardData();
   const { balancePrimary, balanceSecondary, error: balanceError } = useCardBalance({ skip: !card });
   const {
     transactions,
@@ -62,6 +62,20 @@ const CardDashboardScreenContent: React.FC = () => {
   } = useCardTransactions(card?.id);
 
   const { handleFreeze, loading: freezeLoading } = useCardFreeze();
+  const {
+    isPending: isActivationPending,
+    isWaiting: isActivationWaiting,
+    isReadStalled: isActivationReadStalled,
+    redirect: redirectToActivation,
+  } = useCardActivation();
+
+  /** The dashboard opens once the activation is done. A member still in it, sent here by
+   *  a link or a notification, goes on to the step they are at. */
+  useFocusEffect(
+    useCallback(() => {
+      if (isActivationPending) redirectToActivation();
+    }, [isActivationPending, redirectToActivation]),
+  );
 
   const handleSettingsPress = useCallback(() => {
     navigation.navigate('cardSettingsScreen');
@@ -155,7 +169,11 @@ const CardDashboardScreenContent: React.FC = () => {
     if (!error) lastErrorRef.current = null;
   }, [cardError, balanceError, LL]);
 
-  if (cardLoading) {
+  /** An activation read that stalled is waited no longer: the dashboard shows as before
+   *  the flow, and a member still in it goes on to their step once the read answers. */
+  const isActivationReadInTime = isActivationWaiting && !isActivationReadStalled;
+  const isLoading = cardLoading || isActivationReadInTime || isActivationPending;
+  if (isLoading) {
     return (
       <Screen preset="scroll" style={styles.screen}>
         <ActivityIndicator style={styles.loader} color={colors.accent} />
@@ -165,8 +183,7 @@ const CardDashboardScreenContent: React.FC = () => {
 
   if (!card) return <EmptyScreen message={LL.CardFlow.CardDashboard.noCardAvailable()} />;
 
-  if (!isCardUsable(card.status))
-    return <EmptyScreen message={LL.CardFlow.CardDashboard.cardNotUsable()} />;
+  if (!usableCard) return <EmptyScreen message={LL.CardFlow.CardDashboard.cardNotUsable()} />;
 
   const cardNumber = card.lastFour;
   const isFrozen = isCardFrozen(card.status);

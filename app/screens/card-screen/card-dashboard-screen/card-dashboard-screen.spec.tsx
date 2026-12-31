@@ -61,6 +61,12 @@ jest.mock('@app/hooks/use-card-balance', () => ({
   useCardBalance: (options: { skip?: boolean }) => mockUseCardBalance(options),
 }));
 
+const mockRedirectToActivation = jest.fn();
+const mockUseCardActivation = jest.fn();
+jest.mock('@app/hooks/use-card-activation', () => ({
+  useCardActivation: (options?: Record<string, unknown>) => mockUseCardActivation(options),
+}));
+
 const mockUseCardFreeze = jest.fn();
 jest.mock('@app/screens/card-screen/card-dashboard-screen/hooks/use-card-freeze', () => ({
   useCardFreeze: () => mockUseCardFreeze(),
@@ -99,6 +105,7 @@ const canceledCard: CardFixture = {
 
 const defaultCardData = {
   card: activeCard,
+  usableCard: activeCard as CardFixture | undefined,
   loading: false,
   error: undefined,
   refetch: jest.fn(),
@@ -161,11 +168,19 @@ const defaultFreeze = {
   loading: false,
 };
 
+const defaultActivation = {
+  isPending: false,
+  isWaiting: false,
+  isReadStalled: false,
+  redirect: mockRedirectToActivation,
+};
+
 const setupMocks = (overrides?: {
   cardData?: Partial<typeof defaultCardData>;
   balance?: Partial<typeof defaultBalance>;
   transactions?: Partial<typeof defaultTransactions>;
   freeze?: Partial<typeof defaultFreeze>;
+  activation?: Partial<typeof defaultActivation>;
 }) => {
   mockUseCardData.mockReturnValue({ ...defaultCardData, ...overrides?.cardData });
   mockUseCardBalance.mockReturnValue({ ...defaultBalance, ...overrides?.balance });
@@ -174,6 +189,10 @@ const setupMocks = (overrides?: {
     ...overrides?.transactions,
   });
   mockUseCardFreeze.mockReturnValue({ ...defaultFreeze, ...overrides?.freeze });
+  mockUseCardActivation.mockReturnValue({
+    ...defaultActivation,
+    ...overrides?.activation,
+  });
 };
 
 describe('CardDashboardScreen', () => {
@@ -200,6 +219,69 @@ describe('CardDashboardScreen', () => {
     });
   });
 
+  describe('card activation', () => {
+    /** The read is asked again meanwhile, and a member still in the activation goes on
+     *  to their step once it answers. */
+    it('shows the card once the activation read stalled, as before the flow', async () => {
+      setupMocks({ activation: { isWaiting: true, isReadStalled: true } });
+
+      const { getByText } = await render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {});
+
+      expect(getByText('Details')).toBeTruthy();
+      expect(mockRedirectToActivation).not.toHaveBeenCalled();
+    });
+
+    it('waits for the activation before showing the card', async () => {
+      setupMocks({ activation: { isWaiting: true } });
+
+      const { queryByText } = await render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {});
+
+      expect(queryByText('Details')).toBeNull();
+      expect(mockRedirectToActivation).not.toHaveBeenCalled();
+    });
+
+    it('sends a member still in the activation on to their step', async () => {
+      setupMocks({ activation: { isPending: true } });
+
+      const { queryByText } = await render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {});
+
+      expect(queryByText('Details')).toBeNull();
+      expect(mockRedirectToActivation).toHaveBeenCalledTimes(1);
+    });
+
+    it('opens for a member whose activation is done', async () => {
+      const { getByText } = await render(
+        <ContextForScreen>
+          <CardDashboardScreen />
+        </ContextForScreen>,
+      );
+
+      await act(async () => {});
+
+      expect(getByText('Details')).toBeTruthy();
+      expect(mockRedirectToActivation).not.toHaveBeenCalled();
+      expect(mockUseCardActivation).toHaveBeenCalledWith(undefined);
+    });
+  });
+
   describe('empty states', () => {
     it('shows no card message when card is null', async () => {
       setupMocks({ cardData: { card: undefined, loading: false } });
@@ -216,7 +298,7 @@ describe('CardDashboardScreen', () => {
     });
 
     it('shows not usable message for canceled card', async () => {
-      setupMocks({ cardData: { card: canceledCard } });
+      setupMocks({ cardData: { card: canceledCard, usableCard: undefined } });
 
       const { getByText } = await render(
         <ContextForScreen>
@@ -372,7 +454,7 @@ describe('CardDashboardScreen', () => {
 
   describe('frozen card rendering', () => {
     it('renders frozen card state', async () => {
-      setupMocks({ cardData: { card: lockedCard } });
+      setupMocks({ cardData: { card: lockedCard, usableCard: lockedCard } });
 
       const { getByText } = await render(
         <ContextForScreen>
@@ -473,7 +555,7 @@ describe('CardDashboardScreen', () => {
     });
 
     it('calls handleFreeze with Locked status for frozen card', async () => {
-      setupMocks({ cardData: { card: lockedCard } });
+      setupMocks({ cardData: { card: lockedCard, usableCard: lockedCard } });
 
       const { getByText } = await render(
         <ContextForScreen>

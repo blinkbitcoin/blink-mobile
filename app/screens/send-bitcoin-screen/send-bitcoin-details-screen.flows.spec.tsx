@@ -98,7 +98,7 @@ jest.mock('@app/graphql/is-authed-context', () => ({
 const mockWithdrawalLimitsQuery = jest.fn();
 const mockInternalLimitsQuery = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
-  WalletCurrency: { Btc: 'BTC', Usd: 'USD' },
+  ...jest.requireActual('@app/graphql/generated'),
   useSendBitcoinWithdrawalLimitsQuery: (options: unknown) => mockWithdrawalLimitsQuery(options),
   useSendBitcoinInternalLimitsQuery: (options: unknown) => mockInternalLimitsQuery(options),
 }));

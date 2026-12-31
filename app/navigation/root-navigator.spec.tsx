@@ -417,11 +417,13 @@ jest.mock('@app/screens/card-screen', () =>
     'ReplaceCardScreen',
     'CardDetailsScreen',
     'CardLimitsScreen',
+    'CardOrderOfferScreen',
     'CardPersonalDetailsScreen',
     'CardSettingsScreen',
     'CardShippingAddressScreen',
     'CardStatementsScreen',
     'CardStatusScreen',
+    'CardTopUpScreen',
     'CardTransactionDetailsScreen',
   ]),
 );
@@ -660,7 +662,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialOperatorUnreachable');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(127);
+    expect(names).toHaveLength(129);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -876,9 +878,18 @@ describe('RootStack', () => {
       ...noHeaderBack,
       headerRight: 'close-control-pop',
     });
+    // The activation's steps sit over the Home, so their close pops back to it.
     expect(optionsFor(nav, 'cardOnboardingApprovedScreen')).toEqual({
       title: LL.CardFlow.CardStatus.title(),
-      headerRight: 'close-control',
+      headerRight: 'close-control-pop',
+    });
+    expect(optionsFor(nav, 'cardActivationTopUpScreen')).toEqual({
+      title: '',
+      headerRight: 'close-control-pop',
+    });
+    // The order offer keeps only its way back: skipping is how the member moves on.
+    expect(optionsFor(nav, 'cardActivationOrderOfferScreen')).toEqual({
+      title: LL.CardFlow.CardStatus.title(),
     });
   });
 
@@ -1521,6 +1532,8 @@ describe('route wiring', () => {
     ],
     ['cardOnboardingDeclinedScreen', '@app/screens/card-screen/onboarding', 'CardDeclinedScreen'],
     ['cardOnboardingApprovedScreen', '@app/screens/card-screen/onboarding', 'CardApprovedScreen'],
+    ['cardActivationOrderOfferScreen', '@app/screens/card-screen', 'CardOrderOfferScreen'],
+    ['cardActivationTopUpScreen', '@app/screens/card-screen', 'CardTopUpScreen'],
     [
       'cardOnboardingWelcomeInvestScreen',
       '@app/screens/card-screen/onboarding',

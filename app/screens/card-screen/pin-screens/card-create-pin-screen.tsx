@@ -1,10 +1,10 @@
+import { CardActivationStep } from '@app/graphql/generated';
+import { useCardActivation } from '@app/hooks';
+import { useInFlightGuard } from '@app/hooks/use-in-flight-guard';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { toastShow } from '@app/utils/toast';
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type React from 'react';
-import { useCallback } from 'react';
+import { useCallback, useRef, useSyncExternalStore } from 'react';
 
 import { CardPinLayout } from './card-pin-layout';
 import { useCardPinUpdate } from './hooks/use-card-pin-update';
@@ -18,8 +18,22 @@ const Step = {
 
 export const CardCreatePinScreen: React.FC = () => {
   const { LL } = useI18nContext();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { updatePin, loading } = useCardPinUpdate();
+  const { moveOn } = useCardActivation({
+    step: CardActivationStep.Pin,
+  });
+  /** One PIN at a time, from the press until the member has moved on: the activation's
+   *  first read may still be out once the PIN is set, and Confirm must not set it
+   *  again meanwhile. */
+  const { run, isRunning, subscribe } = useInFlightGuard();
+  const isConfirming = useSyncExternalStore(subscribe, isRunning);
+  const isConfirmBusy = loading || isConfirming;
+  /** A PIN set stays set: when moving on was held because something covered the screen,
+   *  confirming again only moves on. */
+  const isPinSetRef = useRef(false);
+  const rememberPinSet = () => {
+    isPinSetRef.current = true;
+  };
   const {
     step,
     storedPin,
@@ -61,19 +75,32 @@ export const CardCreatePinScreen: React.FC = () => {
     [step, storedPin, setStoredPin, goToNextStep, confirmPin, showError, LL],
   );
 
-  const handleConfirm = useCallback(async () => {
-    const success = await updatePin(storedPin);
-    if (!success) return;
+  const handleConfirm = useCallback(
+    () =>
+      run(async () => {
+        if (!isPinSetRef.current) {
+          const success = await updatePin(storedPin);
+          if (!success) return;
 
-    completeFlow();
-    navigation.navigate('cardSettingsScreen');
+          rememberPinSet();
+          completeFlow();
+          toastShow({
+            message: LL.CardFlow.PinScreens.CreateFlow.pinCreatedToast(),
+            type: 'success',
+            LL,
+          });
+        }
 
-    toastShow({
-      message: LL.CardFlow.PinScreens.CreateFlow.pinCreatedToast(),
-      type: 'success',
-      LL,
-    });
-  }, [updatePin, storedPin, completeFlow, navigation, LL]);
+        /** On through the activation while it is underway, back to the card settings
+         *  otherwise. */
+        await moveOn(
+          CardActivationStep.Pin,
+          { isPinSet: true },
+          { outsideFlow: 'cardSettingsScreen' },
+        );
+      }),
+    [run, updatePin, storedPin, completeFlow, moveOn, LL],
+  );
 
   const titles = [
     LL.CardFlow.PinScreens.CreateFlow.enterYourPin(),
@@ -94,7 +121,7 @@ export const CardCreatePinScreen: React.FC = () => {
       errorMessage={errorMessage}
       showConfirmButton={showConfirmButton}
       confirmButtonLabel={LL.common.confirm()}
-      loading={loading}
+      loading={isConfirmBusy}
       resetTrigger={resetTrigger}
       onPinComplete={handlePinComplete}
       onPinChange={handlePinChange}

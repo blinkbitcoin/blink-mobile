@@ -254,6 +254,25 @@ export type LevelQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type LevelQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly level: Types.AccountLevel } } | null };
 
+export type CardActivationQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CardActivationQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cardActivation: { readonly __typename: 'CardActivation', readonly step: Types.CardActivationStep, readonly setupCompletedAt: string | null } | null, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly cardType: Types.CardType, readonly status: Types.CardStatus, readonly pinSetAt: string | null }> } } | null };
+
+export type CardActivationStepUpdateMutationVariables = Exact<{
+  input: Types.CardActivationStepUpdateInput;
+}>;
+
+
+export type CardActivationStepUpdateMutation = { readonly __typename: 'Mutation', readonly cardActivationStepUpdate: { readonly __typename: 'CardActivation', readonly step: Types.CardActivationStep, readonly setupCompletedAt: string | null } };
+
+export type CardActivationCompleteMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type CardActivationCompleteMutation = { readonly __typename: 'Mutation', readonly cardActivationComplete: { readonly __typename: 'CardActivation', readonly step: Types.CardActivationStep, readonly setupCompletedAt: string | null } };
+
+export type CardActivationOnAccountFragment = { readonly __typename: 'ConsumerAccount', readonly cardActivation: { readonly __typename: 'CardActivation', readonly step: Types.CardActivationStep, readonly setupCompletedAt: string | null } | null };
+
 export type CardCollateralBalanceQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -1328,6 +1347,14 @@ export const TransactionListFragmentDoc = gql`
     node {
       ...Transaction
     }
+  }
+}
+    `;
+export const CardActivationOnAccountFragmentDoc = gql`
+    fragment CardActivationOnAccount on ConsumerAccount {
+  cardActivation {
+    step
+    setupCompletedAt
   }
 }
     `;
@@ -2585,6 +2612,118 @@ export function useLevelLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOp
 export type LevelQueryHookResult = ReturnType<typeof useLevelQuery>;
 export type LevelLazyQueryHookResult = ReturnType<typeof useLevelLazyQuery>;
 export type LevelQueryResult = ApolloReactCommon.QueryResult<LevelQuery, LevelQueryVariables>;
+export const CardActivationDocument = gql`
+    query cardActivation {
+  me {
+    id
+    defaultAccount {
+      id
+      ... on ConsumerAccount {
+        cardActivation {
+          step
+          setupCompletedAt
+        }
+        cards {
+          id
+          cardType
+          status
+          pinSetAt
+        }
+      }
+    }
+  }
+}
+    `;
+
+/**
+ * __useCardActivationQuery__
+ *
+ * To run a query within a React component, call `useCardActivationQuery` and pass it any options that fit your needs.
+ * When your component renders, `useCardActivationQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useCardActivationQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useCardActivationQuery(baseOptions?: ApolloReactHooks.QueryHookOptions<CardActivationQuery, CardActivationQueryVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useQuery<CardActivationQuery, CardActivationQueryVariables>(CardActivationDocument, options);
+      }
+export function useCardActivationLazyQuery(baseOptions?: ApolloReactHooks.LazyQueryHookOptions<CardActivationQuery, CardActivationQueryVariables>) {
+          const options = {...defaultOptions, ...baseOptions}
+          return ApolloReactHooks.useLazyQuery<CardActivationQuery, CardActivationQueryVariables>(CardActivationDocument, options);
+        }
+export type CardActivationQueryHookResult = ReturnType<typeof useCardActivationQuery>;
+export type CardActivationLazyQueryHookResult = ReturnType<typeof useCardActivationLazyQuery>;
+export type CardActivationQueryResult = ApolloReactCommon.QueryResult<CardActivationQuery, CardActivationQueryVariables>;
+export const CardActivationStepUpdateDocument = gql`
+    mutation cardActivationStepUpdate($input: CardActivationStepUpdateInput!) {
+  cardActivationStepUpdate(input: $input) {
+    step
+    setupCompletedAt
+  }
+}
+    `;
+
+/**
+ * __useCardActivationStepUpdateMutation__
+ *
+ * To run a mutation, you first call `useCardActivationStepUpdateMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardActivationStepUpdateMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardActivationStepUpdateMutation, { data, loading, error }] = useCardActivationStepUpdateMutation({
+ *   variables: {
+ *      input: // value for 'input'
+ *   },
+ * });
+ */
+export function useCardActivationStepUpdateMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardActivationStepUpdateMutation, CardActivationStepUpdateMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<CardActivationStepUpdateMutation, CardActivationStepUpdateMutationVariables>(CardActivationStepUpdateDocument, options);
+      }
+export type CardActivationStepUpdateMutationHookResult = ReturnType<typeof useCardActivationStepUpdateMutation>;
+export type CardActivationStepUpdateMutationResult = ApolloReactCommon.MutationResult<CardActivationStepUpdateMutation>;
+export const CardActivationCompleteDocument = gql`
+    mutation cardActivationComplete {
+  cardActivationComplete {
+    step
+    setupCompletedAt
+  }
+}
+    `;
+
+/**
+ * __useCardActivationCompleteMutation__
+ *
+ * To run a mutation, you first call `useCardActivationCompleteMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useCardActivationCompleteMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [cardActivationCompleteMutation, { data, loading, error }] = useCardActivationCompleteMutation({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useCardActivationCompleteMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardActivationCompleteMutation, CardActivationCompleteMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return ApolloReactHooks.useMutation<CardActivationCompleteMutation, CardActivationCompleteMutationVariables>(CardActivationCompleteDocument, options);
+      }
+export type CardActivationCompleteMutationHookResult = ReturnType<typeof useCardActivationCompleteMutation>;
+export type CardActivationCompleteMutationResult = ApolloReactCommon.MutationResult<CardActivationCompleteMutation>;
 export const CardCollateralBalanceDocument = gql`
     query cardCollateralBalance {
   cardCollateralBalance {

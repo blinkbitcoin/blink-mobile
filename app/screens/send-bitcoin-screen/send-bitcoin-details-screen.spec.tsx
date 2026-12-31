@@ -105,6 +105,7 @@ const EMPTY_QUERY = { data: undefined };
 
 jest.mock('@app/graphql/generated', () => ({
   WalletCurrency: { Btc: 'BTC', Usd: 'USD' },
+  CardActivationStep: jest.requireActual('@app/graphql/generated').CardActivationStep,
   useSendBitcoinWithdrawalLimitsQuery: () => EMPTY_QUERY,
   useSendBitcoinInternalLimitsQuery: () => EMPTY_QUERY,
 }));

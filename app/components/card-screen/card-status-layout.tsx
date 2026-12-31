@@ -17,6 +17,8 @@ type CardStatusLayoutProps = {
   onPrimaryButtonPress?: () => void;
   secondaryButtonLabel?: string;
   onSecondaryButtonPress?: () => void;
+  /** The secondary action is under way: its button shows it and takes no press. */
+  isSecondaryButtonLoading?: boolean;
   iconName: IconNamesType;
   iconColor?: string;
   showCard?: boolean;
@@ -25,7 +27,7 @@ type CardStatusLayoutProps = {
   validThruDate?: string | Date;
   isFrozen?: boolean;
   showAddToWallet?: boolean;
-  onAddToWallet: () => void;
+  onAddToWallet?: () => void;
   isAddingToWallet?: boolean;
 };
 
@@ -36,6 +38,7 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
   onPrimaryButtonPress,
   secondaryButtonLabel,
   onSecondaryButtonPress,
+  isSecondaryButtonLoading = false,
   iconName,
   iconColor,
   showCard = true,
@@ -53,6 +56,7 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
   } = useTheme();
 
   const resolvedIconColor = iconColor ?? colors.success;
+  const isAddToWalletShown = showAddToWallet && onAddToWallet !== undefined;
 
   return (
     <Screen style={styles.screen}>
@@ -81,14 +85,18 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
 
       {/* The wallet button sits right above the screen's action, as the designs do. */}
       <View style={styles.bottomSection} testID="card-status-actions">
-        {showAddToWallet ? (
+        {isAddToWalletShown ? (
           <AddToWalletButton onPress={onAddToWallet} disabled={isAddingToWallet} />
         ) : null}
         {buttonLabel ? (
           <BlinkPrimaryButton title={buttonLabel} onPress={onPrimaryButtonPress} />
         ) : null}
         {secondaryButtonLabel ? (
-          <BlinkSecondaryButton title={secondaryButtonLabel} onPress={onSecondaryButtonPress} />
+          <BlinkSecondaryButton
+            title={secondaryButtonLabel}
+            onPress={onSecondaryButtonPress}
+            loading={isSecondaryButtonLoading}
+          />
         ) : null}
       </View>
     </Screen>
