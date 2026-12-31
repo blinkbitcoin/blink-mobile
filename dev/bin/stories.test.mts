@@ -20,12 +20,28 @@ for (const { path, version } of BASHES)
     ])
       it(`plays the stories with ${adapter}, on this checkout's ports`, () => {
         const { root, run, calls } = box();
-        assert.equal(run(SCRIPT, [adapter as string, '--id', 'send-051']).status, 0);
+        const env = { BREEZ_API_KEY: 'a key of this test' };
+        const { status, stderr } = run(SCRIPT, [adapter as string, '--id', 'send-051'], env);
+        assert.deepEqual([status, stderr], [0, '']);
         assert.deepEqual(calls(), [
           `pnpm --dir ${root} ${PLAY}${how} --id send-051`,
           'env 9002 http://127.0.0.1:9004 9003',
         ]);
       });
+
+    it('leaves out the stories on the real Breez library without its key, and says so', () => {
+      const { root, run, calls } = box();
+      const { status, stderr } = run(SCRIPT, ['jest', '--smoke'], { BREEZ_API_KEY: '' });
+      assert.equal(status, 0);
+      assert.match(stderr, /^Warning: BREEZ_API_KEY is not provided, so .* are skipped/);
+      assert.equal(
+        calls()[0],
+        `pnpm --dir ${root} ${PLAY} --jest --without credentials:breez --smoke`,
+      );
+      // The browser plays that library itself, and the emulator's app was built with its key.
+      for (const adapter of ['browser', 'emulator'])
+        assert.equal(run(SCRIPT, [adapter], { BREEZ_API_KEY: '' }).stderr, '');
+    });
 
     it('leaves a backend and fixtures the caller names as they are', () => {
       const { run, calls } = box();

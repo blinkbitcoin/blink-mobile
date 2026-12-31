@@ -48,8 +48,8 @@ jobs:
       setup-script: dev/bin/stories-setup.sh
       teardown-script: dev/bin/stories-teardown.sh
       services-script: dev/bin/stories-services.sh
-      # The non-custodial stories play the real Breez library, which needs its key. A fork's
-      # pull request is given none, so they are left out there and the summary says so.
+      # The non-custodial stories play the real Breez library, which needs its key. Without it
+      # they are skipped, and a warning on the run and in the summary says so.
       needs-secrets: credentials:breez
     secrets:
       stories-secrets: |

@@ -12,7 +12,14 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 args=(run --config user-stories/story-contract.config.mts)
 case "${1:-}" in
-  jest) args+=(--jest) ;;
+  jest)
+    args+=(--jest)
+    # Only here is the Breez library the real one, on its test network, which takes a key.
+    if [ -z "${BREEZ_API_KEY:-}" ]; then
+      args+=(--without credentials:breez)
+      echo "Warning: BREEZ_API_KEY is not provided, so the stories that play the real Breez library are skipped" >&2
+    fi
+    ;;
   browser) args+=(--web) ;;
   emulator) ;;
   *)

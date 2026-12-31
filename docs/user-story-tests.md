@@ -36,7 +36,8 @@ emulator: none # not at all
 **The Breez key.** A non-custodial story plays the real Breez library on Breez's test network, which
 needs a key: the repository secret `STORIES_BREEZ_API_KEY`, a development key and never the one the
 released app has. Dependabot's pull requests read Dependabot's own secrets, so it is set there too.
-A pull request from a fork is given no secret: those stories are left out, and the summary says so.
+Without the key those stories are skipped and the others run, with a warning on the run and in the
+summary. That is every pull request from a fork, which is given no secret.
 When Breez's test network is down the check is red and names it, so nobody looks for a bug.
 
 ## On your computer
@@ -53,7 +54,8 @@ pnpm stories:jest --id send-051 --phone ios
 - For the emulator, see [E2E Testing](./e2e-testing.md): it needs the debug build installed and Metro.
 - The commands find this checkout's own ports. Play one run at a time against a backend: two take
   each other's usernames.
-- Without `BREEZ_API_KEY` in the environment, add `--without credentials:breez`.
+- Without `BREEZ_API_KEY` in the environment, `stories:jest` skips the stories that play the real
+  Breez library, and warns.
 - Jest plays as many stories at once as the computer's memory has room for, at most 8;
   `--workers 2` plays fewer.
 
