@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Egyenleg elrejtése",
     "pinDescription": "A PIN kód másodlagos azonosítási módként szolgál a biometrikus azonosításhoz mellett.",
     "pinTitle": "PIN kód",
+    "cardPinTitle": "Kártya PIN",
+    "cardPinDescription": "Módosítsa Blink Card kártyája PIN-jét. Ez nem azonos a PIN kóddal.",
     "setPin": "PIN beállítása"
   },
   "SendBitcoinConfirmationScreen": {

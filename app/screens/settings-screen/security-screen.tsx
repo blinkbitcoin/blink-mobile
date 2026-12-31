@@ -1,12 +1,16 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { Switch } from '@app/components/atomic/switch';
 import { SecurityScoreCard } from '@app/components/security-score-card';
+import { useCardData } from '@app/hooks/use-card-data';
 import { useEmailReverification } from '@app/hooks/use-email-reverification';
 import { useHideBalanceSetting } from '@app/hooks/use-hide-balance-setting';
+import { useIsCardBackendAvailable } from '@app/hooks/use-is-card-backend-available';
+import { useIsSelfCustodialAccount } from '@app/hooks/use-is-self-custodial-account';
 import { useSecurityScore } from '@app/hooks/use-security-score';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { radius } from '@app/rne-theme/radius';
+import { isCardUsable } from '@app/screens/card-screen/utils/card-display';
 import type { SecuritySignalKey } from '@app/types/security-score.types';
 import { type RouteProp, useFocusEffect } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -117,6 +121,21 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
 
   const goToSetPin = useCallback(
     () => navigation.navigate('pin', { screenPurpose: PinScreenPurpose.SetPin }),
+    [navigation],
+  );
+
+  /** The card's PIN sits next to the app's PIN code but is its own: it is set at the
+   *  card issuer and pays and withdraws with the card. Gated like Home's Card row: there
+   *  is no card to ask about off Staging or on a self-custodial account, and a card
+   *  that isn't active or frozen can't be used. */
+  const isSelfCustodial = useIsSelfCustodialAccount();
+  const isCardBackendAvailable = useIsCardBackendAvailable();
+  const isCardQueryEnabled = isCardBackendAvailable && !isSelfCustodial;
+  const { card } = useCardData({ skip: !isCardQueryEnabled });
+  const canChangeCardPin = card !== undefined && isCardUsable(card.status);
+
+  const goToChangeCardPin = useCallback(
+    () => navigation.navigate('cardChangePinScreen'),
     [navigation],
   );
 
@@ -242,6 +261,26 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
           />
         </ListItem>
       </View>
+
+      {canChangeCardPin && (
+        <View style={styles.settingContainer}>
+          <ListItem
+            testID="card-pin-row"
+            containerStyle={styles.listItemContainer}
+            onPress={goToChangeCardPin}
+            accessibilityRole="button"
+          >
+            <BlinkIcon accessible={false} name="card" size={24} />
+            <ListItem.Content>
+              <ListItem.Title>{LL.SecurityScreen.cardPinTitle()}</ListItem.Title>
+              <ListItem.Subtitle style={styles.textContainer}>
+                {LL.SecurityScreen.cardPinDescription()}
+              </ListItem.Subtitle>
+            </ListItem.Content>
+            <BlinkIcon accessible={false} name="caret-right" size={20} />
+          </ListItem>
+        </View>
+      )}
 
       {securityScore && <SecurityScoreCard score={securityScore} onSignalPress={onSignalPress} />}
     </Screen>

@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Թաքցնել հաշվեկշիռը",
     "pinDescription": "PIN-ն օգտագործվում է որպես պահուստավորման նույնականացման մեթոդ բիոմետրիկ նույնականացման համար։ ",
     "pinTitle": "PIN ծածկագիր",
+    "cardPinTitle": "Քարտի PIN",
+    "cardPinDescription": "Փոխեք ձեր Blink Card-ի PIN-ը։ Այն առանձին է PIN ծածկագրից։",
     "setPin": "Սահմանել PIN"
   },
   "SendBitcoinConfirmationScreen": {

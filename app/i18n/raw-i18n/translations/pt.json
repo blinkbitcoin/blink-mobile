@@ -2342,6 +2342,8 @@
         "hideBalanceTitle": "Ocultar saldo",
         "pinDescription": "PIN é usado como método de autenticação de backup para autenticação biométrica.",
         "pinTitle": "Código PIN",
+        "cardPinTitle": "PIN do cartão",
+        "cardPinDescription": "Altere o PIN do seu Blink Card. É diferente do código PIN.",
         "setPin": "Definir PIN"
     },
     "SendBitcoinConfirmationScreen": {

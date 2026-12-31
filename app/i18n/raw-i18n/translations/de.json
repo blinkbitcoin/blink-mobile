@@ -2342,6 +2342,8 @@
         "hideBalanceTitle": "Kontostand ausblenden",
         "pinDescription": "Dein PIN Code wird als weitere Methode zum Entsperren genutzt, wenn die biometrische Authentifizierung nicht verfügbar ist.",
         "pinTitle": "PIN Code",
+        "cardPinTitle": "Karten-PIN",
+        "cardPinDescription": "Ändere die PIN deiner Blink Card. Sie ist unabhängig vom PIN Code.",
         "setPin": "PIN setzen"
     },
     "SendBitcoinConfirmationScreen": {

@@ -2342,6 +2342,8 @@
         "hideBalanceTitle": "Siempre ocultar el balance",
         "pinDescription": "Establece un PIN numérico de 4 dígitos para desbloquear",
         "pinTitle": "Código PIN",
+        "cardPinTitle": "PIN de la tarjeta",
+        "cardPinDescription": "Cambia el PIN de tu Blink Card. Es distinto del código PIN.",
         "setPin": "Establecer PIN"
     },
     "SendBitcoinConfirmationScreen": {

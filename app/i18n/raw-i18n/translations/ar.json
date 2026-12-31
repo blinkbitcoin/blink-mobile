@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Hide Balance",
     "pinDescription": "يُستخدم ال PIN كطريقة مُصادقة إحتياطية لوسيلة التحقق البيومترية.",
     "pinTitle": "رقم التحقق",
+    "cardPinTitle": "رمز PIN للبطاقة",
+    "cardPinDescription": "غيّر رمز PIN لبطاقة Blink Card الخاصة بك. وهو منفصل عن رقم التحقق.",
     "setPin": "قم بتعيين رقم"
   },
   "SendBitcoinConfirmationScreen": {

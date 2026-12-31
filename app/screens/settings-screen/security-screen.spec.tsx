@@ -27,6 +27,21 @@ const mockEmailDelete = jest.fn();
 const mockRegistrationInitiate = jest.fn();
 const mockUpdateState = jest.fn();
 const mockResetState = jest.fn();
+const mockIsSelfCustodial = jest.fn();
+const mockIsCardBackendAvailable = jest.fn();
+const mockUseCardData = jest.fn();
+
+jest.mock('@app/hooks/use-is-self-custodial-account', () => ({
+  useIsSelfCustodialAccount: () => mockIsSelfCustodial(),
+}));
+
+jest.mock('@app/hooks/use-is-card-backend-available', () => ({
+  useIsCardBackendAvailable: () => mockIsCardBackendAvailable(),
+}));
+
+jest.mock('@app/hooks/use-card-data', () => ({
+  useCardData: (options: { skip?: boolean }) => mockUseCardData(options),
+}));
 
 jest.mock('@app/hooks/use-account-registry', () => ({
   useAccountRegistry: () => ({ activeAccount: mockActiveAccount() }),
@@ -38,6 +53,14 @@ jest.mock('@app/self-custodial/providers/backup-state', () => ({
 }));
 
 jest.mock('@app/graphql/generated', () => ({
+  CardStatus: {
+    Active: 'ACTIVE',
+    Canceled: 'CANCELED',
+    Failed: 'FAILED',
+    Locked: 'LOCKED',
+    NotActivated: 'NOT_ACTIVATED',
+    Requested: 'REQUESTED',
+  },
   useSettingsScreenQuery: () => ({ data: mockSettingsData() }),
   useUserEmailDeleteMutation: () => [mockEmailDelete, { loading: false }],
   useUserEmailRegistrationInitiateMutation: () => [mockRegistrationInitiate, { loading: false }],
@@ -140,6 +163,8 @@ jest.mock('@app/i18n/i18n-react', () => ({
         hideBalanceTitle: () => 'Always hide balance',
         pinTitle: () => 'PIN code',
         pinDescription: () => 'Set a 4-digit numerical PIN to unlock',
+        cardPinTitle: () => 'Card PIN',
+        cardPinDescription: () => "Change your Blink Card's PIN. It's separate from the PIN code.",
         biometryNotAvailable: () => 'Biometry not available',
         biometryNotEnrolled: () => 'Biometry not enrolled',
         securityScore: {
@@ -225,6 +250,9 @@ const pressAlertButton = async (label: string) => {
 const applyDefaultMocks = () => {
   jest.clearAllMocks();
   mockActiveAccount.mockReturnValue({ type: AccountType.SelfCustodial });
+  mockIsSelfCustodial.mockReturnValue(true);
+  mockIsCardBackendAvailable.mockReturnValue(true);
+  mockUseCardData.mockReturnValue({ card: undefined });
   mockBackupState.mockReturnValue({ status: 'none', method: null });
   mockIsAtLeastLevelOne.mockReturnValue(true);
   mockSettingsData.mockReturnValue({
@@ -247,6 +275,70 @@ const applyDefaultMocks = () => {
   });
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 };
+
+describe('SecurityScreen card PIN', () => {
+  beforeEach(() => {
+    applyDefaultMocks();
+    mockIsSelfCustodial.mockReturnValue(false);
+  });
+
+  it.each(['ACTIVE', 'LOCKED'])(
+    "offers the card PIN right under the app's PIN code for a card that is %s",
+    async (status) => {
+      mockUseCardData.mockReturnValue({ card: { id: 'card-1', status } });
+      const { getAllByText, getByText } = await renderScreen();
+
+      const titles = getAllByText(/^(PIN code|Card PIN|Security score .+)$/);
+      expect(titles.map((node) => node.props.children).slice(0, 2)).toEqual([
+        'PIN code',
+        'Card PIN',
+      ]);
+      expect(
+        getByText("Change your Blink Card's PIN. It's separate from the PIN code."),
+      ).toBeTruthy();
+    },
+  );
+
+  it('opens Change PIN from the card PIN row', async () => {
+    mockUseCardData.mockReturnValue({ card: { id: 'card-1', status: 'ACTIVE' } });
+    const { getByTestId } = await renderScreen();
+
+    await fireEvent.press(getByTestId('card-pin-row'));
+
+    expect(mockNavigate).toHaveBeenCalledWith('cardChangePinScreen');
+  });
+
+  it('leaves the card PIN out without a card', async () => {
+    const { queryByTestId } = await renderScreen();
+
+    expect(mockUseCardData).toHaveBeenCalledWith({ skip: false });
+    expect(queryByTestId('card-pin-row')).toBeNull();
+  });
+
+  it.each(['CANCELED', 'FAILED', 'REQUESTED', 'NOT_ACTIVATED'])(
+    'leaves the card PIN out for a card that is %s, as Home does',
+    async (status) => {
+      mockUseCardData.mockReturnValue({ card: { id: 'card-1', status } });
+      const { queryByTestId } = await renderScreen();
+
+      expect(queryByTestId('card-pin-row')).toBeNull();
+    },
+  );
+
+  it('does not look for a card on a self-custodial account', async () => {
+    mockIsSelfCustodial.mockReturnValue(true);
+    await renderScreen();
+
+    expect(mockUseCardData).toHaveBeenCalledWith({ skip: true });
+  });
+
+  it('does not look for a card where the card service is not live', async () => {
+    mockIsCardBackendAvailable.mockReturnValue(false);
+    await renderScreen();
+
+    expect(mockUseCardData).toHaveBeenCalledWith({ skip: true });
+  });
+});
 
 describe('SecurityScreen security score card', () => {
   beforeEach(applyDefaultMocks);

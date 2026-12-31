@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Skjul saldo",
     "pinDescription": "PIN-koden bruges som backup-godkendelsesmetode for biometrisk godkendelse.",
     "pinTitle": "PIN-kode",
+    "cardPinTitle": "Kort-PIN",
+    "cardPinDescription": "Skift PIN til dit Blink Card. Den er adskilt fra appens PIN-kode.",
     "setPin": "Indstil PIN-kode"
   },
   "SendBitcoinConfirmationScreen": {

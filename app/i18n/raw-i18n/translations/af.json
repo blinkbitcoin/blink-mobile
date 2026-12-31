@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Verberg balans",
     "pinDescription": "PIN word as 'n rugsteenstawingsmetode gebruik vir biometriese verifikasie.",
     "pinTitle": "PIN-Kode",
+    "cardPinTitle": "Kaart-PIN",
+    "cardPinDescription": "Verander jou Blink Card se PIN. Dit is apart van die PIN-kode.",
     "setPin": "Stel PIN in"
   },
   "SendBitcoinConfirmationScreen": {

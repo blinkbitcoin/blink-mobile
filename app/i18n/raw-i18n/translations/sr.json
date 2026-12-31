@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Сакриј Стање",
     "pinDescription": "ПИН код се користи као резервна метода за биометријску аутентификацију.",
     "pinTitle": "ПИН код",
+    "cardPinTitle": "ПИН картице",
+    "cardPinDescription": "Промените ПИН своје Blink Card картице. Одвојен је од ПИН кода.",
     "setPin": "Постави ПИН"
   },
   "SendBitcoinConfirmationScreen": {

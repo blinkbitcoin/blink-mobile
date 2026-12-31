@@ -2311,6 +2311,8 @@ const en: BaseTranslation = {
     hideBalanceTitle: 'Always hide balance',
     pinDescription: 'Set a 4-digit numerical PIN to unlock',
     pinTitle: 'PIN code',
+    cardPinTitle: 'Card PIN',
+    cardPinDescription: "Change your Blink Card's PIN. It's separate from the PIN code.",
     setPin: 'Set PIN',
     securityScore: {
       title: 'Security score {done: number}/{total: number}',

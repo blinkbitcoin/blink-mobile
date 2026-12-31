@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Amaga el saldo",
     "pinDescription": "El PIN s'utilitza com a mesura de recuperació per a l'identificació biomètrica.",
     "pinTitle": "Codi PIN",
+    "cardPinTitle": "PIN de la targeta",
+    "cardPinDescription": "Canvia el PIN de la teva Blink Card. És independent del codi PIN.",
     "setPin": "Configura PIN"
   },
   "SendBitcoinConfirmationScreen": {
