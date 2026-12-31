@@ -3,7 +3,7 @@ import { radius } from '@app/rne-theme/radius';
 
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
-import { TouchableOpacity } from 'react-native';
+import { type StyleProp, TouchableOpacity, type ViewStyle } from 'react-native';
 import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
 type IconTextButtonProps = {
@@ -12,6 +12,8 @@ type IconTextButtonProps = {
   onPress: () => void;
   iconColor?: string;
   textColor?: string;
+  /** Merged over the container, e.g. Figma `button-field`'s radius and padding. */
+  style?: StyleProp<ViewStyle>;
 };
 
 export const IconTextButton: React.FC<IconTextButtonProps> = ({
@@ -20,6 +22,7 @@ export const IconTextButton: React.FC<IconTextButtonProps> = ({
   onPress,
   iconColor,
   textColor,
+  style,
 }) => {
   const {
     theme: { colors },
@@ -31,7 +34,7 @@ export const IconTextButton: React.FC<IconTextButtonProps> = ({
 
   return (
     <TouchableOpacity
-      style={styles.container}
+      style={[styles.container, style]}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}

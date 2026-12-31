@@ -1,89 +1,67 @@
-import { WalletCurrency } from '@app/graphql/generated';
-import TypesafeI18n from '@app/i18n/i18n-react';
-import { i18nObject } from '@app/i18n/i18n-util';
-import { loadLocale } from '@app/i18n/i18n-util.sync';
-import { toBtcMoneyAmount, toUsdMoneyAmount } from '@app/types/amounts';
-import { ThemeProvider } from '@rn-vui/themed';
-import { render } from '@testing-library/react-native';
 import type React from 'react';
+import { StyleSheet } from 'react-native';
+import { render, screen } from '@testing-library/react-native';
+import { ThemeProvider } from '@rn-vui/themed';
 
-const mockFormatCurrency = jest.fn(
-  ({ amountInMajorUnits, currency }: { amountInMajorUnits: string | number; currency: string }) =>
-    `${currency} ${amountInMajorUnits}`,
-);
-const mockFormatMoneyAmount = jest.fn(
-  ({ moneyAmount }: { moneyAmount: { amount: number; currency: string } }) =>
-    `${moneyAmount.amount} ${moneyAmount.currency}`,
-);
+import {
+  WALLET_SUMMARY_SECONDARY_TEST_ID,
+  WALLET_SUMMARY_SIZER_TEST_ID,
+  WALLET_SUMMARY_TEST_ID,
+  WalletSummary,
+} from '@app/components/wallet-summary';
+import { WalletCurrency } from '@app/graphql/generated';
+import theme from '@app/rne-theme/theme';
 
-jest.mock('@app/hooks/use-display-currency', () => ({
-  useDisplayCurrency: () => ({
-    formatCurrency: mockFormatCurrency,
-    formatMoneyAmount: mockFormatMoneyAmount,
+jest.mock('@app/i18n/i18n-react', () => ({
+  useI18nContext: () => ({
+    LL: { common: { bitcoin: () => 'Bitcoin', dollar: () => 'Dollar' } },
   }),
 }));
 
-import { WalletSummary } from '@app/components/wallet-summary';
-
-loadLocale('en');
-const LL = i18nObject('en');
-
-const renderSummary = async (props: React.ComponentProps<typeof WalletSummary>) =>
-  render(
-    <ThemeProvider>
-      <TypesafeI18n locale="en">
-        <WalletSummary {...props} />
-      </TypesafeI18n>
+const renderCard = async (props: React.ComponentProps<typeof WalletSummary>) =>
+  await render(
+    <ThemeProvider theme={theme}>
+      <WalletSummary {...props} />
     </ThemeProvider>,
   );
 
 describe('WalletSummary', () => {
-  beforeEach(() => jest.clearAllMocks());
-
-  it('names the bitcoin account and adds the settlement amount for a received payment', async () => {
-    const settlementAmount = toBtcMoneyAmount(1500);
-    const { getByText } = await renderSummary({
-      settlementAmount,
-      txDisplayAmount: '1.25',
-      txDisplayCurrency: 'USD',
-      amountType: 'RECEIVE',
+  it('shows the display-currency value under the balance when there is one', async () => {
+    await renderCard({
+      currency: WalletCurrency.Btc,
+      balancePrimary: '741 SAT',
+      balanceSecondary: '~ $0.57',
     });
 
-    expect(getByText(LL.common.btcAccount())).toBeTruthy();
-    expect(getByText('+USD 1.25 (1500 BTC)')).toBeTruthy();
-    expect(getByText(LL.common.bitcoin())).toBeTruthy();
-    expect(mockFormatCurrency).toHaveBeenCalledWith({
-      amountInMajorUnits: '1.25',
-      currency: 'USD',
-      withSign: false,
-      currencyCode: 'USD',
-    });
-    expect(mockFormatMoneyAmount).toHaveBeenCalledWith({ moneyAmount: settlementAmount });
+    expect(screen.getByTestId(WALLET_SUMMARY_SECONDARY_TEST_ID)).toBeTruthy();
   });
 
-  it('shows only the display amount when the settlement is already in the display currency', async () => {
-    const { getByText } = await renderSummary({
-      settlementAmount: toUsdMoneyAmount(250),
-      txDisplayAmount: 2.5,
-      txDisplayCurrency: WalletCurrency.Usd,
-      amountType: 'SEND',
-    });
+  it('shows a single line when there is no second denomination', async () => {
+    await renderCard({ currency: WalletCurrency.Usd, balancePrimary: '$0.57' });
 
-    expect(getByText(LL.common.usdAccount())).toBeTruthy();
-    expect(getByText('-USD 2.5')).toBeTruthy();
-    expect(getByText(LL.common.dollar())).toBeTruthy();
-    expect(mockFormatMoneyAmount).not.toHaveBeenCalled();
+    expect(screen.queryByTestId(WALLET_SUMMARY_SECONDARY_TEST_ID)).toBeNull();
   });
 
-  it('falls back to the display amount alone when the settlement formats as empty', async () => {
-    mockFormatMoneyAmount.mockReturnValueOnce('');
-    const { getByText } = await renderSummary({
-      settlementAmount: toUsdMoneyAmount(100),
-      txDisplayAmount: '0.90',
-      txDisplayCurrency: 'EUR',
-      amountType: 'SEND',
-    });
+  /** The single line sits in the middle of a card as tall as the two-line one. */
+  it('keeps the two-line height with a hidden copy', async () => {
+    await renderCard({ currency: WalletCurrency.Usd, balancePrimary: '$0.57' });
 
-    expect(getByText('-EUR 0.90')).toBeTruthy();
+    const hiddenCopy = screen.getByTestId(WALLET_SUMMARY_SIZER_TEST_ID, {
+      includeHiddenElements: true,
+    });
+    expect(StyleSheet.flatten(hiddenCopy.props.style).opacity).toBe(0);
+    expect(hiddenCopy.children).toHaveLength(2);
+  });
+
+  /** A read-out, not a control: one element named by wallet and amount, on grey7. */
+  it('reads as the wallet and its amount, on the static surface', async () => {
+    await renderCard({ currency: WalletCurrency.Btc, balancePrimary: '741 SAT' });
+
+    const card = screen.getByTestId(WALLET_SUMMARY_TEST_ID);
+    expect(card.props.accessibilityLabel).toBe('Bitcoin, 741 SAT');
+    expect(card.props.accessibilityRole).toBeUndefined();
+    expect(StyleSheet.flatten(card.props.style).backgroundColor).toBe(
+      theme.lightColors?.surfaceStatic,
+    );
   });
 });

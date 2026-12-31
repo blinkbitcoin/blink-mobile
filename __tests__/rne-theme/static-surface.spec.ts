@@ -54,7 +54,7 @@ const STATIC_SURFACES: Record<string, number> = {
   'app/screens/settings-screen/self-custodial/account-fields.tsx': 1,
   'app/screens/totp-screen/authenticator-intro-screen.tsx': 1,
   'app/screens/totp-screen/authenticator-protected-screen.tsx': 1,
-  'app/screens/transaction-detail-screen/transaction-detail-screen.tsx': 2,
+  'app/screens/transaction-detail-screen/detail-row.tsx': 1,
 };
 
 const sourceFiles = (dir: string): string[] =>
@@ -71,7 +71,7 @@ describe('static surfaces', () => {
     '  const fill = isStatic ? colors.surfaceStatic : colors.surfaceInteractive',
   ];
   flagged.forEach((line) => {
-    it(`flags ${line.trim()}`, () => {
+    it(`flags ${line.trim()}`, async () => {
       expect(STATIC_FILL.test(line)).toBe(true);
     });
   });
@@ -84,12 +84,12 @@ describe('static surfaces', () => {
     '  // colors.surfaceStatic alone is too faint',
   ];
   allowed.forEach((line) => {
-    it(`allows ${line.trim()}`, () => {
+    it(`allows ${line.trim()}`, async () => {
       expect(STATIC_FILL.test(line)).toBe(false);
     });
   });
 
-  it('names the static fill only in app/rne-theme/surfaces.ts', () => {
+  it('names the static fill only in app/rne-theme/surfaces.ts', async () => {
     const offenders = sourceFiles(APP_DIR)
       .filter((file) => !DEFINITIONS.includes(file))
       .flatMap((file) =>
@@ -103,7 +103,7 @@ describe('static surfaces', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('keeps every surface moved to the static fill on it', () => {
+  it('keeps every surface moved to the static fill on it', async () => {
     const counts = Object.fromEntries(
       Object.keys(STATIC_SURFACES).map((file) => [
         file,
@@ -114,7 +114,7 @@ describe('static surfaces', () => {
     expect(counts).toEqual(STATIC_SURFACES);
   });
 
-  it('paints the static fill alone in both modes', () => {
+  it('paints the static fill alone in both modes', async () => {
     for (const colors of [light, dark]) {
       expect(staticSurface(colors)).toEqual({ backgroundColor: colors.surfaceStatic });
     }

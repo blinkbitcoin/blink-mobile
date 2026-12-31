@@ -188,6 +188,7 @@ const EXCEPTIONS: Record<string, number> = {
   'app/components/wallet-filter-dropdown/wallet-filter-dropdown.tsx': 1,
   'app/screens/send-bitcoin-screen/send-bitcoin-destination-screen.tsx': 1,
   'app/screens/totp-screen/authenticator-apps-screen.tsx': 1,
+  'app/screens/transaction-detail-screen/transaction-detail-screen.tsx': 1,
 };
 
 // The corners #2106 moved to the token, and how many in each file. A corner put back to a
@@ -297,7 +298,8 @@ const TOKEN_CORNERS: Record<string, number> = {
   'app/screens/totp-screen/authenticator-apps-screen.tsx': 1,
   'app/screens/totp-screen/authenticator-intro-screen.tsx': 1,
   'app/screens/totp-screen/setup-key-backup-screen.tsx': 1,
-  'app/screens/transaction-detail-screen/transaction-detail-screen.tsx': 1,
+  'app/screens/transaction-detail-screen/advanced-details.tsx': 1,
+  'app/screens/transaction-detail-screen/detail-row.tsx': 1,
   'app/screens/unclaimed-deposits/unclaimed-deposits-screen.tsx': 3,
 };
 
@@ -330,7 +332,7 @@ const sourceFiles = (dir: string): string[] =>
 const styleSource = (body: string) => `const styles = { ${body} }`;
 
 describe('radius', () => {
-  it('rounds the default corner at 12 and a popup at 20', () => {
+  it('rounds the default corner at 12 and a popup at 20', async () => {
     expect(radius).toEqual({ default: 12, popup: 20 });
   });
 
@@ -344,7 +346,7 @@ describe('radius', () => {
     'const GROUP_RADIUS = 10\nconst styles = { borderRadius: GROUP_RADIUS }',
   ];
   flagged.forEach((source) => {
-    it(`flags ${source.replace(/\s+/g, ' ').trim()}`, () => {
+    it(`flags ${source.replace(/\s+/g, ' ').trim()}`, async () => {
       expect(scanSource(source).offScale).toBeGreaterThan(0);
     });
   });
@@ -359,12 +361,12 @@ describe('radius', () => {
     '/* radius.popup */\nconst note = radius.popup\nconst styles = { borderRadius: 16 }',
   ];
   allowed.forEach((source) => {
-    it(`allows ${source.replace(/\s+/g, ' ').trim()}`, () => {
+    it(`allows ${source.replace(/\s+/g, ' ').trim()}`, async () => {
       expect(scanSource(source).offScale).toBe(0);
     });
   });
 
-  it('does not count a decoy token next to a literal 12 or 16', () => {
+  it('does not count a decoy token next to a literal 12 or 16', async () => {
     expect(
       scanSource(
         'const decoy = radius.default\n// radius.popup\nconst styles = { borderRadius: 12, borderTopLeftRadius: 16 }',
@@ -372,7 +374,7 @@ describe('radius', () => {
     ).toEqual({ offScale: 0, token: 0, popup: 0 });
   });
 
-  it('counts an alias of the token as a token corner, not an 8', () => {
+  it('counts an alias of the token as a token corner, not an 8', async () => {
     expect(
       scanSource(
         'const GROUP_RADIUS = radius.default\nconst styles = { borderTopLeftRadius: GROUP_RADIUS }',
@@ -380,7 +382,7 @@ describe('radius', () => {
     ).toEqual({ offScale: 0, token: 1, popup: 0 });
   });
 
-  it('uses 8 or 10 only on the documented pills, tags and badges', () => {
+  it('uses 8 or 10 only on the documented pills, tags and badges', async () => {
     const counts: Record<string, number> = {};
     for (const file of sourceFiles(APP_DIR)) {
       const hits = scanFile(file).offScale;
@@ -390,7 +392,7 @@ describe('radius', () => {
     expect(counts).toEqual(EXCEPTIONS);
   });
 
-  it('keeps every corner moved to the token on it', () => {
+  it('keeps every corner moved to the token on it', async () => {
     const counts = Object.fromEntries(
       Object.keys(TOKEN_CORNERS).map((file) => [file, scanFile(join(REPO_ROOT, file)).token]),
     );
@@ -398,7 +400,7 @@ describe('radius', () => {
     expect(counts).toEqual(TOKEN_CORNERS);
   });
 
-  it('keeps every popup on the popup radius', () => {
+  it('keeps every popup on the popup radius', async () => {
     const counts = Object.fromEntries(
       Object.keys(POPUP_CORNERS).map((file) => [file, scanFile(join(REPO_ROOT, file)).popup]),
     );

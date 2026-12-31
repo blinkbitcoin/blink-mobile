@@ -123,35 +123,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Open Transaction Hash in browser
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - scrollUntilVisible:
-          element:
-            text: (?-i)Open Transaction Hash in browser
-          centerElement: true
-          optional: true
-      - runFlow:
-          label: 'story-contract: case differs: "Open Transaction Hash in browser"'
-          when:
-            notVisible:
-              text: (?-i)Open Transaction Hash in browser
-          commands:
-            - scrollUntilVisible:
-                element:
-                  text: Open Transaction Hash in browser
-                centerElement: true
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Open Transaction Hash in browser
+        text: (?-i)Advanced
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -159,14 +131,36 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Open Transaction Hash in browser
+          text: (?-i)Advanced
 - runFlow:
-    label: 'story-contract: case differs: "Open Transaction Hash in browser"'
+    label: 'story-contract: case differs: "Advanced"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Open Transaction Hash in browser
+          text: Advanced
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Open in explorer
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Open in explorer
+- runFlow:
+    label: 'story-contract: case differs: "Open in explorer"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Open in explorer
 - extendedWaitUntil:
     visible: __story_contract_sleep__
     timeout: 2000
@@ -177,17 +171,17 @@ tags:
     stopApp: false
 - extendedWaitUntil:
     visible:
-      text: Transaction Hash
+      text: Open in explorer
     timeout: 180000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Transaction Hash
+        text: (?-i)Open in explorer
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Transaction Hash"'
+    label: 'story-contract: case differs: "Open in explorer"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:

@@ -8,7 +8,9 @@ import {
   TransactionStatus,
 } from '@app/types/transaction';
 import { AccountType } from '@app/types/wallet';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import type { JsonElement } from 'test-renderer';
 
 jest.mock('@rn-vui/themed', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockThemedText(),
@@ -44,8 +46,12 @@ jest.mock('@app/hooks', () =>
 jest.mock('@app/hooks/use-display-currency', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockDisplayCurrency(),
 );
+const mockGoBack = jest.fn();
+const mockPopToTop = jest.fn();
 jest.mock('@react-navigation/native', () =>
-  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockNavigation(),
+  jest
+    .requireActual('../../../__tests__/helpers/transaction-detail-mocks')
+    .mockNavigation({ getGoBack: () => mockGoBack, getPopToTop: () => mockPopToTop }),
 );
 
 /** The screen reads the wallet history to tell whether the transaction being shown is the
@@ -62,18 +68,19 @@ jest.mock('@app/self-custodial/providers/wallet', () => ({
 }));
 
 jest.mock('@app/components/icon-transactions', () => ({ IconTransaction: () => null }));
-jest.mock('@app/components/wallet-summary', () => ({ WalletSummary: () => null }));
 jest.mock('@app/components/transaction-date', () => ({ TransactionDate: () => null }));
 jest.mock('@app/components/atomic/blink-info', () => ({ BlinkInfo: () => null }));
-jest.mock('@app/components/transaction-item', () => ({
-  useDescriptionDisplay: () => 'some description',
-}));
 let mockIsSelfCustodial = false;
 jest.mock('@app/hooks/use-active-wallet', () => ({
   useActiveWallet: () => ({ isSelfCustodial: mockIsSelfCustodial, wallets: [] }),
 }));
 jest.mock('@app/hooks/use-resolve-transaction-account', () => ({
   useResolveTransactionAccount: () => ({ status: 'resolved', retry: jest.fn() }),
+}));
+
+let mockHideAmount = false;
+jest.mock('@app/graphql/hide-amount-context', () => ({
+  useHideAmount: () => ({ hideAmount: mockHideAmount, toggleHideAmount: jest.fn() }),
 }));
 
 const mockUseFragment = jest.fn();
@@ -154,12 +161,16 @@ const selfCustodialSend = (overrides: Partial<NormalizedTransaction>): Normalize
   ...overrides,
 });
 
+/** Test IDs and text in tree order, which is the order screen readers move through. */
+const readingOrder = (node: JsonElement | string): string[] =>
+  typeof node === 'string'
+    ? [node]
+    : [...(node.props.testID ? [node.props.testID] : []), ...node.children.flatMap(readingOrder)];
+
 const renderHeading = async (tx: unknown) => {
   mockUseFragment.mockReturnValue({ data: tx });
   const tree = await render(<TransactionDetailScreen route={route} />);
-  const heading = tree.container
-    .queryAll((node) => node.type === 'Text')
-    .find((node) => node.props.type === 'h2');
+  const heading = tree.getByTestId('transaction-heading');
 
   return { heading, tree };
 };
@@ -171,7 +182,7 @@ const renderHeading = async (tx: unknown) => {
 // long locale whole under font scaling rather than trading the drop for an
 // ellipsis.
 describe('TransactionDetailScreen heading', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     mockIsSelfCustodial = false;
   });
@@ -217,12 +228,94 @@ describe('TransactionDetailScreen heading', () => {
       await tree.unmount();
     });
   });
+
+  // Custodial notes aren't saved until the backend stores them, so the field stays off
+  // rather than drop what is typed in it
+  it('leaves out the note-to-self field', async () => {
+    const { tree } = await renderHeading(lightningSend);
+
+    expect(tree.queryByPlaceholderText('Add note to self')).toBeNull();
+    await tree.unmount();
+  });
+});
+
+// The display currency mock formats every amount unsigned, as the screen asks it to.
+describe('TransactionDetailScreen hero amounts', () => {
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    mockIsSelfCustodial = false;
+    mockHideAmount = false;
+  });
+
+  // Hidden amounts stay laid out under the placeholder, so the hero keeps its height and
+  // nothing below it moves; screen readers skip them on both platforms.
+  it('keeps hidden amounts laid out but invisible, with the placeholder over them', async () => {
+    mockHideAmount = true;
+    const { tree } = await renderHeading(lightningSend);
+
+    // Hidden from the accessibility tree, so only a lookup that includes hidden elements
+    // finds them
+    expect(tree.queryByText('-$1.00')).toBeNull();
+    const hidden = { includeHiddenElements: true };
+    const amounts = tree.getByTestId('transaction-detail-amounts', hidden);
+    expect(StyleSheet.flatten(amounts.props.style).opacity).toBe(0);
+    expect(amounts.props.importantForAccessibility).toBe('no-hide-descendants');
+    expect(amounts.props.accessibilityElementsHidden).toBe(true);
+    expect(tree.getByText('-$1.00', hidden)).toBeTruthy();
+    expect(tree.getByTestId('hidden-balance-placeholder')).toBeTruthy();
+    await tree.unmount();
+  });
+
+  it("shows the amounts with no placeholder when they aren't hidden", async () => {
+    const { tree } = await renderHeading(lightningSend);
+
+    const amounts = tree.getByTestId('transaction-detail-amounts');
+    expect(StyleSheet.flatten(amounts.props.style).opacity).toBeUndefined();
+    expect(amounts.props.importantForAccessibility).toBe('auto');
+    expect(tree.queryByTestId('hidden-balance-placeholder')).toBeNull();
+    await tree.unmount();
+  });
+
+  // The amounts are hidden from screen readers while hidden, so the toggle names itself
+  it('names the amount toggle by what it shows', async () => {
+    mockHideAmount = true;
+    const hidden = (await renderHeading(lightningSend)).tree;
+    const toggle = hidden.getByRole('button', { name: 'Balance hidden' });
+    expect(toggle.props.accessibilityHint).toBe('Shows your balance on this screen');
+    await hidden.unmount();
+
+    mockHideAmount = false;
+    const shown = (await renderHeading(lightningSend)).tree;
+    expect(shown.getByRole('button', { name: '-$1.00, -1,000 sats' })).toBeTruthy();
+    await shown.unmount();
+  });
+
+  it('signs both lines of a send with a minus', async () => {
+    const { tree } = await renderHeading(lightningSend);
+
+    expect(tree.getByText('-$1.00')).toBeTruthy();
+    expect(tree.getByText('-1,000 sats')).toBeTruthy();
+    await tree.unmount();
+  });
+
+  it('leaves a receive unsigned', async () => {
+    const { tree } = await renderHeading({
+      ...lightningSend,
+      direction: 'RECEIVE',
+      settlementAmount: 23,
+    });
+
+    expect(tree.getByText('$1.00')).toBeTruthy();
+    expect(tree.getByText('1,000 sats')).toBeTruthy();
+    expect(tree.queryByText('-$1.00')).toBeNull();
+    await tree.unmount();
+  });
 });
 
 // Self-custodial transactions reach the screen through the same Apollo fragment, written
 // there by `toTransactionFragment`, so these cases render what that mapper produces.
 describe('TransactionDetailScreen heading for a self-custodial wallet', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     mockIsSelfCustodial = true;
   });
@@ -253,5 +346,51 @@ describe('TransactionDetailScreen heading for a self-custodial wallet', () => {
       expect(heading?.props.children).toBe(copy);
       await tree.unmount();
     });
+  });
+
+  it('offers a back arrow next to close that leaves the screen', async () => {
+    const { tree } = await renderHeading(toTransactionFragment(selfCustodialSend({})));
+
+    const back = tree.getByTestId('transaction-detail-back');
+    expect(back.props.accessibilityLabel).toBe('Back');
+    await fireEvent.press(back);
+
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+    expect(mockPopToTop).not.toHaveBeenCalled();
+    await tree.unmount();
+  });
+
+  it('puts Back and Close first for screen readers', async () => {
+    const { tree } = await renderHeading(toTransactionFragment(selfCustodialSend({})));
+
+    const order = readingOrder(tree.toJSON() as JsonElement);
+
+    expect(order.indexOf('transaction-detail-back')).toBe(order.indexOf('screen') + 1);
+    expect(order.indexOf('close')).toBeLessThan(order.indexOf('transaction-heading'));
+    await tree.unmount();
+  });
+
+  it('closes to Home, not one screen back', async () => {
+    const { tree } = await renderHeading(toTransactionFragment(selfCustodialSend({})));
+
+    await fireEvent.press(tree.getByTestId('close'));
+
+    expect(mockPopToTop).toHaveBeenCalledTimes(1);
+    expect(mockGoBack).not.toHaveBeenCalled();
+    await tree.unmount();
+  });
+
+  it('offers the note-to-self field', async () => {
+    const { tree } = await renderHeading(toTransactionFragment(selfCustodialSend({})));
+
+    expect(tree.getByPlaceholderText('Add note to self')).toBeTruthy();
+    await tree.unmount();
+  });
+
+  it('gives the heading the full width, so its box never depends on the text', async () => {
+    const { heading, tree } = await renderHeading(lightningSend);
+
+    expect(StyleSheet.flatten(heading?.props.style).alignSelf).toBe('stretch');
+    await tree.unmount();
   });
 });

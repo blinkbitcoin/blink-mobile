@@ -1,15 +1,12 @@
 import { useFragment } from '@apollo/client/react';
-import type { IconNamesType } from '@app/components/atomic/blink-icon';
-import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkInfo } from '@app/components/atomic/blink-info';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
-import { IconTransaction } from '@app/components/icon-transactions';
+import { NoteInput } from '@app/components/note-input';
 import { Screen } from '@app/components/screen';
 import { TransactionDate } from '@app/components/transaction-date';
-import { useDescriptionDisplay } from '@app/components/transaction-item';
 import type { DeepPartialObject } from '@app/components/transaction-item/index.types';
-import { WalletSummary } from '@app/components/wallet-summary';
 import { useDevScenario } from '@app/config/dev-scenario';
 import {
   type SettlementVia,
@@ -26,102 +23,58 @@ import { useAppConfig, useClipboard, useTransactionSeenState } from '@app/hooks'
 import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction-account';
+import { useScreenshot } from '@app/hooks/use-screenshot';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import { fonts } from '@app/rne-theme/fonts';
-import { radius } from '@app/rne-theme/radius';
-import { staticSurface } from '@app/rne-theme/surfaces';
-import { groupTitleGap } from '@app/rne-theme/tokens';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { toWalletAmount } from '@app/types/amounts';
 import { NO_TRANSACTIONS, PaymentType } from '@app/types/transaction';
+import { testProps } from '@app/utils/testProps';
+import { toastShow } from '@app/utils/toast';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text } from '@rn-vui/themed';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
-import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { ViewShotRef } from 'react-native-view-shot';
 import type { RootStackParamList } from '../../navigation/stack-param-lists';
+import {
+  AdvancedDetails,
+  type AdvancedDetailsValues,
+  hasAdvancedDetails,
+} from './advanced-details';
+import { DetailHeader } from './detail-header';
+import { DetailCard, DetailRow } from './detail-row';
 import { formatTimeToMempool, timeToMempool } from './format-time';
+import { TransactionReceipt } from './transaction-receipt';
+import {
+  canShareReceipt,
+  messageOf,
+  receiptContentOf,
+  shareUnavailableMessage,
+  showsMessage,
+} from './transaction-receipt-content';
 
-// Tappable icon action used in the detail rows (copy / open-in-explorer).
-// Built on BlinkIconButton (a Pressable) so taps register inside the
-// gesture-handler ScrollView and the icon gets pressed-state feedback —
-// unlike the previous TouchableWithoutFeedback, whose injected responder
-// props were dropped by BlinkIcon (regressed in #3703, see #3732).
-export const IconAction = ({
-  name,
-  label,
-  onPress,
-}: {
-  name: IconNamesType;
-  label: string;
-  onPress: () => void;
-}) => (
-  <BlinkIconButton accessibilityLabel={label} name={name} size={22} iconOnly onPress={onPress} />
-);
-
-const Row = ({
-  entry,
-  value,
-  content,
-  icons = [],
-}: {
-  entry: string;
-  value?: string | null | undefined | React.JSX.Element;
-  content?: React.JSX.Element;
-  icons?: React.JSX.Element[];
-}) => {
-  const styles = useStyles();
-
-  return (
-    <View style={styles.description}>
-      <View style={styles.container}>
-        <Text style={styles.entry} selectable={false}>
-          {entry}
-        </Text>
-      </View>
-      {content ? (
-        content
-      ) : (
-        <View style={[styles.valueContainer, icons.length === 0 && styles.valueContainerStatic]}>
-          <Text selectable={false} style={styles.value}>
-            {value}
-          </Text>
-          {icons.length > 0 && (
-            <View style={styles.valueIcons}>
-              {icons.map((icon, index) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: icons are bare elements with no stable id; a new key would change React's reconciliation
-                <React.Fragment key={index}>{icon}</React.Fragment>
-              ))}
-            </View>
-          )}
-        </View>
-      )}
-    </View>
-  );
-};
-
+/** The Type row: the rail the payment settled on, in the user's language. */
 export const typeDisplay = (
-  instance?: SettlementVia | DeepPartialObject<SettlementVia>,
+  instance: SettlementVia | DeepPartialObject<SettlementVia> | undefined,
+  LL: TranslationFunctions,
   selfCustodialPaymentType?: PaymentType,
-) => {
-  if (selfCustodialPaymentType === PaymentType.Spark) return 'Spark';
+): string => {
+  if (selfCustodialPaymentType === PaymentType.Spark) return LL.common.spark();
 
-  if (!instance?.__typename) {
-    return 'Unknown';
-  }
-
-  switch (instance.__typename) {
+  switch (instance?.__typename) {
     case 'SettlementViaOnChain':
-      return 'OnChain';
+      return LL.common.onchain();
     case 'SettlementViaLn':
-      return 'Lightning';
+      return LL.common.lightning();
     case 'SettlementViaIntraLedger':
-      return 'IntraLedger';
+      return LL.common.intraledger();
     default:
-      return 'Unknown';
+      return LL.common.unknown();
   }
 };
 
@@ -129,13 +82,24 @@ type Props = {
   route: RouteProp<RootStackParamList, 'transactionDetail'>;
 };
 
+const NOTE_TO_SELF_MAX_LENGTH = 140;
+const EMPTY_VALUE = '-';
+
 export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const styles = useStyles();
+  const {
+    theme: { colors },
+  } = useTheme();
   const insets = useSafeAreaInsets();
+
+  const viewRef = React.useRef<ViewShotRef>(null);
+  const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef);
+  // Not saved yet: the note to self lives only while the screen is open
+  const [noteToSelf, setNoteToSelf] = React.useState('');
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { hideAmount, toggleHideAmount } = useHideAmount();
-  const { formatMoneyAmount } = useDisplayCurrency();
+  const { formatMoneyAmount, formatCurrency } = useDisplayCurrency();
   const {
     appConfig: { blinkInstance },
   } = useAppConfig();
@@ -143,17 +107,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: 'cache-only' });
 
-  const viewInExplorer = (hash: string): Promise<void> => {
-    if (hash.includes('-')) {
-      // if the "hash" contains a dash then it's actually a UUID from spark
-      return Linking.openURL(blinkInstance.sparkExplorer + hash);
-    }
-
-    return Linking.openURL(blinkInstance.blockExplorer + hash);
-  };
-
-  const viewInLightningDecoder = (invoice: string): Promise<void> =>
-    Linking.openURL(`https://dev.blink.sv/decode?invoice=${invoice}`);
+  // Back steps back one screen; Close leaves the whole stack for Home
+  const closeToHome = () => navigation.popToTop();
 
   const { data: rawTx } = useFragment<TransactionFragment>({
     fragment: TransactionFragmentDoc,
@@ -210,7 +165,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const { isSelfCustodial } = useActiveWallet();
   const { allTransactions: selfCustodialAllTransactions } = useSelfCustodialWallet();
   const { copyToClipboard } = useClipboard();
-  const { formatCurrency } = useDisplayCurrency();
 
   /** The same list home reads, so both screens resolve the same newest transaction and
    *  therefore agree on the seen-state id they write and compare. */
@@ -219,10 +173,11 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     [isSelfCustodial, selfCustodialAllTransactions],
   );
 
-  const selfCustodialPaymentType = React.useMemo(
-    () => selfCustodialTransactions.find((transaction) => transaction.id === txid)?.paymentType,
+  const selfCustodialTransaction = React.useMemo(
+    () => selfCustodialTransactions.find((transaction) => transaction.id === txid),
     [selfCustodialTransactions, txid],
   );
+  const selfCustodialPaymentType = selfCustodialTransaction?.paymentType;
 
   const selfCustodialFragments = useSelfCustodialTransactionFragments(selfCustodialTransactions);
 
@@ -242,23 +197,15 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
           ? 'error'
           : rawResolveStatus;
 
-  const description = useDescriptionDisplay({
-    tx,
-    bankName: blinkInstance.name,
-  });
-
+  // A null transaction hash marks an on-chain send that is still queued
+  const onChainSettlement =
+    tx.settlementVia?.__typename === 'SettlementViaOnChain' ? tx.settlementVia : undefined;
   const onChainTxBroadcasted =
-    tx.settlementVia?.__typename === 'SettlementViaOnChain' &&
-    tx.settlementVia.transactionHash !== null;
-
-  const onChainTxNotBroadcasted =
-    tx.settlementVia?.__typename === 'SettlementViaOnChain' &&
-    tx.settlementVia.transactionHash === null;
+    Boolean(onChainSettlement) && onChainSettlement?.transactionHash !== null;
+  const onChainTxNotBroadcasted = onChainSettlement?.transactionHash === null;
 
   const arrivalInMempoolEstimatedAt =
-    onChainTxNotBroadcasted &&
-    tx.settlementVia?.__typename === 'SettlementViaOnChain' &&
-    tx.settlementVia.arrivalInMempoolEstimatedAt;
+    onChainTxNotBroadcasted && onChainSettlement?.arrivalInMempoolEstimatedAt;
 
   const timeDiff =
     typeof arrivalInMempoolEstimatedAt === 'number'
@@ -284,10 +231,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   React.useEffect(() => {
     let intervalId: NodeJS.Timeout;
 
-    const onChainTxNotBroadcasted =
-      tx?.settlementVia?.__typename === 'SettlementViaOnChain' &&
-      tx?.settlementVia?.transactionHash === null;
-
     if (onChainTxNotBroadcasted) {
       intervalId = setInterval(() => {
         if (timer % 30 === 0) {
@@ -305,7 +248,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         clearInterval(intervalId);
       }
     };
-  }, [tx, refetch, timer, timeDiff]);
+  }, [onChainTxNotBroadcasted, refetch, timer, timeDiff]);
 
   React.useEffect(() => {
     if (!txid || !tx.settlementCurrency) return;
@@ -324,17 +267,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     return (
       <Screen unsafe preset="fixed">
         <View style={[styles.outerContainer, { paddingBottom: insets.bottom }]}>
-          <View style={[styles.amountDetailsContainer, { paddingTop: insets.top }]}>
-            <View accessible={false} style={styles.closeIconContainer}>
-              <BlinkIconButton
-                accessibilityLabel={LL.common.close()}
-                name="close"
-                onPress={navigation.goBack}
-                iconOnly={true}
-                size={'large'}
-              />
-            </View>
-          </View>
+          <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
           <View style={styles.resolveContainer}>
             {resolving ? (
               <>
@@ -392,12 +325,27 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const isReceive = tx.direction === 'RECEIVE';
 
-  const walletCurrency = settlementCurrency as WalletCurrency;
-
   const displayAmount = formatCurrency({
-    amountInMajorUnits: settlementDisplayAmount,
+    amountInMajorUnits: Math.abs(Number(settlementDisplayAmount)),
     currency: settlementDisplayCurrency,
+    withSign: false,
   });
+
+  // What moved in the wallet's own currency
+  const walletAmount = formatMoneyAmount({
+    moneyAmount: toWalletAmount({
+      amount: Math.abs(settlementAmount),
+      currency: settlementCurrency,
+    }),
+  });
+  // The hero's second line, only when the wallet currency isn't the display currency
+  const secondaryAmount =
+    settlementDisplayCurrency === settlementCurrency ? undefined : walletAmount;
+
+  // The hero signs what left the wallet on both lines; the shared receipt stays unsigned
+  const sign = isReceive ? '' : '-';
+  const heroAmount = sign + displayAmount;
+  const heroSecondaryAmount = secondaryAmount ? sign + secondaryAmount : undefined;
 
   const formattedPrimaryFeeAmount = formatCurrency({
     amountInMajorUnits: settlementDisplayFee,
@@ -418,17 +366,14 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   const formattedFeeText =
     formattedPrimaryFeeAmount +
     (formattedSecondaryFeeAmount ? ` (${formattedSecondaryFeeAmount})` : ``);
-  const Wallet = (
-    <WalletSummary
-      amountType={isReceive ? 'RECEIVE' : 'SEND'}
-      settlementAmount={toWalletAmount({
-        amount: Math.abs(settlementAmount),
-        currency: settlementCurrency,
-      })}
-      txDisplayAmount={settlementDisplayAmount}
-      txDisplayCurrency={settlementDisplayCurrency}
-    />
-  );
+
+  // Sends always show their fee; a receive only when it was charged one (on-chain deposits).
+  // The Network fee / Blink fee split under Send fee needs the backend to return both.
+  const feeLabel = isReceive
+    ? LL.TransactionDetailScreen.depositFee()
+    : LL.TransactionDetailScreen.sendFee();
+  const showFee = !isReceive || settlementFee !== 0;
+  const showMessage = showsMessage(settlementVia);
 
   const handleCopyToClipboard = ({ content, type }: { content: string; type: string }) => {
     copyToClipboard({
@@ -436,6 +381,9 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
       message: LL.common.hasBeenCopiedToClipboard({ type }),
     });
   };
+
+  const copy = (type: string, content: string) => handleCopyToClipboard({ content, type });
+  const copyRow = (type: string, content: string) => () => copy(type, content);
 
   let spendOrReceiveText = '';
   if (isReceive) {
@@ -446,286 +394,329 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     spendOrReceiveText = LL.TransactionDetailScreen.sent();
   }
 
+  const onChainHash =
+    onChainTxBroadcasted && 'transactionHash' in settlementVia
+      ? (settlementVia.transactionHash ?? '')
+      : '';
+  const lnPaymentHash =
+    initiationVia?.__typename === 'InitiationViaLn' ? initiationVia.paymentHash : '';
+  const isSpark = selfCustodialPaymentType === PaymentType.Spark;
+  // Self-custodial payments carry the Spark transfer UUID where custodial ones carry
+  // the hash: a Spark payment's payment hash, and an on-chain payment's transaction
+  // hash until the mapper keeps the Bitcoin txid.
+  const sparkTransferId = isSpark ? lnPaymentHash : isSelfCustodial ? onChainHash : '';
+  const transactionHash = isSelfCustodial ? '' : onChainHash;
+  const paymentHash = isSpark ? '' : lnPaymentHash;
+  const paymentRequest =
+    initiationVia?.__typename === 'InitiationViaLn' ? initiationVia.paymentRequest : '';
+  const preImage =
+    (settlementVia?.__typename === 'SettlementViaLn' ||
+      settlementVia?.__typename === 'SettlementViaIntraLedger') &&
+    settlementVia.preImage
+      ? settlementVia.preImage
+      : '';
+  const counterParty =
+    settlementVia?.__typename === 'SettlementViaIntraLedger'
+      ? settlementVia.counterPartyUsername || blinkInstance.name
+      : '';
+  const internalId = id && !isSelfCustodial ? id : '';
+  // Self-custodial payments carry no address on the fragment yet (blink-wip#2105)
+  const onChainAddress =
+    initiationVia?.__typename === 'InitiationViaOnChain' ? initiationVia.address : '';
+  const typeText = typeDisplay(settlementVia, LL, selfCustodialPaymentType);
+
+  // A self-custodial fragment's memo holds the list's description ("Lightning Payment"
+  // without a memo), so the message comes from the payment itself
+  const memo = isSelfCustodial ? selfCustodialTransaction?.memo : tx.memo;
+  const message = messageOf(memo);
+
+  // The shared receipt is the send receipt, filled from this transaction
+  const receipt = receiptContentOf({
+    isReceive,
+    initiationVia,
+    settlementVia,
+    counterParty,
+    selfCustodialPaymentType,
+    displayAmount,
+    secondaryAmount,
+    feeAmount: showFee ? formattedPrimaryFeeAmount : undefined,
+    secondaryFeeAmount: formattedSecondaryFeeAmount,
+    createdAt,
+    memo,
+  });
+  // A pending or failed payment keeps Share greyed out; a tap says why
+  const canShare = canShareReceipt(status);
+  const shareUnavailable = shareUnavailableMessage(status);
+  const showShareUnavailable = () => toastShow({ message: shareUnavailable, LL, type: 'warning' });
+
+  const advanced: AdvancedDetailsValues = {
+    onChainAddress,
+    transactionHash,
+    sparkTransferId,
+    paymentHash,
+    preImage,
+    paymentRequest,
+    internalId,
+    // The Bitcoin transaction first; a Spark transfer only when there is none
+    explorerUrl: transactionHash
+      ? blinkInstance.blockExplorer + transactionHash
+      : sparkTransferId
+        ? blinkInstance.sparkExplorer + sparkTransferId
+        : '',
+  };
+
   return (
     <Screen unsafe preset="fixed">
-      <View style={[styles.outerContainer, { paddingBottom: insets.bottom }]}>
-        <View style={[styles.amountDetailsContainer, { paddingTop: insets.top }]}>
-          <View accessible={false} style={styles.closeIconContainer}>
-            <BlinkIconButton
-              accessibilityLabel={LL.common.close()}
-              name="close"
-              onPress={navigation.goBack}
-              iconOnly={true}
-              size={'large'}
-            />
-          </View>
-          <View style={styles.amountView}>
-            <IconTransaction
-              isReceive={isReceive}
-              walletCurrency={walletCurrency}
-              pending={false}
-              onChain={settlementVia?.__typename === 'SettlementViaOnChain'}
-            />
-            {/* Pinned to one line: leaving it unbounded lets Android re-break
-                it after the first word on a re-layout, and since the container
-                height is already fixed by the first measure pass the wrapped
-                word lands outside it and is clipped — "You sent" silently
-                renders as "You". Shrink rather than ellipsize when the line
-                genuinely doesn't fit, so a long locale stays whole under
-                accessibility font scaling instead of losing its tail. */}
-            <Text type="h2" numberOfLines={1} adjustsFontSizeToFit>
-              {spendOrReceiveText}
-            </Text>
-            <Pressable hitSlop={10} onPress={toggleHideAmount}>
-              <View style={styles.amountWrapper}>
-                {hideAmount ? (
-                  <HiddenBalancePlaceholder size="small" />
-                ) : (
-                  <Text type="h1">{displayAmount}</Text>
-                )}
+      <View style={[styles.outerContainer, { paddingTop: insets.top }]}>
+        <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
+        <ScrollView contentContainerStyle={styles.body}>
+          <View style={styles.section}>
+            <View style={styles.hero}>
+              <View style={styles.heroIcon}>
+                <BlinkIcon
+                  accessible={false}
+                  name={isReceive ? 'receive' : 'send'}
+                  size={32}
+                  color={colors.accent}
+                />
               </View>
-            </Pressable>
+              <View style={styles.heroText}>
+                {/* Pinned to one line: leaving it unbounded lets Android re-break
+                    it after the first word on a re-layout, and since the container
+                    height is already fixed by the first measure pass the wrapped
+                    word lands outside it and is clipped — "You sent" silently
+                    renders as "You". Shrink rather than ellipsize when the line
+                    genuinely doesn't fit, so a long locale stays whole under
+                    accessibility font scaling instead of losing its tail. */}
+                <Text
+                  type="p3"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={styles.centered}
+                  testID="transaction-heading"
+                >
+                  {spendOrReceiveText}
+                </Text>
+                {/* Hiding keeps both amount lines laid out but invisible, with the
+                    placeholder drawn over them, so the hero is the same height either
+                    way at any font size and nothing below it moves. */}
+                <Pressable
+                  hitSlop={10}
+                  onPress={toggleHideAmount}
+                  style={styles.amounts}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    hideAmount
+                      ? LL.Accessibility.balanceHidden()
+                      : [heroAmount, heroSecondaryAmount].filter(Boolean).join(', ')
+                  }
+                  accessibilityHint={hideAmount ? LL.Accessibility.revealBalanceHint() : undefined}
+                >
+                  <View
+                    testID="transaction-detail-amounts"
+                    style={[styles.amounts, hideAmount && styles.invisible]}
+                    importantForAccessibility={hideAmount ? 'no-hide-descendants' : 'auto'}
+                    accessibilityElementsHidden={hideAmount}
+                  >
+                    <Text type="h1" bold style={styles.centered}>
+                      {heroAmount}
+                    </Text>
+                    {heroSecondaryAmount ? (
+                      <Text type="p3" style={styles.centered}>
+                        {heroSecondaryAmount}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {hideAmount && (
+                    <View style={styles.hiddenOverlay}>
+                      <HiddenBalancePlaceholder size="small" />
+                    </View>
+                  )}
+                </Pressable>
+              </View>
+            </View>
+
+            {onChainTxNotBroadcasted && (
+              <BlinkInfo>{LL.TransactionDetailScreen.txNotBroadcast({ countdown })}</BlinkInfo>
+            )}
+
+            <DetailCard>
+              <DetailRow
+                testID={isReceive ? 'received-to' : 'sent-from'}
+                label={
+                  isReceive
+                    ? LL.TransactionDetailScreen.receivedTo()
+                    : LL.TransactionDetailScreen.sentFrom()
+                }
+                value={
+                  settlementCurrency === WalletCurrency.Btc
+                    ? LL.common.btcAccount()
+                    : LL.common.usdAccount()
+                }
+              />
+              <DetailRow testID="type" label={LL.common.type()} value={typeText} />
+              <DetailRow
+                testID="time"
+                label={LL.TransactionDetailScreen.time()}
+                value={<TransactionDate createdAt={createdAt} status={status} includeTime={true} />}
+              />
+              {showFee && <DetailRow testID="fee" label={feeLabel} value={formattedFeeText} />}
+              {counterParty ? (
+                <DetailRow
+                  testID={isReceive ? 'sender' : 'recipient'}
+                  label={
+                    isReceive
+                      ? LL.TransactionDetailScreen.sender()
+                      : LL.TransactionDetailScreen.recipient()
+                  }
+                  value={counterParty}
+                  onCopy={copyRow(
+                    isReceive
+                      ? LL.TransactionDetailScreen.sender()
+                      : LL.TransactionDetailScreen.recipient(),
+                    counterParty,
+                  )}
+                />
+              ) : null}
+              {/* Off chain it is always shown; a payment without one reads "-" and
+                  copies nothing */}
+              {showMessage ? (
+                <DetailRow
+                  testID="message"
+                  label={LL.TransactionDetailScreen.message()}
+                  value={message || EMPTY_VALUE}
+                  onCopy={
+                    message ? copyRow(LL.TransactionDetailScreen.message(), message) : undefined
+                  }
+                />
+              ) : null}
+            </DetailCard>
+
+            {/* Custodial notes have nowhere to be saved until the backend stores them,
+                so the field stays off for custodial accounts rather than drop what is typed */}
+            {isSelfCustodial ? (
+              <NoteInput
+                value={noteToSelf}
+                onChangeText={setNoteToSelf}
+                editable
+                big={false}
+                fontSize={14}
+                icon="pencil"
+                iconSize={16}
+                clearable
+                limitBorder
+                placeholder={LL.TransactionDetailScreen.addNoteToSelf()}
+                placeholderTextColor={colors.textMuted}
+                maxLength={NOTE_TO_SELF_MAX_LENGTH}
+                style={styles.noteToSelfField}
+              />
+            ) : null}
           </View>
+
+          {hasAdvancedDetails(advanced) && <AdvancedDetails {...advanced} onCopy={copy} />}
+        </ScrollView>
+
+        <View style={[styles.buttonGroup, { paddingBottom: 20 + insets.bottom }]}>
+          {/* A disabled button takes no touches, so they reach this wrapper, which is
+              the one element screen readers find while Share is off. No `disabled`
+              here: it would override the state screen readers announce. */}
+          <Pressable
+            {...testProps('transaction-detail-share')}
+            onPress={canShare ? undefined : showShareUnavailable}
+            accessible={!canShare}
+            accessibilityRole="button"
+            accessibilityLabel={LL.common.share()}
+            accessibilityState={{ disabled: !canShare }}
+            accessibilityHint={canShare ? undefined : shareUnavailable(LL)}
+          >
+            <BlinkPrimaryButton
+              title={LL.common.share()}
+              onPress={captureAndShare}
+              loading={isTakingScreenshot}
+              disabled={!canShare}
+            />
+          </Pressable>
         </View>
 
-        <ScrollView contentContainerStyle={styles.transactionDetailView}>
-          {onChainTxNotBroadcasted && (
-            <View style={styles.txNotBroadcast}>
-              <BlinkInfo>{LL.TransactionDetailScreen.txNotBroadcast({ countdown })}</BlinkInfo>
-            </View>
-          )}
-          {onChainTxBroadcasted && (
-            <View>
-              <Row
-                entry="Transaction Hash"
-                value={('transactionHash' in settlementVia && settlementVia?.transactionHash) || ''}
-                icons={[
-                  <IconAction
-                    key="explorer"
-                    label={LL.TransactionDetailScreen.openInBrowser({ entry: 'Transaction Hash' })}
-                    name="arrow-square-out"
-                    onPress={() =>
-                      viewInExplorer(
-                        ('transactionHash' in settlementVia && settlementVia?.transactionHash) ||
-                          '',
-                      )
-                    }
-                  />,
-                  <IconAction
-                    key="copy"
-                    label={LL.TransactionDetailScreen.copy({ entry: 'Transaction Hash' })}
-                    name="copy-paste"
-                    onPress={() =>
-                      handleCopyToClipboard({
-                        content:
-                          ('transactionHash' in settlementVia && settlementVia?.transactionHash) ||
-                          '',
-                        type: 'Transaction Hash',
-                      })
-                    }
-                  />,
-                ]}
-              />
-            </View>
-          )}
-          <Row
-            entry={
-              isReceive
-                ? LL.TransactionDetailScreen.receivingAccount()
-                : LL.TransactionDetailScreen.sendingAccount()
-            }
-            content={Wallet}
-          />
-
-          <Row
-            entry={LL.common.date()}
-            value={<TransactionDate createdAt={createdAt} status={status} includeTime={true} />}
-          />
-          {!isReceive && <Row entry={LL.common.fees()} value={formattedFeeText} />}
-          <Row
-            entry={LL.common.description()}
-            value={description}
-            icons={[
-              <IconAction
-                key="copy"
-                label={LL.TransactionDetailScreen.copy({ entry: LL.common.description() })}
-                name="copy-paste"
-                onPress={() =>
-                  handleCopyToClipboard({
-                    content: description ?? '',
-                    type: LL.common.description(),
-                  })
-                }
-              />,
-            ]}
-          />
-          {settlementVia?.__typename === 'SettlementViaIntraLedger' && (
-            <Row
-              entry={LL.TransactionDetailScreen.paid()}
-              value={settlementVia.counterPartyUsername || blinkInstance.name}
-            />
-          )}
-          <Row
-            entry={LL.common.type()}
-            value={typeDisplay(settlementVia, selfCustodialPaymentType)}
-          />
-          {initiationVia?.__typename === 'InitiationViaLn' && initiationVia?.paymentHash && (
-            <Row
-              entry="Hash"
-              value={initiationVia?.paymentHash}
-              icons={[
-                <IconAction
-                  key="copy"
-                  label={LL.TransactionDetailScreen.copy({ entry: 'Hash' })}
-                  name="copy-paste"
-                  onPress={() =>
-                    handleCopyToClipboard({
-                      content: initiationVia?.paymentHash ?? '',
-                      type: 'Hash',
-                    })
-                  }
-                />,
-              ]}
-            />
-          )}
-
-          {(settlementVia?.__typename === 'SettlementViaLn' ||
-            settlementVia?.__typename === 'SettlementViaIntraLedger') &&
-            settlementVia?.preImage && (
-              <Row
-                entry={LL.common.preimageProofOfPayment()}
-                value={settlementVia?.preImage}
-                icons={[
-                  <IconAction
-                    key="copy"
-                    label={LL.TransactionDetailScreen.copy({
-                      entry: LL.common.preimageProofOfPayment(),
-                    })}
-                    name="copy-paste"
-                    onPress={() =>
-                      handleCopyToClipboard({
-                        content: settlementVia?.preImage ?? '',
-                        type: LL.common.preimageProofOfPayment(),
-                      })
-                    }
-                  />,
-                ]}
-              />
-            )}
-          {initiationVia?.__typename === 'InitiationViaLn' && initiationVia?.paymentRequest && (
-            <Row
-              entry={LL.common.paymentRequest()}
-              value={initiationVia?.paymentRequest}
-              icons={[
-                <IconAction
-                  key="explorer"
-                  label={LL.TransactionDetailScreen.openInBrowser({
-                    entry: LL.common.paymentRequest(),
-                  })}
-                  name="arrow-square-out"
-                  onPress={() => viewInLightningDecoder(initiationVia?.paymentRequest ?? '')}
-                />,
-                <IconAction
-                  key="copy"
-                  label={LL.TransactionDetailScreen.copy({ entry: LL.common.paymentRequest() })}
-                  name="copy-paste"
-                  onPress={() =>
-                    handleCopyToClipboard({
-                      content: initiationVia?.paymentRequest ?? '',
-                      type: LL.common.paymentRequest(),
-                    })
-                  }
-                />,
-              ]}
-            />
-          )}
-          {id && !isSelfCustodial && (
-            <Row
-              entry="Blink Internal Id"
-              value={id}
-              icons={[
-                <IconAction
-                  key="copy"
-                  label={LL.TransactionDetailScreen.copy({ entry: 'Blink Internal Id' })}
-                  name="copy-paste"
-                  onPress={() =>
-                    handleCopyToClipboard({
-                      content: id,
-                      type: 'Blink Internal Id',
-                    })
-                  }
-                />,
-              ]}
-            />
-          )}
-        </ScrollView>
+        {/* What Share captures: the send receipt, drawn off screen, cut to its content
+            and only while the capture runs. */}
+        {isTakingScreenshot && <TransactionReceipt ref={viewRef} {...receipt} />}
       </View>
     </Screen>
   );
 };
 
 const useStyles = makeStyles(({ colors }) => ({
-  closeIconContainer: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
+  outerContainer: {
+    flex: 1,
+  },
+
+  body: {
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    paddingBottom: 10,
+    gap: 14,
+  },
+
+  section: {
+    gap: 14,
+  },
+
+  /** Figma `icon-hero`: its own 10 top padding sits under the body's 14. */
+  hero: {
+    alignItems: 'center',
+    gap: 10,
+    paddingTop: 10,
+    paddingHorizontal: 20,
+  },
+
+  heroIcon: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  heroText: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    gap: 5,
+  },
+
+  /** Full width, so the line never depends on its own measured width: Android
+   *  could size the box a hair narrower than the drawn text and break "You sent"
+   *  after "You", which the one-line cap then hides. */
+  centered: {
+    alignSelf: 'stretch',
+    textAlign: 'center',
+  },
+
+  amounts: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    gap: 5,
+  },
+
+  invisible: {
+    opacity: 0,
+  },
+
+  hiddenOverlay: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  noteToSelfField: {
+    borderRadius: 8,
+    paddingLeft: 14,
     paddingRight: 10,
   },
 
-  amountText: {
-    fontSize: 18,
-    marginVertical: 6,
-  },
-
-  amountDetailsContainer: staticSurface(colors),
-
-  amountView: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ translateY: -12 }],
-  },
-
-  amountWrapper: {
-    minHeight: 36,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  description: {
-    marginBottom: 6,
-  },
-
-  entry: {
-    color: colors.textSecondary,
-    marginBottom: groupTitleGap,
-    marginTop: 4,
-  },
-
-  transactionDetailView: {
-    marginHorizontal: 24,
-    paddingVertical: 12,
-  },
-  valueContainer: {
-    flexDirection: 'row',
-    minHeight: 60,
-    padding: 14,
-    backgroundColor: colors.surfaceInteractive,
-    alignItems: 'center',
-    borderRadius: radius.default,
-  },
-  valueContainerStatic: staticSurface(colors),
-  value: {
-    flex: 1,
-    fontSize: 14,
-    fontFamily: fonts.bold,
-  },
-  valueIcons: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: 12,
-    gap: 10,
-  },
-  txNotBroadcast: {
-    marginBottom: 16,
+  buttonGroup: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    backgroundColor: colors.backgroundDefault,
   },
 
   resolveContainer: {
@@ -738,16 +729,5 @@ const useStyles = makeStyles(({ colors }) => ({
 
   resolveText: {
     textAlign: 'center',
-  },
-
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    verticalAlign: 'top',
-  },
-
-  outerContainer: {
-    flex: 1,
   },
 }));

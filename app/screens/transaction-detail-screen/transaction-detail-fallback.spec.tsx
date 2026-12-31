@@ -1,6 +1,7 @@
 import type { ResolveTransactionAccountStatus } from '@app/hooks/use-resolve-transaction-account';
 import { TransactionDetailScreen } from '@app/screens/transaction-detail-screen/transaction-detail-screen';
 import { fireEvent, render } from '@testing-library/react-native';
+import type { JsonElement } from 'test-renderer';
 
 jest.mock('@rn-vui/themed', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockThemedText(),
@@ -14,10 +15,6 @@ jest.mock('@app/components/screen', () =>
 
 jest.mock('@app/components/icon-transactions', () => ({
   IconTransaction: () => null,
-}));
-
-jest.mock('@app/components/wallet-summary', () => ({
-  WalletSummary: () => null,
 }));
 
 jest.mock('@app/components/transaction-date', () => ({
@@ -36,10 +33,6 @@ jest.mock('@app/components/atomic/blink-primary-button', () =>
     .requireActual('../../../__tests__/helpers/transaction-detail-mocks')
     .mockBlinkPrimaryButton(),
 );
-
-jest.mock('@app/components/transaction-item', () => ({
-  useDescriptionDisplay: () => 'some description',
-}));
 
 const mockUseFragment = jest.fn();
 jest.mock('@apollo/client/react', () => ({
@@ -75,13 +68,18 @@ jest.mock('@app/hooks/use-active-wallet', () => ({
   useActiveWallet: () => mockActiveWallet,
 }));
 
+const mockGoBack = jest.fn();
+const mockPopToTop = jest.fn();
 jest.mock('@react-navigation/native', () =>
-  jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockNavigation(),
+  jest
+    .requireActual('../../../__tests__/helpers/transaction-detail-mocks')
+    .mockNavigation({ getGoBack: () => mockGoBack, getPopToTop: () => mockPopToTop }),
 );
 
 jest.mock('@app/i18n/i18n-react', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockI18n({
     'common.tryAgain': 'try-again',
+    'common.back': 'back',
     'TransactionDetailScreen.findingAccount': 'finding-account',
     'TransactionDetailScreen.txNotFoundInAccounts': 'tx-not-found',
     'TransactionDetailScreen.txLoadFailed': 'tx-load-failed',
@@ -104,6 +102,12 @@ const route = {
   params: { txid: 'tx-1', recipientUserId: 'user-b' },
 } as never;
 
+/** Test IDs and text in tree order, which is the order screen readers move through. */
+const readingOrder = (node: JsonElement | string): string[] =>
+  typeof node === 'string'
+    ? [node]
+    : [...(node.props.testID ? [node.props.testID] : []), ...node.children.flatMap(readingOrder)];
+
 const renderWithStatus = async (status: ResolveTransactionAccountStatus) => {
   mockResolveStatus = status;
   mockUseFragment.mockReturnValue({ data: {} });
@@ -113,10 +117,40 @@ const renderWithStatus = async (status: ResolveTransactionAccountStatus) => {
 // Fallback UI while the multi-account resolver (#3826) figures out which saved
 // profile owns a transaction that is missing from the active account's cache.
 describe('TransactionDetailScreen resolver fallback', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     mockActiveWallet = { isSelfCustodial: false, wallets: [] };
     mockSelfCustodialWallet.allTransactions = [];
+  });
+
+  it('offers a back arrow next to close while the transaction is looked up', async () => {
+    mockGoBack.mockClear();
+    const { getByTestId } = await renderWithStatus('resolving');
+
+    const back = getByTestId('transaction-detail-back');
+    expect(back.props.accessibilityLabel).toBe('back');
+    await fireEvent.press(back);
+
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('puts Back and Close before the lookup message for screen readers', async () => {
+    const { toJSON } = await renderWithStatus('resolving');
+
+    const order = readingOrder(toJSON() as JsonElement);
+
+    expect(order.indexOf('transaction-detail-back')).toBeGreaterThan(-1);
+    expect(order.indexOf('close')).toBeLessThan(order.indexOf('finding-account'));
+    expect(order.indexOf('transaction-detail-back')).toBeLessThan(order.indexOf('close'));
+  });
+
+  it('closes to Home while the transaction is looked up', async () => {
+    mockPopToTop.mockClear();
+    const { getByTestId } = await renderWithStatus('resolving');
+
+    await fireEvent.press(getByTestId('close'));
+
+    expect(mockPopToTop).toHaveBeenCalledTimes(1);
   });
 
   it('passes txid, cache state and the payload hint to the resolver', async () => {

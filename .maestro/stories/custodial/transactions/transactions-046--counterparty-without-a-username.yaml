@@ -119,17 +119,34 @@ tags:
           text: IntraLedger
 - extendedWaitUntil:
     visible:
-      text: Paid to/from
+      text: Recipient
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Paid to/from
+        text: (?-i)Recipient
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Paid to/from"'
+    label: 'story-contract: case differs: "Recipient"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
+- extendedWaitUntil:
+    visible:
+      text: Local
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Local
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Local"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:

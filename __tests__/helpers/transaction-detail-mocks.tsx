@@ -80,10 +80,18 @@ export const mockBlinkIconButton = () => ({
   BlinkIconButton: MockBlinkIconButton,
 });
 
-const MockBlinkPrimaryButton = ({ title, onPress }: { title: string; onPress: () => void }) =>
+const MockBlinkPrimaryButton = ({
+  title,
+  onPress,
+  disabled,
+}: {
+  title: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) =>
   React.createElement(
     RN.Pressable,
-    { testID: 'primary-button', onPress },
+    { testID: 'primary-button', onPress, disabled },
     React.createElement(RN.Text, null, title),
   );
 
@@ -94,6 +102,7 @@ export const mockBlinkPrimaryButton = () => ({
 export const mockGeneratedGraphql = () => ({
   TransactionFragmentDoc: {},
   WalletCurrency: { Btc: 'BTC', Usd: 'USD' },
+  TxStatus: { Failure: 'FAILURE', Pending: 'PENDING', Success: 'SUCCESS' },
   useTransactionListForDefaultAccountLazyQuery: () => [jest.fn()],
   useHomeAuthedQuery: () => ({ data: undefined }),
 });
@@ -130,9 +139,24 @@ export const mockDisplayCurrency = () => ({
   }),
 });
 
-export const mockNavigation = () => ({
-  useNavigation: () => ({ goBack: jest.fn() }),
-});
+/** `getGoBack` / `getPopToTop` hand over a spec's own mocks, read at render time like
+ *  `getCopyToClipboard` above, so a spec can assert where the screen goes. */
+export const mockNavigation = ({
+  getGoBack,
+  getPopToTop,
+}: {
+  getGoBack?: () => jest.Mock;
+  getPopToTop?: () => jest.Mock;
+} = {}) => {
+  const unobservedGoBack = jest.fn();
+  const unobservedPopToTop = jest.fn();
+  return {
+    useNavigation: () => ({
+      goBack: getGoBack ? getGoBack() : unobservedGoBack,
+      popToTop: getPopToTop ? getPopToTop() : unobservedPopToTop,
+    }),
+  };
+};
 
 /**
  * `useI18nContext` with every `LL` string resolving to "", except the ones

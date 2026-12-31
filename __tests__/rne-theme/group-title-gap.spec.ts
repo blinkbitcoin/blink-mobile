@@ -10,7 +10,8 @@ import { groupTitleGap, spacing } from '@app/rne-theme/tokens';
  * A title that is not regular 14px stays out, except the Blink address and fee-rate titles,
  * which were already regular 16px. Send is being replaced and is not judged for size.
  * The Send 3.0 amount entry and review frames have no field titles, so its details,
- * priority row and confirmation screen are not listed.
+ * priority row and confirmation screen are not listed. Nor is the redesigned transaction
+ * details screen, whose labels sit beside their values.
  * The artifact under test is the style source, so source-coupling here is intentional.
  */
 
@@ -41,7 +42,6 @@ const TITLE_GAPS: Record<string, number> = {
   'app/screens/settings-screen/group.tsx': 1,
   'app/screens/settings-screen/self-custodial/account-fields.tsx': 1,
   'app/screens/totp-screen/setup-key-backup-screen.tsx': 1,
-  'app/screens/transaction-detail-screen/transaction-detail-screen.tsx': 1,
 };
 
 // The title's style key in each file.
@@ -70,7 +70,6 @@ const TITLE_STYLES: [string, string][] = [
   ['app/screens/settings-screen/group.tsx', 'title'],
   ['app/screens/settings-screen/self-custodial/account-fields.tsx', 'label'],
   ['app/screens/totp-screen/setup-key-backup-screen.tsx', 'manualCopyLabel'],
-  ['app/screens/transaction-detail-screen/transaction-detail-screen.tsx', 'entry'],
 ];
 
 const TOKEN_USE = /^\s*(gap|rowGap|marginTop|marginBottom): groupTitleGap,$/;
@@ -98,13 +97,13 @@ const styleBlock = (file: string, key: string) => {
 };
 
 describe('group title', () => {
-  it('gap is 5', () => {
+  it('gap is 5', async () => {
     expect(groupTitleGap).toBe(5);
     expect(groupTitleGap).toBe(spacing.sm);
   });
 
   Object.entries(TITLE_GAPS).forEach(([file, count]) => {
-    it(`${file} draws ${count} title gap(s) with the token`, () => {
+    it(`${file} draws ${count} title gap(s) with the token`, async () => {
       const uses = source(file)
         .split('\n')
         .filter((line) => TOKEN_USE.test(line));
@@ -113,7 +112,7 @@ describe('group title', () => {
   });
 
   TITLE_STYLES.forEach(([file, key]) => {
-    it(`${file} ${key} is textSecondary`, () => {
+    it(`${file} ${key} is textSecondary`, async () => {
       expect(styleBlock(file, key)).toMatch(/^\s*color: colors\.textSecondary,$/m);
     });
   });
@@ -121,7 +120,7 @@ describe('group title', () => {
   TITLE_STYLES.forEach(([file, key]) => {
     if (SEND_TITLES.has(file)) return;
 
-    it(`${file} ${key} stays a regular title at its pre-existing size`, () => {
+    it(`${file} ${key} stays a regular title at its pre-existing size`, async () => {
       const block = styleBlock(file, key);
       expect(isBold(block)).toBe(false);
       const size = block.match(/fontSize:\s*(\d+)/);
@@ -133,7 +132,7 @@ describe('group title', () => {
     });
   });
 
-  it('leaves titles outside the 14px regular contract unchanged', () => {
+  it('leaves titles outside the 14px regular contract unchanged', async () => {
     const deposits = styleBlock(
       'app/screens/unclaimed-deposits/unclaimed-deposits-screen.tsx',
       'fieldLabel',
@@ -154,19 +153,19 @@ describe('group title', () => {
     ).toMatch(/gap: groupTitleGap,/);
   });
 
-  it('the API key expiry label is textSecondary', () => {
+  it('the API key expiry label is textSecondary', async () => {
     expect(source('app/screens/settings-screen/api/api-key-create-screen.tsx')).toMatch(
       /<Text type="p3" color=\{colors\.textSecondary\}>\s*\{LL\.ApiScreen\.expiry\(\)\}/,
     );
   });
 
-  it('SettingsGroup titles are Paragraph 14/20', () => {
+  it('SettingsGroup titles are Paragraph 14/20', async () => {
     const title = styleBlock('app/screens/settings-screen/group.tsx', 'title');
     expect(title).toMatch(/^\s*fontSize: 14,$/m);
     expect(title).toMatch(/^\s*lineHeight: 20,$/m);
   });
 
-  it("SettingsGroup applies its title style before the caller's", () => {
+  it("SettingsGroup applies its title style before the caller's", async () => {
     expect(source('app/screens/settings-screen/group.tsx')).toContain(
       'style={[styles.title, titleStyle]}',
     );

@@ -7,7 +7,8 @@
 Feature: As a Blink user, I want to know that an on-chain send is queued rather than lost, so that I wait instead of resending.
 
   Until an on-chain send is broadcast, the header reads **Sending** and an info box reads "Your
-  transaction is queued. It should appear in the mempool {countdown}.", with no Transaction Hash row.
+  transaction is queued. It should appear in the mempool {countdown}.", with no Transaction ID under
+  Advanced.
 
   Scenario: Queued with an estimate
     Given I am logged in to a custodial account
@@ -16,4 +17,6 @@ Feature: As a Blink user, I want to know that an on-chain send is queued rather 
     And I tap text "Queued send"
     Then I see "Sending"
     And I see text starting with "Your transaction is queued. It should appear in the mempool"
-    And I do not see text "Transaction Hash"
+    When I tap "Advanced"
+    Then I see text "Blink internal ID"
+    And I do not see text "Transaction ID"

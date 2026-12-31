@@ -6,11 +6,12 @@
 @custodial
 Feature: As a Blink user, I want a name even without a username, so that the row is never blank.
 
-  When the counterparty has no username, the row shows the bank's name.
+  When the counterparty has no username, the Recipient or Sender row shows the bank's name.
 
   Scenario: Counterparty without a username
     Given I am logged in to a custodial account
     And sample transactions exist in my history
     When I open the transaction history
     And I tap text "IntraLedger"
-    Then I see "Paid to/from"
+    Then I see "Recipient"
+    And I see text "Local"

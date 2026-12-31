@@ -41,7 +41,6 @@ jest.mock('@app/components/screen', () => ({
 }));
 
 jest.mock('@app/components/icon-transactions', () => ({ IconTransaction: () => null }));
-jest.mock('@app/components/wallet-summary', () => ({ WalletSummary: () => null }));
 jest.mock('@app/components/transaction-date', () => ({ TransactionDate: () => null }));
 jest.mock('@app/components/atomic/blink-info', () => ({ BlinkInfo: () => null }));
 jest.mock('@app/components/atomic/blink-icon-button', () => ({
@@ -50,10 +49,6 @@ jest.mock('@app/components/atomic/blink-icon-button', () => ({
 jest.mock('@app/components/atomic/blink-primary-button', () => ({
   BlinkPrimaryButton: () => null,
 }));
-jest.mock('@app/components/transaction-item', () => ({
-  useDescriptionDisplay: () => 'some description',
-}));
-
 const mockUseFragment = jest.fn();
 const mockApolloClient = { readQuery: jest.fn() };
 jest.mock('@apollo/client/react', () => ({
@@ -196,7 +191,7 @@ const renderDetail = async (txid: string) => {
 };
 
 describe('TransactionDetailScreen seen state', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     mockActiveWallet.isSelfCustodial = true;
     mockSelfCustodialWallet.allTransactions = [];
@@ -218,7 +213,7 @@ describe('TransactionDetailScreen seen state', () => {
       buildWalletTransaction('sc-usd-new'),
     ];
 
-    beforeEach(() => {
+    beforeEach(async () => {
       mockSelfCustodialWallet.allTransactions = walletTransactions;
       mockSelfCustodialFragments.mockReturnValue(SELF_CUSTODIAL_FRAGMENTS);
     });
@@ -272,7 +267,7 @@ describe('TransactionDetailScreen seen state', () => {
   });
 
   describe('custodial account', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       mockActiveWallet.isSelfCustodial = false;
       mockSelfCustodialWallet.allTransactions = [buildWalletTransaction('ignored')];
       mockApolloClient.readQuery.mockReturnValue({

@@ -119,51 +119,51 @@ tags:
           text: 1,000
 - extendedWaitUntil:
     visible:
-      text: Sending Balance
+      text: Sent from
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Sending Balance
+        text: (?-i)Sent from
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Sending Balance"'
+    label: 'story-contract: case differs: "Sent from"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
 - extendedWaitUntil:
     visible:
-      text: Date
+      text: Time
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Date
+        text: (?-i)Time
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Date"'
+    label: 'story-contract: case differs: "Time"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
 - extendedWaitUntil:
     visible:
-      text: Fees
+      text: Send fee
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Fees
+        text: (?-i)Send fee
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Fees"'
+    label: 'story-contract: case differs: "Send fee"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:

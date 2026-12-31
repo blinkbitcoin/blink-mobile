@@ -6,7 +6,7 @@
 @custodial
 Feature: As a Blink user, I want to see which Blink user I paid or was paid by, so that I can match the payment to a person.
 
-  An intraledger transaction adds a **Paid to/from** row with the other user's username.
+  An intraledger transaction adds a **Recipient** (or **Sender**) row with the other user's username.
 
   Scenario: Payment to a username
     Given I am logged in to a custodial account
@@ -14,8 +14,8 @@ Feature: As a Blink user, I want to see which Blink user I paid or was paid by, 
     And I have contacts "maria"
     When I open the transaction history
     And I tap text "To maria"
-    Then I see "Paid to/from"
+    Then I see "Recipient"
     And I see text "maria"
     When I scroll to "Type"
     Then I see "Type"
-    And I see text "IntraLedger"
+    And I see "Intraledger"
