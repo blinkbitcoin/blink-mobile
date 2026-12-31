@@ -110,6 +110,9 @@ jest.mock('@app/self-custodial/providers/wallet', () => ({
 jest.mock('@app/self-custodial/hooks/use-self-custodial-transaction-fragments', () => ({
   useSelfCustodialTransactionFragments: (transactions: unknown[]) => transactions,
 }));
+jest.mock('@app/self-custodial/hooks/use-self-custodial-transaction-descriptions', () => ({
+  useSelfCustodialTransactionDescriptions: () => new Map(),
+}));
 
 type SeenState = {
   hasUnseenBtcTx: boolean;

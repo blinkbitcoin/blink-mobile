@@ -438,6 +438,16 @@ describe('MemoizedTransactionItem', () => {
       return getByTestId('tx-description').props.children;
     };
 
+    it('shows the description it is given in place of the fragment text', async () => {
+      mockUseFragment.mockReturnValue({
+        data: makeTx({ settlementVia: { __typename: 'SettlementViaLn' } }),
+      });
+      const { getByTestId } = await render(
+        <MemoizedTransactionItem txid="tx-1" description="Lightning Payment" />,
+      );
+      expect(getByTestId('tx-description').props.children).toBe('Lightning Payment');
+    });
+
     it('prefers the memo over anything derived from the settlement', async () => {
       expect(
         await descriptionFor({

@@ -27,8 +27,6 @@ type DisplayInfo = {
   fractionDigits: number;
 };
 
-type DescriptionResolver = (tx: NormalizedTransaction) => string;
-
 type DisplayValues = {
   displayAmount: string;
   displayCurrency: string;
@@ -136,7 +134,6 @@ const feeInSettlementCurrency = ({
 export const toTransactionFragment = (
   tx: NormalizedTransaction,
   display?: DisplayInfo,
-  resolveDescription?: DescriptionResolver,
 ): TransactionFragment => {
   const direction = mapDirection(tx.direction);
   const rawFeeAmount = tx.fee?.amount ?? 0;
@@ -167,7 +164,7 @@ export const toTransactionFragment = (
     id: tx.id,
     status: mapStatus(tx.status),
     direction,
-    memo: resolveDescription ? resolveDescription(tx) : (tx.memo ?? null),
+    memo: tx.memo ?? null,
     createdAt: tx.timestamp,
     settlementAmount: signedAmount,
     settlementFee,
@@ -190,5 +187,4 @@ export const toTransactionFragment = (
 export const toTransactionFragments = (
   txs: readonly NormalizedTransaction[],
   display?: DisplayInfo,
-  resolveDescription?: DescriptionResolver,
-): TransactionFragment[] => txs.map((tx) => toTransactionFragment(tx, display, resolveDescription));
+): TransactionFragment[] => txs.map((tx) => toTransactionFragment(tx, display));

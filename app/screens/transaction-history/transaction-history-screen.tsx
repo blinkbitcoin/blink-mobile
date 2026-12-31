@@ -23,6 +23,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { useSelfCustodialTransactionDescriptions } from '@app/self-custodial/hooks/use-self-custodial-transaction-descriptions';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import {
   type HighlightBaseline,
@@ -157,6 +158,9 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
   );
 
   const allSelfCustodialFragments = useSelfCustodialTransactionFragments(
+    selfCustodialSourceTransactions,
+  );
+  const selfCustodialDescriptions = useSelfCustodialTransactionDescriptions(
     selfCustodialSourceTransactions,
   );
 
@@ -379,6 +383,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
         txid={item.id}
         subtitle
         testId={`transaction-by-index-${index}`}
+        description={selfCustodialDescriptions.get(item.id)}
         highlight={shouldHighlightTransactionId({
           txId: item.id,
           createdAt: item.createdAt,
@@ -389,7 +394,7 @@ export const TransactionHistoryScreen: React.FC<TransactionHistoryScreenProps> =
         onPress={handleItemPress}
       />
     ),
-    [shouldHighlightTransactionId, handleItemPress],
+    [shouldHighlightTransactionId, handleItemPress, selfCustodialDescriptions],
   );
 
   const renderSectionHeader = React.useCallback(

@@ -302,7 +302,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     settlementDisplayAmount,
     settlementDisplayCurrency,
     settlementFee,
-
+    memo,
     settlementVia,
     initiationVia,
     createdAt,
@@ -425,9 +425,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     initiationVia?.__typename === 'InitiationViaOnChain' ? initiationVia.address : '';
   const typeText = typeDisplay(settlementVia, LL, selfCustodialPaymentType);
 
-  // A self-custodial fragment's memo holds the list's description ("Lightning Payment"
-  // without a memo), so the message comes from the payment itself
-  const memo = isSelfCustodial ? selfCustodialTransaction?.memo : tx.memo;
   const message = messageOf(memo);
 
   // The shared receipt is the send receipt, filled from this transaction

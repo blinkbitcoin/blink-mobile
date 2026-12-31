@@ -73,8 +73,20 @@ jest.mock('@app/components/wallet-filter-dropdown', () => ({
 }));
 
 jest.mock('@app/components/transaction-item', () => ({
-  MemoizedTransactionItem: ({ txid, highlight }: { txid: string; highlight?: boolean }) =>
-    React.createElement('Text', { testID: `tx-${txid}` }, highlight ? 'highlight' : 'no-highlight'),
+  MemoizedTransactionItem: ({
+    txid,
+    highlight,
+    description,
+  }: {
+    txid: string;
+    highlight?: boolean;
+    description?: string;
+  }) =>
+    React.createElement(
+      'Text',
+      { testID: `tx-${txid}`, accessibilityLabel: description },
+      highlight ? 'highlight' : 'no-highlight',
+    ),
   useDescriptionDisplay: () => '',
 }));
 
@@ -219,12 +231,11 @@ jest.mock('@app/i18n/i18n-react', () => ({
 }));
 
 jest.mock('@app/self-custodial/mappers/transaction-description', () => ({
-  getTransactionDescription: () => '',
+  getTransactionDescription: ({ id }: { id: string }) => `label of ${id}`,
 }));
 const mockToTransactionFragments: jest.Mock<unknown[], unknown[]> = jest.fn(() => []);
 jest.mock('@app/self-custodial/mappers/to-transaction-fragment', () => ({
-  toTransactionFragments: (a: unknown, b: unknown, c: unknown) =>
-    mockToTransactionFragments(a, b, c),
+  toTransactionFragments: (a: unknown, b: unknown) => mockToTransactionFragments(a, b),
 }));
 
 const route = {
@@ -386,6 +397,39 @@ describe('TransactionHistoryScreen — self-custodial behavior', () => {
 
       expect(mockToTransactionFragments.mock.calls[0][0]).toEqual(ordered);
     });
+  });
+
+  it("hands each self-custodial row the history label, not the fragment's memo", async () => {
+    mockSelfCustodialState.allTransactions = [{ id: 'sc-btc', amount: { currency: 'BTC' } }];
+    mockToTransactionFragments.mockReturnValue([buildFragment('sc-btc', 'BTC', 5)]);
+    setActiveWallet(true);
+
+    const view = await render(<TransactionHistoryScreen route={route} />);
+
+    expect(view.getByTestId('tx-sc-btc').props.accessibilityLabel).toBe('label of sc-btc');
+  });
+
+  it('leaves a custodial row on the text it reads from its fragment', async () => {
+    setActiveWallet(false);
+    mockUseTransactionListQuery.mockReturnValue({
+      ...custodialQueryWithData,
+      data: {
+        me: {
+          defaultAccount: {
+            id: 'account-id',
+            pendingIncomingTransactions: [],
+            transactions: {
+              edges: [{ node: buildFragment('custodial-btc', 'BTC', 4) }],
+              pageInfo: { hasNextPage: false, endCursor: null },
+            },
+          },
+        },
+      },
+    });
+
+    const view = await render(<TransactionHistoryScreen route={route} />);
+
+    expect(view.getByTestId('tx-custodial-btc').props.accessibilityLabel).toBeUndefined();
   });
 
   it('keeps the skeleton until the enter transition finishes, even with data ready', async () => {
