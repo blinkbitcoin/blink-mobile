@@ -204,9 +204,8 @@ export const ReplaceCardScreen: React.FC = () => {
     knownRefusal !== undefined &&
     (knownRefusal.availableSats !== balanceRefusal?.availableSats ||
       knownRefusal.feeSats !== balanceRefusal?.feeSats);
-  useEffect(() => {
-    if (isRefusalLearned) setBalanceRefusal(knownRefusal);
-  }, [isRefusalLearned, knownRefusal]);
+  /** Kept as the refusal's own while rendering, as React adjusts state to a change. */
+  if (isRefusalLearned) setBalanceRefusal(knownRefusal);
   const isRefusedAtThisBalance =
     knownRefusal !== undefined &&
     knownRefusal.availableSats === availableSats &&
@@ -215,7 +214,9 @@ export const ReplaceCardScreen: React.FC = () => {
   /** The balance and price the app has now, for a refusal that answers after they
    *  moved while the payment was out. */
   const latestBalanceRef = useRef({ availableSats, feeSats });
-  latestBalanceRef.current = { availableSats, feeSats };
+  useEffect(() => {
+    latestBalanceRef.current = { availableSats, feeSats };
+  }, [availableSats, feeSats]);
   /** Once the card is seen unlocked, the flow's lock is gone for good: a later freeze is
    *  the member's own. */
   const isReplacedCardKnown = replacedCard !== undefined;
