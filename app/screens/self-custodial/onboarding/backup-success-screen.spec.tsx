@@ -272,25 +272,15 @@ describe('BackupSuccessScreen', () => {
       const preventDefault = await removeWith('GO_BACK');
 
       expect(preventDefault).toHaveBeenCalledTimes(1);
+      expect(mockDispatch).toHaveBeenCalledTimes(1);
       expect(mockDispatch).toHaveBeenCalledWith(RETURN_TO_TRANSACTION);
-      expect(mockDispatch).not.toHaveBeenCalledWith(HOME_RESET);
-    });
 
-    /** The pop back to the transaction is not the user's back, so it goes through. */
-    it('lets its own pop back to the transaction through', async () => {
-      mockRouteParams.mockReturnValue({ returnToTransactionId: 'tx-1' });
-      await render(
-        <ContextForScreen>
-          <BackupSuccessScreen />
-        </ContextForScreen>,
-      );
-      await flushEffects();
-      mockDispatch.mockClear();
+      /** That pop removes this screen too, and is not the user's back: it goes through,
+       *  or returning would refuse itself. */
+      const ownPopPreventDefault = await removeWith(mockDispatch.mock.calls[0][0].type);
 
-      const preventDefault = await removeWith('POP_TO');
-
-      expect(preventDefault).not.toHaveBeenCalled();
-      expect(mockDispatch).not.toHaveBeenCalled();
+      expect(ownPopPreventDefault).not.toHaveBeenCalled();
+      expect(mockDispatch).toHaveBeenCalledTimes(1);
     });
 
     it('stops listening once the screen is gone', async () => {
