@@ -1,1 +1,1 @@
-export * from "./earns-map-screen"
+export * from './earns-map-screen';

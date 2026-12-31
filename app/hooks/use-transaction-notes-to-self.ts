@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useState } from "react"
+import { createSelfCustodialTransactionNoteToSelfStore } from '@app/self-custodial/adapters/transaction-note-to-self';
+import type { TransactionNoteToSelfStore } from '@app/types/transaction-note-to-self';
+import { AccountType } from '@app/types/wallet';
+import { useEffect, useMemo, useState } from 'react';
 
-import { createSelfCustodialTransactionNoteToSelfStore } from "@app/self-custodial/adapters/transaction-note-to-self"
-import { type TransactionNoteToSelfStore } from "@app/types/transaction-note-to-self"
-import { AccountType } from "@app/types/wallet"
+import { useAccountRegistry } from './use-account-registry';
 
-import { useAccountRegistry } from "./use-account-registry"
-
-const NO_NOTES_TO_SELF: ReadonlyMap<string, string> = new Map()
+const NO_NOTES_TO_SELF: ReadonlyMap<string, string> = new Map();
 
 /**
  * Every note to self on the active account, by payment id, for a list of payments. Self-custodial
@@ -14,9 +13,9 @@ const NO_NOTES_TO_SELF: ReadonlyMap<string, string> = new Map()
  * Follows the store, so a note to self saved on the details screen shows when the list is back.
  */
 export const useTransactionNotesToSelf = (): ReadonlyMap<string, string> => {
-  const { activeAccount } = useAccountRegistry()
-  const accountId = activeAccount?.id
-  const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial
+  const { activeAccount } = useAccountRegistry();
+  const accountId = activeAccount?.id;
+  const isSelfCustodial = activeAccount?.type === AccountType.SelfCustodial;
 
   const store = useMemo<TransactionNoteToSelfStore | undefined>(
     () =>
@@ -24,35 +23,36 @@ export const useTransactionNotesToSelf = (): ReadonlyMap<string, string> => {
         ? createSelfCustodialTransactionNoteToSelfStore(accountId)
         : undefined,
     [isSelfCustodial, accountId],
-  )
+  );
 
-  /** Read once, for the first frame: notes to self already in memory show with the list. */
-  const [notesToSelf, setNotesToSelf] = useState<ReadonlyMap<string, string>>(
-    () => store?.cachedAll() ?? NO_NOTES_TO_SELF,
-  )
+  /** Notes to self already in memory, so they show with the list's first frame. */
+  const cachedNotesToSelf = useMemo(() => store?.cachedAll() ?? NO_NOTES_TO_SELF, [store]);
+
+  /** The notes to self last read, and the store they came from. */
+  const [read, setRead] = useState<{
+    store?: TransactionNoteToSelfStore;
+    notesToSelf: ReadonlyMap<string, string>;
+  }>(() => ({ store, notesToSelf: cachedNotesToSelf }));
 
   useEffect(() => {
-    if (!store) {
-      setNotesToSelf(NO_NOTES_TO_SELF)
-      return
-    }
-    let isCurrent = true
-    const read = () =>
+    if (!store) return;
+    let isCurrent = true;
+    const load = () =>
       store.loadAll().then((loaded) => {
-        if (isCurrent && loaded) setNotesToSelf(loaded)
-      })
+        if (isCurrent && loaded) setRead({ store, notesToSelf: loaded });
+      });
     const unsubscribe = store.subscribe(() => {
-      const cached = store.cachedAll()
-      if (cached) setNotesToSelf(cached)
+      const cached = store.cachedAll();
+      if (cached) setRead({ store, notesToSelf: cached });
       // Erased with the wallet: nothing is held for the account any more
-      else read()
-    })
-    read()
+      else load();
+    });
+    load();
     return () => {
-      isCurrent = false
-      unsubscribe()
-    }
-  }, [store])
+      isCurrent = false;
+      unsubscribe();
+    };
+  }, [store]);
 
-  return notesToSelf
-}
+  return read.store === store ? read.notesToSelf : cachedNotesToSelf;
+};

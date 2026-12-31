@@ -1,24 +1,23 @@
-import React from "react"
-import { View } from "react-native"
-import { Text, makeStyles } from "@rn-vui/themed"
-
-import { radius } from "@app/rne-theme/radius"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import type { CardTransactionGroup } from "./types"
-import { CardTransactionItem } from "./card-transaction-item"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
+import { CardTransactionItem } from './card-transaction-item';
+import type { CardTransactionGroup } from './types';
 
 type CardTransactionsSectionProps = {
-  groups: CardTransactionGroup[]
-  onTransactionPress?: (transactionId: string) => void
-}
+  groups: CardTransactionGroup[];
+  onTransactionPress?: (transactionId: string) => void;
+};
 
 export const CardTransactionsSection: React.FC<CardTransactionsSectionProps> = ({
   groups,
   onTransactionPress,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
   if (groups.length === 0) {
     return (
@@ -30,7 +29,7 @@ export const CardTransactionsSection: React.FC<CardTransactionsSectionProps> = (
           {LL.CardFlow.CardDashboard.emptyTransactions()}
         </Text>
       </View>
-    )
+    );
   }
 
   return (
@@ -59,8 +58,8 @@ export const CardTransactionsSection: React.FC<CardTransactionsSectionProps> = (
         </View>
       ))}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -68,12 +67,12 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: 20,
   },
   header: {
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.textOnBackground,
     marginBottom: 8,
   },
   emptyText: {
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.textMuted,
     marginTop: 40,
   },
@@ -87,7 +86,7 @@ const useStyles = makeStyles(({ colors }) => ({
   transactionsList: {
     backgroundColor: colors.neutral,
     borderRadius: radius.default,
-    overflow: "hidden",
+    overflow: 'hidden',
     rowGap: 1,
   },
-}))
+}));

@@ -1,36 +1,31 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 export type FeatureRowProps = {
-  icon: IconNamesType
-  title: string
-  subtitle?: string
-  badge?: string
-}
+  icon: IconNamesType;
+  title: string;
+  subtitle?: string;
+  badge?: string;
+};
 
-const ICON_SIZE = 16
-const ICON_CONTAINER_SIZE = 26
+const ICON_SIZE = 16;
+const ICON_CONTAINER_SIZE = 26;
 
-export const FeatureRow: React.FC<FeatureRowProps> = ({
-  icon,
-  title,
-  subtitle,
-  badge,
-}) => {
+export const FeatureRow: React.FC<FeatureRowProps> = ({ icon, title, subtitle, badge }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
-  const hasSubtitle = Boolean(subtitle)
-  const hasBadge = Boolean(badge)
+  const hasSubtitle = Boolean(subtitle);
+  const hasBadge = Boolean(badge);
 
   return (
     <View style={styles.row}>
-      <GaloyIcon
+      <BlinkIcon
+        accessible={false}
         name={icon}
         color={colors.textOnBackground}
         backgroundColor={colors.neutral}
@@ -53,13 +48,13 @@ export const FeatureRow: React.FC<FeatureRowProps> = ({
         </View>
       )}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   row: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 14,
     paddingVertical: 14,
     paddingLeft: 14,
@@ -68,7 +63,7 @@ const useStyles = makeStyles(({ colors }) => ({
   textContainer: {
     flex: 1,
     minHeight: 36,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   badge: {
     backgroundColor: colors.neutral,
@@ -81,4 +76,4 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 13,
     color: colors.textSecondary,
   },
-}))
+}));

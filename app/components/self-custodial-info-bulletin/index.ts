@@ -1,1 +1,1 @@
-export { SelfCustodialInfoBulletin } from "./self-custodial-info-bulletin"
+export { SelfCustodialInfoBulletin } from './self-custodial-info-bulletin';

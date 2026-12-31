@@ -1,81 +1,78 @@
-import {
-  requestInvoiceWithServiceParams,
-  utils,
-  Satoshis,
-  LnUrlPayServiceResponse,
-} from "lnurl-pay"
-import React, { useCallback, useContext, useEffect, useRef, useState } from "react"
-import { ActivityIndicator, ScrollView, View } from "react-native"
-import { gql } from "@apollo/client"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { useNumberPad } from "@app/components/amount-input-screen/use-number-pad"
-import { CurrencyKeyboard } from "@app/components/currency-keyboard"
-import { NoteInput } from "@app/components/note-input"
-import { Screen } from "@app/components/screen"
+import { gql } from '@apollo/client';
+import { useNumberPad } from '@app/components/amount-input-screen/use-number-pad';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { CurrencyKeyboard } from '@app/components/currency-keyboard';
+import { NoteInput } from '@app/components/note-input';
+import { Screen } from '@app/components/screen';
+import { getDevScenario } from '@app/config/dev-scenario';
 import {
   useSendBitcoinInternalLimitsQuery,
   useSendBitcoinWithdrawalLimitsQuery,
   WalletCurrency,
-} from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useLevel } from "@app/graphql/level-context"
-
-import {
-  decodeInvoiceString,
-  Network as NetworkLibGaloy,
-} from "@blinkbitcoin/blink-client"
-import { HeaderHeightContext } from "@react-navigation/elements"
-import { NavigationProp, RouteProp, useNavigation } from "@react-navigation/native"
-import { makeStyles, useTheme } from "@rn-vui/themed"
-
-import { useAppConfig, useClipboard, usePriceConversion } from "@app/hooks"
-import { useAmountSliderHint } from "@app/hooks/use-amount-slider-hint"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { ErrorHaptic } from "@app/hooks/use-error-haptic"
-import { useInitialAccessibilityFocus } from "@app/hooks/use-initial-accessibility-focus"
-import { useKeyboardVisible } from "@app/hooks/use-keyboard-visible"
-import { useIsSmallDevice } from "@app/hooks/use-is-small-device"
-import { radius } from "@app/rne-theme/radius"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+} from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useLevel } from '@app/graphql/level-context';
+import { useAppConfig, useClipboard, usePriceConversion } from '@app/hooks';
+import { useAmountSliderHint } from '@app/hooks/use-amount-slider-hint';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { ErrorHaptic } from '@app/hooks/use-error-haptic';
+import { useInitialAccessibilityFocus } from '@app/hooks/use-initial-accessibility-focus';
+import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
+import { useKeyboardVisible } from '@app/hooks/use-keyboard-visible';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
 import {
   DisplayCurrency,
   greaterThan,
   lessThan,
-  MoneyAmount,
+  type MoneyAmount,
   toBtcMoneyAmount,
   toUsdMoneyAmount,
-  WalletOrDisplayCurrency,
-} from "@app/types/amounts"
-import { reportError } from "@app/utils/error-logging"
-import { fetchLnurlPayJson } from "@app/utils/lnurl-fetch"
-import { isIos } from "@app/utils/helper"
-
-import { feeTierLabels } from "./fee-tier-options"
-import { FeeTierSelector } from "./fee-tier-selector"
-import { shouldWarnAboutHighFee } from "./hooks/high-fee-alert"
-import { useOnchainFeeTierOptions } from "./hooks/use-onchain-fee-tier-options"
-import { useSendWallets } from "./hooks/use-send-wallets"
-
-import { testProps } from "../../utils/testProps"
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
+import { reportError } from '@app/utils/error-logging';
+import { isIos } from '@app/utils/helper';
+import { fetchLnurlPayJson } from '@app/utils/lnurl-fetch';
+import { testProps } from '@app/utils/testProps';
+import { decodeInvoiceString, type Network as NetworkLibBlink } from '@blinkbitcoin/blink-client';
+import { HeaderHeightContext } from '@react-navigation/elements';
+import { type NavigationProp, type RouteProp, useNavigation } from '@react-navigation/native';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import {
+  type LnUrlPayServiceResponse,
+  requestInvoiceWithServiceParams,
+  type Satoshis,
+  utils,
+} from 'lnurl-pay';
+import type React from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  type HostInstance,
+  ScrollView,
+  type ScrollViewInstance,
+  View,
+} from 'react-native';
+import { amountEntryErrorLine } from './amount-entry/amount-entry-error-line';
 import {
   AmountEntryErrorSheet,
-  LnurlInvoiceError,
-} from "./amount-entry/amount-entry-error-sheet"
-import { AmountSlider } from "./amount-entry/amount-slider"
-import { SendWalletSummary } from "./amount-entry/send-wallet-summary"
-import { amountEntryErrorLine } from "./amount-entry/amount-entry-error-line"
-import { copyableDestination, formatDestination } from "./format-destination"
-import { HighFeeSheet } from "./high-fee-sheet"
-import { SendHero } from "./send-hero"
-import {
-  AmountInvalidReason,
-  isValidAmount,
-  withConvertMoneyAmount,
-} from "./payment-details"
-import { PaymentDetail } from "./payment-details/index.types"
-import { SendBitcoinDetailsExtraInfo } from "./send-bitcoin-details-extra-info"
+  type LnurlInvoiceError,
+} from './amount-entry/amount-entry-error-sheet';
+import { AmountSlider } from './amount-entry/amount-slider';
+import { SendWalletSummary } from './amount-entry/send-wallet-summary';
+import { feeTierLabels } from './fee-tier-options';
+import { FeeTierSelector } from './fee-tier-selector';
+import { copyableDestination, formatDestination } from './format-destination';
+import { HighFeeSheet } from './high-fee-sheet';
+import { shouldWarnAboutHighFee } from './hooks/high-fee-alert';
+import { useOnchainFeeTierOptions } from './hooks/use-onchain-fee-tier-options';
+import { useSendWallets } from './hooks/use-send-wallets';
+import { AmountInvalidReason, isValidAmount, withConvertMoneyAmount } from './payment-details';
+import type { PaymentDetail } from './payment-details/index.types';
+import { SendBitcoinDetailsExtraInfo } from './send-bitcoin-details-extra-info';
+import { SendHero } from './send-hero';
 
 gql`
   query sendBitcoinDetailsScreen {
@@ -127,7 +124,7 @@ gql`
       }
     }
   }
-`
+`;
 
 /**
  * The LNURL service's bounds, which the amount modal this screen replaced enforced before
@@ -142,55 +139,54 @@ const lnurlBoundsErrorOf = ({
   LL,
   formatMoneyAmount,
 }: {
-  lnurlParams: LnUrlPayServiceResponse | undefined
-  paymentDetail: PaymentDetail<WalletCurrency>
-  LL: TranslationFunctions
-  formatMoneyAmount: ReturnType<typeof useDisplayCurrency>["formatMoneyAmount"]
+  lnurlParams: LnUrlPayServiceResponse | undefined;
+  paymentDetail: PaymentDetail<WalletCurrency>;
+  LL: TranslationFunctions;
+  formatMoneyAmount: ReturnType<typeof useDisplayCurrency>['formatMoneyAmount'];
 }): { message: string; isOverMax: boolean } | undefined => {
-  if (!lnurlParams || !paymentDetail.canSetAmount) return undefined
-  const amount = paymentDetail.unitOfAccountAmount
-  if (!amount.amount) return undefined
-  const btcAmount = paymentDetail.convertMoneyAmount(amount, WalletCurrency.Btc)
+  if (!lnurlParams || !paymentDetail.canSetAmount) return undefined;
+  const amount = paymentDetail.unitOfAccountAmount;
+  if (!amount.amount) return undefined;
+  const btcAmount = paymentDetail.convertMoneyAmount(amount, WalletCurrency.Btc);
   if (lnurlParams.max) {
-    const max = toBtcMoneyAmount(lnurlParams.max)
+    const max = toBtcMoneyAmount(lnurlParams.max);
     if (greaterThan({ value: btcAmount, greaterThan: max })) {
       return {
         message: LL.SendBitcoinScreen.amountMaximum({
           maxAmount: formatMoneyAmount({ moneyAmount: max }),
         }),
         isOverMax: true,
-      }
+      };
     }
   }
   if (lnurlParams.min) {
-    const min = toBtcMoneyAmount(lnurlParams.min)
+    const min = toBtcMoneyAmount(lnurlParams.min);
     if (lessThan({ value: btcAmount, lessThan: min })) {
       return {
         message: LL.SendBitcoinScreen.amountMinimum({
           minAmount: formatMoneyAmount({ moneyAmount: min }),
         }),
         isOverMax: false,
-      }
+      };
     }
   }
-  return undefined
-}
+  return undefined;
+};
 
 type Props = {
-  route: RouteProp<RootStackParamList, "sendBitcoinDetails">
-}
+  route: RouteProp<RootStackParamList, 'sendBitcoinDetails'>;
+};
 
 const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
   const styles = useStyles({
     isSmallDevice: useIsSmallDevice(),
     headerHeight: useContext(HeaderHeightContext) ?? 0,
-  })
+  });
 
-  const navigation =
-    useNavigation<NavigationProp<RootStackParamList, "sendBitcoinDetails">>()
+  const navigation = useNavigation<NavigationProp<RootStackParamList, 'sendBitcoinDetails'>>();
 
   const {
     wallets,
@@ -200,52 +196,53 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     network,
     isSelfCustodial,
     loading: isWalletListPending,
-  } = useSendWallets()
+  } = useSendWallets();
 
-  const { formatMoneyAmount, getSecondaryAmountIfCurrencyIsDifferent } =
-    useDisplayCurrency()
-  const { LL } = useI18nContext()
-  const { copyToClipboard } = useClipboard()
+  const { formatMoneyAmount, getSecondaryAmountIfCurrencyIsDifferent } = useDisplayCurrency();
+  const { LL } = useI18nContext();
+  const { copyToClipboard } = useClipboard();
   /** The note is the only text field here, so a raised keyboard means the note is being
    *  typed: the system keyboard takes the keypad's place, and the bottom inset goes, since
    *  the keyboard covers it. */
-  const isKeyboardVisible = useKeyboardVisible()
-  const scrollRef = useRef<ScrollView>(null)
+  const isKeyboardVisible = useKeyboardVisible();
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const {
     appConfig: {
-      galoyInstance: { lnAddressHostname },
+      blinkInstance: { lnAddressHostname },
     },
-  } = useAppConfig()
-  const [isLoadingLnurl, setIsLoadingLnurl] = useState(false)
-  const [isHighFeeSheetVisible, setIsHighFeeSheetVisible] = useState(false)
-  const [errorSheetReopens, setErrorSheetReopens] = useState(0)
+  } = useAppConfig();
+  const [isLoadingLnurl, setIsLoadingLnurl] = useState(false);
+  const [isHighFeeSheetVisible, setIsHighFeeSheetVisible] = useState(false);
+  const [errorSheetReopens, setErrorSheetReopens] = useState(0);
   /** The thumb is held: the screen holds its scroll so the drag stays a drag, and the
    *  on-chain fee is quoted once it is let go. */
-  const [isSliding, setIsSliding] = useState(false)
+  const [isSliding, setIsSliding] = useState(false);
   /** The held thumb has moved the amount sent. Only then does the fee quote wait for the
    *  release: a touch that leaves the amount where it was keeps the quote it has. */
-  const [hasSlidAmount, setHasSlidAmount] = useState(false)
+  const [hasSlidAmount, setHasSlidAmount] = useState(false);
   /** The sender slid on this send; review learns it, and a send that goes through retires
    *  the slider's hint, even when the amount was typed over after. They have seen it work. */
-  const [hasUsedSlider, setHasUsedSlider] = useState(false)
-  const isAmountSliding = isSliding && hasSlidAmount
-  const { showAmountSliderHint } = useAmountSliderHint()
+  const [hasUsedSlider, setHasUsedSlider] = useState(false);
+  const isAmountSliding = isSliding && hasSlidAmount;
+  const { showAmountSliderHint } = useAmountSliderHint();
 
-  const { convertMoneyAmount: _convertMoneyAmount, displayCurrency } =
-    usePriceConversion()
-  const { zeroDisplayAmount } = useDisplayCurrency()
-  const { paymentDestination, resetAmountAt, sendingWalletId } = route.params
+  const { convertMoneyAmount: _convertMoneyAmount, displayCurrency } = usePriceConversion();
+  const { zeroDisplayAmount } = useDisplayCurrency();
+  const { paymentDestination, resetAmountAt, sendingWalletId } = route.params;
 
   /** The wallet the caller judged able to pay, when it named one the flow offers; the
    *  flow's own default otherwise. */
-  const requestedWallet = wallets?.find(({ id }) => id === sendingWalletId)
-  const initialWallet = requestedWallet ?? defaultWallet
+  const requestedWallet = wallets?.find(({ id }) => id === sendingWalletId);
+  const initialWallet = requestedWallet ?? defaultWallet;
 
-  const [paymentDetail, setPaymentDetail] =
-    useState<PaymentDetail<WalletCurrency> | null>(null)
+  const [paymentDetail, setPaymentDetail] = useState<PaymentDetail<WalletCurrency> | null>(null);
   /** The payment on screen now, so Next can tell whether the one it quoted still is. */
-  const latestPaymentDetailRef = useRef(paymentDetail)
-  latestPaymentDetailRef.current = paymentDetail
+  const latestPaymentDetailRef = useRef(paymentDetail);
+  /** Kept in step after each commit rather than during render (refs are not written in
+   *  render); Next reads it only once its fee quote has come back. */
+  useEffect(() => {
+    latestPaymentDetailRef.current = paymentDetail;
+  }, [paymentDetail]);
   const {
     feeTier,
     setFeeTier,
@@ -265,27 +262,27 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     paymentDestination,
     convertMoneyAmount: _convertMoneyAmount,
     isAmountSliding,
-  })
+  });
 
   /**
    * The fee is shown on review only, so the row and its options carry the tier name and
    * ETA. The shared options still put the fee in the label for the refund flow.
    */
-  const tierLabels = feeTierLabels(LL)
+  const tierLabels = feeTierLabels(LL);
   const priorityOptions = feeTierOptions.map((option) => ({
     ...option,
     label: tierLabels[option.id],
-  }))
+  }));
 
   const handleFeeTierChange = (tier: typeof feeTier) => {
-    const rebuilt = setFeeTier(tier, paymentDetail)
-    if (rebuilt) setPaymentDetail(rebuilt)
-  }
+    const rebuilt = setFeeTier(tier, paymentDetail);
+    if (rebuilt) setPaymentDetail(rebuilt);
+  };
 
-  const { currentLevel } = useLevel()
+  const { currentLevel } = useLevel();
   /** Blink's daily limits govern the custodial account only. A self-custodial send settles
    *  in the device's own wallet, so a signed-in user on that rail is not asked for them. */
-  const skipLimits = !useIsAuthed() || isSelfCustodial || !paymentDetail?.paymentType
+  const skipLimits = !useIsAuthed() || isSelfCustodial || !paymentDetail?.paymentType;
 
   const {
     data: withdrawalLimitsData,
@@ -293,9 +290,9 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     error: withdrawalLimitsError,
     refetch: refetchWithdrawalLimits,
   } = useSendBitcoinWithdrawalLimitsQuery({
-    fetchPolicy: "no-cache",
-    skip: skipLimits || paymentDetail?.paymentType === "intraledger",
-  })
+    fetchPolicy: 'no-cache',
+    skip: skipLimits || paymentDetail?.paymentType === 'intraledger',
+  });
 
   const {
     data: intraledgerLimitsData,
@@ -303,25 +300,23 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     error: intraledgerLimitsError,
     refetch: refetchIntraledgerLimits,
   } = useSendBitcoinInternalLimitsQuery({
-    fetchPolicy: "no-cache",
-    skip: skipLimits || paymentDetail?.paymentType !== "intraledger",
-  })
+    fetchPolicy: 'no-cache',
+    skip: skipLimits || paymentDetail?.paymentType !== 'intraledger',
+  });
 
-  const [lnurlError, setLnurlError] = useState<LnurlInvoiceError>()
+  const [lnurlError, setLnurlError] = useState<LnurlInvoiceError>();
 
   /** A typed or slid amount, or none. An invoice request's error was about the amount it
    *  asked for, so a new amount clears it and frees the error slot and sheet for this one. */
   const setAmount = useCallback(
     (moneyAmount: MoneyAmount<WalletOrDisplayCurrency>, isSendAll?: boolean) => {
-      setLnurlError(undefined)
+      setLnurlError(undefined);
       setPaymentDetail((paymentDetail) =>
-        paymentDetail?.setAmount
-          ? paymentDetail.setAmount(moneyAmount, isSendAll)
-          : paymentDetail,
-      )
+        paymentDetail?.setAmount ? paymentDetail.setAmount(moneyAmount, isSendAll) : paymentDetail,
+      );
     },
     [],
-  )
+  );
 
   const amountPad = useNumberPad({
     walletCurrency:
@@ -331,120 +326,115 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     convertMoneyAmount: paymentDetail?.convertMoneyAmount ?? _convertMoneyAmount,
     amountOfRecord: paymentDetail?.unitOfAccountAmount,
     onAmountChange: setAmount,
-  })
+  });
 
   /** "Change amount", from review or from this screen's error sheet: back to zero, with the
    *  destination, wallet and note kept. */
   const clearAmount = () => {
-    setAmount(zeroDisplayAmount)
-    amountPad.showAmount(zeroDisplayAmount)
-  }
+    setAmount(zeroDisplayAmount);
+    amountPad.showAmount(zeroDisplayAmount);
+  };
 
   // Review's "Change amount" comes back with a fresh `resetAmountAt`. The back arrow
   // sends none, so it returns with the amount as it was.
-  const handledResetAt = useRef(resetAmountAt)
+  const handledResetAt = useRef(resetAmountAt);
   useEffect(() => {
-    if (!resetAmountAt || handledResetAt.current === resetAmountAt) return
-    handledResetAt.current = resetAmountAt
-    clearAmount()
-  }, [resetAmountAt, clearAmount])
+    if (!resetAmountAt || handledResetAt.current === resetAmountAt) return;
+    handledResetAt.current = resetAmountAt;
+    clearAmount();
+  });
 
   /** Keeps the payment detail on the current rate. A change of display currency, which is
-   *  what sats-only mode starting or ending is, also moves the amount already typed. */
-  useEffect(() => {
-    if (!_convertMoneyAmount) {
-      return
+   *  what sats-only mode starting or ending is, also moves the amount already typed.
+   *  Adjusted during render rather than from an effect. */
+  const [prevRateInputs, setPrevRateInputs] = useState(() => ({
+    convertMoneyAmount: _convertMoneyAmount,
+    displayCurrency,
+  }));
+  if (
+    prevRateInputs.convertMoneyAmount !== _convertMoneyAmount ||
+    prevRateInputs.displayCurrency !== displayCurrency
+  ) {
+    setPrevRateInputs({ convertMoneyAmount: _convertMoneyAmount, displayCurrency });
+    if (_convertMoneyAmount) {
+      setPaymentDetail(
+        (paymentDetail) =>
+          paymentDetail &&
+          withConvertMoneyAmount(paymentDetail, _convertMoneyAmount, displayCurrency),
+      );
     }
-
-    setPaymentDetail(
-      (paymentDetail) =>
-        paymentDetail &&
-        withConvertMoneyAmount(paymentDetail, _convertMoneyAmount, displayCurrency),
-    )
-  }, [_convertMoneyAmount, displayCurrency, setPaymentDetail])
+  }
 
   // we set the default values when the screen loads
-  // this only run once (doesn't re-run after paymentDetail is set)
-  useEffect(() => {
-    /**
-     * The wallet list is not final until the region resolves: a restricted verdict drops the
-     * dollar wallet from it. Seeding before that picks a `defaultWallet` the verdict is about
-     * to withdraw, and this effect never runs again once `paymentDetail` is set, so the
-     * screen would go on sending from a wallet it no longer offers.
-     */
-    if (paymentDetail || !initialWallet || !_convertMoneyAmount || isWalletListPending) {
-      return
-    }
-
+  // this only runs once (doesn't re-run after paymentDetail is set)
+  /**
+   * The wallet list is not final until the region resolves: a restricted verdict drops the
+   * dollar wallet from it. Seeding before that picks a `defaultWallet` the verdict is about
+   * to withdraw, and this never runs again once `paymentDetail` is set, so the
+   * screen would go on sending from a wallet it no longer offers.
+   */
+  if (!paymentDetail && initialWallet && _convertMoneyAmount && !isWalletListPending) {
     let initialPaymentDetail = paymentDestination.createPaymentDetail({
       convertMoneyAmount: _convertMoneyAmount,
       sendingWalletDescriptor: {
         id: initialWallet.id,
         currency: initialWallet.walletCurrency,
       },
-    })
+    });
 
     // Start with usd as the unit of account
     if (initialPaymentDetail.canSetAmount) {
-      initialPaymentDetail = initialPaymentDetail.setAmount(zeroDisplayAmount)
+      initialPaymentDetail = initialPaymentDetail.setAmount(zeroDisplayAmount);
     }
 
-    setPaymentDetail(initialPaymentDetail)
-  }, [
-    setPaymentDetail,
-    paymentDestination,
-    _convertMoneyAmount,
-    paymentDetail,
-    initialWallet,
-    btcWallet,
-    zeroDisplayAmount,
-    isWalletListPending,
-  ])
+    setPaymentDetail(initialPaymentDetail);
+  }
 
   /** Screen reader focus starts where the send goes next: the keypad while there is no
    *  amount to send yet, Next once there is one (a fixed invoice, or back from review).
    *  No target until the payment detail loads, since neither is on screen before then. */
-  const firstKeyRef = useRef<View>(null)
-  const nextRef = useRef<View>(null)
+  const firstKeyRef = useRef<HostInstance>(null);
+  const nextRef = useRef<HostInstance>(null);
   const isAwaitingAmount =
     Boolean(paymentDetail?.canSetAmount) &&
-    !(paymentDetail && paymentDetail.unitOfAccountAmount.amount > 0)
+    !(paymentDetail && paymentDetail.unitOfAccountAmount.amount > 0);
   useInitialAccessibilityFocus(
     paymentDetail ? (isAwaitingAmount ? firstKeyRef : nextRef) : undefined,
-  )
+  );
 
   /** Held rather than blanked: the seeding above waits for the region, so without this the
    *  user sits on an empty screen for as long as the country takes to resolve. */
-  if (isWalletListPending) {
+  if (isWalletListPending || (__DEV__ && getDevScenario() === 'send:region-pending')) {
     return (
       <Screen>
         <View style={styles.walletListPendingContainer}>
           <ActivityIndicator
             size="large"
             color={colors.accent}
-            {...testProps("send-wallet-list-pending")}
+            {...testProps('send-wallet-list-pending')}
+            accessibilityLabel={LL.Accessibility.loading()}
           />
         </View>
       </Screen>
-    )
+    );
   }
 
   if (!paymentDetail) {
-    return <></>
+    return null;
   }
 
-  const { sendingWalletDescriptor, convertMoneyAmount } = paymentDetail
+  const { sendingWalletDescriptor, convertMoneyAmount } = paymentDetail;
   const lnurlParams =
-    paymentDetail?.paymentType === "lnurl" ? paymentDetail?.lnurlParams : undefined
+    paymentDetail?.paymentType === 'lnurl' ? paymentDetail?.lnurlParams : undefined;
 
-  const btcBalanceMoneyAmount = toBtcMoneyAmount(btcWallet?.balance)
+  const btcBalanceMoneyAmount = toBtcMoneyAmount(btcWallet?.balance);
 
-  const usdBalanceMoneyAmount = toUsdMoneyAmount(usdWallet?.balance)
+  const usdBalanceMoneyAmount = toUsdMoneyAmount(usdWallet?.balance);
 
   const sendingWalletBalance =
     sendingWalletDescriptor.currency === WalletCurrency.Btc
       ? btcBalanceMoneyAmount
-      : usdBalanceMoneyAmount
+      : usdBalanceMoneyAmount;
 
   const amountStatus = isValidAmount({
     paymentDetail,
@@ -452,31 +442,31 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     btcWalletAmount: btcBalanceMoneyAmount,
     intraledgerLimits: intraledgerLimitsData?.me?.defaultAccount?.limits?.internalSend,
     withdrawalLimits: withdrawalLimitsData?.me?.defaultAccount?.limits?.withdrawal,
-  })
+  });
 
   const lnurlBoundsError = lnurlBoundsErrorOf({
     lnurlParams,
     paymentDetail,
     LL,
     formatMoneyAmount,
-  })
-  const lnurlBoundsErrorMessage = lnurlBoundsError?.message
+  });
+  const lnurlBoundsErrorMessage = lnurlBoundsError?.message;
 
   const destinationParts = {
     destination: paymentDetail.destination,
     paymentType: paymentDetail.paymentType,
     lnAddressHostname,
-  }
+  };
   const handleCopyToClipboard = () => {
     copyToClipboard({
       content: copyableDestination(destinationParts),
       message: LL.SendBitcoinScreen.copiedDestination(),
-    })
-  }
+    });
+  };
 
   const otherWallet = wallets?.find(
     (wallet) => wallet.walletCurrency !== sendingWalletDescriptor.currency,
-  )
+  );
 
   const switchWallet =
     otherWallet &&
@@ -484,185 +474,207 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       let updatedPaymentDetail = paymentDetail.setSendingWalletDescriptor({
         id: otherWallet.id,
         currency: otherWallet.walletCurrency,
-      })
+      });
 
       // switch back to the display currency
       if (updatedPaymentDetail.canSetAmount) {
         const displayAmount = updatedPaymentDetail.convertMoneyAmount(
           paymentDetail.unitOfAccountAmount,
           DisplayCurrency,
-        )
-        updatedPaymentDetail = updatedPaymentDetail.setAmount(displayAmount)
+        );
+        updatedPaymentDetail = updatedPaymentDetail.setAmount(displayAmount);
         /** Typing in the old wallet's unit would enter an amount the new wallet isn't in. */
         if (amountPad.padCurrency !== DisplayCurrency) {
-          amountPad.showAmount(displayAmount, DisplayCurrency)
+          amountPad.showAmount(displayAmount, DisplayCurrency);
         }
       }
 
-      setPaymentDetail(updatedPaymentDetail)
-    })
+      setPaymentDetail(updatedPaymentDetail);
+    });
 
   /** Each hold starts with the amount where it was, whatever a step before it did. */
   const handleSliderHold = (isHeld: boolean) => {
-    setIsSliding(isHeld)
-    setHasSlidAmount(false)
-  }
+    setIsSliding(isHeld);
+    setHasSlidAmount(false);
+  };
 
   const selectPercent = (percent: number) => {
-    setHasUsedSlider(true)
+    setHasUsedSlider(true);
     const amount = {
       ...sendingWalletBalance,
       amount: Math.floor((sendingWalletBalance.amount * percent) / 100),
-    }
+    };
     /** Where the rail can send the whole balance net of fees, 100% is that send-all rather
      *  than the balance as a plain amount, which the fee would push over. */
-    const isSendAll = percent === 100 && Boolean(paymentDetail.canSendMax)
+    const isSendAll = percent === 100 && Boolean(paymentDetail.canSendMax);
 
-    const slidSettlement = paymentDetail.setAmount?.(amount, isSendAll).settlementAmount
-    const isNewAmount = slidSettlement?.amount !== paymentDetail.settlementAmount.amount
-    if (isNewAmount) setHasSlidAmount(true)
-    setAmount(amount, isSendAll)
-    amountPad.showAmount(amount)
-  }
+    const slidSettlement = paymentDetail.setAmount?.(amount, isSendAll).settlementAmount;
+    const isNewAmount = slidSettlement?.amount !== paymentDetail.settlementAmount.amount;
+    if (isNewAmount) setHasSlidAmount(true);
+    setAmount(amount, isSendAll);
+    amountPad.showAmount(amount);
+  };
 
-  const goToNextScreen =
-    (paymentDetail.sendPaymentMutation ||
-      (paymentDetail.paymentType === "lnurl" && paymentDetail.unitOfAccountAmount)) &&
-    (async () => {
-      /**
-       * A self-custodial on-chain fee is quoted here and nowhere earlier: the SDK reserves
-       * the wallet's funds to quote, so quoting per keystroke had quotes fighting over the
-       * same funds. A failure stays as the fee error until the amount changes or Next is
-       * pressed again.
-       */
-      const feeQuote = await quoteFeesForNext()
-      if (!feeQuote) return
-      /** The screen is held while the quote is out, but the payment can still move under it
-       *  (a new price, say). Review must get the payment that was quoted, or nothing. */
-      if (latestPaymentDetailRef.current !== paymentDetail) return
+  const canGoToNextScreen = Boolean(
+    paymentDetail.sendPaymentMutation ||
+      (paymentDetail.paymentType === 'lnurl' && paymentDetail.unitOfAccountAmount),
+  );
+  /** Split from canGoToNextScreen so render reads a flag, not the handler (which reads a
+   *  ref once its quote is back). */
+  const goToNextScreen = async () => {
+    /**
+     * A self-custodial on-chain fee is quoted here and nowhere earlier: the SDK reserves
+     * the wallet's funds to quote, so quoting per keystroke had quotes fighting over the
+     * same funds. A failure stays as the fee error until the amount changes or Next is
+     * pressed again.
+     */
+    const feeQuote = await quoteFeesForNext();
+    if (!feeQuote) return;
+    /** The screen is held while the quote is out, but the payment can still move under it
+     *  (a new price, say). Review must get the payment that was quoted, or nothing. */
+    if (latestPaymentDetailRef.current !== paymentDetail) return;
 
-      let paymentDetailForConfirmation: PaymentDetail<WalletCurrency> = paymentDetail
+    let paymentDetailForConfirmation: PaymentDetail<WalletCurrency> = paymentDetail;
 
-      if (paymentDetail.paymentType === "lnurl" && !paymentDetail.sendPaymentMutation) {
-        // A new request clears the last one's error, so a retry that fails opens the sheet again.
-        setLnurlError(undefined)
-        try {
-          setIsLoadingLnurl(true)
+    if (__DEV__ && getDevScenario() === 'send:lnurl:wrong-amount') {
+      setLnurlError({
+        title: LL.SendBitcoinScreen.recipientWrongAmountTitle(),
+        message: LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount(),
+        canRetry: false,
+      });
+      return;
+    }
 
-          const btcAmount = paymentDetail.convertMoneyAmount(
-            paymentDetail.unitOfAccountAmount,
-            "BTC",
-          )
+    if (
+      paymentDetail.paymentType === 'lnurl' &&
+      (!paymentDetail.sendPaymentMutation ||
+        (__DEV__ && getDevScenario() === 'send:lnurl:fetch-fail'))
+    ) {
+      // A new request clears the last one's error, so a retry that fails opens the sheet again.
+      setLnurlError(undefined);
+      try {
+        setIsLoadingLnurl(true);
 
-          // Pay with the service params resolveLnurlDestination already vetted.
-          // requestInvoice(lnUrlOrAddress) would resolve the destination a second
-          // time and fetch whatever callback that response carries, which lnurl-pay
-          // does not require to be https — so the callback the app checked would
-          // not be the callback it pays.
-          if (!lnurlParams) {
-            setIsLoadingLnurl(false)
-            setLnurlError({
-              title: LL.SendBitcoinScreen.recipientUnreachableTitle(),
-              message: LL.SendBitcoinScreen.failedToFetchLnurlInvoice(),
-              canRetry: true,
-            })
-            return
-          }
+        const btcAmount = paymentDetail.convertMoneyAmount(
+          paymentDetail.unitOfAccountAmount,
+          'BTC',
+        );
 
-          const requestInvoiceParams: {
-            params: LnUrlPayServiceResponse
-            tokens: Satoshis
-            comment?: string
-          } = {
-            params: lnurlParams,
-            tokens: utils.toSats(btcAmount.amount),
-          }
-
-          if (lnurlParams?.commentAllowed) {
-            requestInvoiceParams.comment = paymentDetail.comment
-          }
-
-          const result = await requestInvoiceWithServiceParams({
-            ...requestInvoiceParams,
-            fetchGet: fetchLnurlPayJson,
-          })
-
-          setPaymentDetail(paymentDetail.setSuccessAction(result.successAction))
-
-          setIsLoadingLnurl(false)
-          const invoice = result.invoice
-          const decodedInvoice = decodeInvoiceString(invoice, network as NetworkLibGaloy)
-
-          if (
-            Math.round(Number(decodedInvoice.millisatoshis) / 1000) !== btcAmount.amount
-          ) {
-            // Paying it would send the wrong amount, so there is no retry (L3).
-            setLnurlError({
-              title: LL.SendBitcoinScreen.recipientWrongAmountTitle(),
-              message: LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount(),
-              canRetry: false,
-            })
-            return
-          }
-
-          paymentDetailForConfirmation = {
-            ...paymentDetail.setInvoice({
-              paymentRequest: invoice,
-              paymentRequestAmount: btcAmount,
-            }),
-            successAction: result.successAction,
-          }
-        } catch (error) {
-          setIsLoadingLnurl(false)
-          reportError("send-bitcoin-details", error)
+        // Pay with the service params resolveLnurlDestination already vetted.
+        // requestInvoice(lnUrlOrAddress) would resolve the destination a second
+        // time and fetch whatever callback that response carries, which lnurl-pay
+        // does not require to be https — so the callback the app checked would
+        // not be the callback it pays.
+        if (!lnurlParams) {
+          setIsLoadingLnurl(false);
           setLnurlError({
             title: LL.SendBitcoinScreen.recipientUnreachableTitle(),
             message: LL.SendBitcoinScreen.failedToFetchLnurlInvoice(),
             canRetry: true,
-          })
-          return
+          });
+          return;
         }
-      }
 
-      if (paymentDetailForConfirmation.sendPaymentMutation) {
-        const alertHighFees = shouldWarnAboutHighFee({ paymentDetail, ...feeQuote })
-        if (alertHighFees) {
-          setIsHighFeeSheetVisible(true)
-        } else {
-          navigation.navigate("sendBitcoinConfirmation", {
-            paymentDetail: paymentDetailForConfirmation,
-            usedAmountSlider: hasUsedSlider,
-          })
+        const requestInvoiceParams: {
+          params: LnUrlPayServiceResponse;
+          tokens: Satoshis;
+          comment?: string;
+        } = {
+          params: lnurlParams,
+          tokens: utils.toSats(btcAmount.amount),
+        };
+
+        if (lnurlParams?.commentAllowed) {
+          requestInvoiceParams.comment = paymentDetail.comment;
         }
+
+        const result = await requestInvoiceWithServiceParams({
+          ...requestInvoiceParams,
+          fetchGet: fetchLnurlPayJson,
+        });
+
+        setPaymentDetail(paymentDetail.setSuccessAction(result.successAction));
+
+        setIsLoadingLnurl(false);
+        const invoice = result.invoice;
+        if (__DEV__ && getDevScenario() === 'send:lnurl:wrong-amount') {
+          setLnurlError({
+            title: LL.SendBitcoinScreen.recipientWrongAmountTitle(),
+            message: LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount(),
+            canRetry: false,
+          });
+          return;
+        }
+        const decodedInvoice = decodeInvoiceString(invoice, network as NetworkLibBlink);
+
+        if (Math.round(Number(decodedInvoice.millisatoshis) / 1000) !== btcAmount.amount) {
+          // Paying it would send the wrong amount, so there is no retry (L3).
+          setLnurlError({
+            title: LL.SendBitcoinScreen.recipientWrongAmountTitle(),
+            message: LL.SendBitcoinScreen.lnurlInvoiceIncorrectAmount(),
+            canRetry: false,
+          });
+          return;
+        }
+
+        paymentDetailForConfirmation = {
+          ...paymentDetail.setInvoice({
+            paymentRequest: invoice,
+            paymentRequestAmount: btcAmount,
+          }),
+          successAction: result.successAction,
+        };
+      } catch (error) {
+        setIsLoadingLnurl(false);
+        reportError('send-bitcoin-details', error);
+        setLnurlError({
+          title: LL.SendBitcoinScreen.recipientUnreachableTitle(),
+          message: LL.SendBitcoinScreen.failedToFetchLnurlInvoice(),
+          canRetry: true,
+        });
+        return;
       }
-    })
+    }
+
+    if (paymentDetailForConfirmation.sendPaymentMutation) {
+      const alertHighFees = shouldWarnAboutHighFee({ paymentDetail, ...feeQuote });
+      if (alertHighFees) {
+        setIsHighFeeSheetVisible(true);
+      } else {
+        navigation.navigate('sendBitcoinConfirmation', {
+          paymentDetail: paymentDetailForConfirmation,
+          usedAmountSlider: hasUsedSlider,
+        });
+      }
+    }
+  };
 
   /** Only one of the two limits queries runs for a payment, so at most one can fail. */
   const retryLimits = withdrawalLimitsError
     ? () => refetchWithdrawalLimits()
     : intraledgerLimitsError
       ? () => refetchIntraledgerLimits()
-      : undefined
+      : undefined;
   /** A limit nobody has read yet, still on its way or failed, is not one the amount passed,
    *  so it holds Next until a read answers. A skipped query is never loading. */
   const isLimitsUnread = Boolean(
     retryLimits ||
       (withdrawalLimitsLoading && !withdrawalLimitsData) ||
       (intraledgerLimitsLoading && !intraledgerLimitsData),
-  )
+  );
 
   const isNextDisabled =
-    !goToNextScreen ||
+    !canGoToNextScreen ||
     !amountStatus.validAmount ||
     Boolean(lnurlBoundsErrorMessage) ||
     isSelfPayment ||
-    isLimitsUnread
+    isLimitsUnread;
 
   /** Held on its spinner while the custodial quote is out: the high-fee warning is judged by
    *  the fee the selector quoted, so leaving before it lands leaves without the warning. A
    *  dimmed Next said nothing about a quote that can take seconds. */
   const isNextLoading =
-    isLoadingLnurl || isQuotingFeesForNext || (isQuotingFees && !isNextDisabled)
+    isLoadingLnurl || isQuotingFeesForNext || (isQuotingFees && !isNextDisabled);
 
   const errorLine = amountEntryErrorLine({
     lnurlError,
@@ -677,9 +689,9 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     accountLevel: currentLevel,
     formatMoneyAmount,
     LL,
-  })
+  });
 
-  const walletCurrency = sendingWalletDescriptor.currency
+  const walletCurrency = sendingWalletDescriptor.currency;
 
   /** Keypad sends type in one currency and show the other beneath it; a fixed amount leads
    *  with the display currency, as review does. */
@@ -688,50 +700,44 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       ? amountPad.typedAmountText
       : formatMoneyAmount({ moneyAmount: amountPad.padAmount })
     : formatMoneyAmount({
-        moneyAmount: convertMoneyAmount(
-          paymentDetail.unitOfAccountAmount,
-          DisplayCurrency,
-        ),
-      })
+        moneyAmount: convertMoneyAmount(paymentDetail.unitOfAccountAmount, DisplayCurrency),
+      });
 
-  const primaryCurrency = paymentDetail.canSetAmount
-    ? amountPad.padCurrency
-    : DisplayCurrency
+  const primaryCurrency = paymentDetail.canSetAmount ? amountPad.padCurrency : DisplayCurrency;
 
   const secondaryAmount = getSecondaryAmountIfCurrencyIsDifferent({
     primaryAmount: { ...paymentDetail.unitOfAccountAmount, currency: primaryCurrency },
     walletAmount: convertMoneyAmount(paymentDetail.unitOfAccountAmount, walletCurrency),
     displayAmount: convertMoneyAmount(paymentDetail.unitOfAccountAmount, DisplayCurrency),
-  })
+  });
 
   const walletBalanceSecondary = getSecondaryAmountIfCurrencyIsDifferent({
     primaryAmount: sendingWalletBalance,
     walletAmount: sendingWalletBalance,
     displayAmount: convertMoneyAmount(sendingWalletBalance, DisplayCurrency),
-  })
+  });
 
   const swapTypedCurrency = () =>
     amountPad.toggleCurrency(
       amountPad.padCurrency === DisplayCurrency ? walletCurrency : DisplayCurrency,
       paymentDetail.unitOfAccountAmount,
-    )
+    );
 
-  const hasAmount = paymentDetail.unitOfAccountAmount.amount > 0
+  const hasAmount = paymentDetail.unitOfAccountAmount.amount > 0;
 
   /** Where the slider's thumb sits: the amount's share of the balance it is sent from. */
   const amountInWallet = hasAmount
     ? convertMoneyAmount(paymentDetail.unitOfAccountAmount, walletCurrency)?.amount
-    : undefined
+    : undefined;
   const balanceShare =
     amountInWallet && sendingWalletBalance.amount > 0
       ? amountInWallet / sendingWalletBalance.amount
-      : 0
+      : 0;
   /** Green for the Dollar wallet, as slide to send. */
-  const sliderAccentColor =
-    walletCurrency === WalletCurrency.Usd ? colors.success : colors.accent
+  const sliderAccentColor = walletCurrency === WalletCurrency.Usd ? colors.success : colors.accent;
   const isLowFunds =
     !amountStatus.validAmount &&
-    amountStatus.invalidReason === AmountInvalidReason.InsufficientBalance
+    amountStatus.invalidReason === AmountInvalidReason.InsufficientBalance;
 
   /** The wallet card is outlined when the amount is what's wrong for this wallet: over its
    *  balance or limit, or outside the LNURL bounds. Fee and fetch errors leave it alone. */
@@ -739,19 +745,19 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
     Boolean(lnurlBoundsErrorMessage) ||
     (!amountStatus.validAmount &&
       (amountStatus.invalidReason === AmountInvalidReason.InsufficientBalance ||
-        amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit))
+        amountStatus.invalidReason === AmountInvalidReason.InsufficientLimit));
 
   /** Only the wallet card sits under the note, so while it is typed the end of the scroll
    *  keeps it in view: follow it as the screen shrinks over the keyboard and as it grows. */
   const scrollNoteIntoView = () => {
-    if (isKeyboardVisible) scrollRef.current?.scrollToEnd({ animated: true })
-  }
+    if (isKeyboardVisible) scrollRef.current?.scrollToEnd({ animated: true });
+  };
 
   const nextButtonTitle = (() => {
-    if (paymentDetail.canSetAmount && !hasAmount) return LL.SendBitcoinScreen.addAmount()
-    if (isLowFunds) return LL.SendBitcoinScreen.lowFunds()
-    return LL.common.next()
-  })()
+    if (paymentDetail.canSetAmount && !hasAmount) return LL.SendBitcoinScreen.addAmount();
+    if (isLowFunds) return LL.SendBitcoinScreen.lowFunds();
+    return LL.common.next();
+  })();
 
   return (
     <Screen
@@ -760,7 +766,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       // Android reports a closed keyboard as a keyboard change, which leaves a stale lift.
       // iOS settles back by itself, and needs the lift on as the keyboard starts to move.
       avoidKeyboardEnabled={isIos || isKeyboardVisible}
-      edges={isKeyboardVisible ? ["left", "right"] : ["left", "right", "bottom"]}
+      edges={isKeyboardVisible ? ['left', 'right'] : ['left', 'right', 'bottom']}
     >
       <AmountEntryErrorSheet
         lnurlError={lnurlError}
@@ -771,7 +777,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
         canSetAmount={paymentDetail.canSetAmount}
         reopenRequest={errorSheetReopens}
         onRetryLimits={retryLimits}
-        onRetry={goToNextScreen || undefined}
+        onRetry={canGoToNextScreen ? goToNextScreen : undefined}
         onChangeAmount={clearAmount}
       />
       {/* An amount the sender fixes right here gets the light refusal, the too-low
@@ -782,21 +788,19 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
       <ErrorHaptic
         error={
           (lnurlBoundsError?.isOverMax ? lnurlBoundsError.message : undefined) ||
-          (isLowFunds ? "lowFunds" : undefined) ||
-          (amountStatus.validAmount && isFeeTierAmountTooLow
-            ? feeTierErrorMessage
-            : undefined)
+          (isLowFunds ? 'lowFunds' : undefined) ||
+          (amountStatus.validAmount && isFeeTierAmountTooLow ? feeTierErrorMessage : undefined)
         }
         kind="reject"
       />
       <HighFeeSheet
         isVisible={isHighFeeSheetVisible}
         onAccept={() => {
-          setIsHighFeeSheetVisible(false)
-          navigation.navigate("sendBitcoinConfirmation", {
+          setIsHighFeeSheetVisible(false);
+          navigation.navigate('sendBitcoinConfirmation', {
             paymentDetail,
             usedAmountSlider: hasUsedSlider,
-          })
+          });
         }}
         onClose={() => setIsHighFeeSheetVisible(false)}
       />
@@ -814,9 +818,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             active
             caption={formatDestination(destinationParts)}
             primaryAmount={primaryAmountText}
-            secondaryAmount={
-              secondaryAmount && formatMoneyAmount({ moneyAmount: secondaryAmount })
-            }
+            secondaryAmount={secondaryAmount && formatMoneyAmount({ moneyAmount: secondaryAmount })}
             primaryCurrency={primaryCurrency}
             isEmpty={paymentDetail.canSetAmount && !hasAmount}
             onSwapCurrency={paymentDetail.canSetAmount ? swapTypedCurrency : undefined}
@@ -826,9 +828,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             <SendBitcoinDetailsExtraInfo
               errorMessage={errorLine.message}
               amountStatus={amountStatus}
-              onPress={
-                errorLine.isInSheet ? () => setErrorSheetReopens((n) => n + 1) : undefined
-              }
+              onPress={errorLine.isInSheet ? () => setErrorSheetReopens((n) => n + 1) : undefined}
             />
           </View>
           {paymentDetail.canSetAmount && (
@@ -856,7 +856,7 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             onChangeText={(text) =>
               paymentDetail.setMemo && setPaymentDetail(paymentDetail.setMemo(text))
             }
-            value={paymentDetail.memo || ""}
+            value={paymentDetail.memo || ''}
             editable={paymentDetail.canSetMemo && !isQuotingFeesForNext}
             big={false}
             iconSize={16}
@@ -889,8 +889,8 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
             />
           </View>
         )}
-        <GaloyPrimaryButton
-          onPress={goToNextScreen || undefined}
+        <BlinkPrimaryButton
+          onPress={canGoToNextScreen ? goToNextScreen : undefined}
           loading={isNextLoading}
           disabled={isNextDisabled}
           title={nextButtonTitle}
@@ -901,21 +901,21 @@ const SendBitcoinDetailsScreen: React.FC<Props> = ({ route }) => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
-export default SendBitcoinDetailsScreen
+export default SendBitcoinDetailsScreen;
 
 /** How far the hero rises into the header's band, under the back arrow. */
-const HERO_RISE = 20
+const HERO_RISE = 20;
 
-type StyleProps = { isSmallDevice: boolean; headerHeight: number }
+type StyleProps = { isSmallDevice: boolean; headerHeight: number };
 
 const useStyles = makeStyles((_theme, { isSmallDevice, headerHeight }: StyleProps) => ({
   walletListPendingContainer: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   /** The route draws only a back arrow over the top of the screen (HeaderBackOverlay), so
    *  the scroll begins just above the foot of the header's band. Starting it there, rather
@@ -929,7 +929,7 @@ const useStyles = makeStyles((_theme, { isSmallDevice, headerHeight }: StyleProp
    *  wallet card. */
   scrollContent: {
     flexGrow: 1,
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
     rowGap: isSmallDevice ? 10 : 14,
     paddingHorizontal: 20,
   },
@@ -941,7 +941,7 @@ const useStyles = makeStyles((_theme, { isSmallDevice, headerHeight }: StyleProp
    *  moves nothing; a longer one grows it until blink-wip#2357 settles the copy. */
   errorSlot: {
     minHeight: 24,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   /** A short phone spaces the fields, keypad and CTA an even 10 apart. */
   fields: {
@@ -966,4 +966,4 @@ const useStyles = makeStyles((_theme, { isSmallDevice, headerHeight }: StyleProp
   next: {
     marginTop: isSmallDevice ? 10 : 20,
   },
-}))
+}));

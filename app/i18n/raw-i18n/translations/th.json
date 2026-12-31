@@ -37,7 +37,7 @@
     "discardSecretBody": "นี่เป็นครั้งเดียวที่รหัสลับจะแสดง หากคุณออกตอนนี้ จะไม่สามารถกู้คืนคีย์ได้ และคุณจะต้องสร้างคีย์ใหม่",
     "done": "เสร็จสิ้น"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Receive payment by using:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "แอดเดรส Lightning ของคุณ",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "โลโก้ Blink",
     "logInCreateAccount": "Log in / create account",
     "createAccount": "Create new account",
     "exploreWallet": "Explore wallet",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "แลกรับ  {amountToRedeem: string}  จาก {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "สแกนคิวอาร์โค้ดจากรูปภาพของคุณ",
     "invalidContent": "เราพบว่า:\n\n{found: string}\n\nไม่ตรงกับ Bitcoin address หรือ Lightning invoice",
     "expiredContent": "เราพบว่า:\n\n{found: string}\n\nInvoice นี้หมดอายุ",
     "unresolvedContent": "เราพบ:\n\n{found: string}\n\nเราไม่สามารถประมวลผลรหัสนี้ได้ รหัสอาจหมดอายุแล้ว หรือบริการอาจไม่พร้อมใช้งานชั่วคราว ขอรหัสใหม่หรือลองอีกครั้งในภายหลัง",
@@ -2490,7 +2492,8 @@
       "acceptFee": "ยอมรับค่าธรรมเนียม"
     },
     "copiedDestination": "คัดลอกปลายทางไปยังคลิปบอร์ดแล้ว",
-    "pendingPayment": "การชำระเงินถูกส่งแล้ว แต่ยังไม่ได้รับการยืนยัน\n\nอาจเป็นไปได้ว่าการชำระเงินจะไม่ได้รับการยืนยัน ในกรณีนั้นเงินจะถูกคืนสู่บัญชีของคุณ",
+    "pendingTitle": "ธุรกรรมรอดำเนินการ",
+    "pendingBody": "รอสักครู่ ธุรกรรมน่าจะสำเร็จในไม่ช้า",
     "copySuccessMessage": "คัดลอกข้อความสำเร็จไปยังคลิปบอร์ด",
     "openSuccessUrl": "เปิด URL สำเร็จในเบราว์เซอร์",
     "copySecretMessage": "คัดลอกข้อความลับไปยังคลิปบอร์ด",
@@ -2792,7 +2795,9 @@
     "message": "ข้อความ",
     "address": "แอดเดรส",
     "stillPending": "ธุรกรรมยังอยู่ระหว่างดำเนินการ",
-    "failedToSettle": "ธุรกรรมนี้ดำเนินการไม่สำเร็จ"
+    "failedToSettle": "ธุรกรรมนี้ดำเนินการไม่สำเร็จ",
+    "copy": "คัดลอก {entry: string}",
+    "openInBrowser": "เปิด {entry: string} ในเบราว์เซอร์"
   },
   "FeeRatesScreen": {
     "title": "อัตราค่าธรรมเนียม",
@@ -3225,6 +3230,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "จำนวนเงินใน {currency: string}",
+    "clear": "ล้าง",
+    "copyInviteLink": "คัดลอกลิงก์คำเชิญ",
+    "hideBalance": "ซ่อนยอดเงิน",
+    "hidePassword": "ซ่อนรหัสผ่าน",
+    "loading": "กำลังโหลด",
+    "mapPlace": "สถานที่ที่รับบิทคอยน์",
+    "moreInfo": "ข้อมูลเพิ่มเติม",
+    "openInBrowser": "เปิดในเบราว์เซอร์",
+    "showBalance": "แสดงยอดเงิน",
+    "showPassword": "แสดงรหัสผ่าน",
+    "swapAccounts": "สลับบัญชี",
     "deleteKey": "ลบ",
     "swapCurrencyHint": "สลับสกุลเงินที่คุณใช้พิมพ์จำนวน",
     "switchToWallet": "สลับไปใช้ {wallet: string}",

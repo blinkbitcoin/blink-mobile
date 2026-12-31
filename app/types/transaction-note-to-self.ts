@@ -4,7 +4,7 @@
  */
 
 /** The longest note to self the field accepts and a store keeps. */
-export const TRANSACTION_NOTE_TO_SELF_MAX_LENGTH = 140
+export const TRANSACTION_NOTE_TO_SELF_MAX_LENGTH = 140;
 
 /**
  * Where an account's notes to self live. Self-custodial keeps them encrypted on this device
@@ -13,23 +13,23 @@ export const TRANSACTION_NOTE_TO_SELF_MAX_LENGTH = 140
  */
 export type TransactionNoteToSelfStore = {
   /** The note to self, "" when there is none, or undefined when the store can't be read now. */
-  load: (txId: string) => Promise<string | undefined>
+  load: (txId: string) => Promise<string | undefined>;
   /** The note to self without waiting, when the store already holds it in memory; else undefined. */
-  cached: (txId: string) => string | undefined
+  cached: (txId: string) => string | undefined;
   /** Whether the note to self was stored. An empty one clears it. */
-  save: (txId: string, noteToSelf: string) => Promise<boolean>
+  save: (txId: string, noteToSelf: string) => Promise<boolean>;
   /** Every note to self by payment id, empty ones left out; undefined when the store can't be read now. */
-  loadAll: () => Promise<ReadonlyMap<string, string> | undefined>
+  loadAll: () => Promise<ReadonlyMap<string, string> | undefined>;
   /** The same without waiting, when the store already holds them in memory; else undefined. */
-  cachedAll: () => ReadonlyMap<string, string> | undefined
+  cachedAll: () => ReadonlyMap<string, string> | undefined;
   /** Calls `onChange` whenever the notes to self change; returns the unsubscribe. */
-  subscribe: (onChange: () => void) => () => void
-}
+  subscribe: (onChange: () => void) => () => void;
+};
 
 /** The self-custodial note popup's two versions: without a cloud backup, and with one (cloud restores included). */
 export const NoteToSelfNotice = {
-  OnThisPhone: "on-this-phone",
-  BackedUp: "backed-up",
-} as const
+  OnThisPhone: 'on-this-phone',
+  BackedUp: 'backed-up',
+} as const;
 
-export type NoteToSelfNotice = (typeof NoteToSelfNotice)[keyof typeof NoteToSelfNotice]
+export type NoteToSelfNotice = (typeof NoteToSelfNotice)[keyof typeof NoteToSelfNotice];

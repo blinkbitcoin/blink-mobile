@@ -1,1 +1,1 @@
-export * from "./stablesats-modal"
+export * from './stablesats-modal';
