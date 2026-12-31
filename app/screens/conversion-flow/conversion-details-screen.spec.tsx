@@ -3470,6 +3470,24 @@ describe('A Transfer asked for the Card Balance while one between the wallets is
     expect(walletRows()[0].props.onPillPress).toBeDefined();
     expect(screen.getByTestId('Key 5').props.accessibilityState?.disabled).toBe(false);
     expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(true);
+
+    /** An amount the member picks goes to the confirmation as a plain Transfer. */
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('convert-50%'));
+    });
+    await act(() => {
+      jest.advanceTimersByTime(1500);
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(false);
+    });
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('next-button'));
+    });
+    expect(mockNavigate).toHaveBeenCalledWith(
+      'conversionConfirmation',
+      expect.objectContaining({ drainConversion: null }),
+    );
   });
 
   /** A card alert tapped while the migration empties the Dollar Balance, and blink-card
