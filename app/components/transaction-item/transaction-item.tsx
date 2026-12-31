@@ -107,6 +107,8 @@ type Props = {
   isOnHomeScreen?: boolean;
   testId?: string;
   highlight?: boolean;
+  /** Replaces the text read from the fragment; a self-custodial list passes its label. */
+  description?: string;
   onPress?: (txid: string) => void;
 };
 
@@ -118,6 +120,7 @@ const TransactionItem: React.FC<Props> = ({
   isOnHomeScreen = false,
   testId = 'transaction-item',
   highlight = false,
+  description: descriptionOverride,
   onPress,
 }) => {
   // makeStyles memoizes on the props object identity, so an object literal here
@@ -156,10 +159,11 @@ const TransactionItem: React.FC<Props> = ({
 
   const { hideAmount } = useHideAmount();
 
-  const description = useDescriptionDisplay({
+  const fragmentDescription = useDescriptionDisplay({
     tx,
     bankName: blinkInstance.name,
   });
+  const description = descriptionOverride ?? fragmentDescription;
 
   const handlePress = React.useCallback(() => onPress?.(txid), [onPress, txid]);
 

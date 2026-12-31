@@ -1,5 +1,3 @@
-import { fireEvent, render } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
@@ -7,12 +5,13 @@ import { TransactionDetailScreen } from '@app/screens/transaction-detail-screen/
 import { toTransactionFragments } from '@app/self-custodial/mappers/to-transaction-fragment';
 import { getTransactionDescription } from '@app/self-custodial/mappers/transaction-description';
 import {
+  type NormalizedTransaction,
   PaymentType,
   TransactionDirection,
   TransactionStatus,
-  type NormalizedTransaction,
 } from '@app/types/transaction';
 import { AccountType } from '@app/types/wallet';
+import { fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('@rn-vui/themed', () =>
   jest.requireActual('../helpers/transaction-detail-mocks').mockThemedText(),
@@ -115,21 +114,19 @@ const route = {
 } as never;
 
 /** What the screen gets for a self-custodial payment: the fragment the wallet's
- *  hook writes, with the list's description in its memo. */
+ *  hook writes, from the real mapper. */
 const renderWith = async (raw: NormalizedTransaction) => {
   mockSelfCustodialTransactions = [raw];
-  const [fragment] = toTransactionFragments([raw], undefined, (tx) =>
-    getTransactionDescription(tx, LL),
-  );
+  const [fragment] = toTransactionFragments([raw]);
   mockUseFragment.mockReturnValue({ data: fragment });
   return { ...(await render(<TransactionDetailScreen route={route} />)), fragment };
 };
 
 const receiptMessage = () => mockReceiptProps.mock.calls.at(-1)?.[0].message;
 
-// A self-custodial fragment's memo is the list's description: "Lightning Payment" or
-// "Spark Transfer" when the payer wrote nothing. The Message row and the receipt's
-// Note read the payment's own memo instead.
+// The history row reads "Lightning Payment" or "Spark Transfer" when the payer wrote
+// nothing. The Message row and the receipt's Note read the fragment's memo, which is
+// the payment's own memo.
 describe('TransactionDetailScreen self-custodial message', () => {
   beforeEach(async () => {
     mockCopyToClipboard.mockClear();
@@ -141,9 +138,11 @@ describe('TransactionDetailScreen self-custodial message', () => {
         payment(paymentType, undefined),
       );
 
-      // The fragment really carries the label, so the screen must not use it
-      expect(fragment.memo).toBeTruthy();
-      expect(queryByText(fragment.memo as string)).toBeNull();
+      // The mapper keeps the list's label out of the fragment
+      expect(fragment.memo).toBeNull();
+      expect(
+        queryByText(getTransactionDescription(payment(paymentType, undefined), LL)),
+      ).toBeNull();
       expect(getByText('-')).toBeTruthy();
       await fireEvent.press(getByTestId('message'));
 

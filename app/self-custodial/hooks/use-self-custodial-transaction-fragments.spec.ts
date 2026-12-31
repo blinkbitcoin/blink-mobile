@@ -94,6 +94,17 @@ describe('useSelfCustodialTransactionFragments', () => {
     });
   });
 
+  it("keeps the payment's own memo, never the list's label", async () => {
+    const { result } = await renderHook(() =>
+      useSelfCustodialTransactionFragments([
+        makeTransaction({ id: 'none' }),
+        makeTransaction({ id: 'memo', memo: 'Thanks for lunch' }),
+      ]),
+    );
+
+    expect(result.current.map((tx) => tx.memo)).toEqual([null, 'Thanks for lunch']);
+  });
+
   it('drops failed payments so they never reach a history list', async () => {
     const { result } = await renderHook(() =>
       useSelfCustodialTransactionFragments([

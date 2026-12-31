@@ -109,22 +109,14 @@ describe('toTransactionFragment', () => {
     expect(result.settlementVia.__typename).toBe('SettlementViaOnChain');
   });
 
-  it('uses memo when no resolveDescription provided', () => {
+  it('keeps the payment memo as the memo', () => {
     const tx = createTx({ memo: 'test memo' });
     const result = toTransactionFragment(tx);
 
     expect(result.memo).toBe('test memo');
   });
 
-  it('uses resolveDescription when provided', () => {
-    const tx = createTx({ memo: 'original' });
-    const resolver = () => 'resolved description';
-    const result = toTransactionFragment(tx, undefined, resolver);
-
-    expect(result.memo).toBe('resolved description');
-  });
-
-  it('returns null memo when no memo and no resolver', () => {
+  it('returns null memo when no memo', () => {
     const tx = createTx();
     const result = toTransactionFragment(tx);
 

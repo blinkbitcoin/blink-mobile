@@ -19,6 +19,7 @@ import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import type { SectionTransactions } from '@app/screens/transaction-history/index.types';
+import { useSelfCustodialTransactionDescriptions } from '@app/self-custodial/hooks/use-self-custodial-transaction-descriptions';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import { AccountType } from '@app/types/wallet';
 import { makeStyles, useTheme } from '@rn-vui/themed';
@@ -75,23 +76,6 @@ const groupStyles = StyleSheet.create({
   },
 });
 
-// Rows here are deliberately not pressable: this list only shows the history
-// with one contact, it does not navigate into a transaction.
-const renderItem = ({
-  item,
-  index,
-  section,
-}: SectionListRenderItemInfo<TransactionFragment, SectionTransactions>) => {
-  const isFirst = index === 0;
-  const isLast = index === section.data.length - 1;
-
-  return (
-    <View style={[isFirst && groupStyles.firstRow, isLast && groupStyles.lastRow]}>
-      <MemoizedTransactionItem txid={item.id} subtitle isFirst={isFirst} isLast={isLast} />
-    </View>
-  );
-};
-
 export const ContactTransactions = ({ contact }: Props) => {
   const styles = useStyles();
   const {
@@ -132,6 +116,8 @@ export const ContactTransactions = ({ contact }: Props) => {
   });
 
   const selfCustodialTxs = useSelfCustodialTransactionFragments(selfCustodialTransactions);
+  const selfCustodialDescriptions =
+    useSelfCustodialTransactionDescriptions(selfCustodialTransactions);
   const custodialTransactions = data?.me?.contactByUsername?.transactions;
 
   const custodialTxs = React.useMemo(
@@ -147,6 +133,32 @@ export const ContactTransactions = ({ contact }: Props) => {
   );
 
   // Declared above the early returns below to keep hook order stable.
+  // Rows here are deliberately not pressable: this list only shows the history
+  // with one contact, it does not navigate into a transaction.
+  const renderItem = React.useCallback(
+    ({
+      item,
+      index,
+      section,
+    }: SectionListRenderItemInfo<TransactionFragment, SectionTransactions>) => {
+      const isFirst = index === 0;
+      const isLast = index === section.data.length - 1;
+
+      return (
+        <View style={[isFirst && groupStyles.firstRow, isLast && groupStyles.lastRow]}>
+          <MemoizedTransactionItem
+            txid={item.id}
+            subtitle
+            isFirst={isFirst}
+            isLast={isLast}
+            description={selfCustodialDescriptions.get(item.id)}
+          />
+        </View>
+      );
+    },
+    [selfCustodialDescriptions],
+  );
+
   const renderSectionHeader = React.useCallback(
     ({ section: { title } }: { section: { title: string } }) => (
       <View style={styles.sectionHeaderContainer}>

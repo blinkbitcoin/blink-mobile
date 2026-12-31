@@ -86,15 +86,23 @@ type RowProps = {
   subtitle?: boolean;
   isFirst?: boolean;
   isLast?: boolean;
+  description?: string;
 };
 
 const mockRowProps: RowProps[] = [];
 
 jest.mock('@app/components/transaction-item', () => ({
   ...jest.requireActual('@app/components/transaction-item'),
-  MemoizedTransactionItem: ({ txid, onPress, subtitle, isFirst, isLast }: RowProps) => {
+  MemoizedTransactionItem: ({
+    txid,
+    onPress,
+    subtitle,
+    isFirst,
+    isLast,
+    description,
+  }: RowProps) => {
     const { View } = jest.requireActual('react-native');
-    mockRowProps.push({ txid, onPress, subtitle, isFirst, isLast });
+    mockRowProps.push({ txid, onPress, subtitle, isFirst, isLast, description });
     return <View testID={`transaction-${txid}`} />;
   },
 }));
@@ -314,6 +322,19 @@ describe('ContactTransactions', () => {
       const { getByTestId } = await renderContactTransactions();
 
       expect(getByTestId('transaction-sc-tx')).toBeTruthy();
+    });
+
+    it("hands each row the history label, not the fragment's memo", async () => {
+      mockUseContactTransactions.mockReturnValue(
+        contactTransactions({ transactions: [{ id: 'sc-tx', memo: 'Thanks for lunch' }] }),
+      );
+      mockFragments.mockImplementation((txs: unknown[]) =>
+        txs.length ? [makeFragment('sc-tx')] : [],
+      );
+
+      await renderContactTransactions();
+
+      expect(mockRowProps.at(-1)?.description).toBe('Thanks for lunch');
     });
 
     it('shows the empty state when the contact has no matching payments', async () => {
