@@ -182,7 +182,7 @@
     "@biomejs/biome": "2.6.12",
     "@blinkbitcoin/app-tooling": "github:blinkbitcoin/shared-workflows#240aaa7ed3bea92c7c159c99887f2901047de81a&path:/packages/app-tooling",
     "@blinkbitcoin/shard-runner": "github:blinkbitcoin/shared-workflows#240aaa7ed3bea92c7c159c99887f2901047de81a&path:/packages/shard-runner",
-    "@blinkbitcoin/story-contract": "github:blinkbitcoin/shared-workflows#240aaa7ed3bea92c7c159c99887f2901047de81a&path:/packages/story-contract",
+    "@blinkbitcoin/story-contract": "github:blinkbitcoin/shared-workflows#27ab191b85052d7fb94692d569525386be0a87c4&path:/packages/story-contract",
     "@breeztech/breez-sdk-spark": "0.32.0",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
