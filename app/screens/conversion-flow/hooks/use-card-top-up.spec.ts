@@ -704,6 +704,34 @@ describe('useCardTopUp after leaving the screen or restarting the app', () => {
     expect(mockCreate).not.toHaveBeenCalled();
   });
 
+  /** Back from the background, the confirmation says whether it's in view once the app
+   *  lock decided whether to cover it. */
+  it('waits for the confirmation to say whether it is in view, and keeps nothing as told when the lock covered it', async () => {
+    keep(keptAttempt({ paidAs: 'done', isOutcomeShown: false }));
+    mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Consumed));
+    const { result } = await renderHook(() =>
+      useCardTopUp({ onSuccess, isInFront: () => Promise.resolve(false) }),
+    );
+
+    await run(result);
+
+    expect(result.current.errorMessage).toBeUndefined();
+    expect(await kept()).toMatchObject({ intentId: 'intent-0', paidAs: 'done' });
+  });
+
+  it('tells a deposit arrived once the confirmation says it is in view after the lock let it be', async () => {
+    keep(keptAttempt({ paidAs: 'done', isOutcomeShown: false }));
+    mockReadDeposit.mockResolvedValue(depositAt(CardCollateralDepositIntentStatus.Consumed));
+    const { result } = await renderHook(() =>
+      useCardTopUp({ onSuccess, isInFront: () => Promise.resolve(true) }),
+    );
+
+    await run(result);
+
+    expect(result.current.errorMessage).toBe('Your last transfer went through');
+    expect(await kept()).toBeNull();
+  });
+
   /** The member left before the success screen, swiped again and was told to try again
    *  in a few minutes, and did so after blink-card credited the deposit. */
   it('tells a deposit told as still being confirmed arrived once credited, sending nothing more', async () => {

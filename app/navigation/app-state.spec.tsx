@@ -1,4 +1,5 @@
 import { AppStateWrapper } from '@app/navigation/app-state';
+import { resumeLockDecision } from '@app/navigation/resume-lock-decision';
 import type { SecureExists } from '@app/utils/storage/secure-store';
 import KeyStoreWrapper from '@app/utils/storage/secureStorage';
 import { render } from '@testing-library/react-native';
@@ -255,6 +256,75 @@ describe('AppStateWrapper', () => {
       await emitAppState('active');
 
       expect(mockSetAppLocked).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  /** A screen that tells how something ended waits while the lock is being decided, since
+   *  the lock may yet cover it. */
+  describe("telling screens the lock's decision", () => {
+    const returnPastGracePeriod = async () => {
+      await emitAppState('background');
+      jest.setSystemTime(START_TIME_MS + (GRACE_PERIOD_SECONDS + 1) * 1000);
+      emitAppStateWithoutSettling('active');
+    };
+
+    it('decides from the return until the lock is raised in front', async () => {
+      const decidingAtLock: boolean[] = [];
+      mockNavigate.mockImplementation(() => decidingAtLock.push(resumeLockDecision.isDeciding()));
+      await renderWrapper();
+      await flushEffects();
+
+      await returnPastGracePeriod();
+      expect(resumeLockDecision.isDeciding()).toBe(true);
+      await flushEffects();
+
+      expect(decidingAtLock).toEqual([true]);
+      expect(resumeLockDecision.isDeciding()).toBe(false);
+    });
+
+    it('decides while the keystore read is out, and is decided once it says no lock is set', async () => {
+      let answerPin: (answer: SecureExists) => void = () => undefined;
+      mockedKeyStore.readIsPinEnabled.mockReturnValue(
+        new Promise((resolve) => {
+          answerPin = resolve;
+        }),
+      );
+      mockedKeyStore.readIsBiometricsEnabled.mockResolvedValue(enablement(false));
+      await renderWrapper();
+      await flushEffects();
+
+      await returnPastGracePeriod();
+      await flushEffects();
+      expect(resumeLockDecision.isDeciding()).toBe(true);
+
+      answerPin(enablement(false));
+      await flushEffects();
+
+      expect(mockNavigate).not.toHaveBeenCalled();
+      expect(resumeLockDecision.isDeciding()).toBe(false);
+    });
+
+    it('is decided at once for a return within the grace period', async () => {
+      await renderWrapper();
+      await flushEffects();
+
+      await leaveAndReturn(GRACE_PERIOD_SECONDS - 1);
+
+      expect(resumeLockDecision.isDeciding()).toBe(false);
+    });
+
+    it('decides nothing for a return the app never left for, such as a dismissed call', async () => {
+      const listener = jest.fn();
+      const stop = resumeLockDecision.subscribe(listener);
+      await renderWrapper();
+      await flushEffects();
+
+      await emitAppState('inactive');
+      emitAppStateWithoutSettling('active');
+
+      expect(resumeLockDecision.isDeciding()).toBe(false);
+      expect(listener).not.toHaveBeenCalled();
+      stop();
     });
   });
 

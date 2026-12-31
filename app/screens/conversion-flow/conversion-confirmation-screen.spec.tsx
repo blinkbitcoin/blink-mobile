@@ -5,6 +5,7 @@ import {
 import { HomeAuthedDocument, WalletCurrency } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { resumeLockDecision } from '@app/navigation/resume-lock-decision';
 import { ConversionConfirmationScreen } from '@app/screens/conversion-flow';
 import { useNavigation } from '@react-navigation/native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -180,6 +181,21 @@ jest.mock('@app/screens/conversion-flow/hooks/self-custodial/use-conversion', ()
  *  settles at once. */
 let mockUseRealSlider = false;
 
+/** Ends every lock decision a case started, so none outlives it. */
+const openDecisions: (() => void)[] = [];
+const startLockDecision = () => {
+  const endDecision = resumeLockDecision.start();
+  openDecisions.push(endDecision);
+  return endDecision;
+};
+afterEach(() => {
+  for (const endDecision of openDecisions.splice(0)) endDecision();
+});
+
+/** The mocked slider's latest props, so a case can swipe even where a disabled slider
+ *  takes no press: the screen's own guard is then the one under test. */
+const mockSliderProps: { current?: { onSwipe: () => void; disabled?: boolean } } = {};
+
 jest.mock('@app/components/atomic/blink-slider-button/blink-slider-button', () => {
   type Props = { onSwipe: () => void; initialText: string; disabled?: boolean };
   const actual = jest.requireActual(
@@ -187,14 +203,16 @@ jest.mock('@app/components/atomic/blink-slider-button/blink-slider-button', () =
   );
   const RealBlinkSliderButton = actual.default as React.ComponentType<Props>;
 
-  const MockBlinkSliderButton = (props: Props) =>
-    mockUseRealSlider ? (
+  const MockBlinkSliderButton = (props: Props) => {
+    mockSliderProps.current = props;
+    return mockUseRealSlider ? (
       <RealBlinkSliderButton {...props} />
     ) : (
       <TouchableOpacity onPress={props.onSwipe} disabled={props.disabled}>
         <Text>{props.initialText}</Text>
       </TouchableOpacity>
     );
+  };
 
   return { ...actual, __esModule: true, default: MockBlinkSliderButton };
 });
@@ -1377,7 +1395,7 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     await renderWith(routeFor('BTC', 'CARD'));
 
     const { onSuccess } = mockCardTopUp.mock.calls[0][0] as { onSuccess: () => void };
-    onSuccess();
+    await act(() => onSuccess());
 
     const resetAction = dispatchMock.mock.calls[0][0]({ routes: [], index: 0 });
     expect(resetAction.payload.routes.map((r: { name: string }) => r.name)).toEqual([
@@ -1391,11 +1409,11 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     isFocusedMock.mockReturnValue(false);
 
     const { onSuccess } = mockCardTopUp.mock.calls[0][0] as { onSuccess: () => void };
-    onSuccess();
+    await act(() => onSuccess());
     expect(dispatchMock).not.toHaveBeenCalled();
 
     isFocusedMock.mockReturnValue(true);
-    focusAgain();
+    await act(() => focusAgain());
 
     const resetAction = dispatchMock.mock.calls[0][0]({ routes: [], index: 0 });
     expect(resetAction.payload.routes.map((r: { name: string }) => r.name)).toEqual([
@@ -1410,8 +1428,8 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
     await unmount();
 
     const { onSuccess } = mockCardTopUp.mock.calls[0][0] as { onSuccess: () => void };
-    onSuccess();
-    focusAgain();
+    await act(() => onSuccess());
+    await act(() => focusAgain());
 
     expect(dispatchMock).not.toHaveBeenCalled();
   });
@@ -1424,16 +1442,16 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
         loading: false,
         outcomeShown,
       });
-    const succeed = () => {
+    const succeed = async () => {
       const { onSuccess } = mockCardTopUp.mock.calls[0][0] as { onSuccess: () => void };
-      onSuccess();
+      await act(() => onSuccess());
     };
 
     it('is kept once the success screen shows it', async () => {
       withSeen();
       await renderWith(routeFor('BTC', 'CARD'));
 
-      succeed();
+      await succeed();
 
       expect(outcomeShown).toHaveBeenCalledTimes(1);
       expect(dispatchMock).toHaveBeenCalledTimes(1);
@@ -1444,11 +1462,11 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       await renderWith(routeFor('BTC', 'CARD'));
       isFocusedMock.mockReturnValue(false);
 
-      succeed();
+      await succeed();
       expect(outcomeShown).not.toHaveBeenCalled();
 
       isFocusedMock.mockReturnValue(true);
-      focusAgain();
+      await act(() => focusAgain());
       expect(outcomeShown).toHaveBeenCalledTimes(1);
     });
 
@@ -1478,20 +1496,48 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
         }
       });
 
+      /** The wrapper hears of the return first, and starts deciding whether to lock. */
+      const returnDeciding = async () => {
+        appState = 'active';
+        const endDecision = startLockDecision();
+        await act(() => onAppStateChange('active'));
+        return endDecision;
+      };
+      const nextTick = () =>
+        act(() => {
+          jest.advanceTimersByTime(0);
+        });
+
       it('waits, and is kept once the app is back in the foreground', async () => {
         withSeen();
         await renderWith(routeFor('BTC', 'CARD'));
 
-        succeed();
+        await succeed();
         expect(outcomeShown).not.toHaveBeenCalled();
         expect(dispatchMock).not.toHaveBeenCalled();
 
         appState = 'active';
         await act(() => onAppStateChange('active'));
         expect(outcomeShown).not.toHaveBeenCalled();
+        await nextTick();
+
+        expect(outcomeShown).toHaveBeenCalledTimes(1);
+        expect(dispatchMock).toHaveBeenCalledTimes(1);
+      });
+
+      it('waits for the app lock however long it takes to decide, and is kept once it let the app be', async () => {
+        withSeen();
+        await renderWith(routeFor('BTC', 'CARD'));
+        await succeed();
+
+        const endDecision = await returnDeciding();
         await act(() => {
-          jest.advanceTimersByTime(1000);
+          jest.advanceTimersByTime(5000);
         });
+        expect(outcomeShown).not.toHaveBeenCalled();
+
+        await act(() => endDecision());
+        await nextTick();
 
         expect(outcomeShown).toHaveBeenCalledTimes(1);
         expect(dispatchMock).toHaveBeenCalledTimes(1);
@@ -1501,14 +1547,12 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       it('waits for the app lock, and is kept once the confirmation is back after the unlock', async () => {
         withSeen();
         await renderWith(routeFor('BTC', 'CARD'));
-        succeed();
+        await succeed();
 
-        appState = 'active';
-        await act(() => onAppStateChange('active'));
+        const endDecision = await returnDeciding();
         isFocusedMock.mockReturnValue(false);
-        await act(() => {
-          jest.advanceTimersByTime(1000);
-        });
+        await act(() => endDecision());
+        await nextTick();
         expect(outcomeShown).not.toHaveBeenCalled();
         expect(dispatchMock).not.toHaveBeenCalled();
 
@@ -1519,16 +1563,70 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
         expect(dispatchMock).toHaveBeenCalledTimes(1);
       });
 
+      it('shows it once the lock let the app be, even when the clock was set back meanwhile', async () => {
+        withSeen();
+        await renderWith(routeFor('BTC', 'CARD'));
+        await succeed();
+
+        const endDecision = await returnDeciding();
+        jest.setSystemTime(Date.now() - 60 * 60 * 1000);
+        await act(() => endDecision());
+        await nextTick();
+
+        expect(outcomeShown).toHaveBeenCalledTimes(1);
+      });
+
       it("tells the card move it's out of view, so a message keeps nothing as told", async () => {
         withSeen();
         await renderWith(routeFor('BTC', 'CARD'));
         const { isInFront } = mockCardTopUp.mock.calls[0][0] as {
-          isInFront: () => boolean;
+          isInFront: () => Promise<boolean>;
         };
 
-        expect(isInFront()).toBe(false);
+        await expect(isInFront()).resolves.toBe(false);
         appState = 'active';
-        expect(isInFront()).toBe(true);
+        await expect(isInFront()).resolves.toBe(true);
+      });
+
+      /** A card move's message or question waits out the lock's decision: it reaches the
+       *  confirmation if the lock let it be, and nobody if the lock covered it. */
+      describe("a card move's message while the app lock decides", () => {
+        const askIsInFront = () => {
+          const { isInFront } = mockCardTopUp.mock.calls[0][0] as {
+            isInFront: () => Promise<boolean>;
+          };
+          const answer = jest.fn();
+          isInFront().then(answer);
+          return answer;
+        };
+
+        it('is told once the lock let the app be', async () => {
+          await renderWith(routeFor('BTC', 'CARD'));
+          const endDecision = await returnDeciding();
+
+          const answer = askIsInFront();
+          await act(() => {
+            jest.advanceTimersByTime(5000);
+          });
+          expect(answer).not.toHaveBeenCalled();
+
+          await act(() => endDecision());
+          await nextTick();
+
+          expect(answer).toHaveBeenCalledWith(true);
+        });
+
+        it('reaches nobody when the lock covered the confirmation', async () => {
+          await renderWith(routeFor('BTC', 'CARD'));
+          const endDecision = await returnDeciding();
+
+          const answer = askIsInFront();
+          isFocusedMock.mockReturnValue(false);
+          await act(() => endDecision());
+          await nextTick();
+
+          expect(answer).toHaveBeenCalledWith(false);
+        });
       });
     });
 
@@ -1538,8 +1636,8 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       isFocusedMock.mockReturnValue(false);
       await unmount();
 
-      succeed();
-      focusAgain();
+      await succeed();
+      await act(() => focusAgain());
 
       expect(outcomeShown).not.toHaveBeenCalled();
     });
@@ -1590,22 +1688,52 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       }
     });
 
-    it('takes no second swipe while a conversion that ended in the background waits to show', async () => {
+    /** The wrapper hears of the return first, and starts deciding whether to lock. */
+    const returnDeciding = async () => {
+      await goTo('background');
+      appState = 'active';
+      const endDecision = startLockDecision();
+      await act(() => onAppStateChange('active'));
+      return endDecision;
+    };
+    const nextTick = () =>
+      act(() => {
+        jest.advanceTimersByTime(0);
+      });
+    /** A conversion that answers with the app in the background, so its success waits. */
+    const convertInTheBackground = async () => {
       await renderWith(routeFor('BTC', 'USD'));
-      /** The app went to the background as the swipe went out, and the conversion
-       *  answers there. */
       await goTo('background');
       await fireEvent.press(screen.getByText(btcToDollarText()));
       expect(dispatchMock).not.toHaveBeenCalled();
-      await goTo('active');
-      await act(() => {
-        jest.advanceTimersByTime(500);
-      });
+    };
+
+    it('takes no second swipe while a conversion that ended in the background waits to show', async () => {
+      await convertInTheBackground();
+      const endDecision = await returnDeciding();
 
       await fireEvent.press(screen.getByText(btcToDollarText()));
-      await act(() => {
-        jest.advanceTimersByTime(500);
-      });
+      await act(() => endDecision());
+      await nextTick();
+
+      expect(intraLedgerMutationMock).toHaveBeenCalledTimes(1);
+      expect(dispatchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the slider busy while a conversion that ended in the background waits to show', async () => {
+      await convertInTheBackground();
+      await returnDeciding();
+
+      expect(mockSliderProps.current?.disabled).toBe(true);
+    });
+
+    it('sends nothing more on a swipe that reaches the screen while the success waits to show', async () => {
+      await convertInTheBackground();
+      const endDecision = await returnDeciding();
+
+      await act(() => mockSliderProps.current?.onSwipe());
+      await act(() => endDecision());
+      await nextTick();
 
       expect(intraLedgerMutationMock).toHaveBeenCalledTimes(1);
       expect(dispatchMock).toHaveBeenCalledTimes(1);
@@ -1613,15 +1741,16 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
 
     it('waits for the app lock before a success that lands right after the app is back', async () => {
       await renderWith(routeFor('BTC', 'CARD'));
-      await goTo('background');
-      await goTo('active');
+      const endDecision = await returnDeciding();
 
       await succeedCardMove();
+      await act(() => {
+        jest.advanceTimersByTime(5000);
+      });
       expect(outcomeShown).not.toHaveBeenCalled();
       expect(dispatchMock).not.toHaveBeenCalled();
-      await act(() => {
-        jest.advanceTimersByTime(1000);
-      });
+      await act(() => endDecision());
+      await nextTick();
 
       expect(outcomeShown).toHaveBeenCalledTimes(1);
       expect(dispatchMock).toHaveBeenCalledTimes(1);
@@ -1629,13 +1758,11 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
 
     it('keeps a success that lands right after the app is back until the confirmation is back after the unlock', async () => {
       await renderWith(routeFor('BTC', 'CARD'));
-      await goTo('background');
-      await goTo('active');
+      const endDecision = await returnDeciding();
       await succeedCardMove();
       isFocusedMock.mockReturnValue(false);
-      await act(() => {
-        jest.advanceTimersByTime(1000);
-      });
+      await act(() => endDecision());
+      await nextTick();
       expect(outcomeShown).not.toHaveBeenCalled();
 
       isFocusedMock.mockReturnValue(true);
@@ -1647,11 +1774,22 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
 
     it('shows at once a success that lands once the app lock had its say', async () => {
       await renderWith(routeFor('BTC', 'CARD'));
-      await goTo('background');
+      const endDecision = await returnDeciding();
+      await act(() => endDecision());
+      await nextTick();
+
+      await succeedCardMove();
+
+      expect(outcomeShown).toHaveBeenCalledTimes(1);
+      expect(dispatchMock).toHaveBeenCalledTimes(1);
+    });
+
+    /** Only a return from the background raises the lock: a call dismissed or the control
+     *  centre closed leaves nothing to decide. */
+    it('shows at once a success that lands as the app comes back from a dismissed call', async () => {
+      await renderWith(routeFor('BTC', 'CARD'));
+      await goTo('inactive');
       await goTo('active');
-      await act(() => {
-        jest.advanceTimersByTime(1000);
-      });
 
       await succeedCardMove();
 

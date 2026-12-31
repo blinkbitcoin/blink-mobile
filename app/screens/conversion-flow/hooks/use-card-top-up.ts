@@ -186,8 +186,9 @@ export const useCardTopUp = ({
   isInFront = () => true,
 }: {
   onSuccess: (outcome: CardMoveOutcome) => void;
-  /** The confirmation is in view, in front with the app in the foreground. */
-  isInFront?: () => boolean;
+  /** The confirmation is in view, in front with the app in the foreground. It may wait
+   *  for the app lock to decide whether to cover it. */
+  isInFront?: () => boolean | Promise<boolean>;
 }): CardTopUp => {
   const { LL } = useI18nContext();
   const readOwner = useCardMoveOwner();
@@ -214,6 +215,11 @@ export const useCardTopUp = ({
       isMounted.current = false;
     };
   }, []);
+  /** The confirmation is mounted and in view once any lock being decided let it be. */
+  const isInView = async () => {
+    const isInFrontOnceDecided = await isInFront();
+    return isInFrontOnceDecided && isMounted.current;
+  };
 
   const fail = (message: string) => {
     setErrorMessage(message);
@@ -414,8 +420,7 @@ export const useCardTopUp = ({
       /** A message or question for a confirmation out of view, left, covered or with the
        *  app in the background, reaches nobody: what it would keep as told stays as it
        *  was, and the next swipe tells it again. */
-      const isInView = isMounted.current && isInFront();
-      const isToNobody = !isInView && isToTheMember(transition);
+      const isToNobody = isToTheMember(transition) && !(await isInView());
       if (isToNobody) return;
       await keep({
         ownerId: move.ownerId,

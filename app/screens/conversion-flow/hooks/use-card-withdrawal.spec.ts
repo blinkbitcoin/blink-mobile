@@ -1054,6 +1054,21 @@ describe('useCardWithdrawal with a move kept until its outcome is seen', () => {
     expect(await kept()).toMatchObject({ answeredAs: 'done', isOutcomeShown: false });
   });
 
+  /** Back from the background, the confirmation says whether it's in view once the app
+   *  lock decided whether to cover it. */
+  it('waits for the confirmation to say whether it is in view, and keeps it unseen when the lock covered it', async () => {
+    const first = await answeredOnce(CardCollateralWithdrawalStatus.Completed);
+    await first.unmount();
+
+    const second = await renderHook(() =>
+      useCardWithdrawal({ onSuccess, isInFront: () => Promise.resolve(false) }),
+    );
+    await run(second.result);
+
+    expect(second.result.current.errorMessage).toBeUndefined();
+    expect(await kept()).toMatchObject({ answeredAs: 'done', isOutcomeShown: false });
+  });
+
   it("asks blink-card again for one left on its way, tells it's still being confirmed, and keeps it unseen", async () => {
     const first = await answeredOnce(CardCollateralWithdrawalStatus.Processing);
     await first.unmount();

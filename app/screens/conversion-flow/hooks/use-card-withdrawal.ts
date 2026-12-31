@@ -110,8 +110,9 @@ export const useCardWithdrawal = ({
   isInFront = () => true,
 }: {
   onSuccess: (outcome: CardMoveOutcome) => void;
-  /** The confirmation is in view, in front with the app in the foreground. */
-  isInFront?: () => boolean;
+  /** The confirmation is in view, in front with the app in the foreground. It may wait
+   *  for the app lock to decide whether to cover it. */
+  isInFront?: () => boolean | Promise<boolean>;
 }): CardWithdrawal => {
   const { LL } = useI18nContext();
   const { formatMoneyAmount } = useDisplayCurrency();
@@ -130,6 +131,11 @@ export const useCardWithdrawal = ({
       isMounted.current = false;
     };
   }, []);
+  /** The confirmation is mounted and in view once any lock being decided let it be. */
+  const isInView = async () => {
+    const isInFrontOnceDecided = await isInFront();
+    return isInFrontOnceDecided && isMounted.current;
+  };
 
   const fail = (message: string) => {
     setErrorMessage(message);
@@ -297,8 +303,8 @@ export const useCardWithdrawal = ({
        *  next swipe tells it again. Support still hears of a withdrawal in review. A
        *  question keeps nothing. */
       const { step } = transition;
-      const isInView = isMounted.current && isInFront();
-      const isToNobody = !isInView && step.kind === 'tell';
+      const isTell = step.kind === 'tell';
+      const isToNobody = isTell && !(await isInView());
       if (isToNobody) {
         reportIfInReview(step.message);
         return;

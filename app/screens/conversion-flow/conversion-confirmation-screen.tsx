@@ -10,6 +10,7 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useIntraLedgerConversion } from '@app/hooks/use-intra-ledger-conversion';
 import { useI18nContext } from '@app/i18n/i18n-react';
+import { resumeLockDecision } from '@app/navigation/resume-lock-decision';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { fonts } from '@app/rne-theme/fonts';
 import { staticSurface } from '@app/rne-theme/surfaces';
@@ -42,11 +43,6 @@ type Props = {
 const OUT_OF_VIEW_APP_STATES: readonly AppStateStatus[] = ['background', 'inactive'];
 const isAppInForeground = () =>
   !OUT_OF_VIEW_APP_STATES.some((state) => state === AppState.currentState);
-
-/** Back from the background, the app lock decides with a read of the keystore whether to
- *  cover the app. A success waits that long, so a lock raised meanwhile covers this
- *  confirmation rather than a success already counted as seen. */
-const APP_LOCK_DECISION_MS = 1000;
 
 export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
   // Catches horizontal drags around the slide-to-confirm button, so the screen's
@@ -137,21 +133,19 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     });
   };
 
-  /** When the app last came back to the foreground, for as long as the app lock is still
-   *  deciding whether to cover it. */
-  const backInForegroundAt = useRef<number | undefined>(undefined);
-  const isAppLockDeciding = () => {
-    const since = backInForegroundAt.current;
-    if (since === undefined) return false;
-    return Date.now() - since < APP_LOCK_DECISION_MS;
+  /** The member sees this screen: it's in front, with the app in the foreground, and no
+   *  app lock is being decided that may yet cover it. Only then is an outcome shown, and
+   *  only then does it count as seen. */
+  const isInFrontNow = () => {
+    const isOnScreen = navigation.isFocused() && isAppInForeground();
+    return isOnScreen && !resumeLockDecision.isDeciding();
   };
 
-  /** The member sees this screen: it's in front, with the app in the foreground, and no
-   *  app lock is about to cover it. Only then is an outcome shown, and only then does it
-   *  count as seen. */
-  const isInFront = () => {
-    const isOnScreen = navigation.isFocused() && isAppInForeground();
-    return isOnScreen && !isAppLockDeciding();
+  /** For a card move's message or question: waits out a lock being decided, so it reaches
+   *  this screen once the lock let it be, or nobody if the lock covered it. */
+  const isInFront = async () => {
+    await resumeLockDecision.whenDecided();
+    return navigation.isFocused() && isAppInForeground();
   };
 
   /** A move that ends while another screen covers this one, such as the lock screen after
@@ -166,7 +160,7 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     showSuccessLatest.current = showSuccess;
   });
   const navigateToSuccess = (outcome: CardMoveOutcome = CardMoveOutcome.Done) => {
-    if (isInFront()) {
+    if (isInFrontNow()) {
       showSuccess(outcome);
       return;
     }
@@ -177,23 +171,32 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     const showPendingSuccess = () => {
       const outcome = pendingSuccess.current;
       const isInView = navigation.isFocused() && isAppInForeground();
-      const isShowable = outcome !== undefined && isInView;
+      const isShowable = outcome !== undefined && isInView && !resumeLockDecision.isDeciding();
       if (!isShowable) return;
       pendingSuccess.current = undefined;
       showSuccessLatest.current(outcome);
     };
-    let lockDecisionTimer: ReturnType<typeof setTimeout> | undefined;
-    const showPendingSuccessPastLock = (nextAppState: AppStateStatus) => {
-      if (nextAppState === 'active') backInForegroundAt.current = Date.now();
-      clearTimeout(lockDecisionTimer);
-      lockDecisionTimer = setTimeout(showPendingSuccess, APP_LOCK_DECISION_MS);
+    /** Looked at on the next tick: back from the background, the app lock has started
+     *  deciding by then, and once it decided, a lock it raised is in front. */
+    let nextLook: ReturnType<typeof setTimeout> | undefined;
+    const showPendingSuccessNextTick = () => {
+      clearTimeout(nextLook);
+      nextLook = setTimeout(showPendingSuccess, 0);
+    };
+    const showPendingSuccessOnceActive = (nextAppState: AppStateStatus) => {
+      if (nextAppState === 'active') showPendingSuccessNextTick();
+    };
+    const showPendingSuccessOnceDecided = () => {
+      if (!resumeLockDecision.isDeciding()) showPendingSuccessNextTick();
     };
     const stopFocus = navigation.addListener('focus', showPendingSuccess);
-    const appState = AppState.addEventListener('change', showPendingSuccessPastLock);
+    const appState = AppState.addEventListener('change', showPendingSuccessOnceActive);
+    const stopLockDecision = resumeLockDecision.subscribe(showPendingSuccessOnceDecided);
     return () => {
       stopFocus();
       appState.remove();
-      clearTimeout(lockDecisionTimer);
+      stopLockDecision();
+      clearTimeout(nextLook);
     };
   }, [navigation]);
   /** A held move's question shows only while this screen is the one in front: never over

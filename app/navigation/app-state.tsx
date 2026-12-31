@@ -8,6 +8,7 @@ import {
 } from '@app/graphql/generated';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
 import { useAuthenticationContext } from '@app/navigation/navigation-container-wrapper';
+import { resumeLockDecision } from '@app/navigation/resume-lock-decision';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { useSelfCustodialAccountMode } from '@app/self-custodial/hooks/use-self-custodial-account-mode';
 import { logEnterBackground, logEnterForeground } from '@app/utils/analytics';
@@ -128,7 +129,14 @@ export const AppStateWrapper: React.FC = () => {
         console.info('App has come to the foreground!');
         logEnterForeground();
 
-        await relockIfGracePeriodExpired();
+        /** Started in the same tick the return is heard, so a screen that hears of it too
+         *  already reads the lock as being decided. */
+        const endResumeLockDecision = resumeLockDecision.start();
+        try {
+          await relockIfGracePeriodExpired();
+        } finally {
+          endResumeLockDecision();
+        }
       }
 
       if (isLeavingForeground) {
