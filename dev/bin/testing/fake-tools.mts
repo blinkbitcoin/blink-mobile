@@ -89,7 +89,8 @@ export const sandbox = (bash: string, copied: readonly string[]): Sandbox => {
   }
   symlinkSync(bash, join(bin, 'bash'));
   symlinkSync(process.execPath, join(bin, 'node'));
-  symlinkSync('/bin/sleep', join(bin, 'real-sleep'));
+  // Not a link: Ubuntu's sleep refuses to run by another name.
+  writeFileSync(join(bin, 'real-sleep'), '#!/bin/sh\nexec /bin/sleep "$@"\n', { mode: 0o755 });
 
   const file = (path: string, text: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true });
