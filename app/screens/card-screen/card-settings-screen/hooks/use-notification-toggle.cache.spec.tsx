@@ -12,7 +12,6 @@ import {
   useNotificationToggle,
 } from '@app/screens/card-screen/card-settings-screen/hooks';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import React from 'react';
 import { Pressable, Text } from 'react-native';
 
 const mockToastShow = jest.fn();

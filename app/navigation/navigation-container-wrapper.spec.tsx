@@ -248,11 +248,9 @@ describe('isCardDeeplink', () => {
     'blink://card',
     'https://pay.blink.sv/card/onboarding',
   ];
-  CARD_LINKS.forEach((url) =>
-    it(`recognises ${url}`, () => {
-      expect(isCardDeeplink(url)).toBe(true);
-    }),
-  );
+  it.each(CARD_LINKS)('recognises %s', (url) => {
+    expect(isCardDeeplink(url)).toBe(true);
+  });
 
   /** Another screen, a path that only starts like the card, the card only as a query
    *  value, a payment and an unparseable url. */
@@ -263,11 +261,9 @@ describe('isCardDeeplink', () => {
     'lightning://lnbc1payment',
     'not a url',
   ];
-  OTHER_LINKS.forEach((url) =>
-    it(`rejects ${url}`, () => {
-      expect(isCardDeeplink(url)).toBe(false);
-    }),
-  );
+  it.each(OTHER_LINKS)('rejects %s', (url) => {
+    expect(isCardDeeplink(url)).toBe(false);
+  });
 });
 
 describe("the lock's synchronous read", () => {

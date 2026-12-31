@@ -85,7 +85,6 @@ import {
   type NativeStackScreenProps,
 } from '@react-navigation/native-stack';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import * as React from 'react';
 import { Linking, Text } from 'react-native';
 
 /**
