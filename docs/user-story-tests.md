@@ -54,6 +54,8 @@ pnpm stories:jest --id send-051 --phone ios
 - The commands find this checkout's own ports. Play one run at a time against a backend: two take
   each other's usernames.
 - Without `BREEZ_API_KEY` in the environment, add `--without credentials:breez`.
+- Jest plays as many stories at once as the computer's memory has room for, at most 8;
+  `--workers 2` plays fewer.
 
 ## When a story fails
 

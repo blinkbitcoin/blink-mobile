@@ -34,7 +34,7 @@ jobs:
       emulator: ${{ inputs.emulator }}
       # Show everything: the next one runs although the one before it failed.
       keep-going: true
-      jest-shards: 4
+      jest-shards: 6
       browser-shards: 4
       emulator-shards: 10
       setup-script: dev/bin/stories-setup.sh

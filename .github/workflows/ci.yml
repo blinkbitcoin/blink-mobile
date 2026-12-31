@@ -44,7 +44,7 @@ jobs:
       browser: smoke
       emulator: none
       # Machines for each phone; a full run is every story as Android and as iPhone.
-      jest-shards: 4
+      jest-shards: 6
       setup-script: dev/bin/stories-setup.sh
       teardown-script: dev/bin/stories-teardown.sh
       services-script: dev/bin/stories-services.sh
