@@ -74,8 +74,10 @@ jest.mock('@app/self-custodial/hooks/use-self-custodial-transaction-fragments', 
   useSelfCustodialTransactionFragments: () => mockNoTransactions,
 }));
 
+// The self-custodial history the screen reads the payment's rail from
+let mockSelfCustodialTransactions: unknown[] = [];
 jest.mock('@app/self-custodial/providers/wallet', () => ({
-  useSelfCustodialWallet: () => ({ allTransactions: mockNoTransactions }),
+  useSelfCustodialWallet: () => ({ allTransactions: mockSelfCustodialTransactions }),
 }));
 
 // Rows have test IDs of their own; only the buttons found by label get a copy.
@@ -88,11 +90,11 @@ jest.mock('@app/i18n/i18n-react', () =>
 );
 
 const ONCHAIN_TX_HASH = '4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b';
-const SPARK_TX_ID = '0196fe12-7fca-7d55-8d9d-1af6f9f0e7b9';
 const LN_PAYMENT_HASH = '0001020304050607080900010203040506070809000102030405060708090102';
 const LN_PRE_IMAGE = '6bb1e9a3bf6bcbe27a0c1f3a4b7a6a3b4b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e';
 const LN_PAYMENT_REQUEST = 'lnbc10u1p0example000payment000request000string';
-const TX_ID = 'tx-1';
+// Self-custodial payments are named by their Spark transfer id
+const TX_ID = '0196fe12-7fca-7d55-8d9d-1af6f9f0e7b9';
 const ONCHAIN_ADDRESS = 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq';
 
 const baseTx = {
@@ -176,6 +178,7 @@ describe('TransactionDetailScreen row actions', () => {
     openURLSpy.mockClear();
     mockCopyToClipboard.mockClear();
     mockIsSelfCustodial = false;
+    mockSelfCustodialTransactions = [];
   });
 
   const renderExpanded = async (tx: unknown) => {
@@ -250,19 +253,129 @@ describe('TransactionDetailScreen row actions', () => {
   });
 
   describe('self-custodial onchain transaction', () => {
-    it('shows the Spark transfer ID and opens it on sparkscan', async () => {
+    const onChainPayment = (transactionHash: string) => {
       mockIsSelfCustodial = true;
-      const { getByLabelText, getByTestId, queryByTestId } = await renderExpanded(
-        broadcastedOnChainTx(SPARK_TX_ID),
-      );
+      mockSelfCustodialTransactions = [{ id: TX_ID, paymentType: 'onchain' }];
+      return renderExpanded(broadcastedOnChainTx(transactionHash));
+    };
 
-      expect(queryByTestId('transaction-id')).toBeNull();
+    it('shows the Bitcoin txid and the Spark transfer ID, and opens the txid', async () => {
+      const { getByLabelText, getByTestId, queryByTestId } = await onChainPayment(ONCHAIN_TX_HASH);
+
       expect(queryByTestId('internal-id')).toBeNull();
+      await fireEvent.press(getByTestId('transaction-id'));
       await fireEvent.press(getByTestId('spark-transfer-id'));
       await fireEvent.press(getByLabelText('open-in-explorer'));
 
-      expect(copiedContents()).toEqual([SPARK_TX_ID]);
-      expect(openURLSpy).toHaveBeenCalledWith(`https://sparkscan.io/tx/${SPARK_TX_ID}`);
+      expect(copiedContents()).toEqual([ONCHAIN_TX_HASH, TX_ID]);
+      expect(openURLSpy).toHaveBeenCalledWith(`https://mempool.space/tx/${ONCHAIN_TX_HASH}`);
+    });
+
+    it('shows only the Spark transfer ID without a txid, and opens it on sparkscan', async () => {
+      const { getByLabelText, getByTestId, queryByTestId } = await onChainPayment(TX_ID);
+
+      expect(queryByTestId('transaction-id')).toBeNull();
+      await fireEvent.press(getByTestId('spark-transfer-id'));
+      await fireEvent.press(getByLabelText('open-in-explorer'));
+
+      expect(copiedContents()).toEqual([TX_ID]);
+      expect(openURLSpy).toHaveBeenCalledWith(`https://sparkscan.io/tx/${TX_ID}`);
+    });
+  });
+
+  describe('self-custodial lightning and spark', () => {
+    const selfCustodialPayment = (paymentType: string, tx: unknown) => {
+      mockIsSelfCustodial = true;
+      mockSelfCustodialTransactions = [{ id: TX_ID, paymentType }];
+      return renderExpanded(tx);
+    };
+
+    const withLn = (paymentHash: string, preImage: string | null, paymentRequest = '') => ({
+      data: {
+        ...baseTx,
+        settlementVia: { __typename: 'SettlementViaLn', preImage },
+        initiationVia: { __typename: 'InitiationViaLn', paymentHash, paymentRequest },
+      },
+    });
+
+    it("shows a Lightning payment's hash, preimage and invoice, and decodes it", async () => {
+      const { getByLabelText, getByTestId, queryByTestId, queryByLabelText } =
+        await selfCustodialPayment(
+          'lightning',
+          withLn(LN_PAYMENT_HASH, LN_PRE_IMAGE, LN_PAYMENT_REQUEST),
+        );
+
+      expect(queryByTestId('spark-transfer-id')).toBeNull();
+      expect(queryByTestId('internal-id')).toBeNull();
+      expect(queryByLabelText('open-in-explorer')).toBeNull();
+      await fireEvent.press(getByTestId('hash'));
+      await fireEvent.press(getByTestId('preimage'));
+      await fireEvent.press(getByTestId('payment-request'));
+      await fireEvent.press(getByLabelText('open-in-decoder'));
+
+      expect(copiedContents()).toEqual([LN_PAYMENT_HASH, LN_PRE_IMAGE, LN_PAYMENT_REQUEST]);
+      expect(openURLSpy).toHaveBeenCalledWith(
+        `https://dev.blink.sv/decode?invoice=${LN_PAYMENT_REQUEST}`,
+      );
+    });
+
+    it("has no preimage row while the preimage isn't released", async () => {
+      const { getByTestId, queryByTestId } = await selfCustodialPayment(
+        'lightning',
+        withLn(LN_PAYMENT_HASH, null, LN_PAYMENT_REQUEST),
+      );
+
+      expect(getByTestId('hash')).toBeTruthy();
+      expect(getByTestId('payment-request')).toBeTruthy();
+      expect(queryByTestId('preimage')).toBeNull();
+    });
+
+    it("shows a Spark transfer's HTLC next to its transfer ID when it paid an invoice", async () => {
+      const { getByTestId, getByLabelText } = await selfCustodialPayment(
+        'spark',
+        withLn(LN_PAYMENT_HASH, LN_PRE_IMAGE),
+      );
+
+      await fireEvent.press(getByTestId('spark-transfer-id'));
+      await fireEvent.press(getByTestId('hash'));
+      await fireEvent.press(getByTestId('preimage'));
+      await fireEvent.press(getByLabelText('open-in-explorer'));
+
+      expect(copiedContents()).toEqual([TX_ID, LN_PAYMENT_HASH, LN_PRE_IMAGE]);
+      expect(openURLSpy).toHaveBeenCalledWith(`https://sparkscan.io/tx/${TX_ID}`);
+    });
+
+    it('shows only the transfer ID for a plain Spark transfer', async () => {
+      const { getByTestId, queryByTestId } = await selfCustodialPayment('spark', withLn('', null));
+
+      expect(getByTestId('spark-transfer-id')).toBeTruthy();
+      expect(queryByTestId('hash')).toBeNull();
+      expect(queryByTestId('preimage')).toBeNull();
+      expect(queryByTestId('payment-request')).toBeNull();
+    });
+
+    it("keeps a conversion's id under Hash, as before", async () => {
+      const { getByTestId, queryByTestId } = await selfCustodialPayment(
+        'conversion',
+        withLn(TX_ID, null),
+      );
+
+      expect(queryByTestId('spark-transfer-id')).toBeNull();
+      await fireEvent.press(getByTestId('hash'));
+
+      expect(copiedContents()).toEqual([TX_ID]);
+    });
+
+    it("shows a Spark conversion leg's id once, as its transfer ID, as before", async () => {
+      const { getByTestId, queryByTestId } = await selfCustodialPayment(
+        'spark',
+        withLn(TX_ID, null),
+      );
+
+      expect(queryByTestId('hash')).toBeNull();
+      await fireEvent.press(getByTestId('spark-transfer-id'));
+
+      expect(copiedContents()).toEqual([TX_ID]);
     });
   });
 
