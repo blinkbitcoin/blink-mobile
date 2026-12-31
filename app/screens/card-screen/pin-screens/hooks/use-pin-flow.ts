@@ -5,14 +5,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 type UsePinFlowOptions = {
   totalSteps: number;
+  /** The step the member starts on, for a flow whose earlier steps are met elsewhere. */
+  firstStep?: number;
 };
 
 const FIRST_STEP = 1;
 
-export const usePinFlow = ({ totalSteps }: UsePinFlowOptions) => {
+export const usePinFlow = ({ totalSteps, firstStep = FIRST_STEP }: UsePinFlowOptions) => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const [step, setStep] = useState(FIRST_STEP);
+  const [step, setStep] = useState(firstStep);
   const [storedPin, setStoredPin] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [resetTrigger, setResetTrigger] = useState(0);
@@ -43,7 +45,7 @@ export const usePinFlow = ({ totalSteps }: UsePinFlowOptions) => {
   }, [errorMessage, showConfirmButton]);
 
   const goToPreviousStep = useCallback(() => {
-    if (step === FIRST_STEP) return false;
+    if (step === firstStep) return false;
 
     setErrorMessage('');
     setResetTrigger((prev) => prev + 1);
@@ -53,7 +55,7 @@ export const usePinFlow = ({ totalSteps }: UsePinFlowOptions) => {
 
     setStep((prev) => prev - 1);
     return true;
-  }, [step, totalSteps]);
+  }, [step, firstStep, totalSteps]);
 
   useEffect(() => {
     return () => {

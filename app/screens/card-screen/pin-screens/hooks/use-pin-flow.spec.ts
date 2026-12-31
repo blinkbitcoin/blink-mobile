@@ -291,6 +291,43 @@ describe('usePinFlow', () => {
       expect(result.current.step).toBe(2);
     });
 
+    describe('in a flow that starts past its first step', () => {
+      it('starts on the step it is given', async () => {
+        const { result } = await renderHook(() => usePinFlow({ totalSteps: 3, firstStep: 2 }));
+
+        expect(result.current.step).toBe(2);
+      });
+
+      it('lets the screen be removed from the step it started on', async () => {
+        await renderHook(() => usePinFlow({ totalSteps: 3, firstStep: 2 }));
+
+        let event: { preventDefault: jest.Mock } | undefined;
+        await act(() => {
+          event = fireBeforeRemove();
+        });
+
+        expect(event?.preventDefault).not.toHaveBeenCalled();
+      });
+
+      it('steps back to the step it started on, not before it', async () => {
+        const { result } = await renderHook(() => usePinFlow({ totalSteps: 3, firstStep: 2 }));
+
+        await act(() => {
+          result.current.setStoredPin('2580');
+          result.current.goToNextStep();
+        });
+
+        let event: { preventDefault: jest.Mock } | undefined;
+        await act(() => {
+          event = fireBeforeRemove();
+        });
+
+        expect(event?.preventDefault).toHaveBeenCalledTimes(1);
+        expect(result.current.step).toBe(2);
+        expect(result.current.storedPin).toBe('');
+      });
+    });
+
     it('returns unsubscribe function', async () => {
       const unsubscribe = jest.fn();
       mockAddListener.mockReturnValue(unsubscribe);

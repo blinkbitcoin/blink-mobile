@@ -1,5 +1,6 @@
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { CardChangePinScreen } from '@app/screens/card-screen/pin-screens/card-change-pin-screen';
+import { StackActions, type StackNavigationState, StackRouter } from '@react-navigation/native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { flushEffects } from '../../../../__tests__/helpers/flush-effects';
 import { ContextForScreen } from '../../../../__tests__/screens/helper';
@@ -7,6 +8,7 @@ import { ContextForScreen } from '../../../../__tests__/screens/helper';
 const mockNavigate = jest.fn();
 const mockGoBack = jest.fn();
 const mockAddListener = jest.fn();
+const mockDispatch = jest.fn();
 
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
@@ -14,7 +16,10 @@ jest.mock('@react-navigation/native', () => ({
     navigate: mockNavigate,
     goBack: mockGoBack,
     addListener: mockAddListener,
+    dispatch: mockDispatch,
+    getState: () => ({ key: 'stack-key' }),
   }),
+  useRoute: () => ({ key: 'change-pin-key', name: 'cardChangePinScreen' }),
 }));
 
 jest.mock('@app/utils/toast', () => ({
@@ -34,6 +39,13 @@ jest.mock('@app/screens/card-screen/pin-screens/hooks/use-card-pin-update', () =
 }));
 
 import { toastShow } from '@app/utils/toast';
+
+/** A pop that names Change PIN itself, so it never closes a screen on top of it. */
+const closesChangePin = {
+  ...StackActions.pop(1),
+  source: 'change-pin-key',
+  target: 'stack-key',
+};
 
 describe('CardChangePinScreen', () => {
   beforeEach(() => {
@@ -162,7 +174,9 @@ describe('CardChangePinScreen', () => {
   });
 
   describe('steps progress bar', () => {
-    it('displays two steps', async () => {
+    /** Device authentication stands in for the current PIN until blink-card can check
+     *  it, so the design's three steps show and the member starts on the new PIN. */
+    it('displays the current PIN, new PIN and confirm steps', async () => {
       const { getByText } = await render(
         <ContextForScreen>
           <CardChangePinScreen />
@@ -171,8 +185,10 @@ describe('CardChangePinScreen', () => {
 
       await flushEffects();
 
+      expect(getByText('Current PIN')).toBeTruthy();
       expect(getByText('New PIN')).toBeTruthy();
       expect(getByText('Confirm')).toBeTruthy();
+      expect(getByText('Enter new PIN')).toBeTruthy();
     });
   });
 
@@ -320,7 +336,7 @@ describe('CardChangePinScreen', () => {
   });
 
   describe('completion flow', () => {
-    it('navigates to card settings when confirm is pressed', async () => {
+    it('closes only itself, back to the screen that opened it, when confirm is pressed', async () => {
       const { getByTestId, getAllByText } = await render(
         <ContextForScreen>
           <CardChangePinScreen />
@@ -351,7 +367,88 @@ describe('CardChangePinScreen', () => {
       });
 
       expect(mockUpdatePin).toHaveBeenCalled();
-      expect(mockNavigate).toHaveBeenCalledWith('cardSettingsScreen');
+      expect(mockDispatch).toHaveBeenCalledTimes(1);
+      expect(mockDispatch).toHaveBeenCalledWith(closesChangePin);
+      expect(mockGoBack).not.toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    describe('closing after the PIN changed', () => {
+      const changePin = async () => {
+        const { getByTestId, getAllByText } = await render(
+          <ContextForScreen>
+            <CardChangePinScreen />
+          </ContextForScreen>,
+        );
+        await flushEffects();
+
+        for (const digit of [5, 8, 2, 9, 5, 8, 2, 9]) {
+          await fireEvent.press(getByTestId(`NumericKey-${digit}`));
+        }
+        const confirmButtons = getAllByText('Confirm');
+        await act(async () => {
+          await fireEvent.press(confirmButtons[confirmButtons.length - 1]);
+        });
+      };
+
+      const routesAfterClosing = (names: string[]) => {
+        const routes = names.map((name) => ({
+          key: name === 'cardChangePinScreen' ? 'change-pin-key' : `${name}-key`,
+          name,
+        }));
+        const stack = {
+          type: 'stack',
+          key: 'stack-key',
+          index: routes.length - 1,
+          routeNames: names,
+          routes,
+          preloadedRoutes: [],
+          stale: false,
+        } as unknown as StackNavigationState<Record<string, undefined>>;
+        const options = { routeNames: names, routeParamList: {}, routeGetIdList: {} };
+        const next = StackRouter({}).getStateForAction(
+          stack,
+          mockDispatch.mock.calls[0][0],
+          options,
+        );
+        return (next ?? stack).routes.map(({ name }) => name);
+      };
+
+      it('returns to the screen that opened it', async () => {
+        await changePin();
+
+        expect(routesAfterClosing(['security', 'cardChangePinScreen'])).toEqual(['security']);
+        expect(routesAfterClosing(['cardSettingsScreen', 'cardChangePinScreen'])).toEqual([
+          'cardSettingsScreen',
+        ]);
+      });
+
+      it('leaves the app lock in place when the answer lands behind it', async () => {
+        await changePin();
+
+        expect(
+          routesAfterClosing(['security', 'cardChangePinScreen', 'authenticationCheck']),
+        ).toEqual(['security', 'authenticationCheck']);
+      });
+
+      it('closes nothing when the member already left', async () => {
+        await changePin();
+
+        expect(routesAfterClosing(['Primary', 'security'])).toEqual(['Primary', 'security']);
+      });
+
+      it('is let through instead of stepping back to the new PIN', async () => {
+        const preventDefault = jest.fn();
+        mockDispatch.mockImplementationOnce(() => {
+          const calls = mockAddListener.mock.calls;
+          calls[calls.length - 1][1]({ preventDefault });
+        });
+
+        await changePin();
+
+        expect(mockDispatch).toHaveBeenCalledTimes(1);
+        expect(preventDefault).not.toHaveBeenCalled();
+      });
     });
 
     it('does not navigate when mutation fails', async () => {
@@ -387,6 +484,7 @@ describe('CardChangePinScreen', () => {
       });
 
       expect(mockUpdatePin).toHaveBeenCalled();
+      expect(mockDispatch).not.toHaveBeenCalled();
       expect(mockNavigate).not.toHaveBeenCalled();
     });
 
@@ -464,7 +562,10 @@ describe('CardChangePinScreen', () => {
         await fireEvent.press(confirmButtons[confirmButtons.length - 1]);
       });
 
-      expect(mockNavigate).toHaveBeenCalledWith('cardSettingsScreen');
+      expect(mockDispatch).toHaveBeenCalledTimes(1);
+      expect(mockDispatch).toHaveBeenCalledWith(closesChangePin);
+      expect(mockGoBack).not.toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalled();
       expect(toastShow).toHaveBeenCalledWith(
         expect.objectContaining({
           type: 'success',
