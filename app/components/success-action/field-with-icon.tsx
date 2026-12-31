@@ -2,7 +2,7 @@ import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { labelledTestProps } from '@app/utils/testProps';
 import { makeStyles, Text } from '@rn-vui/themed';
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, type StyleProp, type TextStyle, View } from 'react-native';
 
 type TTextWithUrl = {
   text: string;
@@ -13,9 +13,21 @@ type FieldWithEventProps = {
   title: string;
   value: string;
   subValue?: string;
+  /** Puts the sub value on the value's line, `$0.20 (21 SAT)`, instead of under it. */
+  inlineSubValue?: boolean;
+  titleStyle?: StyleProp<TextStyle>;
+  /** Makes the whole row tappable, with no change to how it looks. */
+  onPress?: () => void;
 };
 
-export const FieldWithEvent = ({ title, value, subValue }: FieldWithEventProps) => {
+export const FieldWithEvent = ({
+  title,
+  value,
+  subValue,
+  inlineSubValue = false,
+  titleStyle,
+  onPress,
+}: FieldWithEventProps) => {
   const styles = useStyles();
   const { LL } = useI18nContext();
 
@@ -32,17 +44,24 @@ export const FieldWithEvent = ({ title, value, subValue }: FieldWithEventProps) 
 
   const textData = handleTextWithUrl(value);
   const { url } = textData;
+  const showsInlineSubValue = inlineSubValue && Boolean(subValue);
+  const valueText = showsInlineSubValue ? `${textData.text} (${subValue})`.trim() : textData.text;
+
+  const Row = onPress ? Pressable : View;
 
   return (
-    <View style={styles.successActionFieldContainer}>
-      <Text style={styles.titleFieldBackground} type={'p3'}>
+    <Row
+      style={styles.successActionFieldContainer}
+      {...(onPress && { onPress, accessibilityRole: 'button', testID: `${title} row` })}
+    >
+      <Text style={[styles.titleFieldBackground, titleStyle]} type={'p3'}>
         {title}
       </Text>
       <View style={styles.fieldBackground}>
         <View>
-          {textData.text && (
+          {valueText && (
             <Text style={styles.inputStyle} type={'p3'} bold>
-              {textData.text}
+              {valueText}
             </Text>
           )}
           {url && (
@@ -56,7 +75,7 @@ export const FieldWithEvent = ({ title, value, subValue }: FieldWithEventProps) 
               {url}
             </Text>
           )}
-          {subValue && (
+          {subValue && !showsInlineSubValue && (
             <Text
               type={'p3'}
               bold
@@ -65,7 +84,7 @@ export const FieldWithEvent = ({ title, value, subValue }: FieldWithEventProps) 
           )}
         </View>
       </View>
-    </View>
+    </Row>
   );
 };
 

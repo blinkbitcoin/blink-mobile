@@ -1,17 +1,14 @@
-import type React from 'react';
-import { Text, View } from 'react-native';
-
-import { render } from '@testing-library/react-native';
-
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { TransactionReceipt } from '@app/screens/transaction-detail-screen/transaction-receipt';
 import { PaymentType } from '@blinkbitcoin/blink-client';
+import { render } from '@testing-library/react-native';
+import type React from 'react';
+import { Text, View } from 'react-native';
 
 import { ContextForScreen } from './helper';
 
-jest.mock('@app/graphql/generated', () => ({
-  ...jest.requireActual('@app/graphql/generated'),
-  useSettingsScreenQuery: () => ({ data: { me: { username: 'alice' } } }),
+jest.mock('@app/hooks/use-own-username', () => ({
+  useOwnUsername: () => 'alice',
 }));
 
 jest.mock('react-native-view-shot', () => {

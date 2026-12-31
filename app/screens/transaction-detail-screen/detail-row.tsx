@@ -1,11 +1,10 @@
-import * as React from 'react';
-import { Pressable, View } from 'react-native';
-
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { radius } from '@app/rne-theme/radius';
 import { staticSurface } from '@app/rne-theme/surfaces';
 import { cappedFontScale } from '@app/rne-theme/text-scaling';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { Pressable, View } from 'react-native';
 
 import { middleCutToFit } from './middle-cut';
 

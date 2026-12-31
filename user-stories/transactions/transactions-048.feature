@@ -7,7 +7,7 @@
 Feature: As a Blink user, I want the detail to update by itself, so that I see the hash without reopening.
 
   The detail refetches every 30 seconds and when the countdown ends; once broadcast, the info box is
-  replaced by a Transaction Hash row.
+  gone and Advanced lists the Transaction ID.
 
   Scenario: Broadcast
     Given I am logged in to a custodial account
@@ -15,4 +15,5 @@ Feature: As a Blink user, I want the detail to update by itself, so that I see t
     When I open the transaction history
     And I tap text "OnChain queued send"
     When I wait 2 seconds
-    Then I see text "Transaction Hash"
+    And I tap "Advanced"
+    Then I see text "Transaction ID"

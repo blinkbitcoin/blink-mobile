@@ -1,36 +1,26 @@
-import LogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
-import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
-import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
+import { CloseHeader } from '@app/components/close-header';
 import { Screen } from '@app/components/screen';
-import { SuccessActionComponent } from '@app/components/success-action';
 import { SuccessActionTag } from '@app/components/success-action/success-action';
 import { CompletedTextAnimation, SuccessIconAnimation } from '@app/components/success-animation';
 import { getDevScenario } from '@app/config/dev-scenario';
 import { useRemoteConfig } from '@app/config/feature-flags-context';
-import { useSettingsScreenQuery } from '@app/graphql/generated';
 import { useScreenshot } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
-import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
-import { radius } from '@app/rne-theme/radius';
-import { staticSurface } from '@app/rne-theme/surfaces';
-import { formatUnixTimestampYMDHM } from '@app/utils/date';
-import { PaymentType } from '@blinkbitcoin/blink-client';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { makeStyles, Text } from '@rn-vui/themed';
 import { type LNURLPaySuccessAction, utils } from 'lnurl-pay';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, ScrollView, View } from 'react-native';
-import ViewShot, { type ViewShotRef } from 'react-native-view-shot';
+import type { ViewShotRef } from 'react-native-view-shot';
 import { testProps } from '../../utils/testProps';
 import { formatTimeToMempool, timeToMempool } from '../transaction-detail-screen/format-time';
-import type { PaymentDetailType } from './payment-details/index.types';
-import { receiptDestination } from './receipt-destination';
+import { Receipt } from './receipt';
 import type { PaymentSendCompletedStatus } from './use-send-payment';
 
 type StatusProcessed = 'SUCCESS' | 'QUEUED';
@@ -43,16 +33,6 @@ interface Props {
  *  to the pending screen instead (blink-wip#2127). */
 const processStatus = (status: PaymentSendCompletedStatus): StatusProcessed =>
   status === 'SUCCESS' ? 'SUCCESS' : 'QUEUED';
-
-const formatPaymentType = ({
-  blinkToBlinkLabel,
-  paymentType,
-}: {
-  blinkToBlinkLabel: string;
-  paymentType?: PaymentType | string;
-}): string => {
-  return paymentType === PaymentType.Intraledger ? blinkToBlinkLabel : (paymentType ?? '');
-};
 
 const useSuccessMessage = (successAction?: LNURLPaySuccessAction, preimage?: string): string => {
   return useCallback(() => {
@@ -145,127 +125,6 @@ const SuccessIconComponent: React.FC<{
   );
 };
 
-export const PaymentDetailsSection: React.FC<{
-  currencyAmount?: string;
-  satAmount?: string;
-  satFeeAmount?: string;
-  currencyFeeAmount?: string;
-  usernameTitle: string;
-  destination?: string;
-  createdAt?: number;
-  paymentType?: PaymentDetailType;
-  LL: TranslationFunctions;
-}> = ({
-  currencyAmount,
-  satAmount,
-  satFeeAmount,
-  currencyFeeAmount,
-  usernameTitle,
-  destination,
-  createdAt,
-  paymentType,
-  LL,
-}) => {
-  const styles = useStyles();
-
-  const formattedTime = createdAt ? formatUnixTimestampYMDHM({ timestampSeconds: createdAt }) : '';
-
-  return (
-    <>
-      <View style={styles.successActionFieldContainer}>
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.amount()}
-          text={currencyAmount}
-          subValue={satAmount}
-          key="amount"
-          visible={Boolean(currencyAmount)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.feeLabel()}
-          text={currencyFeeAmount}
-          subValue={satFeeAmount}
-          key="fee"
-          visible={Boolean(currencyFeeAmount)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.sender()}
-          text={usernameTitle}
-          key="sender"
-          visible={Boolean(usernameTitle)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.recipient()}
-          text={
-            destination && paymentType ? receiptDestination(paymentType, destination) : destination
-          }
-          key="recipient"
-          visible={Boolean(destination)}
-        />
-      </View>
-
-      <View style={styles.successActionFieldContainer}>
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.time()}
-          text={formattedTime}
-          key="time"
-          visible={Boolean(createdAt)}
-        />
-        <SuccessActionComponent
-          title={LL.SendBitcoinScreen.type()}
-          text={formatPaymentType({
-            blinkToBlinkLabel: LL.common.blinkToBlink(),
-            paymentType,
-          })}
-          key="type"
-          visible={Boolean(paymentType)}
-        />
-      </View>
-    </>
-  );
-};
-
-export const NoteSection: React.FC<{
-  noteMessage: string;
-  LL: TranslationFunctions;
-}> = ({ noteMessage, LL }) => {
-  const styles = useStyles();
-
-  if (!noteMessage) return null;
-
-  return (
-    <View style={styles.successActionFieldContainer}>
-      <SuccessActionComponent
-        title={LL.SendBitcoinScreen.noteLabel()}
-        text={noteMessage}
-        key="note"
-        visible={Boolean(noteMessage)}
-      />
-    </View>
-  );
-};
-
-const HeaderSection: React.FC<{
-  isTakingScreenshot: boolean;
-  onClose: () => void;
-}> = ({ isTakingScreenshot, onClose }) => {
-  const { LL } = useI18nContext();
-  const styles = useStyles();
-
-  if (isTakingScreenshot) return null;
-
-  return (
-    <View style={styles.headerContainer}>
-      <BlinkIconButton
-        accessibilityLabel={LL.common.close()}
-        iconOnly
-        size="large"
-        name="close"
-        onPress={onClose}
-      />
-    </View>
-  );
-};
-
 const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
   const [showSuccessIcon, setShowSuccessIcon] = useState(!route.params.hasShownSuccess);
   const viewRef = useRef<ViewShotRef>(null);
@@ -286,26 +145,20 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
   } = route.params;
 
   const styles = useStyles();
-  const {
-    theme: { mode },
-  } = useTheme();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList, 'sendBitcoinCompleted'>>();
   const { LL } = useI18nContext();
 
-  const { data } = useSettingsScreenQuery({ fetchPolicy: 'cache-first' });
   const { successIconDuration } = useRemoteConfig();
 
   const status = processStatus(statusRaw);
-  const usernameTitle = data?.me?.username || LL.common.blinkUser();
   const successActionMessage = useSuccessMessage(successAction, preimage);
-  /** The Note shows the LNURL success action if present, otherwise the payment memo. */
+  /** Message shows the LNURL success action if present, otherwise the payment memo. */
   const devNote =
     __DEV__ && getDevScenario() === 'send:outcome:success-note' ? 'Thanks, order 42' : '';
-  const noteMessage = successActionMessage || note?.trim() || devNote;
-  const Logo = mode === 'dark' ? LogoDarkMode : LogoLightMode;
+  const message = successActionMessage || note?.trim() || devNote;
 
-  const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef);
+  const { captureAndShare } = useScreenshot(viewRef);
 
   useEffect(() => {
     if (!showSuccessIcon) return;
@@ -359,62 +212,38 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
 
   return (
     <Screen headerShown={false}>
-      <HeaderSection isTakingScreenshot={isTakingScreenshot} onClose={handleNavigateHome} />
+      <CloseHeader testID="close" onClose={handleNavigateHome} />
 
-      <ViewShot ref={viewRef} style={styles.viewShot}>
-        <View style={styles.screenContainer}>
-          <Logo height={110} />
+      {/* The shared image is the logo and the card only, captured in place: nothing on
+          screen hides or moves for it, and a receipt taller than the screen is shared
+          whole. */}
+      <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+        <Receipt
+          ref={viewRef}
+          currencyAmount={currencyAmount}
+          satAmount={satAmount}
+          currencyFeeAmount={currencyFeeAmount}
+          satFeeAmount={satFeeAmount}
+          counterParty={destination}
+          createdAt={createdAt}
+          paymentType={paymentType}
+          message={message}
+        />
+      </ScrollView>
 
-          <View style={styles.container}>
-            <ScrollView>
-              <PaymentDetailsSection
-                currencyAmount={currencyAmount}
-                satAmount={satAmount}
-                satFeeAmount={satFeeAmount}
-                currencyFeeAmount={currencyFeeAmount}
-                usernameTitle={usernameTitle}
-                destination={destination}
-                createdAt={createdAt}
-                paymentType={paymentType}
-                LL={LL}
-              />
-
-              <NoteSection noteMessage={noteMessage} LL={LL} />
-            </ScrollView>
-          </View>
-
-          {!isTakingScreenshot && (
-            <View style={styles.actions}>
-              <BlinkPrimaryButton
-                onPress={captureAndShare}
-                title={LL.common.share()}
-                underlayColor="transparent"
-              />
-              <BlinkSecondaryButton title={LL.common.close()} onPress={handleNavigateHome} />
-            </View>
-          )}
-        </View>
-      </ViewShot>
+      <View style={styles.actions}>
+        <BlinkPrimaryButton
+          onPress={captureAndShare}
+          title={LL.common.share()}
+          underlayColor="transparent"
+        />
+        <BlinkSecondaryButton title={LL.common.close()} onPress={handleNavigateHome} />
+      </View>
     </Screen>
   );
 };
 
-const useStyles = makeStyles(({ colors }) => ({
-  headerContainer: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    padding: 16,
-    paddingBottom: 6,
-  },
-  screenContainer: {
-    flexGrow: 1,
-    marginHorizontal: 20,
-  },
-  viewShot: {
-    flexGrow: 1,
-    backgroundColor: colors.backgroundDefault,
-  },
+const useStyles = makeStyles(() => ({
   completedText: {
     textAlign: 'center',
     marginTop: 20,
@@ -422,24 +251,16 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 20,
+  },
+  /** Figma's logo sits 30 under a 60-high header; the shared close row is 44, so the
+   *  other 16 go above the shared image rather than into it. */
+  scrollContent: {
+    paddingTop: 16,
   },
   actions: {
     gap: 10,
-    marginTop: 10,
+    marginHorizontal: 20,
     marginBottom: 20,
-  },
-  successActionFieldContainer: {
-    overflow: 'hidden',
-    gap: 20,
-    ...staticSurface(colors),
-    borderRadius: radius.default,
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 14,
-    marginBottom: 12,
   },
   successViewContainer: {
     flex: 1,

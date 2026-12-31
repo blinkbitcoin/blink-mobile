@@ -121,19 +121,41 @@ tags:
     visible: __story_contract_sleep__
     timeout: 2000
     optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Advanced
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Advanced
+- runFlow:
+    label: 'story-contract: case differs: "Advanced"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Advanced
 - extendedWaitUntil:
     visible:
-      text: Transaction Hash
+      text: Transaction ID
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Transaction Hash
+        text: (?-i)Transaction ID
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Transaction Hash"'
+    label: 'story-contract: case differs: "Transaction ID"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
