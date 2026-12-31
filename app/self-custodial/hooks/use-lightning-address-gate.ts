@@ -1,4 +1,4 @@
-import { useSelfCustodialAccountMode } from "./use-self-custodial-account-mode"
+import { useSelfCustodialAccountMode } from './use-self-custodial-account-mode';
 
 /**
  * Whether the account's Lightning address is withheld as a way to get paid.
@@ -10,7 +10,7 @@ import { useSelfCustodialAccountMode } from "./use-self-custodial-account-mode"
  * being restated screen by screen.
  */
 export const useLightningAddressGated = (): boolean => {
-  const { isAnonMode } = useSelfCustodialAccountMode()
+  const { isAnonMode } = useSelfCustodialAccountMode();
 
-  return isAnonMode
-}
+  return isAnonMode;
+};

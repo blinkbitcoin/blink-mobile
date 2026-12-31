@@ -1,7 +1,7 @@
-import { createContext, useContext } from "react"
+import { createContext, useContext } from 'react';
 
-const LnUpdateHashPaid = createContext<string>("")
+const LnUpdateHashPaid = createContext<string>('');
 
-export const LnUpdateHashPaidProvider = LnUpdateHashPaid.Provider
+export const LnUpdateHashPaidProvider = LnUpdateHashPaid.Provider;
 
-export const useLnUpdateHashPaid = () => useContext(LnUpdateHashPaid)
+export const useLnUpdateHashPaid = () => useContext(LnUpdateHashPaid);

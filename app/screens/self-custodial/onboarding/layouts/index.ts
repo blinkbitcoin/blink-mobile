@@ -1,1 +1,1 @@
-export { OnboardingScreenLayout } from "./onboarding-screen-layout"
+export { OnboardingScreenLayout } from './onboarding-screen-layout';

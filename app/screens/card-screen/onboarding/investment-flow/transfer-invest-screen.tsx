@@ -1,52 +1,48 @@
-import * as React from "react"
-import { ScrollView, View } from "react-native"
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { CloseHeader } from '@app/components/close-header';
+import { IconHero } from '@app/components/icon-hero';
+import { Screen } from '@app/components/screen';
+import { getDevScenario } from '@app/config/dev-scenario';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
+import { ScrollView, View } from 'react-native';
 
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { IconHero } from "@app/components/icon-hero"
-import { CloseHeader } from "@app/components/close-header"
-import { Screen } from "@app/components/screen"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { formatUnitCount, formatUsdAmount, resolveInvestmentTerms } from './investment-terms';
+import { useInvestmentFunding, useInvestmentSats } from './use-investment-funding';
+import { useInvestmentInvoice } from './use-investment-invoice';
 
-import {
-  formatUnitCount,
-  formatUsdAmount,
-  resolveInvestmentTerms,
-} from "./investment-terms"
-import { useInvestmentFunding, useInvestmentSats } from "./use-investment-funding"
-import { useInvestmentInvoice } from "./use-investment-invoice"
-
-type TransferInvestRoute = RouteProp<
-  RootStackParamList,
-  "cardOnboardingTransferInvestScreen"
->
+type TransferInvestRoute = RouteProp<RootStackParamList, 'cardOnboardingTransferInvestScreen'>;
 
 export const TransferInvestScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
-  const { selectedAmountUsd, settlementSats } = useRoute<TransferInvestRoute>().params
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const { selectedAmountUsd, settlementSats } = useRoute<TransferInvestRoute>().params;
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const terms = React.useMemo(
-    () => resolveInvestmentTerms(selectedAmountUsd),
-    [selectedAmountUsd],
-  )
+  const terms = React.useMemo(() => resolveInvestmentTerms(selectedAmountUsd), [selectedAmountUsd]);
 
-  const { cardInvestmentDepositBtcWalletId } = useRemoteConfig()
-  const { hasEnoughBalance, balanceWalletId, isLoading } = useInvestmentFunding(
-    terms.totalUsd,
-  )
-  const totalSats = useInvestmentSats(terms.totalUsd)
-  const { requestInvoice, isRequesting } = useInvestmentInvoice()
-  const [hasInvoiceFailed, setHasInvoiceFailed] = React.useState(false)
+  const { cardInvestmentDepositBtcWalletId: rawDepositWalletId } = useRemoteConfig();
+  const devScenario = __DEV__ ? getDevScenario() : null;
+  const cardInvestmentDepositBtcWalletId =
+    devScenario === 'card:invest:no-deposit'
+      ? ''
+      : rawDepositWalletId ||
+        (devScenario === 'card:invest:transfer' || devScenario === 'card:invest:invoice-fail'
+          ? 'fixture-deposit-wallet'
+          : '');
+  const { hasEnoughBalance, balanceWalletId, isLoading } = useInvestmentFunding(terms.totalUsd);
+  const totalSats = useInvestmentSats(terms.totalUsd);
+  const { requestInvoice, isRequesting } = useInvestmentInvoice();
+  const [hasInvoiceFailed, setHasInvoiceFailed] = React.useState(false);
 
   /**
    * What the invoice is written for: the satoshis the agreement itself names.
@@ -56,7 +52,7 @@ export const TransferInvestScreen: React.FC = () => {
    * rose, more if it fell. The conversion below only stands in while the signing step has
    * no figure to carry, which is until the mint returns the terms it computed.
    */
-  const owedSats = settlementSats ?? totalSats
+  const owedSats = settlementSats ?? totalSats;
 
   /**
    * Where the money goes, or the shortfall screen when there is not enough to send.
@@ -69,25 +65,25 @@ export const TransferInvestScreen: React.FC = () => {
    */
   const handleNext = async () => {
     if (!hasEnoughBalance) {
-      navigation.navigate("cardOnboardingInsufficientBalanceScreen", {
+      navigation.navigate('cardOnboardingInsufficientBalanceScreen', {
         selectedAmountUsd,
-      })
-      return
+      });
+      return;
     }
 
-    setHasInvoiceFailed(false)
-    const minted = await requestInvoice(cardInvestmentDepositBtcWalletId, owedSats)
+    setHasInvoiceFailed(false);
+    const minted = await requestInvoice(cardInvestmentDepositBtcWalletId, owedSats);
 
     if (!minted) {
-      setHasInvoiceFailed(true)
-      return
+      setHasInvoiceFailed(true);
+      return;
     }
 
-    navigation.navigate("sendBitcoinDestination", {
+    navigation.navigate('sendBitcoinDestination', {
       payment: minted.paymentRequest,
       sendingWalletId: balanceWalletId,
-    })
-  }
+    });
+  };
 
   /**
    * Pressing before the balance is known would send the investor to the shortfall screen
@@ -96,8 +92,8 @@ export const TransferInvestScreen: React.FC = () => {
    * either way. The missing wallet is said out loud: a button that stays grey with the
    * money in place, and nothing to explain it, reads as the app being broken.
    */
-  const isMissingDepositWallet = hasEnoughBalance && !cardInvestmentDepositBtcWalletId
-  const isContinueDisabled = isLoading || isMissingDepositWallet
+  const isMissingDepositWallet = hasEnoughBalance && !cardInvestmentDepositBtcWalletId;
+  const isContinueDisabled = isLoading || isMissingDepositWallet;
 
   return (
     <Screen headerShown={false}>
@@ -139,7 +135,7 @@ export const TransferInvestScreen: React.FC = () => {
         </View>
       </ScrollView>
       <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.CardFlow.Onboarding.TransferInvest.buttonText()}
           disabled={isContinueDisabled}
           loading={isRequesting}
@@ -147,8 +143,8 @@ export const TransferInvestScreen: React.FC = () => {
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   scrollView: {
@@ -165,19 +161,19 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   bodyText: {
     lineHeight: 22,
-    textAlign: "left",
-    width: "100%",
+    textAlign: 'left',
+    width: '100%',
   },
   errorText: {
     color: colors.error,
     lineHeight: 22,
-    textAlign: "left",
-    width: "100%",
+    textAlign: 'left',
+    width: '100%',
   },
   buttonsContainer: {
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
     marginBottom: 14,
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
-}))
+}));

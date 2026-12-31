@@ -1,33 +1,33 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
 import {
+  BlinkIcon,
   circleDiameterThatContainsSquare,
-  GaloyIcon,
-  IconNamesType,
-} from "@app/components/atomic/galoy-icon"
+  type IconNamesType,
+} from '@app/components/atomic/blink-icon';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
 export interface Feature {
-  icon: IconNamesType
-  title: string
+  icon: IconNamesType;
+  title: string;
 }
 
 interface FeatureItemProps {
-  feature: Feature
+  feature: Feature;
 }
 
 export const FeatureItem: React.FC<FeatureItemProps> = ({ feature }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
   return (
     <View style={styles.featureContainer}>
-      <GaloyIcon
+      <BlinkIcon
+        accessible={false}
         name={feature.icon}
-        // eslint-disable-next-line no-restricted-properties -- black icon on the accent fill in both modes
+        // oxlint-disable-next-line color-tokens/no-static -- black icon on the accent fill in both modes
         color={colors.staticBlack}
         backgroundColor={colors.accent}
         style={styles.iconStyle}
@@ -37,27 +37,27 @@ export const FeatureItem: React.FC<FeatureItemProps> = ({ feature }) => {
         {feature.title}
       </Text>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => {
-  const containerSize = circleDiameterThatContainsSquare(22)
+  const containerSize = circleDiameterThatContainsSquare(22);
 
   return {
     featureContainer: {
-      flexDirection: "row",
-      alignItems: "center",
+      flexDirection: 'row',
+      alignItems: 'center',
       gap: 15,
     },
     iconStyle: {
       borderRadius: containerSize / 2,
       width: containerSize,
       height: containerSize,
-      alignItems: "center",
-      justifyContent: "center",
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     title: {
       flex: 1,
     },
-  }
-})
+  };
+});

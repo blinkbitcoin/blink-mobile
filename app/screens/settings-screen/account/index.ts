@@ -1,2 +1,2 @@
-export * from "./account-screen"
-export * from "./multi-account"
+export * from './account-screen';
+export * from './multi-account';

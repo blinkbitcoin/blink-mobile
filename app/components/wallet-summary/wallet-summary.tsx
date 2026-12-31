@@ -1,56 +1,56 @@
-import React, { useEffect } from "react"
-import { Pressable, View } from "react-native"
-import ContentLoader, { Rect } from "react-content-loader/native"
+import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
+import { WalletSwitch, type WalletSwitchValue } from '@app/components/wallet-switch';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect } from 'react';
+import ContentLoader, { Rect } from 'react-content-loader/native';
+import { Pressable, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-} from "react-native-reanimated"
-import { makeStyles, Text } from "@rn-vui/themed"
+} from 'react-native-reanimated';
 
-import { HiddenBalancePlaceholder } from "@app/components/hidden-balance-placeholder/hidden-balance-placeholder"
-import { WalletSwitch, type WalletSwitchValue } from "@app/components/wallet-switch"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { fonts } from "@app/rne-theme/fonts"
-import { radius } from "@app/rne-theme/radius"
-import { staticSurface } from "@app/rne-theme/surfaces"
-import { testProps } from "@app/utils/testProps"
+export const WALLET_SUMMARY_TEST_ID = 'wallet-summary';
+export const WALLET_SUMMARY_SECONDARY_TEST_ID = 'wallet-summary-balance-secondary';
+export const WALLET_SUMMARY_SIZER_TEST_ID = 'wallet-summary-balance-sizer';
+export const WALLET_SUMMARY_LINES_TEST_ID = 'wallet-summary-balance-lines';
+export const WALLET_SUMMARY_LOADER_TEST_ID = 'wallet-summary-balance-loader';
 
-export const WALLET_SUMMARY_TEST_ID = "wallet-summary"
-export const WALLET_SUMMARY_SECONDARY_TEST_ID = "wallet-summary-balance-secondary"
-export const WALLET_SUMMARY_SIZER_TEST_ID = "wallet-summary-balance-sizer"
-export const WALLET_SUMMARY_LINES_TEST_ID = "wallet-summary-balance-lines"
-export const WALLET_SUMMARY_LOADER_TEST_ID = "wallet-summary-balance-loader"
-
-const SWITCH_ANIMATION_MS = 180
-const SWITCH_OFFSET = 8
-const LOADER_WIDTH = 100
-const LOADER_HEIGHT = 18
+const SWITCH_ANIMATION_MS = 180;
+const SWITCH_OFFSET = 8;
+const LOADER_WIDTH = 100;
+const LOADER_HEIGHT = 18;
 
 export type WalletSummaryProps = {
   /** "ALL" only where a screen lists both wallets at once (transaction history). */
-  currency: WalletSwitchValue
-  balancePrimary: string
-  balanceSecondary?: string
+  currency: WalletSwitchValue;
+  balancePrimary: string;
+  balanceSecondary?: string;
   /** Outlines the card in the error colour when the amount can't be sent from this wallet. */
-  hasError?: boolean
+  hasError?: boolean;
   /** Absent when there is no other wallet to switch to (the region withholds the dollar
    *  wallet), which leaves the summary as a plain read-out on the static surface. A card
    *  that switches sits on the interactive surface. */
-  onSwitch?: () => void
+  onSwitch?: () => void;
   /** The wallet a tap selects. A screen reader hears "Switch to" it instead of the card's
    *  balance. */
-  switchTo?: WalletSwitchValue
+  switchTo?: WalletSwitchValue;
   /** A settled read-out rather than a control: no swap icon at all (rather than the
    *  reserved space an unavailable switch keeps). */
-  inactive?: boolean
+  inactive?: boolean;
   /** Swaps the balances for the hidden-balance dots, keeping the card's height. */
-  balanceHidden?: boolean
+  balanceHidden?: boolean;
   /** Swaps the balances for a loading bar while an amount the card needs is still missing. */
-  balanceLoading?: boolean
-}
+  balanceLoading?: boolean;
+};
 
 /**
  * The wallet card: balance on the left, the wallet pill (and swap icon) on the right. The
@@ -67,21 +67,21 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
   balanceHidden = false,
   balanceLoading = false,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
 
-  const progress = useSharedValue(1)
-  const previousCurrency = useSharedValue(currency)
+  const progress = useSharedValue(1);
+  const previousCurrency = useSharedValue(currency);
 
   useEffect(() => {
-    if (previousCurrency.value === currency) return
-    previousCurrency.value = currency
-    progress.value = 0
+    if (previousCurrency.value === currency) return;
+    previousCurrency.value = currency;
+    progress.value = 0;
     progress.value = withTiming(1, {
       duration: SWITCH_ANIMATION_MS,
       easing: Easing.out(Easing.quad),
-    })
-  }, [currency, progress, previousCurrency])
+    });
+  }, [currency, progress, previousCurrency]);
 
   const balancesAnimatedStyle = useAnimatedStyle(
     () => ({
@@ -89,20 +89,20 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
       transform: [{ translateY: SWITCH_OFFSET * (1 - progress.value) }],
     }),
     [progress],
-  )
+  );
 
   const walletNameOf = (value: WalletSwitchValue) =>
     value === WalletCurrency.Btc
       ? LL.common.bitcoin()
       : value === WalletCurrency.Usd
         ? LL.common.dollar()
-        : LL.common.allAccounts()
+        : LL.common.allAccounts();
 
   // Read by the wallet, never the balance: a switch says what a tap selects.
   const accessibilityLabel =
     onSwitch && switchTo
       ? LL.Accessibility.switchToWallet({ wallet: walletNameOf(switchTo) })
-      : walletNameOf(currency)
+      : walletNameOf(currency);
 
   return (
     <Pressable
@@ -115,7 +115,7 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
       ]}
       onPress={onSwitch}
       disabled={!onSwitch}
-      accessibilityRole={onSwitch ? "button" : undefined}
+      accessibilityRole={onSwitch ? 'button' : undefined}
       accessibilityLabel={accessibilityLabel}
     >
       <View style={styles.balances}>
@@ -127,7 +127,7 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <Text style={styles.balancePrimary}>{balancePrimary || " "}</Text>
+          <Text style={styles.balancePrimary}>{balancePrimary || ' '}</Text>
           <Text style={styles.balanceSecondary}> </Text>
         </View>
         {/* The visible lines sit over it, centred: a dollar wallet shown in USD is one line. */}
@@ -145,14 +145,7 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
               foregroundColor={styles.loaderForeground.color}
               viewBox={`0 0 ${LOADER_WIDTH} ${LOADER_HEIGHT}`}
             >
-              <Rect
-                x="0"
-                y="0"
-                rx="4"
-                ry="4"
-                width={LOADER_WIDTH}
-                height={LOADER_HEIGHT}
-              />
+              <Rect x="0" y="0" rx="4" ry="4" width={LOADER_WIDTH} height={LOADER_HEIGHT} />
             </ContentLoader>
           </View>
         ) : (
@@ -160,10 +153,7 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
             style={[styles.balancesVisible, balancesAnimatedStyle]}
             testID={WALLET_SUMMARY_LINES_TEST_ID}
           >
-            <Text
-              style={styles.balancePrimary}
-              {...testProps(`${currency} Wallet Balance`)}
-            >
+            <Text style={styles.balancePrimary} {...testProps(`${currency} Wallet Balance`)}>
               {balancePrimary}
             </Text>
             {balanceSecondary ? (
@@ -177,21 +167,17 @@ export const WalletSummary: React.FC<WalletSummaryProps> = ({
           </Animated.View>
         )}
       </View>
-      <WalletSwitch
-        currency={currency}
-        canToggle={Boolean(onSwitch)}
-        hasSwapIcon={!inactive}
-      />
+      <WalletSwitch currency={currency} canToggle={Boolean(onSwitch)} hasSwapIcon={!inactive} />
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   /** Matches the receive screen's amount row, so the card is the same height whether or not
    *  the wallet has a second denomination to show. */
   card: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 20,
     minHeight: 67,
     ...staticSurface(colors),
@@ -224,12 +210,12 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: 0,
   },
   balancesVisible: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     bottom: 0,
     left: 0,
     right: 0,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   balancePrimary: {
     fontFamily: fonts.bold,
@@ -242,4 +228,4 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 18,
     color: colors.textOnBackground,
   },
-}))
+}));

@@ -1,9 +1,8 @@
-import { useMemo } from "react"
+import { simulatedOutageHost, useSimulatedOutage } from '@app/config/simulated-outage';
+import { useMemo } from 'react';
 
-import { simulatedOutageHost, useSimulatedOutage } from "@app/config/simulated-outage"
-
-import { resolveLnurlServer, type LnurlServer } from "../config"
-import { useSparkNetwork } from "./use-spark-network"
+import { type LnurlServer, resolveLnurlServer } from '../config';
+import { useSparkNetwork } from './use-spark-network';
 
 /**
  * The LNURL server this session should talk to, with the developer outage switch already
@@ -15,9 +14,9 @@ import { useSparkNetwork } from "./use-spark-network"
  * rather than something a config function reached out for.
  */
 export const useLnurlServer = (): LnurlServer => {
-  const network = useSparkNetwork()
-  const { lnurlServer } = useSimulatedOutage()
-  const outageHost = simulatedOutageHost(lnurlServer)
+  const network = useSparkNetwork();
+  const { lnurlServer } = useSimulatedOutage();
+  const outageHost = simulatedOutageHost(lnurlServer);
 
-  return useMemo(() => resolveLnurlServer(network, outageHost), [network, outageHost])
-}
+  return useMemo(() => resolveLnurlServer(network, outageHost), [network, outageHost]);
+};
