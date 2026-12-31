@@ -2233,6 +2233,8 @@ const en: BaseTranslation = {
     regenerateInvoiceButtonTitle: 'Regenerate Invoice',
     setUsernameButtonTitle: 'Set Username',
     invoiceHasExpired: 'Invoice has expired',
+    addressHasExpired: 'Address has expired. A payment already sent to it still arrives.',
+    regenerateAddressButtonTitle: 'Regenerate Address',
     setUsernameToAcceptViaPaycode:
       'Set your username to accept via Paycode QR (LNURL) and Lightning Address',
     singleUse: 'Single Use',
@@ -3766,6 +3768,14 @@ const en: BaseTranslation = {
       snailMailUnavailable: 'Too unreliable to support',
       businessDays: '{day1}-{day2} business days',
       free: 'FREE',
+    },
+    Deposit: {
+      note: 'Card Balance Top-up',
+      setAmount: 'Set an amount to top up your Card Balance.',
+      crediting: 'Adding it to your Card Balance…',
+      credited: '{amount: string} added to your Card Balance',
+      failed: 'We could not add this top-up to your Card Balance. Please contact support.',
+      addressFailed: "Couldn't load the address.",
     },
     TransactionDetails: {
       title: 'Transaction details',

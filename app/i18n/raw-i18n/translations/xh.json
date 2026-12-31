@@ -2258,6 +2258,8 @@
     "regenerateInvoiceButtonTitle": "Velisa kwakhona iInvoyisi",
     "setUsernameButtonTitle": "Seta iGama lomsebenzisi",
     "invoiceHasExpired": "Iinvoyisi iphelelwe lixesha",
+    "addressHasExpired": "Idilesi iphelelwe lixesha. Intlawulo esele ithunyelwe kuyo isafika.",
+    "regenerateAddressButtonTitle": "Velisa kwakhona idilesi",
     "setUsernameToAcceptViaPaycode": "Seta igama lakho lomsebenzisi ukuze wamkele ngePaycode QR (LNURL) neLightning Address",
     "singleUse": "Ukusetyenziswa kanye",
     "invoiceExpired": "I-invoyisi Ephelelwe",
@@ -3657,6 +3659,14 @@
       "snailMailUnavailable": "Ayithembeki ngokwaneleyo ukuba siyixhase",
       "businessDays": "{day1}-{day2} iintsuku zomsebenzi",
       "free": "SIMAHLA"
+    },
+    "Deposit": {
+      "note": "Ukufaka imali kwibhalansi yekhadi",
+      "setAmount": "Faka isixa ukuze ufake imali kwibhalansi yekhadi lakho.",
+      "crediting": "Iyongezwa kwibhalansi yekhadi lakho…",
+      "credited": "{amount: string} yongeziwe kwibhalansi yekhadi lakho",
+      "failed": "Asikwazanga ukongeza le mali kwibhalansi yekhadi lakho. Nceda uqhagamshelane nenkxaso.",
+      "addressFailed": "Asikwazanga ukulayisha idilesi."
     },
     "PinScreens": {
       "common": {

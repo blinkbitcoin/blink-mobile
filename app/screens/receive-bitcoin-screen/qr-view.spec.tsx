@@ -1,6 +1,6 @@
-import { Invoice } from '@app/screens/receive-bitcoin-screen/payment/index.types';
+import { Invoice, type InvoiceType } from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import { QRView } from '@app/screens/receive-bitcoin-screen/qr-view';
-import { render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 import React from 'react';
 import { Platform } from 'react-native';
 
@@ -73,11 +73,16 @@ jest.mock('@app/i18n/i18n-react', () => ({
       ReceiveScreen: {
         invoiceHasExpired: () => 'Invoice expired',
         regenerateInvoiceButtonTitle: () => 'Regenerate',
+        addressHasExpired: () => 'Address expired',
+        regenerateAddressButtonTitle: () => 'Regenerate address',
         setUsernameToAcceptViaPaycode: () => 'Set username to accept via paycode',
         setUsernameButtonTitle: () => 'Set username',
         pleaseWaitForConversion: () => 'Please wait for conversion',
         invoiceHasBeenPaid: () => 'Invoice has been paid',
         generatingInvoice: () => 'Generating Invoice',
+      },
+      common: {
+        tryAgain: () => 'Try Again',
       },
     },
   }),
@@ -227,6 +232,36 @@ describe('QRView', () => {
     expect(queryByTestId('QR-Code')).toBeNull();
   });
 
+  describe('an error the request can try again', () => {
+    it('offers to try again under the error', async () => {
+      const retry = jest.fn();
+      const { getByText, getByTestId } = await render(
+        <QRView {...defaultProps} err="Could not load the address" retry={retry} />,
+      );
+      const button = getByTestId('tertiary-button');
+
+      await fireEvent.press(button);
+
+      expect(getByText('Could not load the address')).toBeTruthy();
+      expect(within(button).getByText('Try Again')).toBeTruthy();
+      expect(retry).toHaveBeenCalledTimes(1);
+    });
+
+    it('offers no retry while a payment shows over the error', async () => {
+      const { queryByTestId } = await render(
+        <QRView {...defaultProps} err="Error" retry={jest.fn()} converting={true} />,
+      );
+
+      expect(queryByTestId('tertiary-button')).toBeNull();
+    });
+
+    it("offers nothing more when the request can't try again", async () => {
+      const { queryByTestId } = await render(<QRView {...defaultProps} err="Error" />);
+
+      expect(queryByTestId('tertiary-button')).toBeNull();
+    });
+  });
+
   it('renders expired state with regenerate button', async () => {
     const { getByTestId } = await render(
       <QRView {...defaultProps} expired={true} getFullUri={undefined} />,
@@ -234,6 +269,31 @@ describe('QRView', () => {
 
     expect(getByTestId('tertiary-button')).toBeTruthy();
   });
+
+  const expiredCases: [InvoiceType, string, string][] = [
+    [Invoice.Lightning, 'Invoice expired', 'Regenerate'],
+    [Invoice.OnChain, 'Address expired', 'Regenerate address'],
+  ];
+  for (const [type, message, title] of expiredCases) {
+    it(`names what expired on the ${type} page, and regenerates it`, async () => {
+      const regenerate = jest.fn();
+      const { getByText, getByTestId } = await render(
+        <QRView
+          {...defaultProps}
+          type={type}
+          expired={true}
+          getFullUri={undefined}
+          regenerateInvoiceFn={regenerate}
+        />,
+      );
+      const button = getByTestId('tertiary-button');
+
+      expect(getByText(message)).toBeTruthy();
+      expect(within(button).getByText(title)).toBeTruthy();
+      await fireEvent.press(button);
+      expect(regenerate).toHaveBeenCalledTimes(1);
+    });
+  }
 
   it('renders set username prompt for paycode without username', async () => {
     const { getByTestId } = await render(
@@ -408,5 +468,41 @@ describe('QRView', () => {
 
     expect(mockPressIn).toHaveBeenCalledTimes(1);
     expect(mockPressOut).toHaveBeenCalledTimes(1);
+  });
+
+  describe('a request that still needs something', () => {
+    it('asks for it where the QR goes', async () => {
+      const { getByText, queryByTestId } = await render(
+        <QRView {...defaultProps} prompt="Set an amount" />,
+      );
+
+      expect(getByText('Set an amount')).toBeTruthy();
+      expect(queryByTestId('QR-Code')).toBeNull();
+    });
+
+    it('shows a payment as done over the prompt', async () => {
+      const { getByTestId, queryByText } = await render(
+        <QRView {...defaultProps} prompt="Set an amount" completed />,
+      );
+
+      expect(getByTestId('Success Icon')).toBeTruthy();
+      expect(queryByText('Set an amount')).toBeNull();
+    });
+  });
+
+  describe('a payment on its way', () => {
+    it("names the wait in the request's own words", async () => {
+      const { getByText } = await render(
+        <QRView {...defaultProps} converting convertingMessage="Adding to your card" />,
+      );
+
+      expect(getByText('Adding to your card')).toBeTruthy();
+    });
+
+    it('speaks of a conversion when the request names nothing else', async () => {
+      const { getByText } = await render(<QRView {...defaultProps} converting />);
+
+      expect(getByText('Please wait for conversion')).toBeTruthy();
+    });
   });
 });

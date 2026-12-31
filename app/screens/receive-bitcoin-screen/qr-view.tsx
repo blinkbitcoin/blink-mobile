@@ -50,7 +50,14 @@ type Props = {
   loading: boolean;
   completed: boolean;
   converting?: boolean;
+  /** Replaces the conversion wait's words, for a payment that is not converting. */
+  convertingMessage?: string;
+  /** Shown in place of the QR while the request still needs something, such as an amount. */
+  prompt?: string;
   err: string;
+  /** Shown under the error to try the request again, for one that failed with nothing
+   *  to pay yet, such as a card deposit blink-card refused to mint. */
+  retry?: () => void;
   style?: StyleProp<ViewStyle>;
   expired: boolean;
   regenerateInvoiceFn?: () => void;
@@ -66,7 +73,10 @@ const QRViewBase: React.FC<Props> = ({
   loading,
   completed,
   converting = false,
+  convertingMessage,
+  prompt,
   err,
+  retry,
   style,
   expired,
   regenerateInvoiceFn,
@@ -156,9 +166,19 @@ const QRViewBase: React.FC<Props> = ({
           <View style={styles.convertingContent}>
             <ActivityIndicator size="large" color={colors.accent} />
             <Text type="p2" style={styles.convertingText}>
-              {LL.ReceiveScreen.pleaseWaitForConversion()}
+              {convertingMessage ?? LL.ReceiveScreen.pleaseWaitForConversion()}
             </Text>
           </View>
+        </View>
+      );
+    }
+
+    if (prompt) {
+      return (
+        <View {...testProps('QR-Prompt')} style={[styles.container, style]}>
+          <Text type="p2" style={styles.promptText}>
+            {prompt}
+          </Text>
         </View>
       );
     }
@@ -196,9 +216,18 @@ const QRViewBase: React.FC<Props> = ({
         <View style={[styles.container, style]}>
           <View style={styles.errorContainer}>
             {err ? (
-              <Text style={styles.error} selectable>
-                {err}
-              </Text>
+              <>
+                <Text style={styles.error} selectable>
+                  {err}
+                </Text>
+                {retry && (
+                  <BlinkTertiaryButton
+                    title={LL.common.tryAgain()}
+                    onPress={retry}
+                    containerStyle={styles.retry}
+                  />
+                )}
+              </>
             ) : (
               <ActivityIndicator
                 size="large"
@@ -212,13 +241,20 @@ const QRViewBase: React.FC<Props> = ({
     }
 
     if (effectiveExpired) {
+      const isAddress = type === Invoice.OnChain;
+      const expiredMessage = isAddress
+        ? LL.ReceiveScreen.addressHasExpired()
+        : LL.ReceiveScreen.invoiceHasExpired();
+      const regenerateTitle = isAddress
+        ? LL.ReceiveScreen.regenerateAddressButtonTitle()
+        : LL.ReceiveScreen.regenerateInvoiceButtonTitle();
       return (
         <View style={[styles.container, style]}>
           <Text type="p2" style={styles.expiredInvoice}>
-            {LL.ReceiveScreen.invoiceHasExpired()}
+            {expiredMessage}
           </Text>
           <BlinkTertiaryButton
-            title={LL.ReceiveScreen.regenerateInvoiceButtonTitle()}
+            title={regenerateTitle}
             onPress={isDevExpired ? handleRegenerate : regenerateInvoiceFn}
           />
         </View>
@@ -272,6 +308,10 @@ const useStyles = makeStyles(({ colors }) => ({
     height: '100%',
   },
   error: { color: colors.error, alignSelf: 'center' },
+  retry: {
+    marginTop: 10,
+    alignSelf: 'center',
+  },
   qr: {
     alignItems: 'center',
   },
@@ -289,6 +329,10 @@ const useStyles = makeStyles(({ colors }) => ({
     rowGap: 12,
   },
   convertingText: {
+    color: colors.staticBlack,
+    textAlign: 'center',
+  },
+  promptText: {
     color: colors.staticBlack,
     textAlign: 'center',
   },

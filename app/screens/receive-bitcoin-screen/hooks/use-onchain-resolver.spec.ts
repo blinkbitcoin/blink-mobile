@@ -1,5 +1,9 @@
 import { WalletCurrency } from '@app/graphql/generated';
 import { useOnchainResolver } from '@app/screens/receive-bitcoin-screen/hooks/use-onchain-resolver';
+import {
+  PaymentRequestState,
+  type PaymentRequestStateType,
+} from '@app/screens/receive-bitcoin-screen/payment/index.types';
 import { renderHook } from '@testing-library/react-native';
 
 const mockUseOnChainAddress = jest.fn();
@@ -21,6 +25,8 @@ type TestState = {
   settlementAmount?: { amount: number };
   memo?: string;
   onchainAddress?: string;
+  onchainAddressFailed?: boolean;
+  onchainState?: PaymentRequestStateType;
   getOnchainFullUriFn?: () => string;
 };
 
@@ -115,5 +121,52 @@ describe('useOnchainResolver', () => {
 
     expect(result.current.address).toBeNull();
     expect(result.current.loading).toBe(true);
+  });
+
+  it('fails an address whose own deposit failed, and stops offering it to pay', async () => {
+    const state = buildState({
+      onchainAddress: 'tb1qcard',
+      onchainState: PaymentRequestState.Error,
+      getOnchainFullUriFn: () => 'bitcoin:tb1qcard',
+    });
+
+    const { result } = await renderHook(() =>
+      useOnchainResolver(true, state as never, WalletCurrency.Btc),
+    );
+
+    expect(result.current.failed).toBe(true);
+    expect(result.current.address).toBeNull();
+    expect(result.current.loading).toBe(false);
+  });
+
+  it('stops offering an expired address without waiting on one or failing it', async () => {
+    const state = buildState({
+      onchainAddress: 'tb1qcard',
+      onchainState: PaymentRequestState.Expired,
+      getOnchainFullUriFn: () => 'bitcoin:tb1qcard',
+    });
+
+    const { result } = await renderHook(() =>
+      useOnchainResolver(true, state as never, WalletCurrency.Btc),
+    );
+
+    expect(result.current.address).toBeNull();
+    expect(result.current.getFullUriFn).toBeUndefined();
+    expect(result.current.loading).toBe(false);
+    expect(result.current.failed).toBe(false);
+  });
+
+  it('keeps an address while its own deposit is being credited', async () => {
+    const state = buildState({
+      onchainAddress: 'tb1qcard',
+      onchainState: PaymentRequestState.Converting,
+    });
+
+    const { result } = await renderHook(() =>
+      useOnchainResolver(true, state as never, WalletCurrency.Btc),
+    );
+
+    expect(result.current.failed).toBe(false);
+    expect(result.current.address).toBe('tb1qcard');
   });
 });

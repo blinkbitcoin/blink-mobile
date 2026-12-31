@@ -1,10 +1,15 @@
 import { CombinedGraphQLErrors, type DefaultContext, gql } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
 import {
+  CardCollateralDepositIntentDocument,
+  type CardCollateralDepositIntentQuery,
+  type CardCollateralDepositIntentQueryVariables,
   CardCollateralDepositIntentStatus,
   type CardCollateralDepositMethod,
   useCardCollateralDepositIntentCreateMutation,
   useCardCollateralDepositIntentQuery,
 } from '@app/graphql/generated';
+import { requestSignalContext } from '@app/graphql/request-signal-link';
 import type { GraphQLFormattedError } from 'graphql';
 import { useCallback, useEffect } from 'react';
 
@@ -113,10 +118,20 @@ export const useCardDepositIntentCreate = () => {
   return { create, loading };
 };
 
+/** One read of a deposit's status: the deposit it is about, where it stands, and the
+ *  sats blink-card credited. */
+export type CardDepositIntentRead = {
+  intentId: string;
+  status: CardCollateralDepositIntentStatus;
+  creditedSats?: number | null;
+};
+
 /** Follows a deposit until it is credited, expires or fails. An intent blink-card
- *  doesn't know yet reads as unknown and is asked again. */
+ *  doesn't know yet reads as unknown and is asked again. `read` asks once more now,
+ *  such as when the deposit's own time runs out, and answers with that read. */
 export const useCardDepositIntentStatus = (intentId: string | undefined) => {
   const isFollowed = intentId !== undefined;
+  const client = useApolloClient();
   const { data, startPolling, stopPolling } = useCardCollateralDepositIntentQuery({
     variables: { intentId: intentId ?? '' },
     skip: !isFollowed,
@@ -134,5 +149,44 @@ export const useCardDepositIntentStatus = (intentId: string | undefined) => {
     return () => stopPolling();
   }, [isWaiting, startPolling, stopPolling]);
 
-  return { status, creditedSats: intent?.creditedSats, isFinal };
+  /** A read of its own, sent now: it never joins a regular look already out, which may
+   *  have gone out before a moment the caller needs it to be read after. `signal`, when
+   *  given, gives the request up. */
+  const read = useCallback(
+    async (signal?: AbortSignal): Promise<CardDepositIntentRead | undefined> => {
+      if (!intentId) return undefined;
+      try {
+        const { data: fresh } = await client.query<
+          CardCollateralDepositIntentQuery,
+          CardCollateralDepositIntentQueryVariables
+        >({
+          query: CardCollateralDepositIntentDocument,
+          variables: { intentId },
+          fetchPolicy: 'network-only',
+          context: {
+            queryDeduplication: false,
+            ...(signal ? requestSignalContext(signal) : {}),
+          },
+        });
+        const freshIntent = fresh?.cardCollateralDepositIntent;
+        if (!freshIntent) return undefined;
+        return {
+          intentId: freshIntent.id,
+          status: freshIntent.status,
+          creditedSats: freshIntent.creditedSats,
+        };
+      } catch {
+        return undefined;
+      }
+    },
+    [intentId, client],
+  );
+
+  return {
+    status,
+    creditedSats: intent?.creditedSats,
+    isFinal,
+    readIntentId: intent?.id,
+    read,
+  };
 };
