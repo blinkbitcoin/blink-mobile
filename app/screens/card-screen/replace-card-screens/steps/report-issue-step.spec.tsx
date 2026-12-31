@@ -175,12 +175,12 @@ describe('ReportIssueStep', () => {
 
   /** The reasons are off while the card is being locked or unlocked. */
   describe('while the card is being locked', () => {
-    it('picks no reason when one is pressed', () => {
-      const { getByTestId } = render(<ReportIssueStep {...defaultProps} isDisabled />);
+    it('picks no reason when one is pressed', async () => {
+      const { getByTestId } = await render(<ReportIssueStep {...defaultProps} isDisabled />);
 
-      fireEvent(getByTestId('option-Lost card'), 'touchEnd');
-      fireEvent(getByTestId('option-Stolen card'), 'touchEnd');
-      fireEvent(getByTestId('option-Damaged card'), 'touchEnd');
+      await fireEvent(getByTestId('option-Lost card'), 'touchEnd');
+      await fireEvent(getByTestId('option-Stolen card'), 'touchEnd');
+      await fireEvent(getByTestId('option-Damaged card'), 'touchEnd');
 
       expect(defaultProps.onSelectIssue).not.toHaveBeenCalled();
     });

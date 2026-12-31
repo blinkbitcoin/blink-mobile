@@ -261,19 +261,19 @@ describe('DeliveryStep', () => {
       expect(within(form).getByText('123 Main Street')).toBeTruthy();
     });
 
-    it('asks for the address without the name', () => {
-      const { getByTestId } = render(<DeliveryStep {...defaultProps} />);
+    it('asks for the address without the name', async () => {
+      const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
       expect(getByTestId('shipping-address-form').props.accessibilityHint).toBe('false');
     });
 
-    it('tells the screen when the address is complete', () => {
+    it('tells the screen when the address is complete', async () => {
       const onFormValidityChange = jest.fn();
-      const { getByTestId } = render(
+      const { getByTestId } = await render(
         <DeliveryStep {...defaultProps} onFormValidityChange={onFormValidityChange} />,
       );
 
-      fireEvent.press(getByTestId('form-becomes-valid'));
+      await fireEvent.press(getByTestId('form-becomes-valid'));
 
       expect(onFormValidityChange).toHaveBeenCalledWith(true);
     });

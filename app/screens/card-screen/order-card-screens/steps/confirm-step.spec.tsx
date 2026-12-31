@@ -175,8 +175,8 @@ describe('ConfirmStep', () => {
       expect(getByText('United States')).toBeTruthy();
     });
 
-    it('shows the address as it is sent, in the plain letters Rain ships with', () => {
-      const { getByText } = render(
+    it('shows the address as it is sent, in the plain letters Rain ships with', async () => {
+      const { getByText } = await render(
         <ConfirmStep
           shippingAddress={{
             ...mockAddress,

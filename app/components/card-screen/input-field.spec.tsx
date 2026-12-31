@@ -250,16 +250,16 @@ describe('InputField', () => {
     });
 
     /** A picker is never typed in or blurred, so its error cannot wait for that. */
-    it("shows a picker's error at once, in the error style", () => {
-      const { getByText } = render(
+    it("shows a picker's error at once, in the error style", async () => {
+      const { getByText } = await render(
         <InputField label="State" value="TX" onPress={jest.fn()} errorMessage="Invalid" />,
       );
 
       expect(flat(getByText('Invalid').props.style).color).toBe('#E00');
     });
 
-    it("shows a picker's error over its helper text", () => {
-      const { getByText, queryByText } = render(
+    it("shows a picker's error over its helper text", async () => {
+      const { getByText, queryByText } = await render(
         <InputField
           label="State"
           value="TX"
@@ -273,8 +273,8 @@ describe('InputField', () => {
       expect(queryByText('Where the card goes')).toBeNull();
     });
 
-    it("keeps a picker's helper text in the plain style without an error", () => {
-      const { getByText } = render(
+    it("keeps a picker's helper text in the plain style without an error", async () => {
+      const { getByText } = await render(
         <InputField
           label="State"
           value="NY"

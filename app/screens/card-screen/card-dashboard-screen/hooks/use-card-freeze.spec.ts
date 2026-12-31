@@ -56,7 +56,7 @@ describe('useCardFreeze', () => {
 
   /** The member's own freeze takes the card over from a replacement flow left mid-way. */
   it("takes the card over from the replacement flow's lock once the change is made", async () => {
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await result.current.handleFreeze('card-1', CardStatus.Active);
@@ -67,7 +67,7 @@ describe('useCardFreeze', () => {
 
   it("leaves the replacement flow's lock when the change fails", async () => {
     mockMutate.mockResolvedValue({ data: { cardUpdate: null }, errors: undefined });
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await result.current.handleFreeze('card-1', CardStatus.Active);
@@ -81,7 +81,7 @@ describe('useCardFreeze', () => {
       data: { cardUpdate: { id: 'card-1', status: 'ACTIVE' } },
       errors: undefined,
     });
-    const { result } = renderHook(() => useCardFreeze());
+    const { result } = await renderHook(() => useCardFreeze());
 
     await act(async () => {
       await result.current.handleFreeze('card-1', CardStatus.Active);
