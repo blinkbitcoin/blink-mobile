@@ -8086,7 +8086,7 @@ type RootTranslation = {
 		 */
 		feeLabel: string
 		/**
-		 * N​o​t​e
+		 * M​e​s​s​a​g​e
 		 */
 		noteLabel: string
 		/**
@@ -22898,7 +22898,7 @@ export type TranslationFunctions = {
 		 */
 		feeLabel: () => LocalizedString
 		/**
-		 * Note
+		 * Message
 		 */
 		noteLabel: () => LocalizedString
 		/**
