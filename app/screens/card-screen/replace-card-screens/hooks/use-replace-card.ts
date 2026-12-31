@@ -43,8 +43,6 @@ export const ReplaceCardOutcome = {
   Unknown: 'unknown',
 } as const;
 
-export type ReplaceCardOutcomeType = (typeof ReplaceCardOutcome)[keyof typeof ReplaceCardOutcome];
-
 /** A kept request carries its id, which the payment needs. */
 export type ReplaceCardResult =
   | { outcome: typeof ReplaceCardOutcome.Requested; replacementId: string }
