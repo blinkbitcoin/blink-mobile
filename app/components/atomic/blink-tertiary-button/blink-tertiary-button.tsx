@@ -5,6 +5,8 @@ import { Pressable, type PressableProps, type StyleProp, View, type ViewStyle } 
 
 export type BlinkTertiaryButtonProps = {
   outline?: boolean;
+  /** Figma `Filled=false`: a grey5 pill with a primary label and no border. */
+  unfilled?: boolean;
   clear?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
   title: string;
@@ -12,7 +14,7 @@ export type BlinkTertiaryButtonProps = {
 } & PressableProps;
 
 export const BlinkTertiaryButton = (props: BlinkTertiaryButtonProps) => {
-  const { outline, clear, containerStyle, disabled, icon, ...remainingProps } = props;
+  const { outline, unfilled, clear, containerStyle, disabled, icon, ...remainingProps } = props;
   const styles = useStyles(props);
   const {
     theme: { colors },
@@ -21,6 +23,17 @@ export const BlinkTertiaryButton = (props: BlinkTertiaryButtonProps) => {
   const pressableStyle = ({ pressed }: { pressed: boolean }): StyleProp<ViewStyle> => {
     let dynamicStyle: ViewStyle;
     switch (true) {
+      case pressed && unfilled:
+        dynamicStyle = {
+          backgroundColor: colors.surfacePressed,
+        };
+        break;
+      case unfilled:
+        dynamicStyle = {
+          opacity: disabled ? 0.7 : 1,
+          backgroundColor: colors.surfaceInteractive,
+        };
+        break;
       case pressed && outline:
         dynamicStyle = {
           borderColor: colors.accent,
@@ -62,7 +75,7 @@ export const BlinkTertiaryButton = (props: BlinkTertiaryButtonProps) => {
 
   let textColor = colors.textOnAccent;
   if (outline) textColor = colors.textOnBackground;
-  if (clear) textColor = colors.accent;
+  if (clear || unfilled) textColor = colors.accent;
 
   return (
     <Pressable {...remainingProps} style={pressableStyle} disabled={disabled}>

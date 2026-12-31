@@ -126,3 +126,25 @@ describe('groupTransactionsByDate', () => {
     expect(sections[0].title).toBe('abril de 2024');
   });
 });
+
+describe('groupTransactionsByDate keys', () => {
+  const today = tx('today', TODAY);
+  const older = tx('older', LAST_MONTH, { direction: TxDirection.Send });
+
+  it('keys each date group by its title', () => {
+    const sections = groupTransactionsByDate({ txs: [today, older], LL, locale: 'en-US' });
+
+    expect(sections.map((section) => section.key)).toEqual(
+      sections.map((section) => section.title),
+    );
+  });
+
+  // SectionList keys a row by its group's key; an index key would change for every row
+  // below a group that a filter empties, and remount them all.
+  it("keeps a group's key when a filter empties the groups above it", () => {
+    const before = groupTransactionsByDate({ txs: [today, older], LL, locale: 'en-US' });
+    const after = groupTransactionsByDate({ txs: [older], LL, locale: 'en-US' });
+
+    expect(after[0].key).toBe(before[1].key);
+  });
+});

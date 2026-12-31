@@ -157,6 +157,30 @@ describe('BlinkTertiaryButton', () => {
     expect(pressableStyle(false)[0].borderWidth).toBe(1.5);
   });
 
+  describe('unfilled (Figma Filled=false)', () => {
+    it('is a grey5 pill with no border and a primary label', async () => {
+      await renderButton({ unfilled: true });
+
+      expect(pressableStyle(false)[0]).toEqual({
+        opacity: 1,
+        backgroundColor: light.surfaceInteractive,
+      });
+      expect(titleStyle().color).toBe(light.accent);
+    });
+
+    it('turns grey6 while pressed', async () => {
+      await renderButton({ unfilled: true });
+
+      expect(pressableStyle(true)[0]).toEqual({ backgroundColor: light.surfacePressed });
+    });
+
+    it('dims when disabled', async () => {
+      await renderButton({ unfilled: true, disabled: true });
+
+      expect(pressableStyle(false)[0]).toMatchObject({ opacity: 0.7 });
+    });
+  });
+
   it('renders an icon after the title when given one', async () => {
     await renderButton({ icon: <Text>icon</Text> });
 

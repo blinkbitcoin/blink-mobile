@@ -89,7 +89,7 @@ jest.mock('@app/graphql/transactions', () => ({
 
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
-  useNavigation: () => ({ navigate: mockNavigate }),
+  useNavigation: () => ({ navigate: mockNavigate, setOptions: jest.fn() }),
 }));
 
 const mockUseTransactionListQuery = jest.fn();

@@ -2077,7 +2077,7 @@ describe('useSelfCustodialWallet outside a provider', () => {
       }),
     );
     expect(result.current.retry()).toBeUndefined();
-    await expect(result.current.loadMore()).resolves.toBeUndefined();
+    await expect(result.current.loadMore()).resolves.toBe(false);
     await expect(result.current.refreshWallets()).resolves.toBeUndefined();
     await expect(result.current.refreshStableBalanceActive()).resolves.toBeUndefined();
     await expect(result.current.updateCurrentSelfCustodialAccount()).resolves.toBeUndefined();

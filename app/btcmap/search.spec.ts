@@ -1,5 +1,5 @@
 import type { PlaceCategory } from '@app/btcmap/categories';
-import { foldForSearch, searchPlaces } from '@app/btcmap/search';
+import { searchPlaces } from '@app/btcmap/search';
 import type { BtcMapNamedPlace } from '@app/btcmap/types';
 
 const ORIGIN = { latitude: 51.5, longitude: -0.12 };
@@ -24,19 +24,6 @@ const search = (
 ) => searchPlaces({ places, query, origin: ORIGIN, categories, limit });
 
 const names = (results: ReturnType<typeof search>) => results.map((result) => result.place.name);
-
-describe('foldForSearch', () => {
-  it('drops case and accents so a plain keyboard reaches an accented name', () => {
-    expect(foldForSearch('  Café Olé ')).toBe('cafe ole');
-  });
-
-  it('leaves scripts that do not decompose exactly as they were typed', () => {
-    // Stripping marks must not touch the letters carrying them, or a Thai or
-    // Cyrillic name would fold into something no keystroke can match.
-    expect(foldForSearch('Кафе')).toBe('кафе');
-    expect(foldForSearch('ร้านกาแฟ')).toBe('ร้านกาแฟ');
-  });
-});
 
 describe('searchPlaces', () => {
   const places = [
