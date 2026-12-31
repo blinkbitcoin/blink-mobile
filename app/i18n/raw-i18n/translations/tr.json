@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Bakiyeyi Gizle",
     "pinDescription": "PIN, biyometrik kimlik doğrulama için yedek kimlik doğrulama yöntemi olarak kullanılır.",
     "pinTitle": "PIN Kodu",
+    "cardPinTitle": "Kart PIN'i",
+    "cardPinDescription": "Blink Card'ınızın PIN'ini değiştirin. PIN kodundan ayrıdır.",
     "setPin": "PIN ayarla"
   },
   "SendBitcoinConfirmationScreen": {

@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Hide Balance",
     "pinDescription": "พินเป็นวิธีสำรองของการยืนยันตัวตนด้วยไบโอเมทริกซ์",
     "pinTitle": "พินโค้ด",
+    "cardPinTitle": "PIN ของบัตร",
+    "cardPinDescription": "เปลี่ยน PIN ของ Blink Card ของคุณ ซึ่งแยกจากพินโค้ด",
     "setPin": "ตั้งค่าพิน"
   },
   "SendBitcoinConfirmationScreen": {

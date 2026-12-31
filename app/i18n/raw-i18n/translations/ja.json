@@ -2342,6 +2342,8 @@
         "hideBalanceTitle": "残高の非表示",
         "pinDescription": "PINコードは、生体認証のためのバックアップ方法として使用されます。",
         "pinTitle": "PINコード",
+        "cardPinTitle": "カードのPIN",
+        "cardPinDescription": "Blink CardのPINを変更します。PINコードとは別のものです。",
         "setPin": "PINコードを設定する"
     },
     "SendBitcoinConfirmationScreen": {

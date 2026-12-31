@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Απόκρυψη υπολοίπου ",
     "pinDescription": "Το PIN χρησιμοποιείται ως εφεδρική μέθοδος πιστοποίησης για τον βιομετρικό έλεγχο ταυτότητας.",
     "pinTitle": "Κωδικός PIN",
+    "cardPinTitle": "PIN κάρτας",
+    "cardPinDescription": "Αλλάξτε το PIN της Blink Card σας. Είναι ξεχωριστό από τον κωδικό PIN.",
     "setPin": "Ορίστε τον κωδικό PIN"
   },
   "SendBitcoinConfirmationScreen": {

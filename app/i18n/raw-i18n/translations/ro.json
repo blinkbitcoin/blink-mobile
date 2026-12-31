@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Ascundere sold",
     "pinDescription": "Codul PIN este utilizat ca metodă de autentificare de rezervă pentru autentificarea biometrică.",
     "pinTitle": "Cod PIN",
+    "cardPinTitle": "PIN-ul cardului",
+    "cardPinDescription": "Schimbă PIN-ul cardului tău Blink Card. Este separat de codul PIN.",
     "setPin": "Setare PIN"
   },
   "SendBitcoinConfirmationScreen": {

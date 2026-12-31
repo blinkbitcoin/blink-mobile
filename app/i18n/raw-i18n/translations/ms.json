@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Sorok baki",
     "pinDescription": "PIN ini digunakan sebagai pengesahan sokongan untuk pengesahan biometrik",
     "pinTitle": "Kod PIN",
+    "cardPinTitle": "PIN kad",
+    "cardPinDescription": "Tukar PIN Blink Card anda. Ia berasingan daripada kod PIN.",
     "setPin": "Tetapkan PIN"
   },
   "SendBitcoinConfirmationScreen": {

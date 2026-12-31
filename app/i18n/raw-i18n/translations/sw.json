@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Ficha Salio",
     "pinDescription": "Pini inatumiwa kama njia ya uthibitishaji wa chelezo kwa uthibiti wa kibiometriki.",
     "pinTitle": "Msimbo wa pini.",
+    "cardPinTitle": "PIN ya kadi",
+    "cardPinDescription": "Badilisha PIN ya Blink Card yako. Ni tofauti na msimbo wa pini.",
     "setPin": "Seti pini "
   },
   "SendBitcoinConfirmationScreen": {

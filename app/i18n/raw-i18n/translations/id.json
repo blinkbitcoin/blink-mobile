@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Sembunyikan Saldo",
     "pinDescription": "PIN digunakan sebagai metode autentikasi cadangan untuk autentikasi biometrik.",
     "pinTitle": "Kode PIN",
+    "cardPinTitle": "PIN kartu",
+    "cardPinDescription": "Ubah PIN Blink Card Anda. PIN ini terpisah dari kode PIN.",
     "setPin": "Atur PIN"
   },
   "SendBitcoinConfirmationScreen": {

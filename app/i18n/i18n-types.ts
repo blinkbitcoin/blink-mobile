@@ -7386,6 +7386,14 @@ type RootTranslation = {
 		 */
 		pinTitle: string
 		/**
+		 * C​a​r​d​ ​P​I​N
+		 */
+		cardPinTitle: string
+		/**
+		 * C​h​a​n​g​e​ ​y​o​u​r​ ​B​l​i​n​k​ ​C​a​r​d​'​s​ ​P​I​N​.​ ​I​t​'​s​ ​s​e​p​a​r​a​t​e​ ​f​r​o​m​ ​t​h​e​ ​P​I​N​ ​c​o​d​e​.
+		 */
+		cardPinDescription: string
+		/**
 		 * S​e​t​ ​P​I​N
 		 */
 		setPin: string
@@ -22165,6 +22173,14 @@ export type TranslationFunctions = {
 		 * PIN code
 		 */
 		pinTitle: () => LocalizedString
+		/**
+		 * Card PIN
+		 */
+		cardPinTitle: () => LocalizedString
+		/**
+		 * Change your Blink Card's PIN. It's separate from the PIN code.
+		 */
+		cardPinDescription: () => LocalizedString
 		/**
 		 * Set PIN
 		 */

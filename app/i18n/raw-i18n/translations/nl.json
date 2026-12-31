@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Saldo verbergen",
     "pinDescription": "De pincode wordt gebruikt als back-up authenticatie methode voor biometrische authenticatie.",
     "pinTitle": "PIN Code",
+    "cardPinTitle": "Kaart-PIN",
+    "cardPinDescription": "Wijzig de pincode van je Blink Card. Die staat los van de PIN Code.",
     "setPin": "Stel PIN in"
   },
   "SendBitcoinConfirmationScreen": {

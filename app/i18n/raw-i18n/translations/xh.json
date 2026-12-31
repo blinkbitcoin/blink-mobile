@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Hide Balance",
     "pinDescription": "I-PIN isetyenziswa njengendlela yokuqinisekisa yogcino lwebhayometriki.",
     "pinTitle": "PIN Code",
+    "cardPinTitle": "I-PIN yekhadi",
+    "cardPinDescription": "Tshintsha i-PIN ye-Blink Card yakho. Yahlukile kwi-PIN Code.",
     "setPin": "Faka iPin"
   },
   "SendBitcoinConfirmationScreen": {

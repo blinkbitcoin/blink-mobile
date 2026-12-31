@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Hide Balance",
     "pinDescription": "Mã PIN được sử dụng làm phương thức xác thực dự phòng cho xác thực vân tay.",
     "pinTitle": "Mã PIN",
+    "cardPinTitle": "PIN thẻ",
+    "cardPinDescription": "Đổi mã PIN của Blink Card. Mã này khác với mã PIN mở khóa ứng dụng.",
     "setPin": "Đặt mã PIN"
   },
   "SendBitcoinConfirmationScreen": {

@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Hide Balance",
     "pinDescription": "PIN kaniyta yachanakuyta sutichaq, biometric kaniyta yachanakuyta sutichaqta munanpi ch'usaq kayniyta rikuy munanpi kawsayniyta qillqata sutichinaqinmi.",
     "pinTitle": "PIN qillqay",
+    "cardPinTitle": "Tarjetaq PIN",
+    "cardPinDescription": "Blink Card tarjetaykiq PIN-ninta tikray. PIN qillqaymanta hukmi.",
     "setPin": "PIN sutichaq"
   },
   "SendBitcoinConfirmationScreen": {

@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Skryť zostatok",
     "pinDescription": "PIN kód slúži ako záložná metóda overenia pre biometrické overenie.",
     "pinTitle": "PIN kód",
+    "cardPinTitle": "PIN karty",
+    "cardPinDescription": "Zmeňte PIN svojej Blink Card. Je oddelený od PIN kódu.",
     "setPin": "Nastaviť PIN"
   },
   "SendBitcoinConfirmationScreen": {

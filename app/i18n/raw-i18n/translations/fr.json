@@ -2342,6 +2342,8 @@
         "hideBalanceTitle": "Masquer le solde",
         "pinDescription": "Le NIP est utilisé comme méthode de sauvegarde pour l’authentification biométrique.",
         "pinTitle": "Code NIP",
+        "cardPinTitle": "PIN de la carte",
+        "cardPinDescription": "Modifiez le PIN de votre Blink Card. Il est distinct du code NIP.",
         "setPin": "Définir le NIP"
     },
     "SendBitcoinConfirmationScreen": {

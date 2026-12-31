@@ -2342,6 +2342,8 @@
     "hideBalanceTitle": "Kweka ssente Eziriko",
     "pinDescription": "PIN ekozesebwa ng'enkola ey'okukakasibwa kw'obukwakkulizo ey'okukakasibwa kw'ebifaananyi.",
     "pinTitle": "PIN Code",
+    "cardPinTitle": "PIN ya kaadi",
+    "cardPinDescription": "Kyusa PIN ya Blink Card yo. Ya njawulo ku PIN Code.",
     "setPin": "Kola PIN"
   },
   "SendBitcoinConfirmationScreen": {
