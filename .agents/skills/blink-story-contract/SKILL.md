@@ -190,6 +190,6 @@ When simplifying an imported or drafted `.feature` file so it compiles determini
 4. Run fast per-area verification:
 
    ```bash
-   STORY_FIXTURES_URL=http://127.0.0.1:8084 pnpm stories:run --area settings
+   STORY_FIXTURES_URL=http://127.0.0.1:8084 pnpm stories:emulator --area settings
    ```
 5. Tear down when done: stop backend/Metro/fixtures/emulator, delete `story-scratch`, `android/app/build`, `android/.gradle`, and run `make ci`.

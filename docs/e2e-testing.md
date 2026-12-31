@@ -41,7 +41,7 @@ instance; without a token the app starts logged out. A story that needs a develo
 dev scenario, a feature flag, an outage) sets it the same way in the running app:
 `blink://dev-switch?scenario=card:active` (`app/config/dev-switch-link.ts`). With `make backend-up` and Metro
 running, `pnpm stories:fixtures` serves the fixtures that make those accounts
-(`user-stories/adapter/fixtures`) and prints its URL. `pnpm stories:run` with
+(`user-stories/adapter/fixtures`) and prints its URL. `pnpm stories:emulator` with
 `STORY_FIXTURES_URL=<url>` then runs every ready story flow on the attached device and
 reports each green or red (`user-stories/reports/run.json`).
 
@@ -53,11 +53,11 @@ backend port to it before the run: `STORY_PROXY_PORT=8085 pnpm connect:android` 
 `APP_PORT_BASE=8080`. Without that the app talks to the backend directly and such a story fails.
 An iOS simulator has no route to the proxy yet.
 
-The same stories also run in Jest, with no emulator: see
-[`user-stories/jest-data`](../user-stories/jest-data/README.md).
+The same stories also run in Jest, with no emulator, and that is what CI plays on every pull
+request: [User Story Tests](./user-story-tests.md).
 
 The same flows run in a browser, without a device, on the app drawn by react-native-web:
-`pnpm stories:web:serve` builds and serves it, `pnpm stories:web` runs them against the same
+`pnpm stories:browser:serve` builds and serves it, `pnpm stories:browser` runs them against the same
 backend and fixtures ([`web/README.md`](../web/README.md)). It is the quick way to run a story
 while working on a screen; what is about the phone itself still needs the emulator.
 
@@ -103,7 +103,7 @@ What app code the story flows reach, and what none does
    bundle has any of it.
 2. `APP_PORT_BASE=8080 pnpm stories:fixtures --coverage`: the fixtures, and the coverage
    service, which clears what an earlier run collected.
-3. `STORY_FIXTURES_URL=<url> pnpm stories:run --coverage`: the flows say which story runs, and
+3. `STORY_FIXTURES_URL=<url> pnpm stories:emulator --coverage`: the flows say which story runs, and
    where their setup (the login) and their steps begin and end, so only
    what each story's own steps run counts; what only setup ran is marked "setup only".
 4. `pnpm test:coverage` (Jest's report, to compare with), then `pnpm stories:coverage`: the

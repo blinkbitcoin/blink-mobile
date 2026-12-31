@@ -8,10 +8,10 @@ and a story that is about the phone itself still needs a phone.
 ## Running stories
 
 ```bash
-make backend-up            # the local backend (docs/local-backend.md)
-pnpm stories:fixtures      # the accounts the stories start in, and the story proxy; prints its URL
-pnpm stories:web:serve     # builds the app and serves it; SKIP_BUILD=1 serves the last build
-STORY_FIXTURES_URL=<url> pnpm stories:web --area receive
+make backend-up              # the local backend (docs/local-backend.md)
+pnpm stories:fixtures        # the accounts the stories start in, and the story proxy
+pnpm stories:browser:serve   # builds the app and serves it; SKIP_BUILD=1 serves the last build
+pnpm stories:browser --area receive
 ```
 
 `--id send-013` runs one story, `--workers 8` more of them at once. The result is in
@@ -21,9 +21,7 @@ The browser is the computer's Chrome. The options are in `@blinkbitcoin/story-co
 `docs/web.md`, and this app's settings in the `web` section of
 `user-stories/story-contract.config.mts`.
 
-Both need a story-contract that has `run --web` and `web-app`. Until the version `package.json`
-pins does, copy `packages/story-contract` of a shared-workflows checkout over
-`node_modules/@blinkbitcoin/story-contract`.
+CI plays the short list on every pull request ([User Story Tests](../docs/user-story-tests.md)).
 
 Text in the system font needs Android's own fonts in `web/fonts/` (not in git), from any running
 emulator; without them it is drawn in another font, and the server says so:
@@ -78,7 +76,4 @@ servers and of BTC Map. The non-custodial wallet is played
 - **`docker exec failed: [lncli] FAILED`** from the account fixture: the outside Lightning node has
   paid out its channel, after about 10 million sats of funded accounts. `make backend-down &&
   make backend-up` starts afresh; opening another channel from the outside node also does.
-- **A quiz answer pays nothing**: the local backend's account that pays for quiz answers comes half
-  made (not active, no login, no dollar wallet) and empty, so the custodial Learn stories that
-  expect sats are red on a fresh backend, on a phone too.
 - **Two runs on one backend** take each other's usernames: run one at a time.
