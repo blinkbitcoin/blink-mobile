@@ -1,4 +1,4 @@
-import { CombinedGraphQLErrors, type DefaultContext } from '@apollo/client';
+import type { DefaultContext } from '@apollo/client';
 import {
   CardCollateralDepositMethod,
   HomeAuthedDocument,
@@ -11,7 +11,6 @@ import {
   useLnInvoicePaymentSendMutation,
   useSendAttemptByPaymentHashLazyQuery,
 } from '@app/graphql/generated';
-import { getErrorMessages } from '@app/graphql/utils';
 import {
   type CardDepositIntentError,
   useCardDepositIntentCreate,
@@ -276,7 +275,10 @@ export const useCardTopUp = ({
     return paymentStatusOf(transactions);
   };
 
-  /** How the wallet answered paying the invoice. A payment that throws is no answer. */
+  /** How the wallet answered paying the invoice. A payment that throws is no answer,
+   *  GraphQL errors included: the payment may have landed (a partial answer, or a gateway
+   *  that timed out a slow send), so the deposit is kept and a retry pays the same
+   *  invoice, which is paid only once. */
   const pay = async (
     { walletId, destination }: CardTopUpAttempt,
     deadline: CardMoveDeadline,
@@ -301,8 +303,6 @@ export const useCardTopUp = ({
       if (payload) return { kind: 'unpaid', failure };
       return { kind: 'noAnswer', isGivenUp: false, failure };
     } catch (err) {
-      /** GraphQL errors are the server's answer: the payment was refused, not lost. */
-      if (CombinedGraphQLErrors.is(err)) return { kind: 'unpaid', failure: getErrorMessages(err) };
       const paymentError = toError(err);
       recordAppError(paymentError);
       return {

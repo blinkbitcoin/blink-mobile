@@ -393,26 +393,35 @@ describe('useCardTopUp', () => {
     expect(onSuccess).not.toHaveBeenCalled();
   });
 
-  /** Apollo 4 throws the server's GraphQL errors, or hands them back as `error`: either
-   *  way the server answered, so the payment was refused, not lost. */
+  /** Apollo 4 throws the server's GraphQL errors, or hands them back as `error`. Either
+   *  way the payment may have landed, so the deposit is kept and the retry pays the same
+   *  invoice, never a second deposit. */
   it.each([
-    ['thrown', () => mockPay.mockRejectedValue(graphQLErrors('Bad invoice'))],
+    ['thrown', () => mockPay.mockRejectedValueOnce(graphQLErrors('Bad invoice'))],
     [
       'handed back',
-      () => mockPay.mockResolvedValue({ data: null, error: graphQLErrors('Bad invoice') }),
+      () => mockPay.mockResolvedValueOnce({ data: null, error: graphQLErrors('Bad invoice') }),
     ],
   ])(
-    "shows the request's errors %s as a payment refused, and forgets its deposit",
-    async (_, refuse) => {
-      refuse();
+    "keeps the deposit for the request's errors %s, and pays the same invoice again",
+    async (_, answerWithErrors) => {
+      answerWithErrors();
       const { result } = await renderHook(() => useCardTopUp({ onSuccess }));
 
       await run(result);
 
       expect(result.current.errorMessage).toBe('Bad invoice');
       expect(onSuccess).not.toHaveBeenCalled();
-      expect(await kept()).toBeNull();
-      expect(mockRecordAppError).not.toHaveBeenCalled();
+      expect(await kept()).toMatchObject({ intentId: 'intent-1' });
+      expect(mockRecordAppError).toHaveBeenCalled();
+
+      mockPay.mockResolvedValue(paidWith(PaymentSendResult.AlreadyPaid));
+      await run(result);
+
+      expect(mockCreate).toHaveBeenCalledTimes(1);
+      expect(mockPay).toHaveBeenCalledTimes(2);
+      expect(mockPay.mock.calls[1][0].variables.input.paymentRequest).toBe('lnbcrt214200n1invoice');
+      expect(onSuccess).toHaveBeenCalledTimes(1);
     },
   );
 
