@@ -1,4 +1,5 @@
-import { MockedProvider, type MockedResponse } from '@apollo/client/testing';
+import type { MockedResponse } from '@apollo/client/testing';
+import { MockedProvider } from '@apollo/client/testing/react';
 import { createCache } from '@app/graphql/cache';
 import {
   AccountDisableNotificationCategoryDocument,
@@ -61,10 +62,15 @@ const settingsQuery: MockedResponse = {
   },
 };
 
+/** How long the server takes to answer the toggle: long enough to read the switch
+ *  before the answer lands. */
+const SERVER_ANSWER_MS = 40;
+
 const disableCardAlerts = (
   errors: { message: string }[],
   disabledCategories: string[],
 ): MockedResponse => ({
+  delay: SERVER_ANSWER_MS,
   request: {
     query: AccountDisableNotificationCategoryDocument,
     variables: {
@@ -98,9 +104,13 @@ const SwitchProbe = () => {
     <>
       <Text testID="disabled">{disabled?.join(',') ?? ''}</Text>
       <Text testID="card-alerts">{String(isCategoryEnabled(NotificationCategory.CardAlerts))}</Text>
+      {/* A switch doesn't wait for its handler, so the press returns before the server
+          answers and the switch can be read in between. */}
       <Pressable
         testID="turn-off"
-        onPress={() => toggleCategory(NotificationCategory.CardAlerts, false)}
+        onPress={() => {
+          toggleCategory(NotificationCategory.CardAlerts, false);
+        }}
       />
     </>
   );
@@ -121,10 +131,10 @@ describe('useNotificationToggle on the Apollo cache', () => {
   /** Until blink #221 is deployed, the server answers CardAlerts with errors in the
    *  payload and the settings as they were. */
   it('rolls the switch back on, and warns, when the server refuses the change', async () => {
-    renderWith(disableCardAlerts([{ message: 'Invalid category' }], ['Payments']));
+    await renderWith(disableCardAlerts([{ message: 'Invalid category' }], ['Payments']));
     await waitFor(() => expect(screen.getByTestId('card-alerts').props.children).toBe('true'));
 
-    fireEvent.press(screen.getByTestId('turn-off'));
+    await fireEvent.press(screen.getByTestId('turn-off'));
 
     expect(screen.getByTestId('card-alerts').props.children).toBe('false');
     await waitFor(() => expect(mockToastShow).toHaveBeenCalledTimes(1));
@@ -136,10 +146,10 @@ describe('useNotificationToggle on the Apollo cache', () => {
   });
 
   it('keeps the switch off, and the Payments mute, when the server takes the change', async () => {
-    renderWith(disableCardAlerts([], ['Payments', 'CardAlerts']));
+    await renderWith(disableCardAlerts([], ['Payments', 'CardAlerts']));
     await waitFor(() => expect(screen.getByTestId('card-alerts').props.children).toBe('true'));
 
-    fireEvent.press(screen.getByTestId('turn-off'));
+    await fireEvent.press(screen.getByTestId('turn-off'));
 
     await waitFor(() =>
       expect(screen.getByTestId('disabled').props.children).toBe('Payments,CardAlerts'),
