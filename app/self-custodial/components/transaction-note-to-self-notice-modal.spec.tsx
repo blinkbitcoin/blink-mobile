@@ -1,7 +1,6 @@
-import React from 'react';
-import { render } from '@testing-library/react-native';
-
 import { TransactionNoteToSelfNoticeModal } from '@app/self-custodial/components/transaction-note-to-self-notice-modal';
+import { render } from '@testing-library/react-native';
+import React from 'react';
 
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({

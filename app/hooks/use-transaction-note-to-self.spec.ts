@@ -1,10 +1,8 @@
-import { AppState, type AppStateStatus, Keyboard } from 'react-native';
-
-import { it } from '@jest/globals';
-import { act, renderHook, waitFor } from '@testing-library/react-native';
-
 import { useTransactionNoteToSelf } from '@app/hooks/use-transaction-note-to-self';
 import { AccountType } from '@app/types/wallet';
+import { it } from '@jest/globals';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+import { AppState, type AppStateStatus, Keyboard } from 'react-native';
 
 let mockActiveAccount: { id: string; type: AccountType } | undefined;
 jest.mock('@app/hooks/use-account-registry', () => ({

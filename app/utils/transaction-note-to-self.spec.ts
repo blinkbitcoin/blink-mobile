@@ -1,6 +1,5 @@
-import { it } from '@jest/globals';
-
 import { sanitizeTransactionNoteToSelf } from '@app/utils/transaction-note-to-self';
+import { it } from '@jest/globals';
 
 describe('sanitizeTransactionNoteToSelf', () => {
   it('trims the ends', async () => {
@@ -16,7 +15,9 @@ describe('sanitizeTransactionNoteToSelf', () => {
   });
 
   it('normalises accents to one form', async () => {
-    expect(sanitizeTransactionNoteToSelf('Cafe\u0301')).toBe('Caf\u00e9');
+    // One precomposed é, so four characters, not five
+    expect(sanitizeTransactionNoteToSelf('Cafe\u0301')).toBe('Café');
+    expect(sanitizeTransactionNoteToSelf('Cafe\u0301')).toHaveLength(4);
   });
 
   it('keeps at most 140 characters, counting a character outside the BMP as one', async () => {
