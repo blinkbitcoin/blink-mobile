@@ -176,33 +176,33 @@ describe('CardLimitsScreen', () => {
   });
 
   describe('the card', () => {
-    it('shows a loader while the card loads', () => {
+    it('shows a loader while the card loads', async () => {
       setupMocks({ cardData: { loading: true, card: undefined } });
 
-      const { getByTestId } = renderScreen();
+      const { getByTestId } = await renderScreen();
 
       expect(getByTestId('activity-indicator')).toBeTruthy();
     });
 
-    it('goes back when there is no card', () => {
+    it('goes back when there is no card', async () => {
       setupMocks({ cardData: { card: undefined } });
 
-      renderScreen();
+      await renderScreen();
 
       expect(mockGoBack).toHaveBeenCalled();
     });
   });
 
   describe('current limits', () => {
-    it('shows the daily and monthly spending limits', () => {
-      const { getByText, getAllByText } = renderScreen();
+    it('shows the daily and monthly spending limits', async () => {
+      const { getByText, getAllByText } = await renderScreen();
 
       expect(getByText('Current limits')).toBeTruthy();
       expect(getAllByText('$1,000').length).toBeGreaterThanOrEqual(1);
       expect(getAllByText('$5,000').length).toBeGreaterThanOrEqual(1);
     });
 
-    it('shows No limit for a spending window without one', () => {
+    it('shows No limit for a spending window without one', async () => {
       setupMocks({
         windows: {
           [slotKey(SPENDING_DAILY)]: {
@@ -213,15 +213,15 @@ describe('CardLimitsScreen', () => {
         },
       });
 
-      const { getByText } = renderScreen();
+      const { getByText } = await renderScreen();
 
       expect(getByText('No limit')).toBeTruthy();
     });
   });
 
   describe('limit fields', () => {
-    it("shows each window's limit, and No limit for one without", () => {
-      const { getByLabelText } = renderScreen();
+    it("shows each window's limit, and No limit for one without", async () => {
+      const { getByLabelText } = await renderScreen();
 
       expect(getByLabelText('Daily spending').props.value).toBe('$1,000');
       expect(getByLabelText('Monthly spending limits').props.value).toBe('$5,000');
@@ -233,8 +233,8 @@ describe('CardLimitsScreen', () => {
 
     /** The windows are rolling, so each field says what was spent in the last 24 hours or
      *  the last 30 days, and the highest limit it takes when there is one. */
-    it('says what was spent in each rolling window and its maximum', () => {
-      const { getByText } = renderScreen();
+    it('says what was spent in each rolling window and its maximum', async () => {
+      const { getByText } = await renderScreen();
 
       expect(getByText('Spent in the last 24 hours: $120 · Maximum $5,000')).toBeTruthy();
       expect(getByText('Spent in the last 30 days: $3,400')).toBeTruthy();
@@ -247,12 +247,12 @@ describe('CardLimitsScreen', () => {
       ['Monthly spending limits', SPENDING_MONTHLY, '8000'],
       ['Daily ATM limits', ATM_DAILY, '300'],
       ['Monthly ATM limit', ATM_MONTHLY, ''],
-    ])('saves %s for its window when the field loses focus', (label, slot, typed) => {
-      const { getByLabelText } = renderScreen();
+    ])('saves %s for its window when the field loses focus', async (label, slot, typed) => {
+      const { getByLabelText } = await renderScreen();
 
       const field = getByLabelText(label);
-      fireEvent.changeText(field, typed);
-      fireEvent(field, 'blur');
+      await fireEvent.changeText(field, typed);
+      await fireEvent(field, 'blur');
 
       expect(mockUpdateLimit).toHaveBeenCalledWith(slot, typed);
     });
@@ -280,7 +280,7 @@ describe('CardLimitsScreen', () => {
       await fireEvent.changeText(dailyField, '350,50');
 
       setupMocks({ controls: { updatingLimit: ATM_DAILY, isSaving: true } });
-      rerender(
+      await rerender(
         <ContextForScreen>
           <CardLimitsScreen />
         </ContextForScreen>,
@@ -294,7 +294,7 @@ describe('CardLimitsScreen', () => {
       expect(getByLabelText('Daily ATM limits').props.value).toBe('$350.5');
     });
 
-    it('locks every limit while one of them saves, with the spinner on that one', () => {
+    it('locks every limit while one of them saves, with the spinner on that one', async () => {
       setupMocks({ controls: { updatingLimit: SPENDING_MONTHLY, isSaving: true } });
 
       const { getByLabelText, getByTestId } = await renderScreen();
@@ -314,8 +314,8 @@ describe('CardLimitsScreen', () => {
   });
 
   describe('transaction types', () => {
-    it('lists online purchases, ATM withdrawals and contactless payments, all live', () => {
-      const { getByText, getAllByRole, queryByText } = renderScreen();
+    it('lists online purchases, ATM withdrawals and contactless payments, all live', async () => {
+      const { getByText, getAllByRole, queryByText } = await renderScreen();
 
       expect(getByText('Transaction types')).toBeTruthy();
       const switches = getAllByRole('switch');
@@ -334,29 +334,29 @@ describe('CardLimitsScreen', () => {
       ['Online purchases', SpendingCategory.Online],
       ['ATM withdrawals', SpendingCategory.Atm],
       ['Contactless payments', SpendingCategory.Contactless],
-    ])('turns %s off from its switch', (name, category) => {
-      const { getByRole } = renderScreen();
+    ])('turns %s off from its switch', async (name, category) => {
+      const { getByRole } = await renderScreen();
 
-      fireEvent(getByRole('switch', { name }), 'press');
+      await fireEvent(getByRole('switch', { name }), 'press');
 
       expect(mockSetToggle).toHaveBeenCalledWith(category, false);
     });
 
     /** The card's setting changes only on a press the member completes. */
-    it('saves nothing from a touch dragged away before it completes a press', () => {
-      const { getByRole } = renderScreen();
+    it('saves nothing from a touch dragged away before it completes a press', async () => {
+      const { getByRole } = await renderScreen();
       const online = getByRole('switch', { name: 'Online purchases' });
 
-      fireEvent(online, 'pressIn');
-      fireEvent(online, 'pressOut');
+      await fireEvent(online, 'pressIn');
+      await fireEvent(online, 'pressOut');
 
       expect(mockSetToggle).not.toHaveBeenCalled();
     });
 
-    it('shows each switch the card turned off', () => {
+    it('shows each switch the card turned off', async () => {
       setupMocks({ togglesOff: [SpendingCategory.Online, SpendingCategory.Contactless] });
 
-      const { getByRole } = renderScreen();
+      const { getByRole } = await renderScreen();
 
       const isChecked = (name: string) =>
         getByRole('switch', { name }).props.accessibilityState.checked;
@@ -367,25 +367,25 @@ describe('CardLimitsScreen', () => {
 
     /** One save at a time: a save lost on the network hides every control until they
      *  are read again, so nothing typed or switched meanwhile is lost. */
-    it('locks every switch and limit while a save is out', () => {
+    it('locks every switch and limit while a save is out', async () => {
       setupMocks({ controls: { isSaving: true } });
 
-      const { getAllByRole, getByRole, getByLabelText } = renderScreen();
+      const { getAllByRole, getByRole, getByLabelText } = await renderScreen();
 
       for (const row of getAllByRole('switch')) {
         expect(row.props.accessibilityState.disabled).toBe(true);
       }
       expect(getByLabelText('Daily spending').props.editable).toBe(false);
-      fireEvent(getByRole('switch', { name: 'Contactless payments' }), 'press');
+      await fireEvent(getByRole('switch', { name: 'Contactless payments' }), 'press');
       expect(mockSetToggle).not.toHaveBeenCalled();
     });
   });
 
   describe('loading and failure', () => {
-    it('shows a loader, and no limits or switches, while the controls load', () => {
+    it('shows a loader, and no limits or switches, while the controls load', async () => {
       setupMocks({ controls: { hasControls: false, isControlsLoading: true } });
 
-      const { getByTestId, queryByLabelText, queryByRole, queryByText } = renderScreen();
+      const { getByTestId, queryByLabelText, queryByRole, queryByText } = await renderScreen();
 
       expect(getByTestId('limits-loading')).toBeTruthy();
       expect(queryByText('Current limits')).toBeNull();
@@ -396,17 +396,17 @@ describe('CardLimitsScreen', () => {
 
     /** Never "No limit" and switches on as if they were saved: the screen says it could
      *  not load them and offers to ask again. */
-    it('shows the failure with a retry, and nothing else, when the controls fail to load', () => {
+    it('shows the failure with a retry, and nothing else, when the controls fail to load', async () => {
       setupMocks({ controls: { hasControls: false, hasControlsFailed: true } });
 
-      const { getByText, queryByLabelText, queryByRole, queryByTestId } = renderScreen();
+      const { getByText, queryByLabelText, queryByRole, queryByTestId } = await renderScreen();
 
       expect(getByText('Could not load your card limits')).toBeTruthy();
       expect(queryByLabelText('Daily spending')).toBeNull();
       expect(queryByRole('switch')).toBeNull();
       expect(queryByTestId('limits-loading')).toBeNull();
 
-      fireEvent.press(getByText('Try Again'));
+      await fireEvent.press(getByText('Try Again'));
 
       expect(mockRetryControls).toHaveBeenCalledTimes(1);
     });

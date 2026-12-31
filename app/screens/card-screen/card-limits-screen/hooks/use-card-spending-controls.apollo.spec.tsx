@@ -208,9 +208,9 @@ describe('useCardSpendingControls under a real client', () => {
     });
 
     it('sends the retry to the server, shows its answer and drops the stalled one', async () => {
-      const network = makeNetwork();
+      const network = await makeNetwork();
       const client = new ApolloClient({ link: network.link, cache: createCache() });
-      const { result } = renderControls(client);
+      const { result } = await renderControls(client);
       await act(async () => {});
       expect(network.waitingCount('cardSpendingControls')).toBe(1);
 
