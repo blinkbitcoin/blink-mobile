@@ -1,4 +1,4 @@
-import { ApolloError, gql } from '@apollo/client';
+import { CombinedGraphQLErrors, gql } from '@apollo/client';
 import {
   CardReplacementStatus,
   useCardOpenReplacementLazyQuery,
@@ -106,10 +106,10 @@ export const useCancelOpenReplacement = () => {
 
         if (!isCurrent()) return CancelOpenReplacementOutcome.Failed;
 
-        const { data: canceledData, errors } = await cancelMutation({
+        const { data: canceledData, error: cancelError } = await cancelMutation({
           variables: { input: { replacementId: open.id } },
         });
-        if (errors?.length) return outcomeOfCancelErrorCode(firstErrorCode(errors));
+        if (cancelError) throw cancelError;
 
         const isCanceled =
           canceledData?.cardReplacementCancel.status === CardReplacementStatus.Canceled;
@@ -118,7 +118,7 @@ export const useCancelOpenReplacement = () => {
         forgetUnpaidReplacement(cardId, open.id);
         return CancelOpenReplacementOutcome.Cleared;
       } catch (err) {
-        const graphQLErrors = err instanceof ApolloError ? err.graphQLErrors : [];
+        const graphQLErrors = CombinedGraphQLErrors.is(err) ? err.errors : [];
         const isRefused = graphQLErrors.length > 0;
         if (isRefused) return outcomeOfCancelErrorCode(firstErrorCode(graphQLErrors));
         return CancelOpenReplacementOutcome.Failed;

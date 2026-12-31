@@ -1,4 +1,3 @@
-import { ApolloError } from '@apollo/client';
 import {
   CardCollateralBalanceDocument,
   CardDocument,
@@ -16,7 +15,6 @@ import {
 } from '@app/screens/card-screen/replace-card-screens/hooks/use-pay-replacement';
 import { it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
-import { GraphQLError } from 'graphql';
 
 const mockDispatch = jest.fn();
 jest.mock('@app/graphql/generated', () => ({
@@ -48,11 +46,9 @@ jest.mock('@app/i18n/i18n-react', () => ({
 }));
 
 import { toastShow } from '@app/utils/toast';
+import { graphQLErrors, networkFailure } from '../../../../../__tests__/helpers/apollo-errors';
 
-const refusal = (code: string) =>
-  new GraphQLError('refused', {
-    extensions: { code },
-  });
+const refusal = (code: string) => ({ message: 'refused', extensions: { code } });
 
 const answering = (status: CardReplacementStatus) => ({
   data: { cardReplacementDispatch: { id: 'r-1', status } },
@@ -216,7 +212,10 @@ describe('usePayReplacement', () => {
 
   /** The confirm step shows the short balance itself, with a way to add funds. */
   it('leaves a short Card Balance to the step, without a toast', async () => {
-    mockDispatch.mockResolvedValue({ errors: [refusal('INSUFFICIENT_CARD_BALANCE')] });
+    mockDispatch.mockResolvedValue({
+      data: undefined,
+      error: graphQLErrors(refusal('INSUFFICIENT_CARD_BALANCE')),
+    });
 
     expect(await pay()).toBe(PayReplacementOutcome.ShortOfBalance);
     expect(toastShow).not.toHaveBeenCalled();
@@ -232,14 +231,14 @@ describe('usePayReplacement', () => {
 
   refusals.forEach(([code, outcome, message]) => {
     it(`says why for ${code} in the answer's errors`, async () => {
-      mockDispatch.mockResolvedValue({ errors: [refusal(code)] });
+      mockDispatch.mockResolvedValue({ data: undefined, error: graphQLErrors(refusal(code)) });
 
       expect(await pay()).toBe(outcome);
       expect(toastMessage()).toEqual([message]);
     });
 
     it(`says why for ${code} thrown`, async () => {
-      mockDispatch.mockRejectedValue(new ApolloError({ graphQLErrors: [refusal(code)] }));
+      mockDispatch.mockRejectedValue(graphQLErrors(refusal(code)));
 
       expect(await pay()).toBe(outcome);
       expect(toastMessage()).toEqual([message]);
@@ -247,9 +246,7 @@ describe('usePayReplacement', () => {
   });
 
   it("leaves a short Card Balance to the step when it's thrown too", async () => {
-    mockDispatch.mockRejectedValue(
-      new ApolloError({ graphQLErrors: [refusal('INSUFFICIENT_CARD_BALANCE')] }),
-    );
+    mockDispatch.mockRejectedValue(graphQLErrors(refusal('INSUFFICIENT_CARD_BALANCE')));
 
     expect(await pay()).toBe(PayReplacementOutcome.ShortOfBalance);
     expect(toastShow).not.toHaveBeenCalled();
@@ -257,9 +254,7 @@ describe('usePayReplacement', () => {
 
   /** A lost answer may hide a payment that landed: paying again never charges twice. */
   it("says the payment isn't confirmed when the answer is lost", async () => {
-    mockDispatch.mockRejectedValue(
-      new ApolloError({ networkError: new Error('Network request failed') }),
-    );
+    mockDispatch.mockRejectedValue(networkFailure());
 
     expect(await pay()).toBe(PayReplacementOutcome.NotPaid);
     expect(toastMessage()).toEqual(["Couldn't confirm your payment."]);

@@ -1,4 +1,4 @@
-import { ApolloError, gql } from '@apollo/client';
+import { CombinedGraphQLErrors, gql } from '@apollo/client';
 import {
   CardCollateralBalanceDocument,
   CardDocument,
@@ -156,11 +156,11 @@ export const usePayReplacement = () => {
         /** The fee leaves the Card Balance, and the old card may be canceled and the new
          *  one ordered. Apollo reads them again once the answer lands, even when this
          *  screen is gone by then. */
-        const { data, errors } = await dispatchMutation({
+        const { data, error } = await dispatchMutation({
           variables: { input: { replacementId } },
           refetchQueries: [CardDocument, CardCollateralBalanceDocument],
         });
-        if (errors?.length) return refuse(firstErrorCode(errors));
+        if (error) throw error;
 
         const status = data?.cardReplacementDispatch.status;
         if (!status) return refuse(undefined);
@@ -173,7 +173,8 @@ export const usePayReplacement = () => {
         if (isNotFinished) toastShow({ message: errorsLL.paymentFailed(), LL });
         return outcome;
       } catch (err) {
-        const graphQLErrors = err instanceof ApolloError ? err.graphQLErrors : [];
+        /** GraphQL errors are blink-card's answer: the payment was refused, not lost. */
+        const graphQLErrors = CombinedGraphQLErrors.is(err) ? err.errors : [];
         const isRefused = graphQLErrors.length > 0;
         if (isRefused) return refuse(firstErrorCode(graphQLErrors));
 

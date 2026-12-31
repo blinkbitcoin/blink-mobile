@@ -1,4 +1,3 @@
-import { ApolloError } from '@apollo/client';
 import { CardReplacementStatus } from '@app/graphql/generated';
 import {
   CancelOpenReplacementOutcome,
@@ -13,7 +12,6 @@ import {
 } from '@app/screens/card-screen/replace-card-screens/hooks/use-pay-replacement';
 import { it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
-import { GraphQLError } from 'graphql';
 
 const mockReadOpen = jest.fn();
 const mockReadOptions = jest.fn();
@@ -54,7 +52,9 @@ const canceled = {
   data: { cardReplacementCancel: { id: 'r-1', status: CardReplacementStatus.Canceled } },
 };
 
-const refusal = (code: string) => new GraphQLError('refused', { extensions: { code } });
+import { graphQLErrors, networkFailure } from '../../../../../__tests__/helpers/apollo-errors';
+
+const refusal = (code: string) => ({ message: 'refused', extensions: { code } });
 
 const isStillCurrent = () => true;
 
@@ -250,7 +250,7 @@ describe('useCancelOpenReplacement', () => {
   pastRequested.forEach(([status, code, outcome]) => {
     it(`asks blink-card to cancel an open request that is ${status}, refused with ${code}`, async () => {
       mockReadOpen.mockResolvedValue(cardsWith({ id: 'r-1', status }));
-      mockCancel.mockResolvedValue({ errors: [refusal(code)] });
+      mockCancel.mockResolvedValue({ data: undefined, error: graphQLErrors(refusal(code)) });
 
       expect(await cancelOpen()).toBe(outcome);
       expect(mockCancel).toHaveBeenCalledWith({
@@ -269,7 +269,7 @@ describe('useCancelOpenReplacement', () => {
     it(`reads a cancel refused with ${code} in the answer's errors`, async () => {
       keepUnpaidReplacement('card-1', 'lost-home', 'r-1');
       mockReadOpen.mockResolvedValue(cardsWith(unpaid));
-      mockCancel.mockResolvedValue({ errors: [refusal(code)] });
+      mockCancel.mockResolvedValue({ data: undefined, error: graphQLErrors(refusal(code)) });
 
       expect(await cancelOpen()).toBe(outcome);
       expect(readUnpaidReplacement('card-1', 'lost-home')).toBe('r-1');
@@ -277,7 +277,7 @@ describe('useCancelOpenReplacement', () => {
 
     it(`reads a cancel refused with ${code} thrown`, async () => {
       mockReadOpen.mockResolvedValue(cardsWith(unpaid));
-      mockCancel.mockRejectedValue(new ApolloError({ graphQLErrors: [refusal(code)] }));
+      mockCancel.mockRejectedValue(graphQLErrors(refusal(code)));
 
       expect(await cancelOpen()).toBe(outcome);
     });
@@ -306,9 +306,7 @@ describe('useCancelOpenReplacement', () => {
   it("fails, keeping the kept request, when the cancel's answer is lost", async () => {
     keepUnpaidReplacement('card-1', 'lost-home', 'r-1');
     mockReadOpen.mockResolvedValue(cardsWith(unpaid));
-    mockCancel.mockRejectedValue(
-      new ApolloError({ networkError: new Error('Network request failed') }),
-    );
+    mockCancel.mockRejectedValue(networkFailure());
 
     expect(await cancelOpen()).toBe(CancelOpenReplacementOutcome.Failed);
     expect(readUnpaidReplacement('card-1', 'lost-home')).toBe('r-1');
