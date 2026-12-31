@@ -1,7 +1,6 @@
+import { TransactionDetailScreen } from '@app/screens/transaction-detail-screen/transaction-detail-screen';
 import { fireEvent, render } from '@testing-library/react-native';
 import { Linking, PixelRatio } from 'react-native';
-
-import { TransactionDetailScreen } from '@app/screens/transaction-detail-screen/transaction-detail-screen';
 
 import { surfaceColor } from '../../../__tests__/helpers/surface-color';
 

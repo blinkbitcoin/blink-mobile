@@ -1637,7 +1637,7 @@ variant is ready.
 | `transactions-049--lookup-fails` | custodial | Lookup fails |  | library |
 | `transactions-049--lookup-fails` | non-custodial | Lookup fails |  | library |
 | `transactions-062--the-other-account-s-session-expired` | custodial | The other account's session expired |  | library |
-| `transactions-063--close-the-note-popup` | non-custodial | Close the note popup |  | library |
+| `transactions-065--close-the-note-popup` | non-custodial | Close the note popup |  | library |
 | `transactions-064--turn-on-backup-from-the-note-popup` | non-custodial | Turn on backup from the note popup |  | library |
 | `transactions-017--two-deposits-waiting` | non-custodial | Two deposits waiting |  | library |
 | `transactions-050--opening-the-transaction-on-mempool-space` | non-custodial | Opening the transaction on mempool.space |  | library |

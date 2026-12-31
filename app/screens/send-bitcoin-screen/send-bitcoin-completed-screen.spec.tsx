@@ -7,10 +7,12 @@ import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { dark, light } from '@app/rne-theme/colors';
 import { fonts } from '@app/rne-theme/fonts';
 import SendBitcoinCompletedScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen';
+import Clipboard from '@react-native-clipboard/clipboard';
 import type { RouteProp } from '@react-navigation/native';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import type React from 'react';
 import { type AppStateStatus, Linking, StyleSheet, View, type ViewStyle } from 'react-native';
+import type { TestInstance as ReactTestInstance } from 'test-renderer';
 import { surfaceColor } from '../../../__tests__/helpers/surface-color';
 import { ContextForScreen, ContextForScreenWithTheme } from '../../../__tests__/screens/helper';
 import mocks from '../../../__tests__/support/graphql-mocks';
@@ -24,6 +26,12 @@ jest.mock('@app/hooks', () => ({
     isTakingScreenshot: screenshotState.isTakingScreenshot,
     captureAndShare: mockCaptureAndShare,
   }),
+}));
+
+// The owner's username, which the hook reads per account type (its own spec covers that)
+const mockOwnUsername: string | null = 'test1';
+jest.mock('@app/hooks/use-own-username', () => ({
+  useOwnUsername: () => mockOwnUsername,
 }));
 
 jest.mock('react-native-view-shot', () => {
@@ -239,23 +247,69 @@ describe('SendBitcoinCompletedScreen actions', () => {
     expect(mockPopToTop).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps Close out of the shared receipt image', async () => {
+  it('shares the logo and the card only, without the buttons', async () => {
+    await renderReceipt();
+
+    const shot = within(screen.getByTestId('view-shot'));
+    expect(shot.getByText('$0.03')).toBeTruthy();
+    expect(shot.getByText(LL.SendBitcoinScreen.feeLabel())).toBeTruthy();
+    expect(shot.queryByText(LL.common.share())).toBeNull();
+    expect(shot.queryByText(LL.common.close())).toBeNull();
+    expect(shot.queryByTestId('close')).toBeNull();
+  });
+
+  it('keeps the screen as it is while the image is taken', async () => {
     screenshotState.isTakingScreenshot = true;
     await renderReceipt();
 
-    expect(screen.getByText('$0.03')).toBeTruthy();
-    expect(screen.queryByText(LL.common.close())).toBeNull();
+    expect(screen.getByTestId('close')).toBeTruthy();
+    expect(screen.getByText(LL.common.share())).toBeTruthy();
+    expect(screen.getByText(LL.common.close())).toBeTruthy();
   });
 
-  it('bolds the row values and leaves the labels regular', async () => {
+  it('bolds the amount and the row values and leaves the labels and SAT line regular', async () => {
     await renderReceipt();
 
     const fontOf = (text: string) =>
       StyleSheet.flatten(screen.getByText(text).props.style).fontFamily;
 
     expect(fontOf('$0.03')).toBe(fonts.bold);
-    expect(fontOf('(25 SAT)')).toBe(fonts.bold);
-    expect(fontOf(LL.SendBitcoinScreen.amount())).toBe(fonts.regular);
+    expect(fontOf('25 SAT')).toBe(fonts.regular);
+    expect(fontOf('$0.00 (0 SAT)')).toBe(fonts.bold);
+    expect(fontOf(LL.SendBitcoinScreen.feeLabel())).toBe(fonts.regular);
+  });
+
+  it('leads the card with the amount instead of an Amount row', async () => {
+    await renderReceipt();
+
+    const header = within(screen.getByTestId('Receipt Amount'));
+    expect(header.getByText('$0.03')).toBeTruthy();
+    expect(header.getByText('25 SAT')).toBeTruthy();
+    expect(screen.queryByText(LL.SendBitcoinScreen.amount())).toBeNull();
+  });
+
+  it('shows the fee and its sats on one line', async () => {
+    await renderReceipt();
+
+    expect(screen.getByText('$0.00 (0 SAT)')).toBeTruthy();
+    expect(screen.queryByText('(0 SAT)')).toBeNull();
+  });
+
+  it('lists Fee, Sender, Recipient, Time and Type in that order', async () => {
+    await renderReceipt();
+
+    const labels = [
+      LL.SendBitcoinScreen.feeLabel(),
+      LL.SendBitcoinScreen.sender(),
+      LL.SendBitcoinScreen.recipient(),
+      LL.SendBitcoinScreen.time(),
+      LL.SendBitcoinScreen.type(),
+    ];
+    const shown = screen
+      .getAllByText(new RegExp(`^(${labels.join('|')})$`))
+      .map((node) => node.props.children);
+
+    expect(shown).toEqual(labels);
   });
 });
 
@@ -398,7 +452,11 @@ describe('SendBitcoinCompletedScreen', () => {
 
     expect(screen.getByText(lud09MessageRoute.params.successAction.message)).toBeTruthy();
     expect(screen.getByText(lud09MessageRoute.params.currencyAmount)).toBeTruthy();
-    expect(screen.getByText(lud09MessageRoute.params.currencyFeeAmount)).toBeTruthy();
+    expect(
+      screen.getByText(
+        `${lud09MessageRoute.params.currencyFeeAmount} (${lud09MessageRoute.params.satFeeAmount})`,
+      ),
+    ).toBeTruthy();
     expect(screen.getByText(lud09MessageRoute.params.paymentType)).toBeTruthy();
     expect(screen.getByText(lud09MessageRoute.params.destination)).toBeTruthy();
     expect(screen.getByText(LL.common.share())).toBeTruthy();
@@ -448,7 +506,11 @@ describe('SendBitcoinCompletedScreen', () => {
 
     expect(screen.getByText(lud09URLRoute.params.successAction.url)).toBeTruthy();
     expect(screen.getByText(lud09URLRoute.params.currencyAmount)).toBeTruthy();
-    expect(screen.getByText(lud09URLRoute.params.currencyFeeAmount)).toBeTruthy();
+    expect(
+      screen.getByText(
+        `${lud09URLRoute.params.currencyFeeAmount} (${lud09URLRoute.params.satFeeAmount})`,
+      ),
+    ).toBeTruthy();
     expect(screen.getByText(lud09URLRoute.params.paymentType)).toBeTruthy();
     expect(screen.getByText(lud09URLRoute.params.destination)).toBeTruthy();
     expect(screen.getByText(LL.common.share())).toBeTruthy();
@@ -501,7 +563,11 @@ describe('SendBitcoinCompletedScreen', () => {
     ).toBeTruthy();
     expect(screen.getByText(lud09URLWithDescRoute.params.successAction.url)).toBeTruthy();
     expect(screen.getByText(lud09URLWithDescRoute.params.currencyAmount)).toBeTruthy();
-    expect(screen.getByText(lud09URLWithDescRoute.params.currencyFeeAmount)).toBeTruthy();
+    expect(
+      screen.getByText(
+        `${lud09URLWithDescRoute.params.currencyFeeAmount} (${lud09URLWithDescRoute.params.satFeeAmount})`,
+      ),
+    ).toBeTruthy();
     expect(screen.getByText(lud09URLWithDescRoute.params.paymentType)).toBeTruthy();
     expect(screen.getByText(lud09URLWithDescRoute.params.destination)).toBeTruthy();
     expect(screen.getByText(LL.common.share())).toBeTruthy();
@@ -547,7 +613,11 @@ describe('SendBitcoinCompletedScreen', () => {
       screen.getByText(`${lud10AESRoute.params.successAction.description} ${encryptedMessage}`),
     ).toBeTruthy();
     expect(screen.getByText(lud10AESRoute.params.currencyAmount)).toBeTruthy();
-    expect(screen.getByText(lud10AESRoute.params.currencyFeeAmount)).toBeTruthy();
+    expect(
+      screen.getByText(
+        `${lud10AESRoute.params.currencyFeeAmount} (${lud10AESRoute.params.satFeeAmount})`,
+      ),
+    ).toBeTruthy();
     expect(screen.getByText(lud10AESRoute.params.paymentType)).toBeTruthy();
     expect(screen.getByText(lud10AESRoute.params.destination)).toBeTruthy();
     expect(screen.getByText(LL.common.share())).toBeTruthy();
@@ -593,7 +663,7 @@ describe('SendBitcoinCompletedScreen', () => {
     expect(screen.getByText(`${plaintext} ${description}`)).toBeTruthy();
   });
 
-  it("renders the sender's note for a regular payment with no success action", async () => {
+  it("renders the sender's message for a regular payment with no success action", async () => {
     const note = 'Dinner split with Alice';
     const regularPaymentRoute = {
       key: 'sendBitcoinCompleted',
@@ -625,8 +695,8 @@ describe('SendBitcoinCompletedScreen', () => {
     expect(screen.getByText(note)).toBeTruthy();
   });
 
-  it("prefers the success action over the sender's note when both are present", async () => {
-    const note = 'Private memo to self';
+  it("prefers the success action over the sender's message when both are present", async () => {
+    const note = 'Invoice 42';
     const successMessage = 'Thanks for your support.';
     const bothRoute = {
       key: 'sendBitcoinCompleted',
@@ -667,7 +737,7 @@ describe('SendBitcoinCompletedScreen', () => {
     expect(screen.queryByText(note)).toBeNull();
   });
 
-  it('hides the Note when there is neither a note nor a success action', async () => {
+  it('hides Message when there is neither a memo nor a success action', async () => {
     const noNoteRoute = {
       key: 'sendBitcoinCompleted',
       name: 'sendBitcoinCompleted',
@@ -696,7 +766,7 @@ describe('SendBitcoinCompletedScreen', () => {
     expect(screen.queryByText(LL.SendBitcoinScreen.noteLabel())).toBeNull();
   });
 
-  it('treats a whitespace-only note as empty and hides the Note', async () => {
+  it('treats a whitespace-only memo as empty and hides Message', async () => {
     const whitespaceNoteRoute = {
       key: 'sendBitcoinCompleted',
       name: 'sendBitcoinCompleted',
@@ -724,6 +794,42 @@ describe('SendBitcoinCompletedScreen', () => {
     });
 
     expect(screen.queryByText(LL.SendBitcoinScreen.noteLabel())).toBeNull();
+  });
+
+  // An on-chain memo reaches no one but the sender, so it is a note to self (blink-wip#2774)
+  it('keeps an on-chain memo off the receipt', async () => {
+    const onchainNoteRoute = {
+      key: 'sendBitcoinCompleted',
+      name: 'sendBitcoinCompleted',
+      params: {
+        status: 'SUCCESS',
+        note: 'Rent for March',
+        currencyAmount: '$0.03',
+        satAmount: '25 SAT',
+        currencyFeeAmount: '$0.00',
+        satFeeAmount: '0 SAT',
+        destination: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
+        paymentType: 'onchain',
+        createdAt: 1747691078,
+      },
+    } as const;
+
+    await render(
+      <ContextForScreen>
+        <SuccessAction route={onchainNoteRoute} />
+      </ContextForScreen>,
+    );
+
+    await act(() => {
+      jest.advanceTimersByTime(2300);
+    });
+
+    expect(screen.queryByText('Rent for March')).toBeNull();
+    expect(screen.queryByText(LL.SendBitcoinScreen.noteLabel())).toBeNull();
+  });
+
+  it('labels the memo Message, never Note', () => {
+    expect(LL.SendBitcoinScreen.noteLabel()).toBe('Message');
   });
 
   describe('transaction time', () => {
@@ -816,9 +922,7 @@ describe('SendBitcoinCompletedScreen', () => {
       expect(mockCaptureAndShare).toHaveBeenCalled();
     });
 
-    it('drops the close button out of the capture while sharing', async () => {
-      screenshotState.isTakingScreenshot = true;
-
+    it('leaves the close button out of the capture', async () => {
       await render(
         <ContextForScreen>
           <SuccessAction route={timedRoute} />
@@ -829,7 +933,8 @@ describe('SendBitcoinCompletedScreen', () => {
         jest.advanceTimersByTime(2300);
       });
 
-      expect(screen.queryByTestId('close')).toBeNull();
+      expect(screen.getByTestId('close')).toBeTruthy();
+      expect(within(screen.getByTestId('view-shot')).queryByTestId('close')).toBeNull();
     });
   });
 
@@ -1121,5 +1226,197 @@ describe('SendBitcoinCompletedScreen success action surface', () => {
       const url = await waitFor(() => screen.findByText(urlRoute.params.successAction.url));
       expect(surfaceColor(url)).toBe(grey7);
     });
+  });
+});
+
+describe('SendBitcoinCompletedScreen copy on tap', () => {
+  const invoice =
+    'lnbc1p5t8x87upp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdq0qq0dcam0c';
+  const copyRoute = {
+    key: 'sendBitcoinCompleted',
+    name: 'sendBitcoinCompleted',
+    params: {
+      status: 'SUCCESS',
+      currencyAmount: '$0.03',
+      satAmount: '25 SAT',
+      currencyFeeAmount: '$0.00',
+      satFeeAmount: '0 SAT',
+      destination: invoice,
+      paymentType: 'lightning',
+      createdAt: 1747691078,
+    },
+  } as const;
+
+  let LL: ReturnType<typeof i18nObject>;
+
+  const renderCopyReceipt = async () => {
+    await render(
+      <ContextForScreen>
+        <MockedProvider mocks={mocks} cache={createCache()}>
+          <IsAuthedContextProvider value={true}>
+            <SendBitcoinCompletedScreen route={copyRoute} />
+          </IsAuthedContextProvider>
+        </MockedProvider>
+      </ContextForScreen>,
+    );
+    await act(() => {
+      jest.advanceTimersByTime(2300);
+    });
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    loadLocale('en');
+    LL = i18nObject('en');
+    screenshotState.isTakingScreenshot = false;
+  });
+
+  it('copies the whole invoice from the Recipient row, not the shortened one', async () => {
+    await renderCopyReceipt();
+
+    expect(screen.queryByText(invoice)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`${LL.SendBitcoinScreen.recipient()} row`));
+
+    expect(Clipboard.setString).toHaveBeenCalledWith(invoice);
+  });
+
+  it('leaves the Sender row untappable, even with a username', async () => {
+    await renderCopyReceipt();
+
+    await screen.findByText('test1');
+    expect(screen.getByTestId(`${LL.SendBitcoinScreen.recipient()} row`)).toBeTruthy();
+    expect(screen.queryByTestId(`${LL.SendBitcoinScreen.sender()} row`)).toBeNull();
+  });
+
+  it('leaves the Fee, Time and Type rows untappable', async () => {
+    await renderCopyReceipt();
+
+    expect(screen.getByTestId(`${LL.SendBitcoinScreen.recipient()} row`)).toBeTruthy();
+    expect(screen.queryByTestId(`${LL.SendBitcoinScreen.feeLabel()} row`)).toBeNull();
+    expect(screen.queryByTestId(`${LL.SendBitcoinScreen.time()} row`)).toBeNull();
+    expect(screen.queryByTestId(`${LL.SendBitcoinScreen.type()} row`)).toBeNull();
+  });
+});
+
+/** With no fiat price, review formats the display amount in sats too, so the amount and
+ *  fee arrive with both halves the same, or with the display half empty. */
+describe('SendBitcoinCompletedScreen without a price', () => {
+  const routeWith = (amounts: {
+    currencyAmount: string;
+    satAmount: string;
+    currencyFeeAmount: string;
+    satFeeAmount: string;
+  }) =>
+    ({
+      key: 'sendBitcoinCompleted',
+      name: 'sendBitcoinCompleted',
+      params: {
+        status: 'SUCCESS',
+        ...amounts,
+        destination: 'alice',
+        paymentType: 'intraledger',
+        createdAt: 1747691078,
+      },
+    }) as const;
+
+  const renderWith = async (route: ReturnType<typeof routeWith>) => {
+    await render(
+      <ContextForScreen>
+        <MockedScreen route={route} />
+      </ContextForScreen>,
+    );
+    await act(() => {
+      jest.advanceTimersByTime(2300);
+    });
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    loadLocale('en');
+    screenshotState.isTakingScreenshot = false;
+  });
+
+  it('prints a sats-only amount once, not twice', async () => {
+    await renderWith(
+      routeWith({
+        currencyAmount: '1,000 SAT',
+        satAmount: '1,000 SAT',
+        currencyFeeAmount: '21 SAT',
+        satFeeAmount: '21 SAT',
+      }),
+    );
+
+    const header = within(screen.getByTestId('Receipt Amount'));
+    expect(header.getAllByText('1,000 SAT')).toHaveLength(1);
+    expect(screen.getByText('21 SAT')).toBeTruthy();
+    expect(screen.queryByText('21 SAT (21 SAT)')).toBeNull();
+  });
+
+  it('still shows the fee when only its sats are known', async () => {
+    await renderWith(
+      routeWith({
+        currencyAmount: '',
+        satAmount: '1,000 SAT',
+        currencyFeeAmount: '',
+        satFeeAmount: '21 SAT',
+      }),
+    );
+
+    expect(screen.getByText(i18nObject('en').SendBitcoinScreen.feeLabel())).toBeTruthy();
+    expect(screen.getByText('21 SAT')).toBeTruthy();
+  });
+});
+
+describe('SendBitcoinCompletedScreen close button', () => {
+  const modes = [
+    { mode: 'light', surfaceInteractive: light.surfaceInteractive },
+    { mode: 'dark', surfaceInteractive: dark.surfaceInteractive },
+  ] as const;
+
+  modes.forEach(({ mode, surfaceInteractive }) => {
+    it(`sits on the shared surfaceInteractive close circle in ${mode} mode`, async () => {
+      await render(
+        <ContextForScreenWithTheme mode={mode}>
+          <MockedScreen route={timedRoute} />
+        </ContextForScreenWithTheme>,
+      );
+      await act(() => {
+        jest.advanceTimersByTime(2300);
+      });
+
+      const descendants = (node: ReactTestInstance): ReactTestInstance[] =>
+        node.children.flatMap((child) =>
+          typeof child === 'string' ? [] : [child, ...descendants(child)],
+        );
+      const close = screen.getByTestId('close') as ReactTestInstance;
+      const filled = [close, ...descendants(close)]
+        .map((node) => StyleSheet.flatten(node.props.style))
+        .filter((style) => Boolean(style?.backgroundColor));
+      expect(filled[0]).toMatchObject({
+        backgroundColor: surfaceInteractive,
+        width: 34,
+        height: 34,
+      });
+    });
+  });
+});
+
+describe('SendBitcoinCompletedScreen shared image frame', () => {
+  it('frames the shared image with the same margin above the logo and below the card', async () => {
+    await render(
+      <ContextForScreen>
+        <SuccessAction route={timedRoute} />
+      </ContextForScreen>,
+    );
+    await act(() => {
+      jest.advanceTimersByTime(2300);
+    });
+
+    const viewShot = await waitFor(() => screen.findByTestId('view-shot'));
+    const logoWrap = viewShot.children[0] as ReactTestInstance;
+    const above = StyleSheet.flatten(logoWrap.props.style).paddingTop;
+    const below = StyleSheet.flatten(viewShot.props.style).paddingBottom;
+    expect(above).toBeGreaterThan(0);
+    expect(below).toBe(above);
   });
 });

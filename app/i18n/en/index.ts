@@ -2523,7 +2523,7 @@ const en: BaseTranslation = {
     orBySMS: 'Or Mobile Number',
     orSaved: 'Or Saved',
     feeLabel: 'Fee',
-    noteLabel: 'Note',
+    noteLabel: 'Message',
     sender: 'Sender',
     recipient: 'Recipient',
     time: 'Time',

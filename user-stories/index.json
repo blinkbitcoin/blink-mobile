@@ -18905,7 +18905,7 @@
       "scenarios": [
         {
           "name": "Details opened from the splash",
-          "hash": "sha256:16c0ed130352531de40d52d67ff486d96dc0a56e446223e0307d5021c2ccea5a"
+          "hash": "sha256:d4e0428232d74873ee4390897eca16de23eff13ea5bfb3116a363c11f3c82002"
         }
       ],
       "hash": "sha256:b3466ae97df2fc029e0bde72e46d581da1cda39a58398da44684f2a98eafd796",
@@ -19175,7 +19175,7 @@
       "scenarios": [
         {
           "name": "Details",
-          "hash": "sha256:aba120e7879c7eff99d82ff147ad42d21deab68c2d31e41e1a438b866664cd52"
+          "hash": "sha256:1df7433e7e6016fa23c4d48e4ecc31a48bb28b6c42052dd35141945701945354"
         }
       ],
       "hash": "sha256:54e511b10a622df1a301fda1e5004c9efa103ce849a81e5e1f6ba0f39ed8e70b",
@@ -30307,7 +30307,7 @@
       "scenarios": [
         {
           "name": "A received payment has no fee row",
-          "hash": "sha256:b18547205283cd221ab08c1935b8b6cb53d90a13b3dff9f4b2230a7d0a78c00d"
+          "hash": "sha256:1a5893feab95e6638ce7941cfb6cb7c7c695c801fe34f015f65203a1b8f0b5d4"
         }
       ],
       "hash": "sha256:fa555ecda657be73844c40f73a9fcd8a3368d71b62c80de485f6eeebaf69845f",
@@ -30361,7 +30361,7 @@
       "scenarios": [
         {
           "name": "The payer's note on a Lightning-address payment",
-          "hash": "sha256:9c484f59025e55a07cae68baa002cf825e707e100e9d9d77140cabddb95bb5cb"
+          "hash": "sha256:e729d159e87c4fffffabf40ef3653698ac0f27c82576b5b0582a915a1b8a6ad6"
         }
       ],
       "hash": "sha256:260c452283fef0773fbd16b0aeb34c20030a20eff84c43270260cc041dc7f4c6",
@@ -30388,7 +30388,7 @@
       "scenarios": [
         {
           "name": "Copying the preimage",
-          "hash": "sha256:fdc83805d368d664d1bb248b5b7884858f0160752ccbf4ef089fd0e25a63aa03"
+          "hash": "sha256:44114a105027999ee3d8e9297d4d32e4335d137ff3f5118df7f4af9c8271ea27"
         }
       ],
       "hash": "sha256:0e199536f8129230d907d05bfe9513a464693c7db56b8e062cbb1124db91c449",
@@ -30406,7 +30406,7 @@
         "name": "Detail",
         "slug": "detail"
       },
-      "title": "The description can be copied",
+      "title": "The message can be copied",
       "file": "transactions/transactions-041.feature",
       "metadata": {},
       "tags": [
@@ -30414,8 +30414,8 @@
       ],
       "scenarios": [
         {
-          "name": "Copying the description",
-          "hash": "sha256:bf0837ea26142a03bd2dc8693fadc7969583fe460bf7a0496ad8117ee5485220"
+          "name": "Copying the message",
+          "hash": "sha256:632bb26a01578d34cdcea3e44f41f3bd06031bec506f5768319adc87b8ae7329"
         }
       ],
       "hash": "sha256:3c4016e01a0dd24d07c68dd069119ae0b0b271accf43177e0f458a91e1784075",
@@ -30487,7 +30487,7 @@
         "name": "Detail",
         "slug": "detail"
       },
-      "title": "An on-chain hash opens the block explorer",
+      "title": "An on-chain payment opens the block explorer",
       "file": "transactions/transactions-012.feature",
       "metadata": {},
       "tags": [
@@ -30496,7 +30496,7 @@
       "scenarios": [
         {
           "name": "Broadcast on-chain payment",
-          "hash": "sha256:01d206dce3fb243a43724980ff2de475575f88b4da6ac8e107bb17ff6e4dd7b2"
+          "hash": "sha256:cf6781f30503fd8d397b9f88acacadc4be60c7b36c5ec45b0c4be995be2920f4"
         }
       ],
       "hash": "sha256:a759252ff58759c8043bc436d8dafbfd33bf4b8fa5a2d7322bbe894e0c515a55",
@@ -30631,7 +30631,7 @@
       "scenarios": [
         {
           "name": "Queued with an estimate",
-          "hash": "sha256:9d90a5124ca48ee73956057d90d1d1d79b5352ae18b577b195b9c721bebd9b7c"
+          "hash": "sha256:cb893a9426d4d31eb00723cf171549789573809355b923bb55762fafda2698ce"
         }
       ],
       "hash": "sha256:f0a236f9b3808631682d091f5781f881e59e40f6261221a1a0689fd4701e8245",
@@ -30685,7 +30685,7 @@
       "scenarios": [
         {
           "name": "Broadcast",
-          "hash": "sha256:6eea65ee551cde808135b262a00fd8bc40df83003844696d696a3679ab308093"
+          "hash": "sha256:cdc9a9af2af0ae0b461c66abcf4fd8e1fea654ff50655dbbe8ec6b5042288f65"
         }
       ],
       "hash": "sha256:51bf3f05769a35d5ecd6244599d6aa84ae629e6e6678666d79c57e99e5105c13",
@@ -30811,23 +30811,23 @@
         "name": "Detail",
         "slug": "detail"
       },
-      "title": "The note popup offers to turn on backup",
+      "title": "Share sends the receipt of a settled payment",
       "file": "transactions/transactions-063.feature",
       "metadata": {},
       "tags": [
-        "@non-custodial"
+        "@custodial"
       ],
       "scenarios": [
         {
-          "name": "Close the note popup",
-          "hash": "sha256:7e3a116bf3b6c896e59f791d21fbd4dfafdb17a6b1de6022a46214965c35e8de"
+          "name": "Share a payment to a username",
+          "hash": "sha256:2d2d5c53fc42e4aa0459bf0d782503b40baade69cbd643a05f5466d51e0af7ce"
         }
       ],
-      "hash": "sha256:a47220b07c5f4631ad2877c7d54dafb594a314406db4c606a6ee1c18411b5a85",
+      "hash": "sha256:d3bc2c68b2f8dbe0972170f2fcf3426f7e3ee06fac7c594ca63fbb4cce33b72b",
       "shots": [],
       "noShot": {
         "kind": "none",
-        "reason": "same screen as transactions-010, whose frame shows it; not photographed on its own"
+        "reason": "the shared image leaves the app through the share sheet; not photographed"
       },
       "design": null
     },
@@ -30851,6 +30851,33 @@
         }
       ],
       "hash": "sha256:2f28ea39ce6fedf81c32d829bf3e352fa8df01ac51ebde0ee6bc22da41dbf441",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as transactions-010, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
+      "id": "transactions-065",
+      "area": "transactions",
+      "group": {
+        "name": "Detail",
+        "slug": "detail"
+      },
+      "title": "The note popup offers to turn on backup",
+      "file": "transactions/transactions-065.feature",
+      "metadata": {},
+      "tags": [
+        "@non-custodial"
+      ],
+      "scenarios": [
+        {
+          "name": "Close the note popup",
+          "hash": "sha256:7e3a116bf3b6c896e59f791d21fbd4dfafdb17a6b1de6022a46214965c35e8de"
+        }
+      ],
+      "hash": "sha256:a47220b07c5f4631ad2877c7d54dafb594a314406db4c606a6ee1c18411b5a85",
       "shots": [],
       "noShot": {
         "kind": "none",

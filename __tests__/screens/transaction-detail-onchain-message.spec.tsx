@@ -115,7 +115,7 @@ const renderWith = async (tx: unknown) => {
   return render(<TransactionDetailScreen route={route} />);
 };
 
-const receiptNote = () => mockReceiptProps.mock.calls.at(-1)?.[0].note;
+const receiptMessage = () => mockReceiptProps.mock.calls.at(-1)?.[0].message;
 
 // Product ruling: an on-chain payment shows no message, even one the custodial send flow
 // sent as its memo. The screen and the shared receipt agree, so the image never says
@@ -125,7 +125,7 @@ describe('TransactionDetailScreen on-chain message', () => {
     const { queryByTestId } = await renderWith(txWith(onChain, null));
 
     expect(queryByTestId('message')).toBeNull();
-    expect(receiptNote()).toBeUndefined();
+    expect(receiptMessage()).toBeUndefined();
   });
 
   it('leaves a memo typed in the send flow off both the screen and the receipt', async () => {
@@ -133,7 +133,7 @@ describe('TransactionDetailScreen on-chain message', () => {
 
     expect(queryByTestId('message')).toBeNull();
     expect(queryByText(MEMO)).toBeNull();
-    expect(receiptNote()).toBeUndefined();
+    expect(receiptMessage()).toBeUndefined();
   });
 
   it('shows the same message on the screen and the receipt off chain', async () => {
@@ -141,6 +141,6 @@ describe('TransactionDetailScreen on-chain message', () => {
 
     expect(getByTestId('message')).toBeTruthy();
     expect(getByText(MEMO)).toBeTruthy();
-    expect(receiptNote()).toBe(MEMO);
+    expect(receiptMessage()).toBe(MEMO);
   });
 });
