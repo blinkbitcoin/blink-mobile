@@ -13,10 +13,10 @@ import { decryptAesGcm, encryptAesGcm } from '@app/utils/crypto';
 import { deriveSeedEncryptionKeyHex } from '../recovery-bundle/identity';
 import { isRecordOfNotesToSelf, type StoredNoteToSelf } from '../storage/transaction-notes-to-self';
 
-export const NOTES_TO_SELF_BACKUP_SCHEMA = 'blink.transaction-notes-backup.v1';
+const NOTES_TO_SELF_BACKUP_SCHEMA = 'blink.transaction-notes-backup.v1';
 const NOTES_TO_SELF_SCHEMA = 'blink.transaction-notes.v1';
 /** Independent of the bundle's key and of every key that controls funds. */
-export const NOTES_TO_SELF_ENCRYPTION_CONTEXT = 'blink.transaction-notes.v1';
+const NOTES_TO_SELF_ENCRYPTION_CONTEXT = 'blink.transaction-notes.v1';
 
 const CIPHER = 'AES-128-GCM' as const;
 const KEY_DERIVATION = 'hmac-sha256-seed' as const;
