@@ -124,9 +124,7 @@ jest.mock('@app/components/card-screen', () => ({
   }) => (
     <View testID="shipping-address-form" accessibilityHint={String(showFullName)}>
       <RNText>{address.line1}</RNText>
-      <RNText testID="form-becomes-valid" onPress={() => onValidityChange?.(true)}>
-        valid
-      </RNText>
+      <RNText testID="form-becomes-valid" onPress={() => onValidityChange?.(true)} />
     </View>
   ),
 }));
