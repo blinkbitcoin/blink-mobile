@@ -16,7 +16,7 @@ repository holds only the flows.
 - **Backend:** staging for the logged-out flows, and the local backend
   ([Local backend](./local-backend.md)) for the logged-in ones: the job's setup hook
   (`dev/bin/e2e-setup.sh`) starts it before the suite, and the teardown hook keeps its logs
-  with the forensics and stops it. A debug build starts a fresh install on staging
+  with the forensics and, on a machine that is kept, stops it. A debug build starts a fresh install on staging
   (`defaultBlinkInstanceId` in `app/store/persistent-state/state-migrations.ts`), so E2E never
   sends traffic to production. App Check answers 403 on an emulator, as it does in development.
 - **Flows** (`.maestro/flows/`, in the order `.maestro/config.yaml` pins):
