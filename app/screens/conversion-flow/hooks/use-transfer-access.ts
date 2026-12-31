@@ -8,7 +8,8 @@ import { useTransferCard } from './use-transfer-card';
 type UseTransferAccessInput = {
   /** The destination the route asks for; only the member's own card can be one. */
   requestedDestination: CardCurrency | undefined;
-  isDrainConversion: boolean;
+  /** A flow armed a drain of the Dollar Balance for this Transfer, still kept. */
+  isDrainArmed: boolean;
 };
 
 /**
@@ -24,7 +25,7 @@ type UseTransferAccessInput = {
  */
 export const useTransferAccess = ({
   requestedDestination,
-  isDrainConversion,
+  isDrainArmed,
 }: UseTransferAccessInput) => {
   const {
     card,
@@ -37,6 +38,11 @@ export const useTransferAccess = ({
    *  member is told and can try again, rather than handed a Transfer without the card. */
   const isCardDestinationRequested = requestedDestination === CARD;
   const isCardUnknown = isCardDestinationRequested && hasLookupFailed;
+  /** A link that asks for the card without one opens the usual Transfer. */
+  const isCardDestination = isCardHolder && isCardDestinationRequested;
+  /** The drain is left behind only when the card's form takes over: a link that asks for
+   *  the card without one leaves the drain's Transfer as it was. */
+  const isDrainConversion = isDrainArmed && !isCardDestination;
 
   const isGuardEnabled = !isDrainConversion && !isCardHolder && !isCardPending && !isCardUnknown;
   const dollarBalanceGuard = useDollarBalanceRestrictionGuard({ enabled: isGuardEnabled });
@@ -51,13 +57,12 @@ export const useTransferAccess = ({
     isCardHolderDollarPending ||
     isCardPending;
   const isDollarBalanceOffered = !dollarTransferGate.isGated || isDrainConversion;
-  /** A link that asks for the card without one opens the usual Transfer. */
-  const isCardDestination = isCardHolder && isCardDestinationRequested;
   const destination = isCardDestination ? CARD : undefined;
 
   return {
     card,
     destination,
+    isDrainConversion,
     isDollarBalanceOffered,
     isRefused,
     isPending,

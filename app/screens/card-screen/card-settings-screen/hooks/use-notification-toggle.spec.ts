@@ -13,19 +13,21 @@ const mockUseEnableMutation = jest.fn();
 const mockUseDisableMutation = jest.fn();
 const mockIsAuthed = jest.fn();
 
-const settingsData = {
+/** The settings the server answers, with the categories it holds off. */
+const settingsWith = (disabledCategories: string[]) => ({
   me: {
     defaultAccount: {
       id: 'account-1',
       notificationSettings: {
         push: {
           enabled: true,
-          disabledCategories: ['Marketing'],
+          disabledCategories,
         },
       },
     },
   },
-};
+});
+const settingsData = settingsWith(['Marketing']);
 
 type OptimisticFn = (vars: { input: { category: string } }) => unknown;
 const enableOptions = (): { optimisticResponse?: OptimisticFn } =>
@@ -103,7 +105,7 @@ describe('useNotificationToggle', () => {
 
     const { result } = await renderHook(() => useNotificationToggle());
 
-    expect(result.current.isCategoryEnabled(NotificationCategory.Payments)).toBe(false);
+    expect(result.current.isCategoryEnabled(NotificationCategory.CardAlerts)).toBe(false);
     expect(result.current.isCategoryEnabled(NotificationCategory.Marketing)).toBe(false);
   });
 
@@ -200,10 +202,10 @@ describe('useNotificationToggle', () => {
     expect(typeof result.current.toggleCategory).toBe('function');
   });
 
-  it('isCategoryEnabled returns true for Payments (not in disabledCategories)', async () => {
+  it('isCategoryEnabled returns true for CardAlerts (not in disabledCategories)', async () => {
     const { result } = await renderHook(() => useNotificationToggle());
 
-    expect(result.current.isCategoryEnabled(NotificationCategory.Payments)).toBe(true);
+    expect(result.current.isCategoryEnabled(NotificationCategory.CardAlerts)).toBe(true);
   });
 
   it('isCategoryEnabled returns false for Marketing (in disabledCategories)', async () => {
@@ -231,12 +233,12 @@ describe('useNotificationToggle', () => {
     const { result } = await renderHook(() => useNotificationToggle());
 
     await act(async () => {
-      await result.current.toggleCategory(NotificationCategory.Payments, false);
+      await result.current.toggleCategory(NotificationCategory.CardAlerts, false);
     });
 
     expect(mockDisableMutate).toHaveBeenCalledWith({
       variables: {
-        input: { category: 'Payments', channel: NotificationChannel.Push },
+        input: { category: 'CardAlerts', channel: NotificationChannel.Push },
       },
     });
     expect(mockEnableMutate).not.toHaveBeenCalled();
@@ -265,7 +267,7 @@ describe('useNotificationToggle', () => {
     const { result } = await renderHook(() => useNotificationToggle());
 
     await act(async () => {
-      await result.current.toggleCategory(NotificationCategory.Payments, false);
+      await result.current.toggleCategory(NotificationCategory.CardAlerts, false);
     });
 
     expect(mockToastShow).toHaveBeenCalledTimes(1);
@@ -278,7 +280,9 @@ describe('useNotificationToggle', () => {
   });
 
   it('shows no toast when the mutation succeeds', async () => {
-    mockEnableMutate.mockResolvedValue({ data: {} });
+    mockEnableMutate.mockResolvedValue({
+      data: { accountEnableNotificationCategory: { errors: [] } },
+    });
 
     const { result } = await renderHook(() => useNotificationToggle());
 
@@ -287,5 +291,86 @@ describe('useNotificationToggle', () => {
     });
 
     expect(mockToastShow).not.toHaveBeenCalled();
+  });
+
+  /** Until the server knows a category (CardAlerts, blink #221), it answers the toggle
+   *  with errors in the payload and leaves the settings as they were. */
+  const refusals = [
+    {
+      turned: 'on',
+      enabled: true,
+      mutate: mockEnableMutate,
+      field: 'accountEnableNotificationCategory',
+    },
+    {
+      turned: 'off',
+      enabled: false,
+      mutate: mockDisableMutate,
+      field: 'accountDisableNotificationCategory',
+    },
+  ];
+  for (const { turned, enabled, mutate, field } of refusals) {
+    it(`shows the warning toast when the server refuses turning a category ${turned}`, async () => {
+      mutate.mockResolvedValue({
+        data: { [field]: { errors: [{ message: 'Invalid category' }] } },
+      });
+
+      const { result } = await renderHook(() => useNotificationToggle());
+
+      await act(async () => {
+        await result.current.toggleCategory(NotificationCategory.CardAlerts, enabled);
+      });
+
+      expect(mockToastShow).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: 'Failed to update notification settings',
+          type: 'warning',
+        }),
+      );
+    });
+  }
+
+  it('shows no toast when the server takes the change', async () => {
+    mockDisableMutate.mockResolvedValue({
+      data: { accountDisableNotificationCategory: { errors: [] } },
+    });
+
+    const { result } = await renderHook(() => useNotificationToggle());
+
+    await act(async () => {
+      await result.current.toggleCategory(NotificationCategory.CardAlerts, false);
+    });
+
+    expect(mockToastShow).not.toHaveBeenCalled();
+  });
+  /** Cards are on staging only, so no member has the old card switch's Payments opt-out.
+   *  An account that has one keeps it: the card switch reads its own category and leaves
+   *  the account-wide Payments mute alone. */
+  describe('with a legacy Payments opt-out from the old card switch', () => {
+    beforeEach(() => {
+      mockUseNotificationSettingsQuery.mockReturnValue({ data: settingsWith(['Payments']) });
+    });
+
+    it('reads the card alerts as on', async () => {
+      const { result } = await renderHook(() => useNotificationToggle());
+
+      expect(result.current.isCategoryEnabled(NotificationCategory.CardAlerts)).toBe(true);
+    });
+
+    it('turns only the card alerts off, and keeps the Payments mute', async () => {
+      const { result } = await renderHook(() => useNotificationToggle());
+
+      await act(async () => {
+        await result.current.toggleCategory(NotificationCategory.CardAlerts, false);
+      });
+
+      expect(mockDisableMutate).toHaveBeenCalledTimes(1);
+      expect(mockDisableMutate).toHaveBeenCalledWith({
+        variables: {
+          input: { category: 'CardAlerts', channel: NotificationChannel.Push },
+        },
+      });
+      expect(mockEnableMutate).not.toHaveBeenCalled();
+    });
   });
 });

@@ -26,7 +26,11 @@ import type { PersistentState } from '@app/store/persistent-state/state-migratio
 import { CARD, DisplayCurrency as DisplayCurrencyType } from '@app/types/amounts';
 import { haptics } from '@app/utils/haptics';
 import { describe, it } from '@jest/globals';
-import { NavigationContainer } from '@react-navigation/native';
+import {
+  CommonActions,
+  createNavigationContainerRef,
+  NavigationContainer,
+} from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ThemeProvider } from '@rn-vui/themed';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
@@ -3363,5 +3367,177 @@ describe('Switching the source with the pills while the display amount is typed'
         moneyAmount: expect.objectContaining({ amount: 50000 }),
       }),
     );
+  });
+});
+
+/** Add funds over a Transfer already open: the open one takes the Card Balance as its
+ *  destination. */
+describe('A Transfer asked for the Card Balance while one between the wallets is open', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    mockUseTransferCard.mockReturnValue({
+      card: { id: 'card-1', availableSats: 125000 },
+      isPending: false,
+    });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    resetDrainConversionArmed();
+    mockUseTransferCard.mockReturnValue(NO_CARD);
+  });
+
+  /** The Transfer on a real stack, where a link sets its destination. */
+  const renderOnStack = async () => {
+    const navigationRef = createNavigationContainerRef();
+    const mocks = createGraphQLMocks({ btcBalance: 100000, usdBalance: 50000 });
+    const screen = await render(
+      <ThemeProvider theme={theme}>
+        <NavigationContainer ref={navigationRef}>
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="Test">
+              {() => (
+                <MockedProvider mocks={mocks} cache={createCache()}>
+                  <TypesafeI18n locale="en">
+                    <IsAuthedContextProvider value={true}>
+                      <ConversionDetailsScreen />
+                    </IsAuthedContextProvider>
+                  </TypesafeI18n>
+                </MockedProvider>
+              )}
+            </Stack.Screen>
+          </Stack.Navigator>
+        </NavigationContainer>
+      </ThemeProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('convert-100%')).toBeTruthy();
+    });
+    return { screen, navigationRef };
+  };
+
+  /** A card alert tapped while the migration empties the Dollar Balance. */
+  it('leaves a drain behind once a link turns its Transfer into one into the Card Balance', async () => {
+    armMigrationConversion();
+    const { screen, navigationRef } = await renderOnStack();
+    await act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    expect(walletRows()[0].props.onPillPress).toBeUndefined();
+
+    await act(() => {
+      navigationRef.dispatch(CommonActions.setParams({ destination: CARD }));
+    });
+    await act(() => {
+      jest.advanceTimersByTime(100);
+    });
+
+    await waitFor(() => {
+      expect(walletRows().map((row) => row.props.currency)).toEqual([WalletCurrency.Btc, CARD]);
+    });
+    await act(() => {
+      jest.advanceTimersByTime(1500);
+    });
+    expect(walletRows()[0].props.onPillPress).toBeDefined();
+    expect(screen.getByTestId('Key 5').props.accessibilityState?.disabled).toBe(false);
+    expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(true);
+  });
+
+  /** Then a Convert link, with no destination, on the same screen. */
+  it('drains nothing again once a later link opens the usual Transfer', async () => {
+    armMigrationConversion();
+    const { screen, navigationRef } = await renderOnStack();
+    await act(() => {
+      navigationRef.dispatch(CommonActions.setParams({ destination: CARD }));
+    });
+    await waitFor(() => {
+      expect(walletRows().map((row) => row.props.currency)).toEqual([WalletCurrency.Btc, CARD]);
+    });
+
+    await act(() => {
+      navigationRef.dispatch(CommonActions.navigate({ name: 'Test', params: {} }));
+    });
+    await waitFor(() => {
+      expect(walletRows().map((row) => row.props.currency)).toEqual([
+        WalletCurrency.Btc,
+        WalletCurrency.Usd,
+      ]);
+    });
+    await act(() => {
+      jest.advanceTimersByTime(1500);
+    });
+
+    expect(walletRows()[0].props.onPillPress).toBeDefined();
+    expect(screen.getByTestId('Key 5').props.accessibilityState?.disabled).toBe(false);
+    expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(true);
+
+    /** An amount the member picks goes to the confirmation as a plain Transfer. */
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('convert-50%'));
+    });
+    await act(() => {
+      jest.advanceTimersByTime(1500);
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(false);
+    });
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('next-button'));
+    });
+    expect(mockNavigate).toHaveBeenCalledWith(
+      'conversionConfirmation',
+      expect.objectContaining({ drainConversion: null }),
+    );
+  });
+
+  /** A card alert tapped while the migration empties the Dollar Balance, and blink-card
+   *  says there is no card. */
+  it('keeps the drain as it was when a link asks for a card there is none of', async () => {
+    mockUseTransferCard.mockReturnValue(NO_CARD);
+    armMigrationConversion();
+    const { screen, navigationRef } = await renderOnStack();
+    await act(() => {
+      jest.advanceTimersByTime(100);
+    });
+    const drainRows = walletRows().map((row) => row.props.currency);
+
+    await act(() => {
+      navigationRef.dispatch(CommonActions.setParams({ destination: CARD }));
+    });
+    await act(() => {
+      jest.advanceTimersByTime(1500);
+    });
+
+    expect(walletRows().map((row) => row.props.currency)).toEqual(drainRows);
+    expect(walletRows()[0].props.onPillPress).toBeUndefined();
+    expect(screen.getByTestId('Key 5').props.accessibilityState?.disabled).toBe(true);
+    expect(screen.getByTestId('convert-100%')).toBeTruthy();
+  });
+
+  it('starts its form over for the card, with no balances or amount of the one open', async () => {
+    const { screen, navigationRef } = await renderOnStack();
+    const rowCurrencies = () => walletRows().map((row) => row.props.currency);
+    expect(rowCurrencies()).toEqual([WalletCurrency.Btc, WalletCurrency.Usd]);
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('convert-100%'));
+    });
+    await act(() => {
+      jest.advanceTimersByTime(1500);
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(false);
+    });
+
+    await act(() => {
+      navigationRef.dispatch(CommonActions.setParams({ destination: CARD }));
+    });
+    await act(() => {
+      jest.advanceTimersByTime(100);
+    });
+
+    await waitFor(() => {
+      expect(rowCurrencies()).toEqual([WalletCurrency.Btc, CARD]);
+    });
+    expect(screen.getByTestId('next-button').props.accessibilityState?.disabled).toBe(true);
   });
 });

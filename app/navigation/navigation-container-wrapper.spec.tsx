@@ -48,6 +48,7 @@ let mockIsSelfCustodial = false;
 let mockIsCustodialAccountConfirmed = true;
 let mockThemeMode = 'light';
 const mockSetActiveAction = jest.fn();
+let mockIsAccountRegistryLoading = false;
 
 /** The navigationRef is module-level, so the container ref is stubbed. The stub APPLIES the
  *  reset to the stack it serves, as the real container does, so a second evaluation sees the
@@ -130,6 +131,10 @@ jest.mock('@app/hooks/use-is-custodial-account-confirmed', () => ({
   useIsCustodialAccountConfirmed: () => mockIsCustodialAccountConfirmed,
 }));
 
+jest.mock('@app/hooks/use-account-registry', () => ({
+  useAccountRegistry: () => ({ loading: mockIsAccountRegistryLoading }),
+}));
+
 jest.mock('@app/components/actions', () => ({
   ...jest.requireActual('@app/components/actions'),
   useActionsContext: () => ({ setActiveAction: mockSetActiveAction }),
@@ -144,11 +149,13 @@ import { Action } from '@app/components/actions';
 import { DEEP_LINK_SCREENS } from '@app/navigation/deep-link-screens';
 import {
   blockerEntryRoute,
+  isCardDeeplink,
   isMigrationDeeplink,
   NavigationContainerWrapper,
   processLinkForAction,
   useAuthenticationContext,
 } from '@app/navigation/navigation-container-wrapper';
+import { CARD } from '@app/types/amounts';
 import { MigrationSupportOrigin, MigrationSupportReason } from '@app/types/migration';
 import { AuthenticationScreenPurpose, PinScreenPurpose } from '@app/utils/enum';
 import { DarkTheme } from '@react-navigation/native';
@@ -230,6 +237,32 @@ describe('isMigrationDeeplink', () => {
 
   it('rejects an unparseable url so it stays blocked while the gate is armed', () => {
     expect(isMigrationDeeplink('not a url')).toBe(false);
+  });
+});
+
+describe('isCardDeeplink', () => {
+  const CARD_LINKS = [
+    'blink://card/add-funds',
+    'blink:/card/add-funds',
+    'blink:///card/settings',
+    'blink://card',
+    'https://pay.blink.sv/card/onboarding',
+  ];
+  it.each(CARD_LINKS)('recognises %s', (url) => {
+    expect(isCardDeeplink(url)).toBe(true);
+  });
+
+  /** Another screen, a path that only starts like the card, the card only as a query
+   *  value, a payment and an unparseable url. */
+  const OTHER_LINKS = [
+    'blink://settings',
+    'blink://cards/add-funds',
+    'blink://home?x=card',
+    'lightning://lnbc1payment',
+    'not a url',
+  ];
+  it.each(OTHER_LINKS)('rejects %s', (url) => {
+    expect(isCardDeeplink(url)).toBe(false);
   });
 });
 
@@ -461,6 +494,28 @@ describe('NavigationContainerWrapper boot splash', () => {
     });
 
     expect(hideBootSplash).toHaveBeenCalledWith({ fade: true });
+  });
+});
+
+/** blink-wip#2271: a bulletin's or push's card/add-funds link opens the Transfer into the
+ *  Card Balance, which the screens config alone cannot give its params. */
+describe('NavigationContainerWrapper deep links', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockBlockerVisible = false;
+    mockIsReady = true;
+    mockLinking = undefined;
+    mockRootState = STACK_AT_BLOCKER;
+    mockIsCustodialAccountConfirmed = true;
+  });
+
+  it('opens a card/add-funds link on the Transfer into the Card Balance', async () => {
+    await renderWrapper(<Text testID="child">child</Text>);
+
+    await waitFor(() => expect(mockLinking).toBeDefined());
+    expect(mockLinking?.getStateFromPath?.('card/add-funds', mockLinking.config)).toEqual({
+      routes: [{ name: 'conversionDetails', params: { destination: CARD } }],
+    });
   });
 });
 
@@ -1018,6 +1073,7 @@ const resetSharedMocks = () => {
   mockTwoFactorStartPreparing = false;
   mockTwoFactorStartPending = false;
   mockTwoFactorPromptOwed = true;
+  mockIsAccountRegistryLoading = false;
 };
 
 describe('NavigationContainerWrapper authentication context', () => {
@@ -1659,6 +1715,133 @@ describe('NavigationContainerWrapper two-factor gate', () => {
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith(PAYMENT_DEEPLINK));
   });
+
+  /** blink-wip#2271: a bulletin's link and a push's both come in like any other link. */
+  it("passes a bulletin's card/add-funds link straight to navigation once unlocked", async () => {
+    const rendered = await renderUnlocked();
+    await rerenderWrapper(rendered, <UnlockProbe />);
+    const { listener, receive } = subscribeToLinks();
+
+    await receive('blink://card/add-funds');
+
+    expect(listener).toHaveBeenCalledWith('blink://card/add-funds');
+  });
+
+  it("keeps a push's card/add-funds link that arrives while locked, and opens it after the unlock", async () => {
+    await renderWrapper(<UnlockProbe />);
+    const { listener, receive } = subscribeToLinks();
+
+    await receive('blink:/card/add-funds');
+    expect(listener).not.toHaveBeenCalled();
+    expect(Linking.openURL).not.toHaveBeenCalled();
+
+    await unlock();
+
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('blink:/card/add-funds'));
+  });
+
+  /** Until the accounts are read, the card gate can't tell a custodial account from
+   *  another and would drop a card link for good, so it waits for them. */
+  it('holds a card link that arrives while the accounts load, and opens it once they have', async () => {
+    const rendered = await renderUnlocked();
+    mockIsAccountRegistryLoading = true;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+    const { listener, receive } = subscribeToLinks();
+
+    await receive('blink://card/add-funds');
+    expect(listener).not.toHaveBeenCalled();
+    expect(Linking.openURL).not.toHaveBeenCalled();
+
+    mockIsAccountRegistryLoading = false;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('blink://card/add-funds'));
+    expect(Linking.openURL).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a card link that waited for the unlock until the accounts are read', async () => {
+    mockIsAccountRegistryLoading = true;
+    const rendered = await renderWrapper(<UnlockProbe />);
+    const { receive } = subscribeToLinks();
+    await receive('blink:/card/add-funds');
+
+    await unlock();
+    await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
+    expect(Linking.openURL).not.toHaveBeenCalled();
+
+    mockIsAccountRegistryLoading = false;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('blink:/card/add-funds'));
+    expect(Linking.openURL).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a cold start's card link until the accounts are read", async () => {
+    mockIsAccountRegistryLoading = true;
+    jest.mocked(Linking.getInitialURL).mockResolvedValueOnce('blink://card/add-funds');
+    const rendered = await renderUnlocked();
+    await act(async () => {
+      await mockLinking?.getInitialURL?.();
+    });
+    expect(Linking.openURL).not.toHaveBeenCalled();
+
+    mockIsAccountRegistryLoading = false;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('blink://card/add-funds'));
+    expect(Linking.openURL).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets a link outside the card through while the accounts load', async () => {
+    const rendered = await renderUnlocked();
+    mockIsAccountRegistryLoading = true;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+    const { listener, receive } = subscribeToLinks();
+
+    await receive(PAYMENT_DEEPLINK);
+
+    expect(listener).toHaveBeenCalledWith(PAYMENT_DEEPLINK);
+  });
+
+  /** The newest link is the one the user asked for last, as with any queued link. */
+  it('drops a card link still waiting for the accounts once a newer link opens', async () => {
+    const rendered = await renderUnlocked();
+    mockIsAccountRegistryLoading = true;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+    const { listener, receive } = subscribeToLinks();
+
+    await receive('blink://card/add-funds');
+    await receive(PAYMENT_DEEPLINK);
+    expect(listener).toHaveBeenCalledWith(PAYMENT_DEEPLINK);
+
+    mockIsAccountRegistryLoading = false;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+    await act(async () => {});
+
+    expect(Linking.openURL).not.toHaveBeenCalled();
+  });
+
+  /** The migration link passes the two-factor prompts, which hold any other link; a
+   *  card link they hold keeps waiting for them, the accounts or not. */
+  it('keeps a card link the two-factor prompts hold as well when the migration link opens', async () => {
+    mockTwoFactorStartPending = true;
+    mockTwoFactorGateActive = true;
+    mockIsAccountRegistryLoading = true;
+    const rendered = await renderUnlocked();
+    await rerenderWrapper(rendered, <UnlockProbe />);
+    const { listener, receive } = subscribeToLinks();
+
+    await receive('blink://card/add-funds');
+    await receive(MIGRATION_DEEPLINK);
+    expect(listener).toHaveBeenCalledWith(MIGRATION_DEEPLINK);
+
+    mockTwoFactorStartPending = false;
+    mockTwoFactorGateActive = false;
+    mockIsAccountRegistryLoading = false;
+    await rerenderWrapper(rendered, <UnlockProbe />);
+
+    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('blink://card/add-funds'));
+  });
 });
 
 describe('NavigationContainerWrapper card links', () => {
@@ -1666,6 +1849,7 @@ describe('NavigationContainerWrapper card links', () => {
     jest.clearAllMocks();
     mockBlockerVisible = false;
     mockLinking = undefined;
+    mockIsAccountRegistryLoading = false;
     mockIsSelfCustodial = false;
     mockIsCustodialAccountConfirmed = true;
   });
