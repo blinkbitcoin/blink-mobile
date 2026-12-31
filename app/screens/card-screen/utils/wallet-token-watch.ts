@@ -47,8 +47,12 @@ export const nextStepAfterRecord = (isTurnedAway: boolean, hasRunOut: boolean): 
 };
 
 /** What the watch tells the screens showing the card: that the token landed and
- *  blink-card is recording the card, or the wallet's answer once the watch ends. */
-export type WatchNews = { kind: 'recording' } | { kind: 'answered'; answer: WalletEligibility };
+ *  blink-card is recording the card, that a record turned away as busy sent it back to
+ *  looking, or the wallet's answer once the watch ends. */
+export type WatchNews =
+  | { kind: 'recording' }
+  | { kind: 'lookingAgain' }
+  | { kind: 'answered'; answer: WalletEligibility };
 
 type WatchListener = (news: WatchNews) => void;
 
@@ -62,8 +66,8 @@ const tokenWatches = new Map<string, Set<WatchListener>>();
  * wallet and records the card. It opens no sheet and never pushes the card again.
  *
  * The screens showing the card are told when the token lands and the record begins, so
- * nothing moves the member on while it runs, and the wallet's answer once the card is
- * recorded. A watch that runs out tells them the wallet could not say,
+ * nothing moves the member on while it runs, when a record turned away as busy sends the
+ * watch back to looking, and the wallet's answer once the card is recorded. A watch that runs out tells them the wallet could not say,
  * which offers the add again, and the add asks the wallet before it pushes anything.
  * Returns how a screen stops listening; the watch itself goes on.
  */
@@ -109,6 +113,7 @@ export const watchPendingToken = (
         const { isTurnedAway } = await recordHeldCard(card);
         const afterRecord = nextStepAfterRecord(isTurnedAway, Date.now() >= endsAt);
         if (afterRecord === WatchStep.RecordAgain) {
+          tellAll({ kind: 'lookingAgain' });
           setTimeout(lookAgain, PENDING_WALLET_RECHECK_MS);
           return;
         }

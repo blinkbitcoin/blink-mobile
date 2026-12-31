@@ -32,7 +32,8 @@ gql`
 const recordedHeldCardIds = new Set<string>();
 
 /** How long a token Google is still provisioning holds the member: one that takes longer
- *  is still watched, and recorded once it lands, but no longer keeps them from going on. */
+ *  is still watched, and recorded once it lands, but no longer keeps them from going on.
+ *  A record blink-card has not answered holds them as long, for the same reason. */
 const PENDING_WALLET_HOLD_MS = 30_000;
 
 /** Where the shown card stands with the wallet, and with blink-card's record of it. */
@@ -66,6 +67,13 @@ const WalletState = {
 
 type WalletState = (typeof WalletState)[keyof typeof WalletState];
 
+/** A token Google provisions for the card, followed from the answer that first left the
+ *  card provisioning, through its record and back, until the wallet answers. */
+type FollowedToken = { readonly card: WalletCard };
+
+/** Where a card stands, kept with the card it is about and the token it follows. */
+type CardState = { card: WalletCard; state: WalletState; token?: FollowedToken };
+
 /** What the wallet's answer makes of the card. */
 const STATE_OF_ANSWER: Record<WalletEligibility, WalletState> = {
   [WalletEligibility.Checking]: WalletState.Checking,
@@ -94,9 +102,32 @@ const SETTLING_STATES: readonly WalletState[] = [
   WalletState.Recording,
 ];
 
+/** The card's watch follows a token Google is still provisioning, or records one that
+ *  landed. */
+const TOKEN_STATES: readonly WalletState[] = [WalletState.Provisioning, WalletState.Landing];
+
+/** blink-card's record of a card the wallet holds is under way, on the screen or in the
+ *  card's watch. */
+const RECORD_STATES: readonly WalletState[] = [WalletState.Landing, WalletState.Recording];
+
+/** The token a card's new state follows: the one it already followed, as the watch goes
+ *  from looking to recording and back, or a new one. */
+const tokenOfState = (
+  previous: CardState | undefined,
+  card: WalletCard,
+  state: WalletState,
+): FollowedToken | undefined => {
+  if (!TOKEN_STATES.includes(state)) return undefined;
+  const followedToken = previous?.card === card ? previous.token : undefined;
+  return followedToken ?? { card };
+};
+
 /** Where the screen stands with the card once its watch tells it something. */
-const stateOfWatchNews = (news: WatchNews): WalletState =>
-  news.kind === 'recording' ? WalletState.Landing : STATE_OF_ANSWER[news.answer];
+const stateOfWatchNews = (news: WatchNews): WalletState => {
+  if (news.kind === 'recording') return WalletState.Landing;
+  if (news.kind === 'lookingAgain') return WalletState.Provisioning;
+  return STATE_OF_ANSWER[news.answer];
+};
 
 /** A watch started by the operation that learned of the token, apart from any screen's
  *  following of it, has nothing to tell. */
@@ -107,8 +138,7 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
   const navigation = useNavigation();
   const client = useApolloClient();
   const [confirmWalletAddMutation] = useCardWalletAddConfirmMutation();
-  /** Where a card stands, kept with the card it is about. */
-  const [cardState, setCardState] = useState<{ card: WalletCard; state: WalletState }>();
+  const [cardState, setCardState] = useState<CardState>();
   const [isAdding, setIsAdding] = useState(false);
   const { run } = useInFlightGuard();
   const isMounted = useIsMounted();
@@ -139,7 +169,8 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
   );
   const settle = useCallback(
     (card: WalletCard, state: WalletState) => {
-      if (isCardShown(card)) setCardState({ card, state });
+      if (!isCardShown(card)) return;
+      setCardState((previous) => ({ card, state, token: tokenOfState(previous, card, state) }));
     },
     [isCardShown],
   );
@@ -260,17 +291,33 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
   }, [walletCard, checkEligibility, watchLeftToken, settleAnswer]);
 
   const isProvisioning = walletState === WalletState.Provisioning;
-  const isTokenWatched = isProvisioning || walletState === WalletState.Landing;
+  const isTokenWatched = TOKEN_STATES.includes(walletState);
+  /** The token the shown card's watch follows, while it does. */
+  const followedToken = isTokenWatched ? cardState?.token : undefined;
 
-  /** Where the card stood once its token had held the member long enough. A new answer
-   *  is a new record, so a token left behind by a later add holds them again. */
-  const [heldLongEnough, setHeldLongEnough] = useState<typeof cardState>();
+  /** The token that has held the member long enough, counted from the answer that first
+   *  left the card provisioning: the watch going on to record it and back, as after a
+   *  record turned away as busy, does not start the hold again. A token left behind by a
+   *  later add is a new one, so it holds them again. */
+  const [tokenHeldLongEnough, setTokenHeldLongEnough] = useState<FollowedToken>();
   useEffect(() => {
-    if (!isProvisioning) return undefined;
-    const timer = setTimeout(() => setHeldLongEnough(cardState), PENDING_WALLET_HOLD_MS);
+    if (!followedToken) return undefined;
+    const timer = setTimeout(() => setTokenHeldLongEnough(followedToken), PENDING_WALLET_HOLD_MS);
     return () => clearTimeout(timer);
-  }, [isProvisioning, cardState]);
-  const isProvisioningHoldOver = isProvisioning && heldLongEnough === cardState;
+  }, [followedToken]);
+  const isTokenHoldOver = followedToken !== undefined && tokenHeldLongEnough === followedToken;
+  const isProvisioningHoldOver = isProvisioning && isTokenHoldOver;
+
+  /** Where the card stood once blink-card had left its record unanswered long enough. The
+   *  card is never pushed again meanwhile, and the record still lands once it answers. */
+  const isRecording = RECORD_STATES.includes(walletState);
+  const [recordHeldLongEnough, setRecordHeldLongEnough] = useState<CardState>();
+  useEffect(() => {
+    if (!isRecording) return undefined;
+    const timer = setTimeout(() => setRecordHeldLongEnough(cardState), PENDING_WALLET_HOLD_MS);
+    return () => clearTimeout(timer);
+  }, [isRecording, cardState]);
+  const isRecordHoldOver = isRecording && recordHeldLongEnough === cardState;
 
   /** A token Google is still provisioning settles on its own. The card's watch outlives
    *  this screen, so the card is recorded once it lands even after the member moved on,
@@ -382,9 +429,10 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
   const isWalletUnavailable = walletState === WalletState.Unavailable;
   /** Where the card stands is still being worked out, or an add is running: nothing that
    *  moves the member on should go ahead of it, short of a token Google takes too long
-   *  to provision. */
+   *  to provision, or a record blink-card takes too long to answer. */
   const isStateSettling = SETTLING_STATES.includes(walletState);
-  const isMemberHeld = isStateSettling && !isProvisioningHoldOver;
+  const isHoldOver = isProvisioningHoldOver || isRecordHoldOver;
+  const isMemberHeld = isStateSettling && !isHoldOver;
   const isWalletSettling = isAdding || isMemberHeld;
 
   return { canAddToWallet, isWalletUnavailable, isWalletSettling, isAdding, addToWallet };

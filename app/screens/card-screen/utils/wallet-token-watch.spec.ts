@@ -180,6 +180,24 @@ describe('watchPendingToken', () => {
     });
   });
 
+  it('tells the screens it looks again once a record is turned away as busy', async () => {
+    const news: string[] = [];
+    const record = jest
+      .fn()
+      .mockResolvedValueOnce({ isTurnedAway: true })
+      .mockResolvedValue({ isTurnedAway: false });
+    mockCheckWalletEligibility
+      .mockResolvedValueOnce(WalletEligibility.AlreadyHeld)
+      .mockResolvedValue(WalletEligibility.Error);
+
+    watchPendingToken(newCard(), record, (item) => news.push(item.kind));
+    await lookAgain();
+    await lookAgain();
+
+    expect(news).toEqual(['recording', 'lookingAgain']);
+    expect(record).toHaveBeenCalledTimes(1);
+  });
+
   /** Another card's add held the wallet when this card's token landed. */
   it("records again a card whose record was turned away as busy, and tells once it's recorded", async () => {
     const listener = jest.fn();
