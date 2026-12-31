@@ -138,12 +138,12 @@ const transfersIntoCard = () =>
   );
 
 const renderApp = async () => {
-  const rendered = render(app());
+  const rendered = await render(app());
   await screen.findByText('Primary {}');
   return rendered;
 };
 
-const unlock = () => fireEvent.press(screen.getByTestId('unlock'));
+const unlock = async () => fireEvent.press(screen.getByTestId('unlock'));
 
 const nextTurn = () =>
   new Promise((resolve) => {
@@ -154,10 +154,10 @@ const nextTurn = () =>
 const flushDelivery = () => act(nextTurn);
 
 /** The registry settles on an account of this type, and the wallet follows it. */
-const settleAccounts = (rendered: ReturnType<typeof render>, type: AccountType) => {
+const settleAccounts = async (rendered: Awaited<ReturnType<typeof render>>, type: AccountType) => {
   mockRegistry = { loading: false, activeAccount: { type } };
   mockIsSelfCustodial = type === AccountType.SelfCustodial;
-  rendered.rerender(app());
+  await rendered.rerender(app());
 };
 
 describe('a card link while the accounts load', () => {
@@ -175,20 +175,20 @@ describe('a card link while the accounts load', () => {
     /** The OS hands the url back on a later turn, after the queue has been cleared. */
     jest.mocked(Linking.openURL).mockImplementation(async (url: string) => {
       await nextTurn();
-      deliver(url);
+      await deliver(url);
     });
   });
 
   it("opens a cold start's link once, on the Transfer into the Card Balance, after the account is known to be custodial", async () => {
     jest.mocked(Linking.getInitialURL).mockResolvedValue('blink://card/add-funds');
     const rendered = await renderApp();
-    unlock();
+    await unlock();
     await act(async () => {});
 
     expect(Linking.openURL).not.toHaveBeenCalled();
     expect(transfersIntoCard()).toHaveLength(0);
 
-    settleAccounts(rendered, AccountType.Custodial);
+    await settleAccounts(rendered, AccountType.Custodial);
 
     expect(await screen.findByText(TRANSFER_INTO_CARD)).toBeTruthy();
     expect(transfersIntoCard()).toEqual([
@@ -199,13 +199,13 @@ describe('a card link while the accounts load', () => {
 
   it("opens a push's link that arrives with the app open once, after the account is known to be custodial", async () => {
     const rendered = await renderApp();
-    unlock();
+    await unlock();
     await act(async () => {});
 
-    deliver('blink:/card/add-funds');
+    await deliver('blink:/card/add-funds');
     expect(transfersIntoCard()).toHaveLength(0);
 
-    settleAccounts(rendered, AccountType.Custodial);
+    await settleAccounts(rendered, AccountType.Custodial);
 
     expect(await screen.findByText(TRANSFER_INTO_CARD)).toBeTruthy();
     expect(transfersIntoCard()).toHaveLength(1);
@@ -215,11 +215,11 @@ describe('a card link while the accounts load', () => {
   it('drops the link once the account turns out not to be custodial', async () => {
     jest.mocked(Linking.getInitialURL).mockResolvedValue('blink://card/add-funds');
     const rendered = await renderApp();
-    unlock();
+    await unlock();
     await act(async () => {});
     expect(Linking.openURL).not.toHaveBeenCalled();
 
-    settleAccounts(rendered, AccountType.SelfCustodial);
+    await settleAccounts(rendered, AccountType.SelfCustodial);
     await flushDelivery();
 
     expect(Linking.openURL).toHaveBeenCalledTimes(1);

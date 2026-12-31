@@ -514,7 +514,7 @@ describe('NavigationContainerWrapper deep links', () => {
   });
 
   it('opens a card/add-funds link on the Transfer into the Card Balance', async () => {
-    renderWrapper(<Text testID="child">child</Text>);
+    await renderWrapper(<Text testID="child">child</Text>);
 
     await waitFor(() => expect(mockLinking).toBeDefined());
     expect(mockLinking?.getStateFromPath?.('card/add-funds', mockLinking.config)).toEqual({
@@ -1723,23 +1723,23 @@ describe('NavigationContainerWrapper two-factor gate', () => {
   /** blink-wip#2271: a bulletin's link and a push's both come in like any other link. */
   it("passes a bulletin's card/add-funds link straight to navigation once unlocked", async () => {
     const rendered = await renderUnlocked();
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     const { listener, receive } = subscribeToLinks();
 
-    receive('blink://card/add-funds');
+    await receive('blink://card/add-funds');
 
     expect(listener).toHaveBeenCalledWith('blink://card/add-funds');
   });
 
   it("keeps a push's card/add-funds link that arrives while locked, and opens it after the unlock", async () => {
-    renderWrapper(<UnlockProbe />);
+    await renderWrapper(<UnlockProbe />);
     const { listener, receive } = subscribeToLinks();
 
-    receive('blink:/card/add-funds');
+    await receive('blink:/card/add-funds');
     expect(listener).not.toHaveBeenCalled();
     expect(Linking.openURL).not.toHaveBeenCalled();
 
-    unlock();
+    await unlock();
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('blink:/card/add-funds'));
   });
@@ -1749,15 +1749,15 @@ describe('NavigationContainerWrapper two-factor gate', () => {
   it('holds a card link that arrives while the accounts load, and opens it once they have', async () => {
     const rendered = await renderUnlocked();
     mockIsAccountRegistryLoading = true;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     const { listener, receive } = subscribeToLinks();
 
-    receive('blink://card/add-funds');
+    await receive('blink://card/add-funds');
     expect(listener).not.toHaveBeenCalled();
     expect(Linking.openURL).not.toHaveBeenCalled();
 
     mockIsAccountRegistryLoading = false;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('blink://card/add-funds'));
     expect(Linking.openURL).toHaveBeenCalledTimes(1);
@@ -1765,16 +1765,16 @@ describe('NavigationContainerWrapper two-factor gate', () => {
 
   it('keeps a card link that waited for the unlock until the accounts are read', async () => {
     mockIsAccountRegistryLoading = true;
-    const rendered = renderWrapper(<UnlockProbe />);
+    const rendered = await renderWrapper(<UnlockProbe />);
     const { receive } = subscribeToLinks();
-    receive('blink:/card/add-funds');
+    await receive('blink:/card/add-funds');
 
-    unlock();
+    await unlock();
     await waitFor(() => expect(screen.getByTestId('lock-state').props.children).toBe('unlocked'));
     expect(Linking.openURL).not.toHaveBeenCalled();
 
     mockIsAccountRegistryLoading = false;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('blink:/card/add-funds'));
     expect(Linking.openURL).toHaveBeenCalledTimes(1);
@@ -1790,7 +1790,7 @@ describe('NavigationContainerWrapper two-factor gate', () => {
     expect(Linking.openURL).not.toHaveBeenCalled();
 
     mockIsAccountRegistryLoading = false;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('blink://card/add-funds'));
     expect(Linking.openURL).toHaveBeenCalledTimes(1);
@@ -1799,10 +1799,10 @@ describe('NavigationContainerWrapper two-factor gate', () => {
   it('lets a link outside the card through while the accounts load', async () => {
     const rendered = await renderUnlocked();
     mockIsAccountRegistryLoading = true;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     const { listener, receive } = subscribeToLinks();
 
-    receive(PAYMENT_DEEPLINK);
+    await receive(PAYMENT_DEEPLINK);
 
     expect(listener).toHaveBeenCalledWith(PAYMENT_DEEPLINK);
   });
@@ -1811,15 +1811,15 @@ describe('NavigationContainerWrapper two-factor gate', () => {
   it('drops a card link still waiting for the accounts once a newer link opens', async () => {
     const rendered = await renderUnlocked();
     mockIsAccountRegistryLoading = true;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     const { listener, receive } = subscribeToLinks();
 
-    receive('blink://card/add-funds');
-    receive(PAYMENT_DEEPLINK);
+    await receive('blink://card/add-funds');
+    await receive(PAYMENT_DEEPLINK);
     expect(listener).toHaveBeenCalledWith(PAYMENT_DEEPLINK);
 
     mockIsAccountRegistryLoading = false;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     await act(async () => {});
 
     expect(Linking.openURL).not.toHaveBeenCalled();
@@ -1832,17 +1832,17 @@ describe('NavigationContainerWrapper two-factor gate', () => {
     mockTwoFactorGateActive = true;
     mockIsAccountRegistryLoading = true;
     const rendered = await renderUnlocked();
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
     const { listener, receive } = subscribeToLinks();
 
-    receive('blink://card/add-funds');
-    receive(MIGRATION_DEEPLINK);
+    await receive('blink://card/add-funds');
+    await receive(MIGRATION_DEEPLINK);
     expect(listener).toHaveBeenCalledWith(MIGRATION_DEEPLINK);
 
     mockTwoFactorStartPending = false;
     mockTwoFactorGateActive = false;
     mockIsAccountRegistryLoading = false;
-    rerenderWrapper(rendered, <UnlockProbe />);
+    await rerenderWrapper(rendered, <UnlockProbe />);
 
     await waitFor(() => expect(Linking.openURL).toHaveBeenCalledWith('blink://card/add-funds'));
   });
