@@ -27,7 +27,7 @@ concurrency:
 jobs:
   stories:
     name: Stories
-    uses: blinkbitcoin/shared-workflows/.github/workflows/test-stories.yml@240aaa7ed3bea92c7c159c99887f2901047de81a # v0.37.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-stories.yml@de1444d958bfcb4aa442c5ef2ae4cd3b045df02c # v0.37.1
     with:
       jest: ${{ inputs.jest }}
       browser: ${{ inputs.browser }}

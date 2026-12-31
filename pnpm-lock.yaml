@@ -601,14 +601,14 @@ importers:
         specifier: 2.6.12
         version: 2.6.12
       '@blinkbitcoin/app-tooling':
-        specifier: github:blinkbitcoin/shared-workflows#240aaa7ed3bea92c7c159c99887f2901047de81a&path:/packages/app-tooling
-        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a#path:/packages/app-tooling(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))
+        specifier: github:blinkbitcoin/shared-workflows#de1444d958bfcb4aa442c5ef2ae4cd3b045df02c&path:/packages/app-tooling
+        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c#path:/packages/app-tooling(@biomejs/biome@2.6.12)(@commitlint/config-conventional@21.3.0)(jest@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)))(lefthook@2.3.3)(oxlint@1.99.0)(typescript@7.1.2)
       '@blinkbitcoin/shard-runner':
-        specifier: github:blinkbitcoin/shared-workflows#240aaa7ed3bea92c7c159c99887f2901047de81a&path:/packages/shard-runner
-        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a#path:/packages/shard-runner
+        specifier: github:blinkbitcoin/shared-workflows#de1444d958bfcb4aa442c5ef2ae4cd3b045df02c&path:/packages/shard-runner
+        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c#path:/packages/shard-runner
       '@blinkbitcoin/story-contract':
-        specifier: github:blinkbitcoin/shared-workflows#240aaa7ed3bea92c7c159c99887f2901047de81a&path:/packages/story-contract
-        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a#path:/packages/story-contract(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(supports-color@8.1.1)(test-renderer@1.3.3(@types/react@19.3.3)(react@19.3.1))(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))(zod@4.6.7)
+        specifier: github:blinkbitcoin/shared-workflows#de1444d958bfcb4aa442c5ef2ae4cd3b045df02c&path:/packages/story-contract
+        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c#path:/packages/story-contract(0c5e1d759e913558996b3c7ad8fc4dd7)
       '@breeztech/breez-sdk-spark':
         specifier: 0.32.0
         version: 0.32.0
@@ -1480,24 +1480,42 @@ packages:
   '@bitcoinerlab/secp256k1@1.1.1':
     resolution: {integrity: sha512-uhjW51WfVLpnHN7+G0saDcM/k9IqcyTbZ+bDgLF3AX8V/a3KXSE9vn7UPBrcdU72tp0J4YPR7BHp2m7MLAZ/1Q==}
 
-  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a#path:/packages/app-tooling':
-    resolution: {gitHosted: true, integrity: sha512-NEeNE2iaGqUIjgHz+qu/0+9wO1pZtgutKBeZQLy+Ch5bbHW5NRQZ4E0biirO8f83KCtzB12SxblN55BqAQ8JJw==, path: /packages/app-tooling, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a}
-    version: 0.17.0
+  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c#path:/packages/app-tooling':
+    resolution: {gitHosted: true, integrity: sha512-8IxpnBfUjHAa0BAkDeZvGXzfEULzOuhOcFVobgPsxid0I+o50XBse9dNVmCP2CFWP1jKiI60Y8PGQ2HUNCYvgA==, path: /packages/app-tooling, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c}
+    version: 0.18.0
     engines: {node: '>=22.12'}
     hasBin: true
     peerDependencies:
+      '@biomejs/biome': '>=2.5.0'
+      '@commitlint/config-conventional': '>=21.0.0'
       '@expo/fingerprint': '>=0.20.0'
       '@playwright/test': '>=1.62.0'
       eslint-plugin-expo: '>=1.1.0'
+      jest: '>=30.0.0'
       jest-expo: '>=57.0.0'
+      lefthook: '>=2.0.0'
+      oxlint: '>=1.95.0'
+      typescript: '>=5.0.0'
     peerDependenciesMeta:
+      '@biomejs/biome':
+        optional: true
+      '@commitlint/config-conventional':
+        optional: true
       '@expo/fingerprint':
         optional: true
       '@playwright/test':
         optional: true
       eslint-plugin-expo:
         optional: true
+      jest:
+        optional: true
       jest-expo:
+        optional: true
+      lefthook:
+        optional: true
+      oxlint:
+        optional: true
+      typescript:
         optional: true
 
   '@blinkbitcoin/blink-client@1.1.1':
@@ -1517,17 +1535,43 @@ packages:
       react: '*'
       react-native: '*'
 
-  '@blinkbitcoin/shard-runner@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a#path:/packages/shard-runner':
-    resolution: {gitHosted: true, integrity: sha512-NEeNE2iaGqUIjgHz+qu/0+9wO1pZtgutKBeZQLy+Ch5bbHW5NRQZ4E0biirO8f83KCtzB12SxblN55BqAQ8JJw==, path: /packages/shard-runner, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a}
+  '@blinkbitcoin/shard-runner@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c#path:/packages/shard-runner':
+    resolution: {gitHosted: true, integrity: sha512-8IxpnBfUjHAa0BAkDeZvGXzfEULzOuhOcFVobgPsxid0I+o50XBse9dNVmCP2CFWP1jKiI60Y8PGQ2HUNCYvgA==, path: /packages/shard-runner, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c}
     version: 0.2.1
     engines: {node: '>=26'}
     hasBin: true
 
-  '@blinkbitcoin/story-contract@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a#path:/packages/story-contract':
-    resolution: {gitHosted: true, integrity: sha512-NEeNE2iaGqUIjgHz+qu/0+9wO1pZtgutKBeZQLy+Ch5bbHW5NRQZ4E0biirO8f83KCtzB12SxblN55BqAQ8JJw==, path: /packages/story-contract, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a}
-    version: 0.3.1
+  '@blinkbitcoin/story-contract@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c#path:/packages/story-contract':
+    resolution: {gitHosted: true, integrity: sha512-8IxpnBfUjHAa0BAkDeZvGXzfEULzOuhOcFVobgPsxid0I+o50XBse9dNVmCP2CFWP1jKiI60Y8PGQ2HUNCYvgA==, path: /packages/story-contract, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c}
+    version: 0.4.0
     engines: {node: '>=26'}
     hasBin: true
+    peerDependencies:
+      '@testing-library/react-native': '*'
+      jest: '*'
+      playwright-core: '*'
+      react: '*'
+      react-dom: '*'
+      react-native: '*'
+      react-native-web: '*'
+      typescript: '*'
+    peerDependenciesMeta:
+      '@testing-library/react-native':
+        optional: true
+      jest:
+        optional: true
+      playwright-core:
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      react-native:
+        optional: true
+      react-native-web:
+        optional: true
+      typescript:
+        optional: true
 
   '@breeztech/breez-sdk-spark-react-native@0.32.0':
     resolution: {integrity: sha512-BZOPZZsMTikKzoYhFNlYJ7vPs/TpuFCy8JIBPLU3357GGog7/A3Z0R3E+LYnYmLLPBZ9qR/uGttKudGlOZTNxg==}
@@ -9485,7 +9529,7 @@ snapshots:
       '@noble/hashes': 1.8.0
       '@noble/secp256k1': 1.7.1
 
-  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a#path:/packages/app-tooling(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))':
+  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c#path:/packages/app-tooling(@biomejs/biome@2.6.12)(@commitlint/config-conventional@21.3.0)(jest@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)))(lefthook@2.3.3)(oxlint@1.99.0)(typescript@7.1.2)':
     optionalDependencies:
       '@biomejs/biome': 2.6.12
       '@commitlint/config-conventional': 21.3.0
@@ -9493,15 +9537,6 @@ snapshots:
       lefthook: 2.3.3
       oxlint: 1.99.0
       typescript: 7.1.2
-    transitivePeerDependencies:
-      - '@types/node'
-      - babel-plugin-macros
-      - esbuild-register
-      - node-notifier
-      - oxlint-tsgolint
-      - supports-color
-      - ts-node
-      - vite-plus
 
   '@blinkbitcoin/blink-client@1.1.1(@bitcoinerlab/secp256k1@1.1.1)(@noble/hashes@1.8.0)(@scure/base@1.2.6)(bitcoinjs-lib@7.0.5(typescript@7.1.2))(bolt11@1.4.2)(libphonenumber-js@1.13.18)(lnurl-pay@5.0.2(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))':
     dependencies:
@@ -9518,9 +9553,9 @@ snapshots:
       react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
 
-  '@blinkbitcoin/shard-runner@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a#path:/packages/shard-runner': {}
+  '@blinkbitcoin/shard-runner@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c#path:/packages/shard-runner': {}
 
-  '@blinkbitcoin/story-contract@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/240aaa7ed3bea92c7c159c99887f2901047de81a#path:/packages/story-contract(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(supports-color@8.1.1)(test-renderer@1.3.3(@types/react@19.3.3)(react@19.3.1))(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))(zod@4.6.7)':
+  '@blinkbitcoin/story-contract@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/de1444d958bfcb4aa442c5ef2ae4cd3b045df02c#path:/packages/story-contract(0c5e1d759e913558996b3c7ad8fc4dd7)':
     dependencies:
       '@anthropic-ai/sdk': 1.19.0(zod@4.6.7)
       '@babel/core': 7.29.0(supports-color@8.1.1)
@@ -9540,25 +9575,15 @@ snapshots:
       yaml: 2.9.1
     optionalDependencies:
       '@testing-library/react-native': 14.1.1(jest@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(test-renderer@1.3.3(@types/react@19.3.3)(react@19.3.1))
-      jest: 30.5.2(@types/node@26.6.12)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))
+      jest: 30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))
       playwright-core: 1.65.2
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      react-native: 0.88.2(@babel/core@7.29.0(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
+      react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
       react-native-web: 0.22.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
       typescript: 7.1.2
     transitivePeerDependencies:
-      - '@react-native-community/cli'
-      - '@react-native/metro-config'
-      - '@types/react'
-      - babel-plugin-macros
-      - bufferutil
-      - esbuild-register
-      - node-notifier
       - supports-color
-      - test-renderer
-      - ts-node
-      - utf-8-validate
       - zod
 
   '@breeztech/breez-sdk-spark-react-native@0.32.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)':
@@ -11848,17 +11873,6 @@ snapshots:
       react-refresh: 0.14.0
     transitivePeerDependencies:
       - supports-color
-
-  '@react-native/codegen@0.88.2(@babel/core@7.29.0(supports-color@8.1.1))':
-    dependencies:
-      '@babel/core': 7.29.0(supports-color@8.1.1)
-      '@babel/parser': 7.29.15
-      flow-parser: 0.327.0
-      invariant: 2.2.4
-      nullthrows: 1.1.1
-      tinyglobby: 0.2.17
-      yargs: 17.7.2
-    optional: true
 
   '@react-native/codegen@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))':
     dependencies:
@@ -14505,26 +14519,6 @@ snapshots:
       - supports-color
       - ts-node
 
-  jest-cli@30.5.2(@types/node@26.6.12)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)):
-    dependencies:
-      '@jest/core': 30.5.2(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))
-      '@jest/test-result': 30.5.2
-      '@jest/types': 30.5.1
-      chalk: 4.1.2
-      exit-x: 0.2.2
-      import-local: 3.2.0
-      jest-config: 30.5.2(@types/node@26.6.12)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))
-      jest-util: 30.5.1
-      jest-validate: 30.5.1
-      yargs: 17.7.2
-    transitivePeerDependencies:
-      - '@types/node'
-      - babel-plugin-macros
-      - esbuild-register
-      - supports-color
-      - ts-node
-    optional: true
-
   jest-config@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)):
     dependencies:
       '@babel/core': 7.29.16(supports-color@8.1.1)
@@ -14556,39 +14550,6 @@ snapshots:
     transitivePeerDependencies:
       - babel-plugin-macros
       - supports-color
-
-  jest-config@30.5.2(@types/node@26.6.12)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)):
-    dependencies:
-      '@babel/core': 7.29.16(supports-color@8.1.1)
-      '@jest/get-type': 30.5.0
-      '@jest/pattern': 30.5.0
-      '@jest/test-sequencer': 30.5.2
-      '@jest/types': 30.5.1
-      babel-jest: 30.5.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1)
-      chalk: 4.1.2
-      ci-info: 4.3.0
-      deepmerge: 4.3.1
-      glob: 13.0.7
-      graceful-fs: 4.2.11
-      jest-circus: 30.5.2(supports-color@8.1.1)
-      jest-docblock: 30.5.0
-      jest-environment-node: 30.5.2
-      jest-regex-util: 30.5.0
-      jest-resolve: 30.5.1
-      jest-runner: 30.5.2(supports-color@8.1.1)
-      jest-util: 30.5.1
-      jest-validate: 30.5.1
-      parse-json: 5.2.0
-      pretty-format: 30.5.1
-      slash: 3.0.0
-      strip-json-comments: 3.1.1
-    optionalDependencies:
-      '@types/node': 26.6.12
-      ts-node: 10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)
-    transitivePeerDependencies:
-      - babel-plugin-macros
-      - supports-color
-    optional: true
 
   jest-diff@30.5.2:
     dependencies:
@@ -14844,20 +14805,6 @@ snapshots:
       - esbuild-register
       - supports-color
       - ts-node
-
-  jest@30.5.2(@types/node@26.6.12)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)):
-    dependencies:
-      '@jest/core': 30.5.2(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))
-      '@jest/types': 30.5.1
-      import-local: 3.2.0
-      jest-cli: 30.5.2(@types/node@26.6.12)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2))
-    transitivePeerDependencies:
-      - '@types/node'
-      - babel-plugin-macros
-      - esbuild-register
-      - supports-color
-      - ts-node
-    optional: true
 
   jiti@2.7.0: {}
 
@@ -16383,49 +16330,6 @@ snapshots:
       whatwg-fetch: 3.6.20
     transitivePeerDependencies:
       - supports-color
-
-  react-native@0.88.2(@babel/core@7.29.0(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1):
-    dependencies:
-      '@react-native/asset-utils': 0.88.2
-      '@react-native/codegen': 0.88.2(@babel/core@7.29.0(supports-color@8.1.1))
-      '@react-native/community-cli-plugin': 0.88.2(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1)
-      '@react-native/gradle-plugin': 0.88.2
-      '@react-native/normalize-colors': 0.88.2
-      '@react-native/virtualized-lists': 0.88.2(@types/react@19.3.3)(react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
-      anser: 1.4.10
-      ansi-regex: 5.0.1
-      base64-js: 1.5.1
-      flow-enums-runtime: 0.0.6
-      flow-parser: 0.327.0
-      hermes-compiler: 260318099.0.5
-      invariant: 2.2.4
-      memoize-one: 5.2.1
-      metro-runtime: 0.87.3
-      metro-source-map: 0.87.3(supports-color@8.1.1)
-      nullthrows: 1.1.1
-      pretty-format: 29.7.0
-      promise: 8.3.0
-      react: 19.3.1
-      react-devtools-core: 6.1.5
-      react-refresh: 0.14.0
-      regenerator-runtime: 0.13.11
-      scheduler: 0.28.0
-      semver: 7.8.6
-      stacktrace-parser: 0.1.10
-      tinyglobby: 0.2.17
-      whatwg-fetch: 3.6.20
-      ws: 7.5.14
-      yargs: 17.7.2
-    optionalDependencies:
-      '@types/react': 19.3.3
-    transitivePeerDependencies:
-      - '@babel/core'
-      - '@react-native-community/cli'
-      - '@react-native/metro-config'
-      - bufferutil
-      - supports-color
-      - utf-8-validate
-    optional: true
 
   react-native@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1):
     dependencies:

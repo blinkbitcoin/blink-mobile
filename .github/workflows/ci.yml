@@ -13,7 +13,7 @@ concurrency:
 jobs:
   checks:
     name: Checks
-    uses: blinkbitcoin/shared-workflows/.github/workflows/check.yml@240aaa7ed3bea92c7c159c99887f2901047de81a # v0.37.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/check.yml@de1444d958bfcb4aa442c5ef2ae4cd3b045df02c # v0.37.1
     with:
       # ios/ and android/ are committed: React Native without Expo.
       native-stack: bare
@@ -26,7 +26,7 @@ jobs:
     needs: checks
     # `!= 'false'`: an output that never arrived still runs the suite.
     if: ${{ needs.checks.outputs.unit-changed != 'false' }}
-    uses: blinkbitcoin/shared-workflows/.github/workflows/test-unit.yml@240aaa7ed3bea92c7c159c99887f2901047de81a # v0.37.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-unit.yml@de1444d958bfcb4aa442c5ef2ae4cd3b045df02c # v0.37.1
   # The user stories (docs/user-story-tests.md), cheapest first: the browser starts only when
   # Jest passed. Each is none, smoke (the short list in user-stories/story-contract.config.mts)
   # or full. The names are the commands: `pnpm stories:jest`, stories:browser, stories:emulator.
@@ -38,7 +38,7 @@ jobs:
       needs.checks.result == 'success' &&
       contains(fromJSON('["success", "skipped"]'), needs.unit.result) &&
       needs.checks.outputs.e2e-changed != 'false'
-    uses: blinkbitcoin/shared-workflows/.github/workflows/test-stories.yml@240aaa7ed3bea92c7c159c99887f2901047de81a # v0.37.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-stories.yml@de1444d958bfcb4aa442c5ef2ae4cd3b045df02c # v0.37.1
     with:
       jest: full
       browser: smoke
@@ -64,7 +64,7 @@ jobs:
       needs.checks.result == 'success' &&
       contains(fromJSON('["success", "skipped"]'), needs.unit.result) &&
       needs.checks.outputs.e2e-changed != 'false'
-    uses: blinkbitcoin/shared-workflows/.github/workflows/test-e2e.yml@240aaa7ed3bea92c7c159c99887f2901047de81a # v0.37.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-e2e.yml@de1444d958bfcb4aa442c5ef2ae4cd3b045df02c # v0.37.1
     with:
       native-stack: bare
       # No dev-client launcher in a bare app: it is launched plainly and loads
