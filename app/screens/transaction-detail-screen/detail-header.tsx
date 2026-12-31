@@ -1,11 +1,10 @@
-import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { testProps } from '@app/utils/testProps';
 import { makeStyles, useTheme } from '@rn-vui/themed';
+import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type DetailHeaderProps = {
   /** Steps back one screen */
@@ -17,6 +16,9 @@ type DetailHeaderProps = {
 /**
  * Back on the left, close on the right, floating over the top of the screen. The same
  * header in every state of the screen, so they all match one frame.
+ *
+ * Render it first, so screen readers reach Back and Close before the content. It stays
+ * on top of the content that follows through `zIndex` (and `elevation` on Android).
  */
 export const DetailHeader = ({ onBack, onClose }: DetailHeaderProps) => {
   const styles = useStyles();
@@ -56,6 +58,8 @@ const useStyles = makeStyles(() => ({
   /** Figma header `icon-left`: arrow-back with 11/12/11/14 padding. */
   backButton: {
     position: 'absolute',
+    zIndex: 1,
+    elevation: 1,
     left: 0,
     paddingTop: 11,
     paddingRight: 12,
@@ -65,6 +69,8 @@ const useStyles = makeStyles(() => ({
 
   closeButton: {
     position: 'absolute',
+    zIndex: 1,
+    elevation: 1,
     right: 20,
   },
 }));

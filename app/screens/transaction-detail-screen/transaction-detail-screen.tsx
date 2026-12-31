@@ -1,47 +1,46 @@
-import * as React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ScrollView } from 'react-native-gesture-handler';
-import type { ViewShotRef } from 'react-native-view-shot';
 import { useFragment } from '@apollo/client/react';
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
-import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkInfo } from '@app/components/atomic/blink-info';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
 import { NoteInput } from '@app/components/note-input';
+import { Screen } from '@app/components/screen';
 import { TransactionDate } from '@app/components/transaction-date';
 import type { DeepPartialObject } from '@app/components/transaction-item/index.types';
 import { useDevScenario } from '@app/config/dev-scenario';
-import { useActiveWallet } from '@app/hooks/use-active-wallet';
-import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction-account';
 import {
   type SettlementVia,
   type TransactionFragment,
   TransactionFragmentDoc,
   TxDirection,
   TxStatus,
-  useTransactionListForDefaultAccountLazyQuery,
   useHomeAuthedQuery,
+  useTransactionListForDefaultAccountLazyQuery,
   WalletCurrency,
 } from '@app/graphql/generated';
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { useAppConfig, useClipboard, useTransactionSeenState } from '@app/hooks';
-import { useScreenshot } from '@app/hooks/use-screenshot';
+import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction-account';
+import { useScreenshot } from '@app/hooks/use-screenshot';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { toWalletAmount } from '@app/types/amounts';
 import { NO_TRANSACTIONS, PaymentType } from '@app/types/transaction';
+import { testProps } from '@app/utils/testProps';
+import { toastShow } from '@app/utils/toast';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
-
-import { Screen } from '@app/components/screen';
+import * as React from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { ViewShotRef } from 'react-native-view-shot';
 import type { RootStackParamList } from '../../navigation/stack-param-lists';
-import { testProps } from '@app/utils/testProps';
-import { toastShow } from '@app/utils/toast';
 import {
   AdvancedDetails,
   type AdvancedDetailsValues,
@@ -268,6 +267,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     return (
       <Screen unsafe preset="fixed">
         <View style={[styles.outerContainer, { paddingBottom: insets.bottom }]}>
+          <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
           <View style={styles.resolveContainer}>
             {resolving ? (
               <>
@@ -289,7 +289,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
               </>
             )}
           </View>
-          <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
         </View>
       </Screen>
     );
@@ -469,6 +468,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
   return (
     <Screen unsafe preset="fixed">
       <View style={[styles.outerContainer, { paddingTop: insets.top }]}>
+        <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
         <ScrollView contentContainerStyle={styles.body}>
           <View style={styles.section}>
             <View style={styles.hero}>
@@ -641,8 +641,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         {/* What Share captures: the send receipt, drawn off screen at the size of the
             screen and only while the capture runs. */}
         {isTakingScreenshot && <TransactionReceipt ref={viewRef} {...receipt} />}
-
-        <DetailHeader onBack={navigation.goBack} onClose={closeToHome} />
       </View>
     </Screen>
   );
