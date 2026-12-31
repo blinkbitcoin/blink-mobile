@@ -119,17 +119,17 @@ tags:
           text: OnChain
 - extendedWaitUntil:
     visible:
-      text: Receiving Balance
+      text: Received to
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Receiving Balance
+        text: (?-i)Received to
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Receiving Balance"'
+    label: 'story-contract: case differs: "Received to"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
@@ -137,7 +137,7 @@ tags:
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible:
-    text: Fees
+    text: Send fee
 - extendedWaitUntil:
     visible:
       text: Type
@@ -157,17 +157,17 @@ tags:
       - evalScript: ${true}
 - extendedWaitUntil:
     visible:
-      text: OnChain
+      text: Onchain
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)OnChain
+        text: (?-i)Onchain
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "OnChain"'
+    label: 'story-contract: case differs: "Onchain"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:

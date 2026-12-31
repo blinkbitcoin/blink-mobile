@@ -172,6 +172,27 @@ describe('useCompleteBackup', () => {
     );
   });
 
+  it('hands the note to self transaction on to the success screen', async () => {
+    mockAccountType = AccountType.SelfCustodial;
+    mockIsSelfCustodial = true;
+    mockBackupStatus = 'completed';
+
+    const { result } = await renderHook(() => useCompleteBackup());
+
+    await result.current({
+      method: 'cloud',
+      message: 'Your wallet and notes are backed up',
+      returnToTransactionId: 'tx-1',
+    });
+
+    expect(mockSetBackupCompleted).toHaveBeenCalledWith('cloud');
+    expect(mockNavigate).toHaveBeenCalledWith('selfCustodialBackupSuccess', {
+      reBackup: true,
+      message: 'Your wallet and notes are backed up',
+      returnToTransactionId: 'tx-1',
+    });
+  });
+
   it('surfaces a lost resume state instead of faking a standalone success', async () => {
     /** App killed between saving a step checkpoint and provisioning: checkpoint set, no id. */
     mockMigrationAccountId = null;

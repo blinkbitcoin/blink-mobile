@@ -6,14 +6,15 @@
 @custodial
 Feature: As a Blink user, I want to copy a transaction's identifiers, so that I can share a proof of payment.
 
-  Rows with a copy icon put their value on the clipboard and toast **{type} has been copied to
-  clipboard**: Hash, Preimage / Proof of Payment, Payment Request and Transaction Hash.
+  Under **Advanced**, a tap anywhere on a row puts its value on the clipboard and toasts **{type} has
+  been copied to clipboard**: Transaction ID, Hash, Preimage / Proof of Payment and Payment Request.
 
   Scenario: Copying the preimage
     Given I am logged in
     And sample transactions exist in my history
     When I open the transaction history
     And I tap text "1,000"
+    And I tap "Advanced"
     And I scroll to "Preimage / Proof of Payment"
-    And the user taps the copy icon on the "Preimage / Proof of Payment" row
+    And I tap text "Preimage / Proof of Payment"
     Then a toast reads text "Preimage / Proof of Payment has been copied to clipboard"

@@ -18,12 +18,14 @@ jest.mock('@app/hooks', () => ({
   }),
 }));
 
+/** Stable across renders, like the real hook's callbacks. */
+const mockResolveErrorMessage = (reason: string) => `Sign-in failed: ${reason}`;
 jest.mock('@app/screens/self-custodial/onboarding/hooks/use-platform-cloud-backup', () => ({
   usePlatformCloudBackup: () => ({
     startSession: mockStartSession,
     upload: mockUpload,
     downloadById: mockDownloadById,
-    resolveErrorMessage: (reason: string) => `Sign-in failed: ${reason}`,
+    resolveErrorMessage: mockResolveErrorMessage,
     loading: mockLoading,
   }),
 }));
@@ -122,10 +124,15 @@ jest.mock('@app/utils/confirm-dialog', () => ({
   confirmDialog: (...args: readonly unknown[]) => mockConfirmDialog(...args),
 }));
 
-jest.mock('@app/i18n/i18n-react', () => ({
-  useI18nContext: () => ({
+/** One object across renders, like the real context, so the callbacks rebuild only for
+ *  their own dependencies. */
+jest.mock('@app/i18n/i18n-react', () => {
+  const context = {
     LL: {
       common: { cancel: () => 'Cancel' },
+      TransactionDetailScreen: {
+        noteToSelfBackupSuccess: () => 'Your wallet and notes are backed up',
+      },
       BackupScreen: {
         BackupMethod: {
           googleDrive: () => 'Google Drive',
@@ -155,8 +162,9 @@ jest.mock('@app/i18n/i18n-react', () => ({
         },
       },
     },
-  }),
-}));
+  };
+  return { useI18nContext: () => context };
+});
 
 const PASSPHRASE = 'a passphrase long enough';
 
@@ -200,6 +208,45 @@ describe('useCloudBackup', () => {
       noExistingFile,
     );
     expect(mockCompleteBackup).toHaveBeenCalledWith({ method: 'cloud' });
+  });
+
+  /** Opened from a transaction's note to self popup: the success says the notes are in the
+   *  backup too, so it never reads as the plain wallet backup, and returns to that transaction. */
+  it('names the notes and returns to the transaction when the note to self popup started it', async () => {
+    mockUpload.mockResolvedValue({ success: true });
+
+    const { result } = await renderHook(() =>
+      useCloudBackup({ isEncrypted: false, password: '', returnToTransactionId: 'tx-1' }),
+    );
+
+    await act(async () => {
+      await result.current.handleBackup();
+    });
+
+    expect(mockCompleteBackup).toHaveBeenCalledWith({
+      method: 'cloud',
+      message: 'Your wallet and notes are backed up',
+      returnToTransactionId: 'tx-1',
+    });
+  });
+
+  it('backs up with the transaction the screen was given last, not the first one', async () => {
+    mockUpload.mockResolvedValue({ success: true });
+
+    const { result, rerender } = await renderHook(
+      (props: { returnToTransactionId?: string }) =>
+        useCloudBackup({ isEncrypted: false, password: '', ...props }),
+      { initialProps: {} },
+    );
+    await rerender({ returnToTransactionId: 'tx-2' });
+
+    await act(async () => {
+      await result.current.handleBackup();
+    });
+
+    expect(mockCompleteBackup).toHaveBeenCalledWith(
+      expect.objectContaining({ returnToTransactionId: 'tx-2' }),
+    );
   });
 
   /** The success path tags the analytics event by platform; on android that is google_drive. */

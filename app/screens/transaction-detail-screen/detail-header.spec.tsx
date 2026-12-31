@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import type { JsonElement } from 'test-renderer';
 
 import { DetailHeader } from './detail-header';
 
@@ -40,5 +42,18 @@ describe('DetailHeader', () => {
 
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onBack).not.toHaveBeenCalled();
+  });
+
+  // The screens render the header before their content, for screen readers, so only
+  // zIndex keeps it over the content that follows.
+  it('stays above the content drawn after it', async () => {
+    await render(<DetailHeader onBack={jest.fn()} onClose={jest.fn()} />);
+
+    const buttons = (screen.toJSON() as JsonElement).children as JsonElement[];
+
+    expect(buttons).toHaveLength(2);
+    for (const { props } of buttons) {
+      expect(StyleSheet.flatten(props.style)).toMatchObject({ zIndex: 1, elevation: 1 });
+    }
   });
 });

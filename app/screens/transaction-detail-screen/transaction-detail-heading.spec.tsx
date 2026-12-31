@@ -1,17 +1,16 @@
-import { StyleSheet } from 'react-native';
-
-import { fireEvent, render } from '@testing-library/react-native';
-
 import { WalletCurrency } from '@app/graphql/generated';
 import { TransactionDetailScreen } from '@app/screens/transaction-detail-screen/transaction-detail-screen';
 import { toTransactionFragment } from '@app/self-custodial/mappers/to-transaction-fragment';
 import {
+  type NormalizedTransaction,
   PaymentType,
   TransactionDirection,
   TransactionStatus,
-  type NormalizedTransaction,
 } from '@app/types/transaction';
 import { AccountType } from '@app/types/wallet';
+import { fireEvent, render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import type { JsonElement } from 'test-renderer';
 
 jest.mock('@rn-vui/themed', () =>
   jest.requireActual('../../../__tests__/helpers/transaction-detail-mocks').mockThemedText(),
@@ -166,6 +165,12 @@ const selfCustodialSend = (overrides: Partial<NormalizedTransaction>): Normalize
   sourceAccountType: AccountType.SelfCustodial,
   ...overrides,
 });
+
+/** Test IDs and text in tree order, which is the order screen readers move through. */
+const readingOrder = (node: JsonElement | string): string[] =>
+  typeof node === 'string'
+    ? [node]
+    : [...(node.props.testID ? [node.props.testID] : []), ...node.children.flatMap(readingOrder)];
 
 const renderHeading = async (tx: unknown) => {
   mockUseFragment.mockReturnValue({ data: tx });
@@ -357,6 +362,16 @@ describe('TransactionDetailScreen heading for a self-custodial wallet', () => {
 
     expect(mockGoBack).toHaveBeenCalledTimes(1);
     expect(mockPopToTop).not.toHaveBeenCalled();
+    await tree.unmount();
+  });
+
+  it('puts Back and Close first for screen readers', async () => {
+    const { tree } = await renderHeading(toTransactionFragment(selfCustodialSend({})));
+
+    const order = readingOrder(tree.toJSON() as JsonElement);
+
+    expect(order.indexOf('transaction-detail-back')).toBe(order.indexOf('screen') + 1);
+    expect(order.indexOf('close')).toBeLessThan(order.indexOf('transaction-heading'));
     await tree.unmount();
   });
 

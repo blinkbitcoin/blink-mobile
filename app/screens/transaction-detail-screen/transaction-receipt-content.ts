@@ -1,11 +1,10 @@
-import { PaymentType as ReceiptPaymentType } from '@blinkbitcoin/blink-client';
-
 import type { DeepPartialObject } from '@app/components/transaction-item/index.types';
 import { type InitiationVia, type SettlementVia, TxStatus } from '@app/graphql/generated';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
 import type { PaymentDetailType } from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import type { ReceiptProps } from '@app/screens/send-bitcoin-screen/receipt';
 import { PaymentType } from '@app/types/transaction';
-import { ellipsizeMiddle } from '@app/utils/helper';
+import { PaymentType as ReceiptPaymentType } from '@blinkbitcoin/blink-client';
 
 /**
  * The message the other side sent with the payment, and only that: a payment without
@@ -48,45 +47,26 @@ type ReceiptContentInput = {
   memo?: string | null;
 };
 
-export type ReceiptContent = {
-  isReceive: boolean;
-  currencyAmount: string;
-  satAmount?: string;
-  currencyFeeAmount?: string;
-  satFeeAmount?: string;
-  counterParty?: string;
-  createdAt: number;
-  paymentType: PaymentDetailType;
-  note?: string;
-};
-
-const ellipsize = (value: string) =>
-  ellipsizeMiddle(value, { maxLength: 50, maxResultLeft: 13, maxResultRight: 8 });
-
 /**
- * The other side of the receipt. The address or invoice comes first in both directions:
- * on a receive it is what the payer paid to, so the receipt shows what they saw and
- * they can match it to their own. Intraledger falls back to the username.
+ * The invoice or address the payment was made to, as the payer saw it, or undefined for
+ * a payment between Blink usernames.
  */
-const receiptCounterParty = (
-  initiationVia: ReceiptContentInput['initiationVia'],
-  counterParty: string,
-): string => {
+const paidToOf = (initiationVia: ReceiptContentInput['initiationVia']): string | undefined => {
   if (
     initiationVia?.__typename === 'InitiationViaOnChain' &&
     'address' in initiationVia &&
     initiationVia.address
   ) {
-    return ellipsize(initiationVia.address);
+    return initiationVia.address;
   }
   if (
     initiationVia?.__typename === 'InitiationViaLn' &&
     'paymentRequest' in initiationVia &&
     initiationVia.paymentRequest
   ) {
-    return ellipsize(initiationVia.paymentRequest);
+    return initiationVia.paymentRequest;
   }
-  return counterParty;
+  return undefined;
 };
 
 const receiptPaymentType = (
@@ -104,7 +84,12 @@ const receiptPaymentType = (
   }
 };
 
-/** The send receipt's content, filled from a transaction. Amounts stay unsigned. */
+/**
+ * The shared receipt's content, filled from a transaction. Amounts stay unsigned. A send
+ * goes to the invoice or address it paid, else the username. A receive keeps the invoice
+ * or address the payer paid, so it reads like the payer's own receipt, and names the
+ * payer only when it is a Blink username.
+ */
 export const receiptContentOf = ({
   isReceive,
   initiationVia,
@@ -117,14 +102,18 @@ export const receiptContentOf = ({
   secondaryFeeAmount,
   createdAt,
   memo,
-}: ReceiptContentInput): ReceiptContent => ({
-  isReceive,
-  currencyAmount: displayAmount,
-  satAmount: secondaryAmount,
-  currencyFeeAmount: feeAmount,
-  satFeeAmount: feeAmount ? secondaryFeeAmount : undefined,
-  counterParty: receiptCounterParty(initiationVia, counterParty),
-  createdAt,
-  paymentType: receiptPaymentType(settlementVia, selfCustodialPaymentType),
-  note: (showsMessage(settlementVia) && messageOf(memo)) || undefined,
-});
+}: ReceiptContentInput): ReceiptProps => {
+  const paidTo = paidToOf(initiationVia);
+  return {
+    isReceive,
+    currencyAmount: displayAmount,
+    satAmount: secondaryAmount,
+    currencyFeeAmount: feeAmount,
+    satFeeAmount: feeAmount ? secondaryFeeAmount : undefined,
+    counterParty: isReceive ? counterParty || undefined : paidTo || counterParty,
+    paidTo: isReceive ? paidTo : undefined,
+    createdAt,
+    paymentType: receiptPaymentType(settlementVia, selfCustodialPaymentType),
+    message: (showsMessage(settlementVia) && messageOf(memo)) || undefined,
+  };
+};
