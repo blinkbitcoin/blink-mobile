@@ -35,7 +35,7 @@ import { recordAppError, toError } from '@app/utils/error-reporting';
 import { toastShow } from '@app/utils/toast';
 import { CommonActions, useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 gql`
   query cardActivation {
@@ -293,37 +293,39 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
     readAgain();
   }, [askAgain, readAgain]);
 
+  /** One move on at a time: a second tap while the first waits on the read would send
+   *  the member on twice. The step's buttons show it under way. */
+  const moveOnGuard = useInFlightGuard();
+  const isMovingOn = useSyncExternalStore(moveOnGuard.subscribe, moveOnGuard.isRunning);
+
   /** Moves on from `from`, whether the member took the step or skipped it, once the
    *  activation has been read, and only while the step's screen is still in front. What
    *  they just did counts at once, before the cards are read again. */
   const moveOn = useCallback(
-    async (
-      from: CardActivationStep,
-      learned: LearnedFacts = {},
-      { outsideFlow }: MoveOnOptions = {},
-    ) => {
-      const read = await readSettled();
-      if (!navigation.isFocused()) return;
-      const handoff: ActivationHandoff = handoffAfterStep(read, {
-        from,
-        learned,
-        hasWayOutsideFlow: outsideFlow !== undefined,
-      });
-      switch (handoff.kind) {
-        case Handoff.AskAgain:
-          askAgain();
-          return;
-        case Handoff.OutsideFlow:
-          if (outsideFlow) navigation.navigate(outsideFlow);
-          return;
-        case Handoff.Unknown:
-          navigation.replace('cardDashboardScreen');
-          return;
-        case Handoff.Flow:
-          showPlace(handoff.place, handoff.facts);
-      }
-    },
-    [readSettled, navigation, askAgain, showPlace],
+    (from: CardActivationStep, learned: LearnedFacts = {}, { outsideFlow }: MoveOnOptions = {}) =>
+      moveOnGuard.run(async () => {
+        const read = await readSettled();
+        if (!navigation.isFocused()) return;
+        const handoff: ActivationHandoff = handoffAfterStep(read, {
+          from,
+          learned,
+          hasWayOutsideFlow: outsideFlow !== undefined,
+        });
+        switch (handoff.kind) {
+          case Handoff.AskAgain:
+            askAgain();
+            return;
+          case Handoff.OutsideFlow:
+            if (outsideFlow) navigation.navigate(outsideFlow);
+            return;
+          case Handoff.Unknown:
+            navigation.replace('cardDashboardScreen');
+            return;
+          case Handoff.Flow:
+            showPlace(handoff.place, handoff.facts);
+        }
+      }),
+    [moveOnGuard, readSettled, navigation, askAgain, showPlace],
   );
 
   /** The confirmation of a physical card ordered, once the activation has been read:
@@ -448,6 +450,7 @@ export const useCardActivation = ({ step, skip = false }: UseCardActivationOptio
     resume,
     redirect,
     moveOn,
+    isMovingOn,
     showOrderPlaced,
     complete,
   };

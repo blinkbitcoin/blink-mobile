@@ -19,6 +19,7 @@ export const CardApprovedScreen: React.FC = () => {
     isComplete: isActivationComplete,
     redirect,
     moveOn,
+    isMovingOn,
   } = useCardActivation({ step: CardActivationStep.Activated });
   const { canAddToWallet, isAdding, addToWallet } = useAddToWallet(card?.id, card?.lastFour);
 
@@ -50,6 +51,7 @@ export const CardApprovedScreen: React.FC = () => {
       onPrimaryButtonPress={handleOrderPress}
       secondaryButtonLabel={LL.CardFlow.Activation.skipForNow()}
       onSecondaryButtonPress={handleSkipPress}
+      isSecondaryButtonLoading={isMovingOn}
       iconName="check-badge"
       cardId={card?.id}
       cardNumber={card?.lastFour}

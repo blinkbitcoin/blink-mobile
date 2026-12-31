@@ -26,6 +26,7 @@ type LayoutProps = {
   showAddToWallet?: boolean;
   onAddToWallet: () => void;
   isAddingToWallet?: boolean;
+  isSecondaryButtonLoading?: boolean;
 };
 
 const mockLayoutProps = jest.fn();
@@ -76,6 +77,7 @@ jest.mock('@react-navigation/native', () => {
 
 const mockRedirect = jest.fn();
 const mockMoveOn = jest.fn();
+let mockIsMovingOn = false;
 let mockIsActivationComplete = false;
 const mockUseCardActivation = jest.fn();
 jest.mock('@app/hooks/use-card-activation', () => ({
@@ -85,6 +87,7 @@ jest.mock('@app/hooks/use-card-activation', () => ({
       isComplete: mockIsActivationComplete,
       redirect: mockRedirect,
       moveOn: mockMoveOn,
+      isMovingOn: mockIsMovingOn,
     };
   },
 }));
@@ -108,6 +111,7 @@ describe('CardApprovedScreen', () => {
     loadLocale('en');
     jest.clearAllMocks();
     mockHasPhysicalCard = false;
+    mockIsMovingOn = false;
     mockIsActivationComplete = false;
     mockCardLastFour = '1234';
     mockCardStatus = 'ACTIVE';
@@ -256,6 +260,17 @@ describe('CardApprovedScreen', () => {
       });
 
       expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.Activated);
+    });
+
+    it('shows Skip under way while the activation moves on', async () => {
+      mockIsMovingOn = true;
+      await render(
+        <ContextForScreen>
+          <CardApprovedScreen />
+        </ContextForScreen>,
+      );
+
+      expect(lastLayoutProps().isSecondaryButtonLoading).toBe(true);
     });
 
     it('stays while no way has been taken yet', async () => {

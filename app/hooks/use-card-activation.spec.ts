@@ -479,6 +479,29 @@ describe("useCardActivation's steps", () => {
       expect(mockReplace).not.toHaveBeenCalled();
     });
 
+    /** A second tap on the step while the first waits on the read. */
+    it('moves on once when the step is taken again while the first read is out', async () => {
+      answerWith(undefined, true);
+      const { result, rerender } = await renderHook(() => useCardActivation());
+      let first: Promise<void> = Promise.resolve();
+      let second: Promise<void> = Promise.resolve();
+
+      await act(() => {
+        first = result.current.moveOn(CardActivationStep.Activated);
+        second = result.current.moveOn(CardActivationStep.Activated);
+      });
+      expect(result.current.isMovingOn).toBe(true);
+
+      answerWith(dataWith());
+      await rerender({});
+      await act(async () => {
+        await Promise.all([first, second]);
+      });
+
+      expect(mockDispatch).toHaveBeenCalledTimes(1);
+      expect(result.current.isMovingOn).toBe(false);
+    });
+
     it('goes on through the activation after a PIN set while the first read is out', async () => {
       answerWith(undefined, true);
       const { result, rerender } = await renderHook(() => useCardActivation());

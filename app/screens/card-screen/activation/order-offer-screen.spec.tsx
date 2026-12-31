@@ -31,11 +31,12 @@ jest.mock('@app/hooks/use-card-data', () => ({
 }));
 
 const mockMoveOn = jest.fn();
+let mockIsMovingOn = false;
 const mockUseCardActivation = jest.fn();
 jest.mock('@app/hooks/use-card-activation', () => ({
   useCardActivation: (options: Record<string, unknown>) => {
     mockUseCardActivation(options);
-    return { moveOn: mockMoveOn };
+    return { moveOn: mockMoveOn, isMovingOn: mockIsMovingOn };
   },
 }));
 
@@ -54,6 +55,7 @@ describe('CardOrderOfferScreen', () => {
     loadLocale('en');
     jest.clearAllMocks();
     mockCard = virtualCard;
+    mockIsMovingOn = false;
   });
 
   it("stands for the activation's offer of the other way", async () => {
@@ -92,6 +94,19 @@ describe('CardOrderOfferScreen', () => {
     });
 
     expect(mockMoveOn).toHaveBeenCalledWith(CardActivationStep.OfferOtherWay);
+  });
+
+  /** The activation may still be reading when the member skips: Skip shows it, and a
+   *  second tap does nothing. */
+  it('shows Skip under way, taking no second tap, while the activation moves on', async () => {
+    mockIsMovingOn = true;
+    const { getByTestId } = await renderScreen();
+    const skipButton = getByTestId('Skip for now');
+
+    await fireEvent.press(skipButton);
+
+    expect(mockMoveOn).not.toHaveBeenCalled();
+    expect(skipButton.props.accessibilityState).toMatchObject({ busy: true });
   });
 
   it('still offers the order while the card is loading', async () => {

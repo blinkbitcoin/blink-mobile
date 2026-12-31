@@ -14,7 +14,7 @@ export const CardOrderOfferScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { LL } = useI18nContext();
   const { card } = useCardData();
-  const { moveOn } = useCardActivation({ step: CardActivationStep.OfferOtherWay });
+  const { moveOn, isMovingOn } = useCardActivation({ step: CardActivationStep.OfferOtherWay });
 
   const handleOrderPress = () => {
     navigation.navigate('orderCardScreen');
@@ -32,6 +32,7 @@ export const CardOrderOfferScreen: React.FC = () => {
       onPrimaryButtonPress={handleOrderPress}
       secondaryButtonLabel={LL.CardFlow.Activation.skipForNow()}
       onSecondaryButtonPress={handleSkipPress}
+      isSecondaryButtonLoading={isMovingOn}
       iconName="card"
       cardId={card?.id}
       cardNumber={card?.lastFour}

@@ -17,6 +17,8 @@ type CardStatusLayoutProps = {
   onPrimaryButtonPress?: () => void;
   secondaryButtonLabel?: string;
   onSecondaryButtonPress?: () => void;
+  /** The secondary action is under way: its button shows it and takes no press. */
+  isSecondaryButtonLoading?: boolean;
   iconName: IconNamesType;
   iconColor?: string;
   showCard?: boolean;
@@ -36,6 +38,7 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
   onPrimaryButtonPress,
   secondaryButtonLabel,
   onSecondaryButtonPress,
+  isSecondaryButtonLoading = false,
   iconName,
   iconColor,
   showCard = true,
@@ -89,7 +92,11 @@ export const CardStatusLayout: React.FC<CardStatusLayoutProps> = ({
           <BlinkPrimaryButton title={buttonLabel} onPress={onPrimaryButtonPress} />
         ) : null}
         {secondaryButtonLabel ? (
-          <BlinkSecondaryButton title={secondaryButtonLabel} onPress={onSecondaryButtonPress} />
+          <BlinkSecondaryButton
+            title={secondaryButtonLabel}
+            onPress={onSecondaryButtonPress}
+            loading={isSecondaryButtonLoading}
+          />
         ) : null}
       </View>
     </Screen>
