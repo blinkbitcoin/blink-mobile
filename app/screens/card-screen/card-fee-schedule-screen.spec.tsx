@@ -23,7 +23,6 @@ jest.mock('@react-navigation/native', () => {
 jest.mock('@app/config/feature-flags-context', () => ({
   useRemoteConfig: () => ({
     cardSubscriptionPriceUsd: 1000,
-    cardReplacementFeeUsd: 10,
     cardUsdTransactionFeePercent: 1.21,
     cardForeignTransactionFeePercent: 2.21,
     cardFeeScheduleEffectiveDate: '2026-07-01',
@@ -95,7 +94,8 @@ describe('CardFeeScheduleScreen', () => {
     expect(queryByText(/Waived for the first year/)).toBeNull();
   });
 
-  it('renders every fee amount', async () => {
+  /** blink-card charges one fixed fee for a replacement, the one its Pay button shows. */
+  it("renders every fee amount, the replacement's at blink-card's fixed fee", async () => {
     const { getByText } = await render(
       <ContextForScreen>
         <CardFeeScheduleScreen />
@@ -104,7 +104,7 @@ describe('CardFeeScheduleScreen', () => {
 
     await flushEffects();
 
-    expect(getByText('$10')).toBeTruthy();
+    expect(getByText('$100')).toBeTruthy();
     expect(getByText('1.21%')).toBeTruthy();
     expect(getByText('2.21%')).toBeTruthy();
   });

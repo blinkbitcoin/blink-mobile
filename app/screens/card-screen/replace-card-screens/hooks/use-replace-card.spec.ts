@@ -1,8 +1,9 @@
 import type { ShippingAddressInput } from '@app/graphql/generated';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
+import { CancelOpenReplacementOutcome } from '@app/screens/card-screen/replace-card-screens/hooks/use-cancel-open-replacement';
 import {
   ReplaceCardOutcome,
-  type ReplaceCardOutcomeType,
+  type ReplaceCardResult,
   useReplaceCard,
 } from '@app/screens/card-screen/replace-card-screens/hooks/use-replace-card';
 import { Issue, type IssueType } from '@app/screens/card-screen/replace-card-screens/steps/types';
@@ -14,6 +15,20 @@ jest.mock('@app/graphql/generated', () => ({
   ...jest.requireActual('@app/graphql/generated'),
   useCardReplaceMutation: () => [mockMutate, { loading: false }],
 }));
+
+const mockCancelOpen = jest.fn();
+jest.mock(
+  '@app/screens/card-screen/replace-card-screens/hooks/use-cancel-open-replacement',
+  () => ({
+    ...jest.requireActual(
+      '@app/screens/card-screen/replace-card-screens/hooks/use-cancel-open-replacement',
+    ),
+    useCancelOpenReplacement: () => ({
+      cancelOpenReplacement: mockCancelOpen,
+      loading: false,
+    }),
+  }),
+);
 
 jest.mock('@app/graphql/utils', () => ({
   getErrorMessages: (
@@ -33,6 +48,7 @@ jest.mock('@app/i18n/i18n-react', () => ({
           errors: {
             replaceFailed: () => 'Failed to replace card. Please try again.',
             alreadyRequested: () => 'You already asked to replace this card.',
+            paymentInProgress: () => 'Still going through.',
           },
         },
       },
@@ -61,7 +77,7 @@ const alreadyRequested = () =>
 
 const replace = async (issue: IssueType = Issue.Lost) => {
   const { result } = await renderHook(() => useReplaceCard());
-  let outcome: ReplaceCardOutcomeType | undefined;
+  let outcome: ReplaceCardResult | undefined;
   await act(async () => {
     outcome = await result.current.replaceCard({
       cardId: 'card-123',
@@ -87,7 +103,10 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace(issue);
 
-    expect(outcome).toBe(ReplaceCardOutcome.Requested);
+    expect(outcome).toEqual({
+      outcome: ReplaceCardOutcome.Requested,
+      replacementId: 'r-1',
+    });
     expect(mockMutate).toHaveBeenCalledWith({
       variables: {
         input: {
@@ -105,7 +124,7 @@ describe('useReplaceCard', () => {
     mockMutate.mockResolvedValue({ data: { cardReplace: { id: 'r-1' } }, error: undefined });
     const { result } = await renderHook(() => useReplaceCard());
 
-    let outcome: ReplaceCardOutcomeType | undefined;
+    let outcome: ReplaceCardResult | undefined;
     await act(async () => {
       outcome = await result.current.replaceCard({
         cardId: 'card-123',
@@ -113,7 +132,10 @@ describe('useReplaceCard', () => {
       });
     });
 
-    expect(outcome).toBe(ReplaceCardOutcome.Requested);
+    expect(outcome).toEqual({
+      outcome: ReplaceCardOutcome.Requested,
+      replacementId: 'r-1',
+    });
     expect(mockMutate).toHaveBeenCalledWith({
       variables: { input: { cardId: 'card-123', reason: 'LOST' } },
     });
@@ -124,7 +146,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
   });
 
   it("shows the server's message when the request is refused", async () => {
@@ -132,31 +154,272 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed);
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Some error' }));
   });
 
-  it('tells the member a replacement is already requested, in their language', async () => {
-    mockMutate.mockResolvedValue({ data: null, error: alreadyRequested() });
+  describe('a card with a request already open', () => {
+    const refusedAsRequested = { data: null, error: alreadyRequested() };
+    const requestedAgain = { data: { cardReplace: { id: 'r-2' } }, error: undefined };
 
-    const outcome = await replace();
+    it('cancels the one left unpaid and asks again with the new choices', async () => {
+      mockMutate.mockResolvedValueOnce(refusedAsRequested).mockResolvedValueOnce(requestedAgain);
+      mockCancelOpen.mockResolvedValue(CancelOpenReplacementOutcome.Cleared);
 
-    expect(outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
-    expect(toastShow).toHaveBeenCalledTimes(1);
-    expect(toastShow).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'You already asked to replace this card.' }),
-    );
-  });
+      const outcome = await replace();
 
-  it('reads an already requested refusal that arrives as a thrown error', async () => {
-    mockMutate.mockRejectedValue(alreadyRequested());
+      expect(outcome).toEqual({
+        outcome: ReplaceCardOutcome.Requested,
+        replacementId: 'r-2',
+      });
+      expect(mockCancelOpen).toHaveBeenCalledWith('card-123', expect.any(Function));
+      expect(mockMutate).toHaveBeenCalledTimes(2);
+      expect(toastShow).not.toHaveBeenCalled();
+    });
 
-    const outcome = await replace();
+    it('reads the refusal when it arrives as a thrown error', async () => {
+      mockMutate.mockRejectedValueOnce(alreadyRequested()).mockResolvedValueOnce(requestedAgain);
+      mockCancelOpen.mockResolvedValue(CancelOpenReplacementOutcome.Cleared);
 
-    expect(outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
-    expect(toastShow).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'You already asked to replace this card.' }),
-    );
+      const outcome = await replace();
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.Requested);
+      expect(mockCancelOpen).toHaveBeenCalledTimes(1);
+    });
+
+    it('tells the member, in their language, when the open one is paid', async () => {
+      mockMutate.mockResolvedValue(refusedAsRequested);
+      mockCancelOpen.mockResolvedValue(CancelOpenReplacementOutcome.Kept);
+
+      const outcome = await replace();
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
+      expect(mockMutate).toHaveBeenCalledTimes(1);
+      expect(toastShow).toHaveBeenCalledTimes(1);
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'You already asked to replace this card.' }),
+      );
+    });
+
+    it("says the open one is still going through while it's being paid", async () => {
+      mockMutate.mockResolvedValue(refusedAsRequested);
+      mockCancelOpen.mockResolvedValue(CancelOpenReplacementOutcome.InProgress);
+
+      const outcome = await replace();
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
+      expect(mockMutate).toHaveBeenCalledTimes(1);
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Still going through.' }),
+      );
+    });
+
+    /** The open one may still stand. */
+    it("leaves the outcome unknown when the open one can't be read or canceled", async () => {
+      mockMutate.mockResolvedValue(refusedAsRequested);
+      mockCancelOpen.mockResolvedValue(CancelOpenReplacementOutcome.Failed);
+
+      const outcome = await replace();
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
+      expect(mockMutate).toHaveBeenCalledTimes(1);
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Failed to replace card. Please try again.' }),
+      );
+    });
+
+    /** Another device may open a request between the cancel and the new one. */
+    it('asks only once more, and keeps a request opened again meanwhile', async () => {
+      mockMutate.mockResolvedValue(refusedAsRequested);
+      mockCancelOpen.mockResolvedValue(CancelOpenReplacementOutcome.Cleared);
+
+      const outcome = await replace();
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
+      expect(mockMutate).toHaveBeenCalledTimes(2);
+      expect(mockCancelOpen).toHaveBeenCalledTimes(1);
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'You already asked to replace this card.' }),
+      );
+    });
+
+    it("sends a virtual card's request again without an address after the cancel", async () => {
+      mockMutate.mockResolvedValueOnce(refusedAsRequested).mockResolvedValueOnce(requestedAgain);
+      mockCancelOpen.mockResolvedValue(CancelOpenReplacementOutcome.Cleared);
+      const { result } = await renderHook(() => useReplaceCard());
+
+      let outcome: ReplaceCardResult | undefined;
+      await act(async () => {
+        outcome = await result.current.replaceCard({
+          cardId: 'card-123',
+          issue: Issue.Lost,
+        });
+      });
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.Requested);
+      expect(mockMutate).toHaveBeenLastCalledWith({
+        variables: { input: { cardId: 'card-123', reason: 'LOST' } },
+      });
+    });
+
+    it("shows the server's message when the new request is refused", async () => {
+      mockMutate
+        .mockResolvedValueOnce(refusedAsRequested)
+        .mockResolvedValueOnce({ data: null, error: graphQLErrors('Invalid address') });
+      mockCancelOpen.mockResolvedValue(CancelOpenReplacementOutcome.Cleared);
+
+      const outcome = await replace();
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed);
+      expect(toastShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Invalid address' }),
+      );
+    });
+
+    /** The open request may be one a newer visit asked for. */
+    it('cancels nothing once the screen is gone', async () => {
+      let refuse: (answer: unknown) => void = () => {};
+      mockMutate.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            refuse = resolve;
+          }),
+      );
+      const { result, unmount } = await renderHook(() => useReplaceCard());
+
+      let outcome: ReplaceCardResult | undefined;
+      const replacing = result.current
+        .replaceCard({ cardId: 'card-123', issue: Issue.Lost, shippingAddress })
+        .then((answer) => {
+          outcome = answer;
+        });
+      await unmount();
+      await act(async () => {
+        refuse(refusedAsRequested);
+        await replacing;
+      });
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
+      expect(mockCancelOpen).not.toHaveBeenCalled();
+      expect(toastShow).not.toHaveBeenCalled();
+    });
+
+    it('asks for nothing more when the screen is gone after the cancel', async () => {
+      mockMutate.mockResolvedValue(refusedAsRequested);
+      let clear: (outcome: string) => void = () => {};
+      mockCancelOpen.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            clear = resolve;
+          }),
+      );
+      const { result, unmount } = await renderHook(() => useReplaceCard());
+
+      let outcome: ReplaceCardResult | undefined;
+      let replacing: Promise<void> = Promise.resolve();
+      await act(async () => {
+        replacing = result.current
+          .replaceCard({ cardId: 'card-123', issue: Issue.Lost, shippingAddress })
+          .then((answer) => {
+            outcome = answer;
+          });
+      });
+      await unmount();
+      await act(async () => {
+        clear(CancelOpenReplacementOutcome.Cleared);
+        await replacing;
+      });
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
+      expect(mockMutate).toHaveBeenCalledTimes(1);
+      expect(toastShow).not.toHaveBeenCalled();
+    });
+
+    /** The member went back to the delivery step while the request was asked for: the
+     *  screen stays mounted, and that visit is over. */
+    it('cancels nothing once the confirmation that asked was left', async () => {
+      let refuse: (answer: unknown) => void = () => {};
+      mockMutate.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            refuse = resolve;
+          }),
+      );
+      let isVisitCurrent = true;
+      const { result } = await renderHook(() => useReplaceCard());
+
+      let outcome: ReplaceCardResult | undefined;
+      let replacing: Promise<void> = Promise.resolve();
+      await act(async () => {
+        replacing = result.current
+          .replaceCard(
+            { cardId: 'card-123', issue: Issue.Lost, shippingAddress },
+            () => isVisitCurrent,
+          )
+          .then((answer) => {
+            outcome = answer;
+          });
+      });
+      isVisitCurrent = false;
+      await act(async () => {
+        refuse(refusedAsRequested);
+        await replacing;
+      });
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
+      expect(mockCancelOpen).not.toHaveBeenCalled();
+    });
+
+    it("hands the cancel the confirmation's visit, and asks for nothing more once it was left", async () => {
+      mockMutate.mockResolvedValue(refusedAsRequested);
+      let clear: (outcome: string) => void = () => {};
+      let cancelIsCurrent: () => boolean = () => true;
+      mockCancelOpen.mockImplementationOnce(
+        (_cardId: string, isCurrent: () => boolean) =>
+          new Promise((resolve) => {
+            cancelIsCurrent = isCurrent;
+            clear = resolve;
+          }),
+      );
+      let isVisitCurrent = true;
+      const { result } = await renderHook(() => useReplaceCard());
+
+      let outcome: ReplaceCardResult | undefined;
+      let replacing: Promise<void> = Promise.resolve();
+      await act(async () => {
+        replacing = result.current
+          .replaceCard(
+            { cardId: 'card-123', issue: Issue.Lost, shippingAddress },
+            () => isVisitCurrent,
+          )
+          .then((answer) => {
+            outcome = answer;
+          });
+      });
+      expect(cancelIsCurrent()).toBe(true);
+      isVisitCurrent = false;
+      expect(cancelIsCurrent()).toBe(false);
+      await act(async () => {
+        clear(CancelOpenReplacementOutcome.Cleared);
+        await replacing;
+      });
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.AlreadyRequested);
+      expect(mockMutate).toHaveBeenCalledTimes(1);
+      expect(toastShow).not.toHaveBeenCalled();
+    });
+
+    it('shows why the new request failed after the cancel', async () => {
+      mockMutate
+        .mockResolvedValueOnce(refusedAsRequested)
+        .mockRejectedValueOnce(new Error('Network error'));
+      mockCancelOpen.mockResolvedValue(CancelOpenReplacementOutcome.Cleared);
+
+      const outcome = await replace();
+
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
+      expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Network error' }));
+    });
   });
 
   it('shows the thrown message for any other thrown refusal', async () => {
@@ -164,7 +427,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Failed);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed);
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Invalid address' }));
   });
 
@@ -173,7 +436,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
     expect(toastShow).toHaveBeenCalledWith(
       expect.objectContaining({ message: 'Failed to replace card. Please try again.' }),
     );
@@ -185,7 +448,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
     expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Network error' }));
   });
 
@@ -194,7 +457,7 @@ describe('useReplaceCard', () => {
 
     const outcome = await replace();
 
-    expect(outcome).toBe(ReplaceCardOutcome.Unknown);
+    expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
     expect(toastShow).not.toHaveBeenCalled();
   });
 });

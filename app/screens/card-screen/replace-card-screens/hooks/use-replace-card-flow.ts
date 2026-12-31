@@ -67,6 +67,10 @@ const requestedCards = new Set<string>();
  *  request's refusal gives the lock back only while no newer request took it since. */
 const requestHandOffs = new Map<string, number>();
 
+/** What gives back the lock each request kept unpaid took, by request, for this app
+ *  session: paying it again gives the flow its lock back once that payment ends it. */
+const keptRequestGiveBacks = new Map<string, () => void>();
+
 const RELEASED_EVENT: FlowLockEvent = { type: 'RELEASED' };
 
 /** What a decision's answer leaves to the flow: nothing once the card's request went. */
@@ -206,6 +210,9 @@ export const forgetFlowLock = (cardId: string) => {
   applyFlowLockEvent(cardId, RELEASED_EVENT);
 };
 
+/** The navigation actions a back gesture, button or header arrow sends. */
+const BACK_ACTIONS: readonly string[] = ['GO_BACK', 'POP'];
+
 const PHYSICAL_STEPS: StepName[] = [Step.ReportIssue, Step.Delivery, Step.Confirm];
 const VIRTUAL_STEPS: StepName[] = [Step.ReportIssue, Step.Confirm];
 
@@ -251,6 +258,12 @@ type UseReplaceCardFlowReturn = {
   /** Hands the flow's lock to the request about to go, and returns what gives it back
    *  should blink-card refuse the request. */
   handLockToRequest: () => () => void;
+  /** Keeps with a request left unpaid what gives back the lock it took. */
+  keepLockWithRequest: (replacementId: string, giveLockBack: () => void) => void;
+  /** The lock of a request kept unpaid, as it's paid again: the one it took, or, once
+   *  the member took the card over since, the flow's lock as it is now, handed to it
+   *  anew. Returns what gives it back should the payment end the request. */
+  handLockToKeptRequest: (replacementId: string) => () => void;
   completeFlow: () => void;
 };
 
@@ -333,14 +346,35 @@ export const useReplaceCardFlow = ({
       applyFlowLockEvent(cardId, { type: 'GIVEN_BACK', flowLock: heldLock });
     };
   }, [cardId]);
+  const keepLockWithRequest = useCallback((replacementId: string, giveLockBack: () => void) => {
+    keptRequestGiveBacks.set(replacementId, giveLockBack);
+  }, []);
+  const handLockToKeptRequest = useCallback(
+    (replacementId: string) => {
+      const keptGiveBack = keptRequestGiveBacks.get(replacementId);
+      /** A freeze or unfreeze of the member's since let the card go from every request. */
+      const isLockWithRequests = requestedCards.has(cardId);
+      const isLockStillKept = keptGiveBack !== undefined && isLockWithRequests;
+      if (isLockStillKept) return keptGiveBack;
+      const giveLockBack = handLockToRequest();
+      keptRequestGiveBacks.set(replacementId, giveLockBack);
+      return giveLockBack;
+    },
+    [cardId, handLockToRequest],
+  );
   const completeFlow = useCallback(() => {
     isCompleteRef.current = true;
     handLockToRequest();
   }, [handLockToRequest]);
 
+  /** Back steps through the flow. Any other way off the screen, such as a finished
+   *  top-up resetting to Home, goes through. */
   useEffect(() => {
     return navigation.addListener('beforeRemove', (e) => {
       if (isCompleteRef.current) return;
+      const isBack = BACK_ACTIONS.includes(e.data.action.type);
+      if (!isBack) return;
+
       /** While the request is out, the steps hold for so long; past it the member may
        *  leave the screen, never step back. */
       const submitStartedAt = readSubmitStartedAt?.();
@@ -377,6 +411,8 @@ export const useReplaceCardFlow = ({
     readFlowLock: readCardFlowLock,
     queueFlowLockDecision: queueCardFlowLockDecision,
     handLockToRequest,
+    keepLockWithRequest,
+    handLockToKeptRequest,
     completeFlow,
   };
 };

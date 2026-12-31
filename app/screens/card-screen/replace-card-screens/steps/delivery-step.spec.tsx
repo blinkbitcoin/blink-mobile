@@ -1,5 +1,6 @@
 import { DeliveryStep } from '@app/screens/card-screen/replace-card-screens/steps/delivery-step';
 import type { ShippingAddress } from '@app/screens/card-screen/types';
+import { it } from '@jest/globals';
 import { fireEvent, render, within } from '@testing-library/react-native';
 import type React from 'react';
 import { Text as RNText, View } from 'react-native';
@@ -34,6 +35,9 @@ jest.mock('@app/i18n/i18n-react', () => ({
         Delivery: {
           snailMail: () => 'Snail mail delivery',
           snailMailUnavailable: () => 'Too unreliable to support',
+        },
+        ReplaceCard: {
+          Confirm: { shippingIncluded: () => 'Included in the fee' },
         },
       },
     },
@@ -212,26 +216,27 @@ describe('DeliveryStep', () => {
       });
     });
 
-    it("shows the courier with its business days and the replacement's price", async () => {
-      const { getByText, getByTestId } = await render(<DeliveryStep {...defaultProps} />);
+    it('shows the courier with its business days', async () => {
+      const { getByText } = await render(<DeliveryStep {...defaultProps} />);
 
       expect(getByText('3-7 business days')).toBeTruthy();
-      expect(getByTestId('value-Courier delivery').props.children).toBe('$100.00');
     });
 
-    it('shows a free replacement in the success color', async () => {
-      mockCourier = { ...mockCourier, replacementPrice: 'FREE', isReplacementFree: true };
-      const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
+    /** blink-card's fee covers the shipping, so a courier price the config gives is never
+     *  shown as a charge of its own, as on Confirm. */
+    it.each([
+      ['a price', { replacementPrice: '$100.00', isReplacementFree: false }],
+      ['it free', { replacementPrice: 'FREE', isReplacementFree: true }],
+    ])(
+      'shows the shipping included in the fee, in the success color, when the config says %s',
+      async (_, price) => {
+        mockCourier = { ...mockCourier, ...price };
+        const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
 
-      expect(getByTestId('value-Courier delivery').props.children).toBe('FREE');
-      expect(getByTestId('value-Courier delivery').props.accessibilityHint).toBe('#00C853');
-    });
-
-    it('shows a paid replacement in the text color', async () => {
-      const { getByTestId } = await render(<DeliveryStep {...defaultProps} />);
-
-      expect(getByTestId('value-Courier delivery').props.accessibilityHint).toBe('#000000');
-    });
+        expect(getByTestId('value-Courier delivery').props.children).toBe('Included in the fee');
+        expect(getByTestId('value-Courier delivery').props.accessibilityHint).toBe('#00C853');
+      },
+    );
   });
 
   /** The KYC address is a choice, unticked by default (D42, D123). */
