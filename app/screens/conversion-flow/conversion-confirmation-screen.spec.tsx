@@ -1556,6 +1556,10 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       appState = state;
       await act(() => onAppStateChange(state));
     };
+    const succeedCardMove = async () => {
+      const { onSuccess } = mockCardTopUp.mock.calls[0][0] as { onSuccess: () => void };
+      await act(() => onSuccess());
+    };
     const btcToDollarText = () =>
       LL.ConversionConfirmationScreen.transferButtonText({
         fromWallet: LL.common.bitcoin(),
@@ -1604,6 +1608,54 @@ describe('conversion-confirmation-screen with the Card Balance', () => {
       });
 
       expect(intraLedgerMutationMock).toHaveBeenCalledTimes(1);
+      expect(dispatchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('waits for the app lock before a success that lands right after the app is back', async () => {
+      await renderWith(routeFor('BTC', 'CARD'));
+      await goTo('background');
+      await goTo('active');
+
+      await succeedCardMove();
+      expect(outcomeShown).not.toHaveBeenCalled();
+      expect(dispatchMock).not.toHaveBeenCalled();
+      await act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+
+      expect(outcomeShown).toHaveBeenCalledTimes(1);
+      expect(dispatchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps a success that lands right after the app is back until the confirmation is back after the unlock', async () => {
+      await renderWith(routeFor('BTC', 'CARD'));
+      await goTo('background');
+      await goTo('active');
+      await succeedCardMove();
+      isFocusedMock.mockReturnValue(false);
+      await act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(outcomeShown).not.toHaveBeenCalled();
+
+      isFocusedMock.mockReturnValue(true);
+      await act(() => focusAgain());
+
+      expect(outcomeShown).toHaveBeenCalledTimes(1);
+      expect(dispatchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows at once a success that lands once the app lock had its say', async () => {
+      await renderWith(routeFor('BTC', 'CARD'));
+      await goTo('background');
+      await goTo('active');
+      await act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+
+      await succeedCardMove();
+
+      expect(outcomeShown).toHaveBeenCalledTimes(1);
       expect(dispatchMock).toHaveBeenCalledTimes(1);
     });
   });

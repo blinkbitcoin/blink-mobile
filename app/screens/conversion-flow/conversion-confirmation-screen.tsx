@@ -137,9 +137,22 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
     });
   };
 
-  /** The member sees this screen: it's in front, with the app in the foreground. Only
-   *  then is an outcome shown, and only then does it count as seen. */
-  const isInFront = () => navigation.isFocused() && isAppInForeground();
+  /** When the app last came back to the foreground, for as long as the app lock is still
+   *  deciding whether to cover it. */
+  const backInForegroundAt = useRef<number | undefined>(undefined);
+  const isAppLockDeciding = () => {
+    const since = backInForegroundAt.current;
+    if (since === undefined) return false;
+    return Date.now() - since < APP_LOCK_DECISION_MS;
+  };
+
+  /** The member sees this screen: it's in front, with the app in the foreground, and no
+   *  app lock is about to cover it. Only then is an outcome shown, and only then does it
+   *  count as seen. */
+  const isInFront = () => {
+    const isOnScreen = navigation.isFocused() && isAppInForeground();
+    return isOnScreen && !isAppLockDeciding();
+  };
 
   /** A move that ends while another screen covers this one, such as the lock screen after
    *  a minute away, or while the app is in the background, shows its success once this
@@ -170,7 +183,8 @@ export const ConversionConfirmationScreen: React.FC<Props> = ({ route }) => {
       showSuccessLatest.current(outcome);
     };
     let lockDecisionTimer: ReturnType<typeof setTimeout> | undefined;
-    const showPendingSuccessPastLock = () => {
+    const showPendingSuccessPastLock = (nextAppState: AppStateStatus) => {
+      if (nextAppState === 'active') backInForegroundAt.current = Date.now();
       clearTimeout(lockDecisionTimer);
       lockDecisionTimer = setTimeout(showPendingSuccess, APP_LOCK_DECISION_MS);
     };
