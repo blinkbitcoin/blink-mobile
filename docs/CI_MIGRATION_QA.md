@@ -349,7 +349,7 @@ The characterization tests pin today's behaviour, including these. Fixing one me
 
 ### Screen: price
 
-- [ ] `app/screens/price/price-history-screen.tsx`: The web view URL is built as `${fiatUrl}?accountId=${accountId}` even when accountId is undefined, so pressing 'Buy and sell' before the account query resolves opens '...?accountId=undefined'. Pinned in the test 'appends an undefined account id while the account is not loaded'.
+- [x] `app/screens/price/price-history-screen.tsx`: **Fixed**: the web view URL used to be built as `${fiatUrl}?accountId=${accountId}` even when accountId was undefined, so pressing 'Buy and sell' before the account query resolved opened '...?accountId=undefined'. The URL now exists only once the account ID has loaded (URL-encoded), and the button stays disabled until then. Pinned in price-history-screen.spec.tsx ("does not open the web view before the account id loads").
 
 ### Screen: send-bitcoin-screen
 

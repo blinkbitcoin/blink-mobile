@@ -65,6 +65,7 @@ const BackupNudgeModalCooldownMsKey = 'backupNudgeModalCooldownMs';
 const NonCustodialEnabledKey = 'nonCustodialEnabled';
 const StableBalanceEnabledKey = 'stableBalanceEnabled';
 const BtcMapPlacesEnabledKey = 'btcMapPlacesEnabled';
+const BuyAndSellEnabledKey = 'buyAndSellEnabled';
 const AutoConvertMaxAttemptsKey = 'autoConvertMaxAttempts';
 const AutoConvertPollMaxAttemptsKey = 'autoConvertPollMaxAttempts';
 const AutoConvertPollIntervalMsKey = 'autoConvertPollIntervalMs';
@@ -148,6 +149,7 @@ type RemoteConfig = {
   [NonCustodialEnabledKey]: boolean;
   [StableBalanceEnabledKey]: boolean;
   [BtcMapPlacesEnabledKey]: boolean;
+  [BuyAndSellEnabledKey]: boolean;
   [AutoConvertMaxAttemptsKey]: number;
   [AutoConvertPollMaxAttemptsKey]: number;
   [AutoConvertPollIntervalMsKey]: number;
@@ -349,6 +351,10 @@ export const defaultRemoteConfig: RemoteConfig = {
    *  party we do not control. If the feed starts serving something harmful or
    *  simply wrong, turning this off empties the map without an app release. */
   btcMapPlacesEnabled: true,
+  /** Shows the Price screen's Buy and sell button, which opens the fiat partner's page.
+   *  Shipped off while that service is unavailable (blinkbitcoin/blink-wip#2511), so a
+   *  device that never reaches Firebase hides it; the console turns it back on. */
+  buyAndSellEnabled: false,
   autoConvertMaxAttempts: 3,
   autoConvertPollMaxAttempts: 30,
   autoConvertPollIntervalMs: 500,
@@ -765,6 +771,11 @@ const readRemoteConfig = (): RemoteConfig => {
     defaultRemoteConfig.btcMapPlacesEnabled,
   );
 
+  const buyAndSellEnabled = readBoolean(
+    BuyAndSellEnabledKey,
+    defaultRemoteConfig.buyAndSellEnabled,
+  );
+
   const autoConvertMaxAttempts = readNumber(
     AutoConvertMaxAttemptsKey,
     defaultRemoteConfig.autoConvertMaxAttempts,
@@ -885,6 +896,7 @@ const readRemoteConfig = (): RemoteConfig => {
     nonCustodialEnabled,
     stableBalanceEnabled,
     btcMapPlacesEnabled,
+    buyAndSellEnabled,
     autoConvertMaxAttempts,
     autoConvertPollMaxAttempts,
     autoConvertPollIntervalMs,

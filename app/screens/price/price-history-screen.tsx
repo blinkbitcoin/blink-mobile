@@ -1,5 +1,6 @@
 import { gql } from '@apollo/client';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
 import { usePriceHistoryScreenQuery } from '@app/graphql/generated';
 import { useLevel } from '@app/graphql/level-context';
 import { useAppConfig } from '@app/hooks/use-app-config';
@@ -18,10 +19,6 @@ const useStyles = makeStyles((_theme) => ({
   screen: { flex: 1 },
   button: { margin: 20 },
 }));
-
-// Buy and sell is temporarily unavailable (blinkbitcoin/blink-wip#2511).
-// Set back to true to show the button again.
-const isBuyAndSellAvailable = false;
 
 gql`
   query priceHistoryScreen {
@@ -43,27 +40,34 @@ export const PriceHistoryScreen: React.FC = () => {
     },
   } = useAppConfig();
 
-  const { data } = usePriceHistoryScreenQuery();
-  const accountId = data?.me?.defaultAccount?.id;
-
+  // Off while Buy and sell is unavailable (blinkbitcoin/blink-wip#2511)
+  const { buyAndSellEnabled } = useRemoteConfig();
   const { isAtLeastLevelTwo } = useLevel();
+  const showBuyAndSell = buyAndSellEnabled && (isAtLeastLevelTwo || !isIos);
 
-  const urlWebView = `${fiatUrl}?accountId=${accountId}`;
+  // The account ID only feeds the Buy and sell link
+  const { data } = usePriceHistoryScreenQuery({ skip: !showBuyAndSell });
+  const accountId = data?.me?.defaultAccount?.id;
+  const urlWebView = accountId
+    ? `${fiatUrl}?accountId=${encodeURIComponent(accountId)}`
+    : undefined;
 
   const styles = useStyles();
 
   return (
     <Screen preset="scroll" style={styles.screen}>
       <PriceHistory />
-      {isBuyAndSellAvailable && (isAtLeastLevelTwo || !isIos) && (
+      {showBuyAndSell && (
         <BlinkPrimaryButton
           title={LL.PriceHistoryScreen.buyAndSell()}
-          onPress={() =>
+          disabled={!urlWebView}
+          onPress={() => {
+            if (!urlWebView) return;
             navigate('webView', {
               url: urlWebView,
               initialTitle: LL.PriceHistoryScreen.buyAndSell(),
-            })
-          }
+            });
+          }}
           containerStyle={styles.button}
         />
       )}
