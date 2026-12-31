@@ -2459,6 +2459,41 @@ describe('ReplaceCardScreen with its request out', () => {
     expect(mockCardStatus).toBe('ACTIVE');
   });
 
+  /** The member left a request out, asked again on a new visit, and the first one is
+   *  refused after the second went. */
+  it('keeps the lock with a newer request when an older one is refused after it went', async () => {
+    mockRouteCardId = 'card-older-refused-after-newer';
+    let refuseOlder: () => void = () => undefined;
+    mockCardReplace
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            refuseOlder = () => resolve('failed');
+          }),
+      )
+      .mockImplementationOnce(() => Promise.resolve('unknown'));
+    const first = await renderReplaceScreen();
+    await pressText(first, 'Lost card');
+    await pressText(first, 'Continue');
+    await submitFromDelivery(first);
+    await waitOutThePreviousDecision();
+    await first.unmount();
+    const second = await renderReplaceScreen();
+    await pressText(second, 'Lost card');
+    await pressText(second, 'Continue');
+    await submitFromDelivery(second);
+    expect(mockCardReplace).toHaveBeenCalledTimes(2);
+    await second.unmount();
+
+    await act(async () => refuseOlder());
+    const third = await renderReplaceScreen();
+    await pressText(third, 'Damaged card');
+    await pressText(third, 'Continue');
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
   /** The member froze the card elsewhere while the request was out, and it's refused. */
   it("leaves the member's own freeze when the request is refused after they took the card over", async () => {
     mockRouteCardId = 'card-refused-after-member-froze';

@@ -63,6 +63,10 @@ const flowLockIntents = new Map<string, boolean>();
  *  its own to undo. */
 const requestedCards = new Set<string>();
 
+/** How many times each card's lock was handed to a request in this app session. A
+ *  request's refusal gives the lock back only while no newer request took it since. */
+const requestHandOffs = new Map<string, number>();
+
 const RELEASED_EVENT: FlowLockEvent = { type: 'RELEASED' };
 
 /** What a decision's answer leaves to the flow: nothing once the card's request went. */
@@ -310,17 +314,20 @@ export const useReplaceCardFlow = ({
    *  or one opened again, never undoes it. The member didn't take the card over, so the
    *  request's reason still stands: a late unlock from an earlier decision is still
    *  locked again. Only a refusal gives back the lock the flow held then, unless the
-   *  member froze or unfroze the card since, or an earlier request of this session may
-   *  have gone. */
+   *  member froze or unfroze the card since, an earlier request of this session may
+   *  have gone, or a newer request took the lock since. */
   const handLockToRequest = useCallback(() => {
     const heldLock = readFlowLock(cardId);
     const generation = readFlowLockGeneration(cardId);
     const isRequestedBefore = requestedCards.has(cardId);
+    const handOff = (requestHandOffs.get(cardId) ?? 0) + 1;
+    requestHandOffs.set(cardId, handOff);
     requestedCards.add(cardId);
     applyFlowLockEvent(cardId, RELEASED_EVENT);
     return () => {
       const isTakenOver = readFlowLockGeneration(cardId) !== generation;
-      const isKeptByRequest = isTakenOver || isRequestedBefore;
+      const isHandedOnSince = requestHandOffs.get(cardId) !== handOff;
+      const isKeptByRequest = isTakenOver || isRequestedBefore || isHandedOnSince;
       if (isKeptByRequest) return;
       requestedCards.delete(cardId);
       applyFlowLockEvent(cardId, { type: 'GIVEN_BACK', flowLock: heldLock });
