@@ -201,10 +201,14 @@ const deferred = <T>() => {
   return { promise, resolve };
 };
 
-const mockRefetch = jest.fn();
+const mockReobserve = jest.fn();
 
 const givenControls = (data: CardSpendingControlsQuery | undefined) =>
-  mockUseControlsQuery.mockReturnValue({ data, loading: false, refetch: mockRefetch });
+  mockUseControlsQuery.mockReturnValue({
+    data,
+    loading: false,
+    observable: { reobserve: mockReobserve },
+  });
 
 const cacheWith = (data: CardSpendingControlsQuery) => {
   const cache = createCache();
@@ -244,7 +248,7 @@ const resetMocks = () => {
   mockLimitSet.mockResolvedValue(savedLimit);
   mockLimitRemove.mockResolvedValue(removedLimit);
   mockToggleSet.mockResolvedValue(savedToggle);
-  mockRefetch.mockResolvedValue({ data: controlsWithLimits });
+  mockReobserve.mockResolvedValue({ data: controlsWithLimits });
 };
 
 describe('useCardSpendingControls', () => {
@@ -344,7 +348,7 @@ describe('useCardSpendingControls', () => {
       mockUseControlsQuery.mockReturnValue({
         data: undefined,
         loading: true,
-        refetch: mockRefetch,
+        observable: { reobserve: mockReobserve },
       });
 
       const { result } = await renderHook(() => useCardSpendingControls('card-1'));
@@ -361,7 +365,7 @@ describe('useCardSpendingControls', () => {
         data: undefined,
         loading: false,
         error: new Error('Network request failed'),
-        refetch: mockRefetch,
+        observable: { reobserve: mockReobserve },
       });
 
       const { result } = await renderHook(() => useCardSpendingControls('card-1'));
@@ -377,7 +381,7 @@ describe('useCardSpendingControls', () => {
       mockUseControlsQuery.mockReturnValue({
         data: controlsWithLimits,
         loading: true,
-        refetch: mockRefetch,
+        observable: { reobserve: mockReobserve },
       });
 
       const { result } = await renderHook(() => useCardSpendingControls('card-1'));
@@ -395,7 +399,7 @@ describe('useCardSpendingControls', () => {
         mockUseControlsQuery.mockReturnValue({
           data: undefined,
           loading: true,
-          refetch: mockRefetch,
+          observable: { reobserve: mockReobserve },
         });
         const { result, rerender } = await renderHook(() => useCardSpendingControls('card-1'));
 
@@ -414,7 +418,7 @@ describe('useCardSpendingControls', () => {
         mockUseControlsQuery.mockReturnValue({
           data: controlsWithLimits,
           loading: false,
-          refetch: mockRefetch,
+          observable: { reobserve: mockReobserve },
         });
         await rerender({});
         expect(result.current.hasControls).toBe(true);
@@ -436,13 +440,14 @@ describe('useCardSpendingControls', () => {
 
     it('holds the controls back on retry until the server answers', async () => {
       const read = deferred<{ data: CardSpendingControlsQuery }>();
-      mockRefetch.mockReturnValue(read.promise);
+      mockReobserve.mockReturnValue(read.promise);
       const { result } = await renderHook(() => useCardSpendingControls('card-1'));
 
       await act(() => {
         result.current.retryControls();
       });
-      expect(mockRefetch).toHaveBeenCalledTimes(1);
+      expect(mockReobserve).toHaveBeenCalledTimes(1);
+      expect(mockReobserve).toHaveBeenCalledWith({ fetchPolicy: 'network-only' });
       expect(result.current.isControlsLoading).toBe(true);
       expect(result.current.hasControls).toBe(false);
 
@@ -457,7 +462,7 @@ describe('useCardSpendingControls', () => {
     /** The card the client still holds is not shown as current once the read meant to
      *  confirm it failed: the failure stays, with its retry. */
     it('stays failed, with the card it held hidden, when the read fails', async () => {
-      mockRefetch.mockRejectedValue(new Error('Network request failed'));
+      mockReobserve.mockRejectedValue(new Error('Network request failed'));
       const { result } = await renderHook(() => useCardSpendingControls('card-1'));
 
       await act(async () => {
@@ -474,7 +479,7 @@ describe('useCardSpendingControls', () => {
     it('stays loading when an older read answers while a newer one is out', async () => {
       const older = deferred<{ data: CardSpendingControlsQuery }>();
       const newer = deferred<{ data: CardSpendingControlsQuery }>();
-      mockRefetch.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
+      mockReobserve.mockReturnValueOnce(older.promise).mockReturnValueOnce(newer.promise);
       const { result } = await renderHook(() => useCardSpendingControls('card-1'));
 
       await act(() => {
@@ -498,7 +503,7 @@ describe('useCardSpendingControls', () => {
     it('fails a read it asked for once that read runs past its deadline', async () => {
       jest.useFakeTimers();
       try {
-        mockRefetch.mockReturnValue(new Promise(() => {}));
+        mockReobserve.mockReturnValue(new Promise(() => {}));
         const { result } = await renderHook(() => useCardSpendingControls('card-1'));
 
         await act(() => {
@@ -521,7 +526,7 @@ describe('useCardSpendingControls', () => {
       const olderRead = new Promise<{ data: CardSpendingControlsQuery }>((_, reject) => {
         rejectOlder = reject;
       });
-      mockRefetch.mockReturnValueOnce(olderRead).mockReturnValueOnce(newer.promise);
+      mockReobserve.mockReturnValueOnce(olderRead).mockReturnValueOnce(newer.promise);
       const { result } = await renderHook(() => useCardSpendingControls('card-1'));
 
       await act(() => {
@@ -885,7 +890,7 @@ describe('useCardSpendingControls saves', () => {
         await result.current.updateLimit(ATM_DAILY, '300');
       });
 
-      expect(mockRefetch).not.toHaveBeenCalled();
+      expect(mockReobserve).not.toHaveBeenCalled();
       expect(result.current.hasControls).toBe(true);
     });
 
@@ -921,7 +926,7 @@ describe('useCardSpendingControls saves', () => {
      *  read again, so the screen shows what the server holds instead of the limit it had. */
     it('holds the controls back and reads them again after a save lost on the network', async () => {
       const read = deferred<{ data: CardSpendingControlsQuery }>();
-      mockRefetch.mockReturnValue(read.promise);
+      mockReobserve.mockReturnValue(read.promise);
       mockLimitRemove.mockRejectedValue(networkFailure());
       const { result } = await renderHook(() => useCardSpendingControls('card-1'));
 
@@ -929,7 +934,7 @@ describe('useCardSpendingControls saves', () => {
       await act(async () => {
         save = result.current.updateLimit(ATM_MONTHLY, '');
       });
-      expect(mockRefetch).toHaveBeenCalledTimes(1);
+      expect(mockReobserve).toHaveBeenCalledTimes(1);
       expect(result.current.hasControls).toBe(false);
       expect(result.current.isControlsLoading).toBe(true);
       expect(result.current.hasControlsFailed).toBe(false);
@@ -951,7 +956,7 @@ describe('useCardSpendingControls saves', () => {
       try {
         mockLimitSet.mockReturnValue(new Promise(() => {}));
         const read = deferred<{ data: CardSpendingControlsQuery }>();
-        mockRefetch.mockReturnValue(read.promise);
+        mockReobserve.mockReturnValue(read.promise);
         const { result } = await renderHook(() => useCardSpendingControls('card-1'));
 
         await act(() => {
@@ -960,7 +965,7 @@ describe('useCardSpendingControls saves', () => {
         await act(async () => {
           jest.advanceTimersByTime(19_999);
         });
-        expect(mockRefetch).not.toHaveBeenCalled();
+        expect(mockReobserve).not.toHaveBeenCalled();
         expect(result.current.isSaving).toBe(true);
 
         await act(async () => {
@@ -969,7 +974,7 @@ describe('useCardSpendingControls saves', () => {
         expect(mockToastShow).toHaveBeenCalledWith(
           expect.objectContaining({ message: 'Failed to update limit' }),
         );
-        expect(mockRefetch).toHaveBeenCalledTimes(1);
+        expect(mockReobserve).toHaveBeenCalledTimes(1);
         expect(result.current.hasControls).toBe(false);
         expect(result.current.isSaving).toBe(true);
 
@@ -999,7 +1004,7 @@ describe('useCardSpendingControls saves', () => {
         await act(async () => {
           jest.advanceTimersByTime(20_000);
         });
-        expect(mockRefetch).toHaveBeenCalledTimes(1);
+        expect(mockReobserve).toHaveBeenCalledTimes(1);
         await act(async () => {
           await result.current.updateLimit(ATM_DAILY, '350.50');
         });
@@ -1021,7 +1026,7 @@ describe('useCardSpendingControls saves', () => {
         await act(async () => {
           late.resolve(lateAnswer);
         });
-        expect(mockRefetch).toHaveBeenCalledTimes(2);
+        expect(mockReobserve).toHaveBeenCalledTimes(2);
       } finally {
         jest.useRealTimers();
       }
@@ -1071,7 +1076,7 @@ describe('useCardSpendingControls saves', () => {
         await act(async () => {
           jest.advanceTimersByTime(20_000);
         });
-        expect(mockRefetch).toHaveBeenCalledTimes(1);
+        expect(mockReobserve).toHaveBeenCalledTimes(1);
 
         let newerSave: Promise<void> = Promise.resolve();
         await act(async () => {
@@ -1080,13 +1085,13 @@ describe('useCardSpendingControls saves', () => {
         await act(async () => {
           late.resolve(savedLimitOf(30000));
         });
-        expect(mockRefetch).toHaveBeenCalledTimes(1);
+        expect(mockReobserve).toHaveBeenCalledTimes(1);
 
         await act(async () => {
           newer.resolve(savedLimit);
           await newerSave;
         });
-        expect(mockRefetch).toHaveBeenCalledTimes(2);
+        expect(mockReobserve).toHaveBeenCalledTimes(2);
       } finally {
         jest.useRealTimers();
       }
@@ -1111,13 +1116,13 @@ describe('useCardSpendingControls saves', () => {
         await act(async () => {
           await result.current.updateLimit(ATM_DAILY, '350.50');
         });
-        expect(mockRefetch).toHaveBeenCalledTimes(1);
+        expect(mockReobserve).toHaveBeenCalledTimes(1);
 
         await act(async () => {
           loseLate(networkFailure());
         });
 
-        expect(mockRefetch).toHaveBeenCalledTimes(2);
+        expect(mockReobserve).toHaveBeenCalledTimes(2);
       } finally {
         jest.useRealTimers();
       }
@@ -1131,7 +1136,7 @@ describe('useCardSpendingControls saves', () => {
         await result.current.updateLimit(ATM_MONTHLY, '');
       });
 
-      expect(mockRefetch).toHaveBeenCalledTimes(1);
+      expect(mockReobserve).toHaveBeenCalledTimes(1);
       expect(result.current.hasControls).toBe(true);
     });
 
@@ -1145,14 +1150,14 @@ describe('useCardSpendingControls saves', () => {
         await result.current.updateLimit(ATM_DAILY, '300');
       });
 
-      expect(mockRefetch).not.toHaveBeenCalled();
+      expect(mockReobserve).not.toHaveBeenCalled();
       expect(result.current.hasControls).toBe(true);
     });
 
     /** Refused before any render, so a second tap in the frame of the failure cannot start
      *  a save that an older read could then overwrite. */
     it('saves nothing while the controls are held back', async () => {
-      mockRefetch.mockReturnValue(new Promise(() => {}));
+      mockReobserve.mockReturnValue(new Promise(() => {}));
       mockLimitRemove.mockRejectedValue(networkFailure());
       const { result } = await renderHook(() => useCardSpendingControls('card-1'));
       const { updateLimit, setToggle } = result.current;
@@ -1176,7 +1181,7 @@ describe('useCardSpendingControls saves', () => {
         await result.current.updateLimit(ATM_DAILY, '300');
       });
 
-      expect(mockRefetch).not.toHaveBeenCalled();
+      expect(mockReobserve).not.toHaveBeenCalled();
     });
 
     it('falls back to a generic message for a failure without one', async () => {
@@ -1298,13 +1303,13 @@ describe('useCardSpendingControls saves', () => {
         await result.current.setToggle(SpendingCategory.Atm, false);
       });
 
-      expect(mockRefetch).toHaveBeenCalledTimes(1);
+      expect(mockReobserve).toHaveBeenCalledTimes(1);
       expect(result.current.isSaving).toBe(false);
     });
 
     it('holds every control back after a switch lost on the network until the read answers', async () => {
       const read = deferred<{ data: CardSpendingControlsQuery }>();
-      mockRefetch.mockReturnValue(read.promise);
+      mockReobserve.mockReturnValue(read.promise);
       mockToggleSet.mockRejectedValue(networkFailure());
       const { result } = await renderHook(() => useCardSpendingControls('card-1'));
 

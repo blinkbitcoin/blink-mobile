@@ -228,7 +228,7 @@ export const useCardSpendingControls = (cardId: string) => {
    *  running instead of leaving the failure on screen until the answer. A retry goes out
    *  on its own rather than joining a read past its deadline that is still out, which
    *  Apollo would otherwise wait on again; the read it replaces is dropped. */
-  const { data, loading, refetch } = useCardSpendingControlsQuery({
+  const { data, loading, observable } = useCardSpendingControlsQuery({
     skip: !isAuthed,
     fetchPolicy: 'network-only',
     nextFetchPolicy: 'cache-first',
@@ -316,12 +316,19 @@ export const useCardSpendingControls = (cardId: string) => {
     const read = latestReadRef.current;
     markControlsRead('reading');
     try {
-      await withTimeout(refetch(), CONTROLS_READ_TIMEOUT_MS, 'Card spending controls read');
+      /** Through reobserve, not refetch: Apollo Client 4 runs a refetch beside the read
+       *  still out and writes whichever answer lands last, while reobserve drops that read,
+       *  so its late answer cannot write over this one. */
+      await withTimeout(
+        observable.reobserve({ fetchPolicy: 'network-only' }),
+        CONTROLS_READ_TIMEOUT_MS,
+        'Card spending controls read',
+      );
       if (read === latestReadRef.current) markControlsRead('settled');
     } catch {
       if (read === latestReadRef.current) markControlsRead('failed');
     }
-  }, [refetch, markControlsRead]);
+  }, [observable, markControlsRead]);
 
   /** No save starts while the controls are held back or another save is out. */
   const isSaveRefused = () => controlsReadRef.current !== 'settled' || isSavingRef.current;
