@@ -17,7 +17,14 @@ import fixtureFlows from '../stories/fixture-flows.json';
 import { hardware } from './hardware';
 import { blinkLnurlServer } from './lnurl-server';
 
-const BACKEND_PORT = process.env.STORY_BACKEND_PORT ?? '8082';
+/**
+ * Where the app looks for the local backend: one above Metro's own port, since the virtual phone
+ * loads no bundle from a Metro that would say another (app/config/blink-instances.ts). The
+ * backend itself listens where the run says, which is this checkout's own port.
+ */
+const APP_PORT = '8082';
+const HOSTS = ['localhost', '127.0.0.1', '10.0.2.2'];
+const BACKEND_PORT = process.env.STORY_BACKEND_PORT ?? APP_PORT;
 /**
  * A run may send the app through the story proxy, as an emulator's app is sent
  * (STORY_PROXY_PORT: where `pnpm stories:fixtures` has it listening). The proxy then applies
@@ -37,23 +44,22 @@ const playedBtcMap: Record<
 > = PROXY_PORT
   ? {}
   : Object.fromEntries(
-      ['localhost', '127.0.0.1', '10.0.2.2'].map((host) => [
-        `http://${host}:${BACKEND_PORT}/btcmap/`,
+      HOSTS.map((host) => [
+        `http://${host}:${APP_PORT}/btcmap/`,
         ({ url }: { url: URL }) => btcMap(url.pathname),
       ]),
     );
-const throughProxy = PROXY_PORT
-  ? Object.fromEntries(
-      ['localhost', '127.0.0.1', '10.0.2.2'].flatMap((host) => [
-        [`http://${host}:${BACKEND_PORT}`, `http://127.0.0.1:${PROXY_PORT}`],
-        [`ws://${host}:${BACKEND_PORT}`, `ws://127.0.0.1:${PROXY_PORT}`],
-      ]),
-    )
-  : {
-      // The app's own answer to a local Lightning address asks the emulator's name for the
-      // computer on either phone (app/utils/lnurl-fetch.ts), a name only an emulator knows.
-      [`http://10.0.2.2:${BACKEND_PORT}`]: `http://127.0.0.1:${BACKEND_PORT}`,
-    };
+/**
+ * The backend at each name a phone has for this computer. 10.0.2.2 is the emulator's, and the
+ * app's own answer to a local Lightning address asks for it on either phone
+ * (app/utils/lnurl-fetch.ts).
+ */
+const localBackend = Object.fromEntries(
+  HOSTS.flatMap((host) => [
+    [`http://${host}:${APP_PORT}`, `http://127.0.0.1:${VIA_PORT}`],
+    [`ws://${host}:${APP_PORT}`, `ws://127.0.0.1:${VIA_PORT}`],
+  ]),
+);
 
 /** The phone's own network, as the place a story's faults take effect. */
 const phoneNetwork: Network = {
@@ -124,7 +130,7 @@ const blink: AppUnderTest = {
   // the non-custodial stories start that way. A test here never reaches staging: the local
   // backend, the same software, answers in its place.
   standIns: {
-    ...throughProxy,
+    ...localBackend,
     'https://api.staging.blink.sv': `http://127.0.0.1:${VIA_PORT}`,
     'wss://ws.staging.blink.sv/graphql': `ws://127.0.0.1:${VIA_PORT}/graphqlws`,
   },
@@ -160,8 +166,8 @@ const blink: AppUnderTest = {
     return searchParams.get('scenario') ? 'it sets a developer scenario' : null;
   },
   // Breez's regtest network, which a non-custodial wallet lives on: the same servers the
-  // emulator stories reach. Only with the wallet library switched on (STORY_BREEZ_NODE).
-  reachable: process.env.STORY_BREEZ_NODE
+  // emulator stories reach. Only with the key the wallet library connects with, as in setup.ts.
+  reachable: process.env.BREEZ_API_KEY
     ? [
         '.breez.technology',
         '.spark.lightspark.com',

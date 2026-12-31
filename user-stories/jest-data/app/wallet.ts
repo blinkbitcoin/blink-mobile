@@ -262,10 +262,12 @@ type ComputerBuild = {
   getSparkStatus: () => Promise<unknown>;
 };
 
-const PHONE_PACKAGE = join(process.cwd(), 'node_modules/@breeztech/breez-sdk-spark-react-native');
+const PACKAGES = join(process.cwd(), 'node_modules/@breeztech');
+const PHONE_PACKAGE = join(PACKAGES, 'breez-sdk-spark-react-native');
+const COMPUTER_ENTRY = join(PACKAGES, 'breez-sdk-spark/nodejs/index.js');
 
 /** What the app imports as `@breeztech/breez-sdk-spark-react-native`. */
-export const wallet = (computerEntry: string) => {
+export const wallet = (computerEntry = COMPUTER_ENTRY) => {
   // The phone package's own values and classes, without its start-up call into native code.
   const generated: Loose = jest.requireActual(
     join(PHONE_PACKAGE, 'lib/commonjs/generated/breez_sdk_spark.js'),

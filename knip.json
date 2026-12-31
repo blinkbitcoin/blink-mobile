@@ -22,8 +22,11 @@
   // System tools the scripts call, not packages.
   "ignoreBinaries": ["watchman", "adb", "pod", "typos", "make"],
   "ignoreDependencies": [
-    // @blinkbitcoin/story-contract drives the browser with it (pnpm stories:web), as its peer.
+    // @blinkbitcoin/story-contract drives the browser with it (pnpm stories:browser), as its peer.
     "playwright-core",
+    // The user stories in Jest play the wallet on it: user-stories/jest-data/app/wallet.ts finds it
+    // by its path.
+    "@breeztech/breez-sdk-spark",
     // @react-native/babel-preset's transform-runtime imports its helpers into the bundle.
     "@babel/runtime",
     // Run by the shared lefthook preset's commit-msg hook, which knip does not read.

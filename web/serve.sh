@@ -5,7 +5,7 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-eval "$(node "$repo/node_modules/@blinkbitcoin/app-tooling/bin/ports.mjs" --sh --root "$repo")"
+eval "$("$repo/node_modules/.bin/ports" --sh --root "$repo")"
 export STORY_PROXY_PORT="${STORY_PROXY_PORT:-$((APP_PORT_BASE + 5))}"
 [ "${SKIP_BUILD:-}" = 1 ] || node "$repo/web/app.mts" build
 exec node "$repo/web/app.mts" serve

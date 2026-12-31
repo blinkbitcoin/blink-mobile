@@ -1,39 +1,34 @@
 /*
- * With the wallet library switched on (STORY_BREEZ_NODE names Breez's build of it for this
- * computer), setup.ts gives the app that library and the key it asks for. The build here is
- * an empty one: what the library itself does is wallet.ts's to hold.
+ * With a key for the wallet library (BREEZ_API_KEY), setup.ts gives the app Breez's build of it
+ * for a computer, and the key it asks for. Nothing here connects a wallet: what the library does
+ * for the app is wallet.ts's to hold.
  */
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const folder = mkdtempSync(join(tmpdir(), 'wallet-build-'));
-writeFileSync(
-  join(folder, 'build.js'),
-  "module.exports = { defaultConfig: () => 'of the build' };",
-);
-writeFileSync(join(folder, 'breez_sdk_spark_wasm.d.ts'), '');
+const versionOf = (name: string): string =>
+  JSON.parse(readFileSync(join('node_modules/@breeztech', name, 'package.json'), 'utf8')).version;
 
-const { STORY_BREEZ_NODE, BREEZ_API_KEY } = process.env;
-process.env.STORY_BREEZ_NODE = join(folder, 'build.js');
+const { BREEZ_API_KEY } = process.env;
 process.env.BREEZ_API_KEY = 'a key of this test';
-// Set up once more, as a run with the library on is from the start.
+// Set up once more, as a run with a key is from the start.
 jest.resetModules();
 jest.requireActual('./setup');
 
-const restore = (name: string, value: string | undefined) => {
-  if (value === undefined) delete process.env[name];
-  else process.env[name] = value;
-};
 afterAll(() => {
-  restore('STORY_BREEZ_NODE', STORY_BREEZ_NODE);
-  restore('BREEZ_API_KEY', BREEZ_API_KEY);
-  rmSync(folder, { recursive: true });
+  if (BREEZ_API_KEY === undefined) delete process.env.BREEZ_API_KEY;
+  else process.env.BREEZ_API_KEY = BREEZ_API_KEY;
 });
 
-it('gives the app the build the run names', () => {
-  const wallet = jest.requireMock('@breeztech/breez-sdk-spark-react-native');
-  expect(wallet.defaultConfig()).toBe('of the build');
+it('gives the app the build for a computer, in the shapes of the phone package', () => {
+  const library = jest.requireMock('@breeztech/breez-sdk-spark-react-native');
+  expect(library.defaultConfig(library.Network.Regtest)).toMatchObject({
+    network: library.Network.Regtest,
+  });
+});
+
+it('has the two builds of one version, so a story plays the library the app ships', () => {
+  expect(versionOf('breez-sdk-spark')).toBe(versionOf('breez-sdk-spark-react-native'));
 });
 
 it('gives the app the key the run has, and leaves its other settings as they were', () => {

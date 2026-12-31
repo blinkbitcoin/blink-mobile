@@ -10,7 +10,7 @@ const SETTINGS = [
   'STORY_BACKEND_PORT',
   'STORY_FIXTURES_URL',
   'STORY_PROXY_PORT',
-  'STORY_BREEZ_NODE',
+  'BREEZ_API_KEY',
 ] as const;
 type Settings = Partial<Record<(typeof SETTINGS)[number], string>>;
 type Library = typeof import('@blinkbitcoin/story-contract/jest');
@@ -47,6 +47,15 @@ const load = (settings: Settings = {}) => {
   };
 };
 
+/** Every address the app may ask the local backend at, and where the run has it. */
+const localBackend = (port: string) =>
+  Object.fromEntries(
+    ['localhost', '127.0.0.1', '10.0.2.2'].flatMap((host) => [
+      [`http://${host}:8082`, `http://127.0.0.1:${port}`],
+      [`ws://${host}:8082`, `ws://127.0.0.1:${port}`],
+    ]),
+  );
+
 describe('the app a story starts', () => {
   it('is Blink', async () => {
     const app = load().app();
@@ -57,7 +66,7 @@ describe('the app a story starts', () => {
   it('has the local backend in place of staging, and production out of reach', async () => {
     const app = load().app();
     expect(app.standIns).toEqual({
-      'http://10.0.2.2:8082': 'http://127.0.0.1:8082',
+      ...localBackend('8082'),
       'https://api.staging.blink.sv': 'http://127.0.0.1:8082',
       'wss://ws.staging.blink.sv/graphql': 'ws://127.0.0.1:8082/graphqlws',
     });
@@ -68,7 +77,7 @@ describe('the app a story starts', () => {
   it('has it in place of production too, as a release build', async () => {
     const app = load().app('release');
     expect(app.standIns).toEqual({
-      'http://10.0.2.2:8082': 'http://127.0.0.1:8082',
+      ...localBackend('8082'),
       'https://api.staging.blink.sv': 'http://127.0.0.1:8082',
       'wss://ws.staging.blink.sv/graphql': 'ws://127.0.0.1:8082/graphqlws',
       'https://api.blink.sv': 'http://127.0.0.1:8082',
@@ -81,9 +90,14 @@ describe('the app a story starts', () => {
       STORY_BACKEND_PORT: '9001',
       STORY_FIXTURES_URL: 'http://127.0.0.1:9002',
     }).app();
-    expect(app.standIns['https://api.staging.blink.sv']).toBe('http://127.0.0.1:9001');
+    // The app itself has no Metro to read a port from, so it asks 8082 whatever the run says.
+    expect(app.standIns).toEqual({
+      ...localBackend('9001'),
+      'https://api.staging.blink.sv': 'http://127.0.0.1:9001',
+      'wss://ws.staging.blink.sv/graphql': 'ws://127.0.0.1:9001/graphqlws',
+    });
     expect(app.fixturesUrl).toBe('http://127.0.0.1:9002');
-    expect(Object.keys(app.servers)).toContain('http://10.0.2.2:9001/btcmap/');
+    expect(Object.keys(app.servers)).toContain('http://10.0.2.2:8082/btcmap/');
   });
 
   it("finds each fixture's flow by its file", async () => {
@@ -108,7 +122,7 @@ describe('the app a story starts', () => {
 
   it('reaches the wallet’s own network only with the wallet library switched on', async () => {
     expect(load().app().reachable).toEqual([]);
-    const { reachable } = load({ STORY_BREEZ_NODE: '/nowhere/index.js' }).app();
+    const { reachable } = load({ BREEZ_API_KEY: 'a key of this test' }).app();
     expect(reachable).toContain('.breez.technology');
     expect(reachable.filter((host) => host.includes('blink'))).toEqual([]);
   });
@@ -172,12 +186,7 @@ describe('behind the story proxy', () => {
     const app = proxied().app('release');
     expect(app.throughProxy).toBe(true);
     expect(app.standIns).toEqual({
-      'http://localhost:8082': 'http://127.0.0.1:9100',
-      'ws://localhost:8082': 'ws://127.0.0.1:9100',
-      'http://127.0.0.1:8082': 'http://127.0.0.1:9100',
-      'ws://127.0.0.1:8082': 'ws://127.0.0.1:9100',
-      'http://10.0.2.2:8082': 'http://127.0.0.1:9100',
-      'ws://10.0.2.2:8082': 'ws://127.0.0.1:9100',
+      ...localBackend('9100'),
       'https://api.staging.blink.sv': 'http://127.0.0.1:9100',
       'wss://ws.staging.blink.sv/graphql': 'ws://127.0.0.1:9100/graphqlws',
       'https://api.blink.sv': 'http://127.0.0.1:9100',

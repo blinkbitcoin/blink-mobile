@@ -5,12 +5,12 @@ import { addNativeModules } from '@blinkbitcoin/story-contract/jest';
 addNativeModules(() => ({ GeetestModule: jest.requireActual('./captcha').captchaModule() }));
 jest.mock('bip39', () => jest.requireActual('./wallet-phrase').bip39());
 
-// The real Breez library, in its build for a computer, when a run is given one
-// (STORY_BREEZ_NODE: the path of its entry file) and the key it connects with. Without them
-// the app's own stand-in stays, which answers nothing: enough for a custodial story.
-if (process.env.STORY_BREEZ_NODE) {
+// The real Breez library, in its build for a computer, when a run has the key it connects with
+// (BREEZ_API_KEY). Without it the app's own stand-in stays, which answers nothing: enough for a
+// custodial story.
+if (process.env.BREEZ_API_KEY) {
   jest.mock('@breeztech/breez-sdk-spark-react-native', () =>
-    jest.requireActual('./wallet').wallet(process.env.STORY_BREEZ_NODE),
+    jest.requireActual('./wallet').wallet(),
   );
   jest.mock('react-native-config', () => {
     const settings = { ...jest.requireActual('../../../__mocks__/react-native-config').default };

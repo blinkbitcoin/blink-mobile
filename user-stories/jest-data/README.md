@@ -23,8 +23,9 @@ Only Blink's part of it is here:
 Every story runs twice, as Android and as iPhone. It needs the local backend and the fixture
 service (`pnpm stories:fixtures`), and never two runs against one backend at once:
 
-    pnpm exec jest -c user-stories/jest-data/jest.config.ts --selectProjects android --testPathIgnorePatterns '\.serial\.story' --testPathIgnorePatterns /node_modules/
-    pnpm exec jest -c user-stories/jest-data/jest.config.ts --selectProjects android --runInBand -- '\.serial\.story'
+    pnpm stories:jest --area send --phone ios
+
+The commands and what CI plays are in [User Story Tests](../../docs/user-story-tests.md).
 
 The tests of Blink's part need no backend: `make check-stories-data-adapter`.
 
@@ -62,8 +63,9 @@ The tests of Blink's part need no backend: `make check-stories-data-adapter`.
 
 ## Non-custodial stories and the wallet's network
 
-With `STORY_BREEZ_NODE` set, the wallet library is the real one (its build for a computer), on
-its test network, and needs the app's key in the environment. A phone makes a new wallet for
+With `BREEZ_API_KEY` in the environment, the wallet library is the real one, on its test network:
+its build for a computer, `@breeztech/breez-sdk-spark`, which has to be the phone package's
+version (`app/setup-wallet.test.ts` holds them together). A phone makes a new wallet for
 every story; `STORY_WALLET_DIR` names a folder where a run keeps one recovery phrase per Jest
 worker, so each new wallet of that worker is the same one and a run makes a handful of
 wallets on that network, not one per story. Keep that folder out of the repository.
@@ -86,11 +88,11 @@ A full run needs more than the backend's defaults give, on an emulator as much a
   computer's count over (`adapter/fixtures/local-backend.mts`);
 - the outside Lightning node's channels: one run of the custodial stories pays out about 11
   million sats, more than the quickstart's channel holds;
-- the quiz reward account: in the quickstart it is half made (no status, no Dollar wallet,
-  no display currency or level) and its wallet is empty, so no quiz story can be paid until
-  it is completed and funded. The backend also counts quiz answers per computer for a week,
-  which one run uses up: the account setup starts that count over (`quizRewards`,
-  `adapter/fixtures/local-backend.mts`).
+- the quiz reward account: in the quickstart it is half made (no status, no Dollar wallet, no
+  display currency or level) and its wallet is empty. The first account of a run that asks for
+  quiz rewards completes it and pays money in (`adapter/fixtures/account.mts`). The backend also
+  counts quiz answers per computer for a week, which one run uses up: the account setup starts
+  that count over (`quizRewards`, `adapter/fixtures/local-backend.mts`).
 
 ## What the local backend does not have
 
