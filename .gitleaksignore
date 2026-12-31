@@ -1,0 +1,29 @@
+# Reviewed gitleaks findings in the git history, by fingerprint.
+# Each group says why it is not a live secret. See .gitleaks.toml for path rules.
+
+# A mock Nostr Wallet Connect string (a1b2c3... placeholder pubkey), since deleted.
+6bd474cbfd467aefa47e285c9cbc8ef889d2e116:app/screens/nostr-wallet-connect/hooks/use-nwc-connections.ts:generic-api-key:13
+
+# Translation text containing the word "secret", not a credential.
+6b7f6c2329393944556ee63fa38c43e83d31da78:app/i18n/raw-i18n/translations/xh.json:generic-api-key:2462
+
+# 2019 placeholder passwords in a long-deleted data store.
+123a015b5f53613981eb05757b865ce3f1c6be23:app/models/data-store/data-store.ts:generic-api-key:175
+6302b4fcaa40c59b3764c695d0ad106a370c0349:app/models/data-store/data-store.ts:generic-api-key:189
+6302b4fcaa40c59b3764c695d0ad106a370c0349:app/models/data-store/data-store.ts:generic-api-key:210
+
+# 2023 Firebase App Check debug tokens (debug builds only), since removed.
+0e8cca148a7b097e4bc70c1cfd7117f5816224f9:app/screens/get-started-screen/lite-account.tsx:generic-api-key:92
+6cff4f723f6cc46deeb3a8de0188a01b89b49f7b:app/screens/get-started-screen/use-device-token.ts:generic-api-key:20
+8de1067bb96b1dd5f2b14a239155e47c3e99aa6f:app/screens/get-started-screen/use-device-token.ts:generic-api-key:4
+bb71839acc096a770c4969571697671a8fa18e07:app/screens/get-started-screen/lite-account.tsx:generic-api-key:92
+f8727ebf09731b2fbe1e406ac6da7941efde22c9:app/screens/get-started-screen/use-device-token.ts:generic-api-key:4
+
+# Firebase / Google Maps Android client API keys: shipped inside every APK by design, so not
+# secret; their protection is the key restrictions (package name, signing certificate) in Google Cloud.
+6988df88ac0a4dd535cac32515a4c5730d3b55f5:android/app/google-services.json:gcp-api-key:32
+eb2e5d62dfbef2ed07194950b39b2a184a93f280:android/app/src/main/AndroidManifest.xml:gcp-api-key:39
+# Sentry auth token committed in 5dd450b84 (2023-02-22, "chore: trying Sentry").
+# Revoked: confirmed by the maintainers on 2026-11-30. The files are no longer tracked.
+5dd450b84ae641567e3f54a40bc1ba280397d9a6:android/sentry.properties:generic-api-key:4
+5dd450b84ae641567e3f54a40bc1ba280397d9a6:ios/sentry.properties:generic-api-key:4

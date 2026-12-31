@@ -1,0 +1,11 @@
+mutation migrationStart {
+  migrationStart {
+    errors {
+      message
+      code
+    }
+    migration {
+      status
+    }
+  }
+}

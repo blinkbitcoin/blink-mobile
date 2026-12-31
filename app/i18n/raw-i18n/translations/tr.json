@@ -37,7 +37,7 @@
     "discardSecretBody": "Gizli anahtar yalnızca bu bir kez gösterilir. Şimdi ayrılırsanız anahtar kurtarılamaz ve yenisini oluşturmanız gerekir.",
     "done": "Tamam"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Şunu kullanarak ödeme alın:",
     "buttonTitle": "Adresinizi belirleyin",
     "yourLightningAddress": "Lightning Adresin",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink logosu",
     "logInCreateAccount": "Giriş yap / hesap oluştur",
     "createAccount": "Yeni bir hesap oluştur",
     "exploreWallet": "Cüzdanı keşfet",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "{domain: string}'den [amountToRedeem: string} kadar topla"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Fotoğraflarından bir QR kodu tara",
     "invalidContent": "Şunu bulduk:\n\n{found: string}\n\nBu geçerli bir Bitcoin adresi ya da Lightning faturası değil",
     "expiredContent": "Şunu bulduk:\n\n{found: string}\n\nBu faturanın süresi dolmuş",
     "unresolvedContent": "Şunu bulduk:\n\n{found: string}\n\nBu kodu işleyemedik. Süresi dolmuş olabilir veya hizmet geçici olarak kullanılamıyor olabilir. Yeni bir kod isteyin ya da daha sonra tekrar deneyin.",
@@ -2490,7 +2492,8 @@
       "acceptFee": "Ücreti kabul et"
     },
     "copiedDestination": "Hedefi panoya kopyalama",
-    "pendingPayment": "Ödeme gönderildi, ancak henüz onaylanmadı.\n\nÖdemenin onaylanmaması mümkündür, bu durumda para hesabınıza iade edilecektir.",
+    "pendingTitle": "İşlem beklemede",
+    "pendingBody": "Biraz bekle, yakında tamamlanmalı.",
     "copySuccessMessage": "Copy success message to clipboard",
     "openSuccessUrl": "Open success URL in browser",
     "copySecretMessage": "Copy secret message to clipboard",
@@ -2501,7 +2504,7 @@
     "orBySMS": "Veya Cep Telefonu Numarası",
     "orSaved": "Veya Kaydedilenler",
     "feeLabel": "Ücret",
-    "noteLabel": "Not",
+    "noteLabel": "Mesaj",
     "sender": "Gönderen",
     "recipient": "Alıcı",
     "time": "Zaman",
@@ -2787,7 +2790,9 @@
     "message": "Mesaj",
     "address": "Adres",
     "stillPending": "İşlem hâlâ beklemede",
-    "failedToSettle": "Bu işlem tamamlanamadı"
+    "failedToSettle": "Bu işlem tamamlanamadı",
+    "copy": "{entry: string} kopyala",
+    "openInBrowser": "{entry: string} tarayıcıda aç"
   },
   "FeeRatesScreen": {
     "title": "Ücret oranları",
@@ -3213,6 +3218,18 @@
     "tapToSetAmount": "Miktarı belirle"
   },
   "Accessibility": {
+    "amountIn": "{currency: string} cinsinden tutar",
+    "clear": "Temizle",
+    "copyInviteLink": "Davet bağlantısını kopyala",
+    "hideBalance": "Bakiyeyi gizle",
+    "hidePassword": "Şifreyi gizle",
+    "loading": "Yükleniyor",
+    "mapPlace": "Bitcoin kabul eden yer",
+    "moreInfo": "Daha fazla bilgi",
+    "openInBrowser": "Tarayıcıda aç",
+    "showBalance": "Bakiyeyi göster",
+    "showPassword": "Şifreyi göster",
+    "swapAccounts": "Hesapların yerini değiştir",
     "deleteKey": "Sil",
     "swapCurrencyHint": "Tutarı girdiğiniz para birimini değiştirir",
     "switchToWallet": "{wallet: string} seçeneğine geç",

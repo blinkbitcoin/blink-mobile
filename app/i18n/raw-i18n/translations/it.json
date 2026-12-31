@@ -37,7 +37,7 @@
         "discardSecretBody": "Questa è l'unica volta in cui il segreto viene mostrato. Se esci ora, la chiave non potrà essere recuperata e dovrai crearne una nuova.",
         "done": "Fatto"
     },
-    "GaloyAddressScreen": {
+    "BlinkAddressScreen": {
         "title": "Ricevi il pagamento utilizzando:",
         "buttonTitle": "Imposta il tuo indirizzo",
         "yourLightningAddress": "Il tuo indirizzo Lightning",
@@ -2089,6 +2089,7 @@
         }
     },
     "GetStartedScreen": {
+        "logoLabel": "Logo di Blink",
         "logInCreateAccount": "Log in / crea un account",
         "createAccount": "Crea un nuovo account",
         "exploreWallet": "Esplora il portafoglio",
@@ -2299,6 +2300,7 @@
         "redeemAmountFrom": "Riscatta {amountToRedeem: string} da {domain: string}"
     },
     "ScanningQRCodeScreen": {
+        "openGallery": "Scansiona un codice QR dalle tue foto",
         "invalidContent": "Hai inserito:\n\n{found: string}\n\nQuesto non è un indirizzo Bitcoin valido o una Invoice Lightning",
         "expiredContent": "Abbiamo trovato:\n\n{found: string}\n\nQuesta fattura è scaduta",
         "unresolvedContent": "Abbiamo trovato:\n\n{found: string}\n\nNon siamo riusciti a elaborare questo codice. Potrebbe essere scaduto oppure il servizio è temporaneamente non disponibile. Chiedi un nuovo codice o riprova più tardi.",
@@ -2490,7 +2492,8 @@
             "acceptFee": "Accetta commissione"
         },
         "copiedDestination": "Destinazione copiata negli apDestinazione copiata negli appuntipunti",
-        "pendingPayment": "Il pagamento è stato inviato, ma non è ancora stato confermato.\n\nÈ possibile che il pagamento non venga confermato, nel qual caso i fondi verranno restituiti al tuo account.",
+        "pendingTitle": "Transazione in sospeso",
+        "pendingBody": "Attendi un momento, dovrebbe andare a buon fine a breve.",
         "copySuccessMessage": "Copy success message to clipboard",
         "openSuccessUrl": "Open success URL in browser",
         "copySecretMessage": "Copy secret message to clipboard",
@@ -2501,7 +2504,7 @@
         "orBySMS": "Oppure numero di cellulare",
         "orSaved": "Oppure salvati",
         "feeLabel": "Commissione",
-        "noteLabel": "Nota",
+        "noteLabel": "Messaggio",
         "sender": "Mittente",
         "recipient": "Destinatario",
         "time": "Ora",
@@ -2787,7 +2790,9 @@
         "message": "Messaggio",
         "address": "Indirizzo",
         "stillPending": "La transazione è ancora in attesa",
-        "failedToSettle": "Questa transazione non è andata a buon fine"
+        "failedToSettle": "Questa transazione non è andata a buon fine",
+        "copy": "Copia {entry: string}",
+        "openInBrowser": "Apri {entry: string} nel browser"
     },
     "FeeRatesScreen": {
         "title": "Tariffe delle commissioni",
@@ -3213,6 +3218,18 @@
         "tapToSetAmount": "Imposta importo"
     },
     "Accessibility": {
+        "amountIn": "Importo in {currency: string}",
+        "clear": "Cancella",
+        "copyInviteLink": "Copia link di invito",
+        "hideBalance": "Nascondi saldo",
+        "hidePassword": "Nascondi password",
+        "loading": "Caricamento",
+        "mapPlace": "Luogo che accetta bitcoin",
+        "moreInfo": "Maggiori informazioni",
+        "openInBrowser": "Apri nel browser",
+        "showBalance": "Mostra saldo",
+        "showPassword": "Mostra password",
+        "swapAccounts": "Scambia i conti",
         "deleteKey": "Cancella",
         "swapCurrencyHint": "Cambia la valuta in cui digiti l'importo",
         "switchToWallet": "Passa a {wallet: string}",

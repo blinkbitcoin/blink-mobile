@@ -57,15 +57,7 @@
         "إمارة رأس الخيمة",
         "عجمان"
       ],
-      "subNames": [
-        "أبو ظبي",
-        "الشارقة",
-        "الفجيرة",
-        "ام القيوين",
-        "دبي",
-        "رأس الخيمة",
-        "عجمان"
-      ]
+      "subNames": ["أبو ظبي", "الشارقة", "الفجيرة", "ام القيوين", "دبي", "رأس الخيمة", "عجمان"]
     },
     "AF": {
       "key": "AF",
@@ -222,17 +214,7 @@
       "zipex": "2060,3171,6430,4000,4006,3001",
       "upper": "CS",
       "stateNameType": "state",
-      "subKeys": [
-        "ACT",
-        "JBT",
-        "NSW",
-        "NT",
-        "QLD",
-        "SA",
-        "TAS",
-        "VIC",
-        "WA"
-      ],
+      "subKeys": ["ACT", "JBT", "NSW", "NT", "QLD", "SA", "TAS", "VIC", "WA"],
       "subNames": [
         "Australian Capital Territory",
         "Jervis Bay Territory",
@@ -504,21 +486,7 @@
       "zip": "[ABCEGHJKLMNPRSTVXY]\\d[ABCEGHJ-NPRSTV-Z] ?\\d[ABCEGHJ-NPRSTV-Z]\\d",
       "zipex": "H3Z 2Y7,V8X 3X4,T0L 1K0,T0H 1A0,K1A 0B1",
       "upper": "ACNOSZ",
-      "subKeys": [
-        "AB",
-        "BC",
-        "MB",
-        "NB",
-        "NL",
-        "NT",
-        "NS",
-        "NU",
-        "ON",
-        "PE",
-        "QC",
-        "SK",
-        "YT"
-      ],
+      "subKeys": ["AB", "BC", "MB", "NB", "NL", "NT", "NS", "NU", "ON", "PE", "QC", "SK", "YT"],
       "subNames": [
         "Alberta",
         "British Columbia",
@@ -1327,16 +1295,8 @@
       "require": "AS",
       "upper": "S",
       "stateNameType": "area",
-      "subKeys": [
-        "Kowloon",
-        "Hong Kong Island",
-        "New Territories"
-      ],
-      "subNames": [
-        "九龍",
-        "香港島",
-        "新界"
-      ]
+      "subKeys": ["Kowloon", "Hong Kong Island", "New Territories"],
+      "subNames": ["九龍", "香港島", "新界"]
     },
     "HM": {
       "key": "HM",
@@ -2152,14 +2112,8 @@
       "fmt": "%N%n%O%n%A%n%C, %S",
       "require": "ACS",
       "stateNameType": "island",
-      "subKeys": [
-        "Nevis",
-        "St. Kitts"
-      ],
-      "subNames": [
-        "Nevis",
-        "St. Kitts"
-      ]
+      "subKeys": ["Nevis", "St. Kitts"],
+      "subNames": ["Nevis", "St. Kitts"]
     },
     "KP": {
       "key": "KP",
@@ -2255,16 +2209,8 @@
       "zip": "KY\\d-\\d{4}",
       "zipex": "KY1-1100,KY1-1702,KY2-2101",
       "stateNameType": "island",
-      "subKeys": [
-        "Cayman Brac",
-        "Grand Cayman",
-        "Little Cayman"
-      ],
-      "subNames": [
-        "Cayman Brac",
-        "Grand Cayman",
-        "Little Cayman"
-      ]
+      "subKeys": ["Cayman Brac", "Grand Cayman", "Little Cayman"],
+      "subNames": ["Cayman Brac", "Grand Cayman", "Little Cayman"]
     },
     "KZ": {
       "key": "KZ",

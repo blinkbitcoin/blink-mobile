@@ -1,1 +1,1 @@
-export * from "./pending-amount-badge"
+export * from './pending-amount-badge';

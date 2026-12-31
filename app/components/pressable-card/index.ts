@@ -1,1 +1,1 @@
-export * from "./pressable-card"
+export * from './pressable-card';

@@ -37,7 +37,7 @@
     "discardSecretBody": "Dit is die enigste keer wat die geheim gewys word. As jy nou weggaan, kan die sleutel nie herwin word nie en sal jy 'n nuwe een moet skep.",
     "done": "Klaar"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Ontvang betalings deur gebruik van jou:",
     "buttonTitle": "Stel jou adres",
     "yourLightningAddress": "Jou Lightning-adres",
@@ -2089,6 +2089,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink-logo",
     "logInCreateAccount": "Teken in / Skep rekening",
     "createAccount": "Skep 'n nuwe rekening",
     "exploreWallet": "Verken beursie",
@@ -2299,6 +2300,7 @@
     "redeemAmountFrom": "Verkry {amountToRedeem: string} van {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Skandeer 'n QR-kode uit jou fotos",
     "invalidContent": "Ons kry:\n\n{found: string}\n\nHierdie is nie 'n geldige Bitcoin-adres of Lightningfaktuur nie",
     "expiredContent": "Ons het gevind: \n\n{found: string}\n\nHierdie faktuur het reeds verval",
     "unresolvedContent": "Ons het gevind:\n\n{found: string}\n\nOns kon nie hierdie kode verwerk nie. Dit het dalk verval, of die diens is tydelik onbeskikbaar. Vra vir 'n nuwe kode of probeer later weer.",
@@ -2490,7 +2492,8 @@
       "acceptFee": "Aanvaar fooi"
     },
     "copiedDestination": "Bestemming na knipbord oorgedra",
-    "pendingPayment": "Die betaling is gestuur, maar is nog nie bevestig nie.\n\nDit is moontlik dat die betaling nie sal bevestig nie, in welke geval die fondse na jou rekening teruggestuur sal word.",
+    "pendingTitle": "Transaksie hangende",
+    "pendingBody": "Gee dit 'n oomblik, dit behoort binnekort deur te gaan.",
     "copySuccessMessage": "Kopieer suksesboodskap na knipbord",
     "openSuccessUrl": "Maak sukses-URL in blaaier oop",
     "copySecretMessage": "Kopieer geheime boodskap na knipbord",
@@ -2501,7 +2504,7 @@
     "orBySMS": "Of Selfoonnommer",
     "orSaved": "Of Gestoorde",
     "feeLabel": "Fooi",
-    "noteLabel": "Nota",
+    "noteLabel": "Boodskap",
     "sender": "Sender",
     "recipient": "Ontvanger",
     "time": "Tyd",
@@ -2787,7 +2790,9 @@
     "message": "Boodskap",
     "address": "Adres",
     "stillPending": "Die transaksie is nog hangend",
-    "failedToSettle": "Hierdie transaksie kon nie voltooi word nie"
+    "failedToSettle": "Hierdie transaksie kon nie voltooi word nie",
+    "copy": "Kopieer {entry: string}",
+    "openInBrowser": "Maak {entry: string} in die blaaier oop"
   },
   "FeeRatesScreen": {
     "title": "Fooitariewe",
@@ -3213,6 +3218,18 @@
     "tapToSetAmount": "Stel bedrag "
   },
   "Accessibility": {
+    "amountIn": "Bedrag in {currency: string}",
+    "clear": "Vee uit",
+    "copyInviteLink": "Kopieer uitnodigingskakel",
+    "hideBalance": "Versteek saldo",
+    "hidePassword": "Versteek wagwoord",
+    "loading": "Laai tans",
+    "mapPlace": "Plek wat bitcoin aanvaar",
+    "moreInfo": "Meer inligting",
+    "openInBrowser": "Maak oop in blaaier",
+    "showBalance": "Wys saldo",
+    "showPassword": "Wys wagwoord",
+    "swapAccounts": "Ruil rekeninge om",
     "deleteKey": "Vee uit",
     "swapCurrencyHint": "Wissel die geldeenheid waarin jy die bedrag tik",
     "switchToWallet": "Skakel oor na {wallet: string}",
