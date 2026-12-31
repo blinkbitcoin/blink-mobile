@@ -182,8 +182,13 @@ const useMintCooldown = (untilMs: number | undefined, dispatch: Dispatch) => {
 /** How often an expiry is read again until blink-card answers. */
 const EXPIRY_READ_RETRY_MS = 5000;
 
-/** How long one expiry read waits for blink-card before it counts as no answer. */
-const EXPIRY_READ_TIMEOUT_MS = 10_000;
+/** How long one read of its own waits for blink-card before it counts as no answer. */
+const FRESH_READ_TIMEOUT_MS = 10_000;
+
+/** How often a deposit a payment reached is read afresh while blink-card credits it. The
+ *  regular look goes out again only once the last one answered, so one that never does
+ *  would leave both pages on crediting, even after the credit landed. */
+const CREDITING_READ_MS = 15_000;
 
 /** A read that gives no answer in time is no answer, whether or not the request gives
  *  up when told to. */
@@ -253,7 +258,7 @@ const useRailStatus = ({ rail, state, dispatch, endsAt }: RailStatusParams) => {
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     const readExpiry = async () => {
       const sentAtMs = Date.now();
-      const fresh = await readWithin(readRef.current, EXPIRY_READ_TIMEOUT_MS);
+      const fresh = await readWithin(readRef.current, FRESH_READ_TIMEOUT_MS);
       if (!isActive) return;
       if (!fresh) {
         retryTimer = setTimeout(readExpiry, EXPIRY_READ_RETRY_MS);
@@ -281,6 +286,34 @@ const useRailStatus = ({ rail, state, dispatch, endsAt }: RailStatusParams) => {
       clearTimeout(retryTimer);
     };
   }, [awaitedExpiresAt, rail, dispatch]);
+
+  /** The same deposit is read again, every read under its own deadline, until the credit
+   *  settles: nothing is paid or minted again. */
+  const creditingIntentId = railState.kind === 'crediting' ? railState.intent.intentId : undefined;
+  useEffect(() => {
+    if (creditingIntentId === undefined) return undefined;
+    let isActive = true;
+    let nextReadTimer: ReturnType<typeof setTimeout> | undefined;
+    const readCredit = async () => {
+      const fresh = await readWithin(readRef.current, FRESH_READ_TIMEOUT_MS);
+      if (!isActive) return;
+      if (fresh) {
+        dispatch({
+          type: 'STATUS_READ',
+          rail,
+          intentId: fresh.intentId,
+          status: fresh.status,
+          creditedSats: fresh.creditedSats,
+        });
+      }
+      nextReadTimer = setTimeout(readCredit, CREDITING_READ_MS);
+    };
+    nextReadTimer = setTimeout(readCredit, CREDITING_READ_MS);
+    return () => {
+      isActive = false;
+      clearTimeout(nextReadTimer);
+    };
+  }, [creditingIntentId, rail, dispatch]);
 };
 
 /**

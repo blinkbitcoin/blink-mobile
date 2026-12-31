@@ -533,6 +533,87 @@ describe('useCardDepositRequest', () => {
       expect(result.current?.canSetAmount).toBe(false);
     });
 
+    /** blink-card's regular look at the deposit went out once it was crediting and never
+     *  comes back. */
+    describe('while blink-card credits it', () => {
+      const CREDITING_READ_MS = 15_000;
+      const wait = async (ms: number) => {
+        await act(async () => {
+          jest.advanceTimersByTime(ms);
+        });
+        await settle();
+      };
+      beforeEach(() => {
+        jest.useFakeTimers();
+      });
+
+      it('reads the same deposit afresh and shows the credit once it lands, announced once', async () => {
+        mockRead.mockResolvedValue({
+          intentId: 'LIGHTNING-1',
+          status: CardCollateralDepositIntentStatus.Consumed,
+        });
+        const { result, rerender } = await renderPaid(CardCollateralDepositIntentStatus.Processing);
+        expect(result.current?.state).toBe(PaymentRequestState.Converting);
+        expect(mockRead).not.toHaveBeenCalled();
+
+        await wait(CREDITING_READ_MS);
+
+        expect(mockRead).toHaveBeenCalledWith('LIGHTNING-1');
+        expect(result.current?.state).toBe(PaymentRequestState.Paid);
+        expect(result.current?.onchainState).toBe(PaymentRequestState.Paid);
+        mockStatuses['LIGHTNING-1'] = CardCollateralDepositIntentStatus.Consumed;
+        await rerender({});
+        await settle();
+        expect(toastShow).toHaveBeenCalledTimes(1);
+        expect(mockCreate).toHaveBeenCalledTimes(1);
+      });
+
+      it('reads again past a fresh read that never answers, and stops once the credit lands', async () => {
+        mockRead.mockReturnValueOnce(new Promise(() => {})).mockResolvedValue({
+          intentId: 'LIGHTNING-1',
+          status: CardCollateralDepositIntentStatus.Consumed,
+        });
+        const { result } = await renderPaid(CardCollateralDepositIntentStatus.Processing);
+
+        await wait(CREDITING_READ_MS);
+        await wait(10_000);
+        expect(result.current?.state).toBe(PaymentRequestState.Converting);
+        await wait(CREDITING_READ_MS);
+
+        expect(mockRead).toHaveBeenCalledTimes(2);
+        expect(result.current?.state).toBe(PaymentRequestState.Paid);
+        await wait(CREDITING_READ_MS * 4);
+        expect(mockRead).toHaveBeenCalledTimes(2);
+        expect(toastShow).toHaveBeenCalledTimes(1);
+      });
+
+      it('keeps reading while blink-card still credits it', async () => {
+        mockRead.mockResolvedValue({
+          intentId: 'LIGHTNING-1',
+          status: CardCollateralDepositIntentStatus.Processing,
+        });
+        const { result } = await renderPaid(CardCollateralDepositIntentStatus.Processing);
+
+        await wait(CREDITING_READ_MS);
+        await wait(CREDITING_READ_MS);
+
+        expect(mockRead).toHaveBeenCalledTimes(2);
+        expect(result.current?.state).toBe(PaymentRequestState.Converting);
+        expect(toastShow).not.toHaveBeenCalled();
+      });
+
+      it('reads nothing afresh while the deposit only waits for a payment', async () => {
+        const { result } = await renderRequest();
+        await act(() => result.current?.setAmount(TEN_CENTS));
+        await settle();
+
+        await wait(CREDITING_READ_MS * 2);
+
+        expect(result.current?.state).toBe(PaymentRequestState.Created);
+        expect(mockRead).not.toHaveBeenCalled();
+      });
+    });
+
     it("closes both pages on a status this build doesn't know", async () => {
       const { result } = await renderPaid('SOMETHING_NEW');
 
