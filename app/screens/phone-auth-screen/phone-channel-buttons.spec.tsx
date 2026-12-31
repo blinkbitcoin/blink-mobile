@@ -35,7 +35,6 @@ describe('PhoneChannelButton', () => {
   it.each([
     [PhoneCodeChannelType.Sms, LL.PhoneLoginInitiateScreen.sms()],
     [PhoneCodeChannelType.Whatsapp, LL.PhoneLoginInitiateScreen.whatsapp()],
-    [PhoneCodeChannelType.Telegram, LL.PhoneLoginInitiateScreen.telegram()],
   ])('labels the %s channel and submits that channel when pressed', async (channel, label) => {
     const { submit } = await renderButton({ phoneCodeChannel: channel });
 

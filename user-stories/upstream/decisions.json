@@ -177,10 +177,6 @@
             "line": 26
           },
           {
-            "file": "app/components/telegram-login/telegram-button.tsx",
-            "line": 56
-          },
-          {
             "file": "app/screens/developer-screen/developer-screen.tsx",
             "line": 146
           }

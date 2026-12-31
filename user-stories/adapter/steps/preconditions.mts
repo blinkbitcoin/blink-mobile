@@ -180,10 +180,6 @@ export const PRECONDITION_SCENARIOS: Readonly<Record<string, string>> = {
   'too many phone verification attempts have been made': 'onboarding:phone-too-many-attempts',
   'too many phone code requests have been made': 'onboarding:phone-too-many-requests',
   'the onboarding region is unknown': 'onboarding:region-unknown',
-  'opening Telegram fails': 'onboarding:telegram-open-error',
-  'Telegram verification stays polling': 'onboarding:telegram-polling',
-  'Telegram verification times out': 'onboarding:telegram-timeout',
-  'Telegram falls back to the web link': 'onboarding:telegram-web',
   'two-factor validation is active during login': 'onboarding:totp-validate',
   'the selected country has no supported login channels': 'onboarding:unsupported-country',
 

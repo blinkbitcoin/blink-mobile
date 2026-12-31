@@ -1,8 +1,9 @@
 import type { IconNamesType } from '@app/components/atomic/blink-icon';
-import type { PhoneCodeChannelType, UserContact, WalletCurrency } from '@app/graphql/generated';
+import type { UserContact, WalletCurrency } from '@app/graphql/generated';
 import type { DrainConversionReturn } from '@app/screens/conversion-flow/drain-conversion';
 import type { EarnSectionType } from '@app/screens/earns-screen/sections';
 import type { PhoneLoginInitiateType } from '@app/screens/phone-auth-screen/phone-login-initiate-type';
+import type { PhoneLoginChannel } from '@app/screens/phone-auth-screen/request-phone-code-login';
 import type {
   MerchantChoice,
   PaymentDestination,
@@ -207,7 +208,7 @@ export type RootStackParamList = {
   };
   phoneFlow: NavigatorScreenParams<PhoneValidationStackParamList>;
   phoneRegistrationInitiate: undefined;
-  phoneRegistrationValidate: { phone: string; channel: PhoneCodeChannelType };
+  phoneRegistrationValidate: { phone: string; channel: PhoneLoginChannel };
   transactionDetail: { txid: string; recipientUserId?: string };
   unclaimedDepositsScreen: undefined;
   transactionHistory?: {
@@ -425,18 +426,13 @@ export type PhoneValidationStackParamList = {
   Primary: undefined;
   phoneLoginInitiate: {
     type: PhoneLoginInitiateType;
-    channel: PhoneCodeChannelType;
+    channel: PhoneLoginChannel;
     title?: string;
-    onboarding?: boolean;
-  };
-  telegramLoginValidate: {
-    phone: string;
-    type: PhoneLoginInitiateType;
     onboarding?: boolean;
   };
   phoneLoginValidate: {
     phone: string;
-    channel: PhoneCodeChannelType;
+    channel: PhoneLoginChannel;
     type: PhoneLoginInitiateType;
     onboarding?: boolean;
   };

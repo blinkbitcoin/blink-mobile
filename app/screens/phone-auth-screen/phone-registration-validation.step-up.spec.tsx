@@ -3,6 +3,7 @@ import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import type { RootStackParamList } from '@app/navigation/stack-param-lists';
 import { PhoneRegistrationValidateScreen } from '@app/screens/phone-auth-screen/phone-registration-validation';
+import type { PhoneLoginChannel } from '@app/screens/phone-auth-screen/request-phone-code-login';
 import { LoginMethodAddition } from '@app/types/two-factor-enforcement';
 import type { RouteProp } from '@react-navigation/native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -36,7 +37,6 @@ jest.mock('@app/screens/phone-auth-screen/request-phone-code-login', () => ({
   PhoneCodeChannelToFriendlyName: {
     SMS: 'SMS',
     WHATSAPP: 'WhatsApp',
-    TELEGRAM: 'Telegram',
   },
 }));
 
@@ -66,7 +66,7 @@ const validated = (errors: { message: string; code?: string }[] = []) => ({
   data: { userPhoneRegistrationValidate: { errors, me: null } },
 });
 
-const renderScreen = (channel: PhoneCodeChannelType = PhoneCodeChannelType.Sms) =>
+const renderScreen = (channel: PhoneLoginChannel = PhoneCodeChannelType.Sms) =>
   render(
     <ContextForScreen>
       <PhoneRegistrationValidateScreen route={{ ...route, params: { ...route.params, channel } }} />
@@ -199,7 +199,7 @@ describe('PhoneRegistrationValidateScreen', () => {
       jest.useRealTimers();
     });
 
-    const waitOut = async (channel: PhoneCodeChannelType) => {
+    const waitOut = async (channel: PhoneLoginChannel) => {
       await renderScreen(channel);
       for (let second = 0; second <= 151; second += 1) {
         await act(async () => {

@@ -6,9 +6,9 @@
 @logged-out
 Feature: As a Blink user, I want to log in through the channel that works in my country, so that I can receive my code.
 
-  The **login method** screen asks "Select preferred login method." and lists Telegram (marked
-  recommended), SMS, WhatsApp and Email; a phone channel is active only when the detected country
-  supports it. Selecting one shows a button such as "Use SMS".
+  The **login method** screen asks "Select preferred login method." and lists SMS, WhatsApp and
+  Email; a phone channel is active only when the detected country supports it. Selecting one shows
+  a button such as "Use SMS".
 
   Scenario: Choosing a channel
     Given I am not logged in

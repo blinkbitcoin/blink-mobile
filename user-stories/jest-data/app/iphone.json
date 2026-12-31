@@ -96,11 +96,5 @@
       "button": "Cancel"
     }
   },
-  "androidOnly": {
-    "onboarding-019": "the app offers logging in with Telegram on Android alone",
-    "onboarding-053": "the app offers logging in with Telegram on Android alone",
-    "onboarding-070": "the app offers logging in with Telegram on Android alone",
-    "onboarding-071": "the app offers logging in with Telegram on Android alone",
-    "onboarding-072": "the app offers logging in with Telegram on Android alone"
-  }
+  "androidOnly": {}
 }

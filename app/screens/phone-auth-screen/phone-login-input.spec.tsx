@@ -154,7 +154,6 @@ describe('PhoneLoginInitiateScreen', () => {
       error: undefined,
       userSubmitPhoneNumber: jest.fn(),
       phoneCodeChannel: PhoneCodeChannelType.Sms,
-      isTelegramSupported: true,
       isWhatsAppSupported: true,
       isSmsSupported: true,
       captchaLoading: false,
@@ -332,7 +331,6 @@ describe('PhoneLoginInitiateScreen', () => {
       error: ErrorType.RequestCodeError,
       isSmsSupported: false,
       isWhatsAppSupported: false,
-      isTelegramSupported: false,
     });
     await renderScreen();
 
@@ -342,9 +340,9 @@ describe('PhoneLoginInitiateScreen', () => {
   });
 
   it.each([
-    ['SMS', { isSmsSupported: false, isWhatsAppSupported: false }],
-    ['WhatsApp', { isSmsSupported: false, isTelegramSupported: false }],
-  ])('is satisfied by any one channel being supported (%s off)', async (_, flags) => {
+    ['SMS', { isWhatsAppSupported: false }],
+    ['WhatsApp', { isSmsSupported: false }],
+  ])('is satisfied by %s alone being supported', async (_, flags) => {
     withHook(flags);
     await renderScreen();
 
@@ -381,19 +379,20 @@ describe('PhoneLoginInitiateScreen', () => {
     expect(screen.getByText(LL.PhoneLoginInitiateScreen.infoArgentina())).toBeTruthy();
   });
 
-  it('goes to the Telegram validation screen once a Telegram code is requested', async () => {
+  it('returns to the input step and carries the onboarding flag once a code is requested', async () => {
     withHook({
       status: RequestPhoneCodeStatus.SuccessRequestingCode,
-      phoneCodeChannel: PhoneCodeChannelType.Telegram,
+      phoneCodeChannel: PhoneCodeChannelType.Sms,
       validatedPhoneNumber: '+50370001234',
     });
     await renderScreen(routeWith({ onboarding: true }));
 
     expect(hookState().setStatus).toHaveBeenCalledWith(RequestPhoneCodeStatus.InputtingPhoneNumber);
     expect(mockNavigate).toHaveBeenCalledTimes(1);
-    expect(mockNavigate).toHaveBeenCalledWith('telegramLoginValidate', {
-      phone: '+50370001234',
+    expect(mockNavigate).toHaveBeenCalledWith('phoneLoginValidate', {
       type: PhoneLoginInitiateType.Login,
+      phone: '+50370001234',
+      channel: PhoneCodeChannelType.Sms,
       onboarding: true,
     });
   });
@@ -415,18 +414,18 @@ describe('PhoneLoginInitiateScreen', () => {
     });
   });
 
-  it.each([
-    [PhoneCodeChannelType.Telegram, 'telegramLoginValidate'],
-    [PhoneCodeChannelType.Sms, 'phoneLoginValidate'],
-  ])('passes an empty phone when none was validated (%s)', async (channel, target) => {
+  it('passes an empty phone when none was validated', async () => {
     withHook({
       status: RequestPhoneCodeStatus.SuccessRequestingCode,
-      phoneCodeChannel: channel,
+      phoneCodeChannel: PhoneCodeChannelType.Sms,
       validatedPhoneNumber: undefined,
     });
     await renderScreen();
 
-    expect(mockNavigate).toHaveBeenCalledWith(target, expect.objectContaining({ phone: '' }));
+    expect(mockNavigate).toHaveBeenCalledWith(
+      'phoneLoginValidate',
+      expect.objectContaining({ phone: '' }),
+    );
   });
 
   it('does not navigate while the phone number is still being entered', async () => {

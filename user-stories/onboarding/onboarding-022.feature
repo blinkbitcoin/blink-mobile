@@ -6,7 +6,7 @@
 @logged-out
 Feature: As a Blink user with 2FA, I want to be asked for my authenticator code after my login code, so that my account is protected by two factors.
 
-  When a login by phone, email or Telegram returns a token that needs a second factor, the **2FA**
+  When a login by phone or email returns a token that needs a second factor, the **2FA**
   screen opens instead of Home, asking "Enter the 6-digit code from your authenticator app to log in.
   This code changes every 30 seconds."
 

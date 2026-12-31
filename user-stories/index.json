@@ -14653,33 +14653,6 @@
       "design": null
     },
     {
-      "id": "onboarding-053",
-      "area": "onboarding",
-      "group": {
-        "name": "Phone login",
-        "slug": "phone-login"
-      },
-      "title": "Telegram is not offered on iOS",
-      "file": "onboarding/onboarding-053.feature",
-      "metadata": {},
-      "tags": [
-        "@logged-out"
-      ],
-      "scenarios": [
-        {
-          "name": "Telegram on iOS",
-          "hash": "sha256:327b9f5cffde5b63a5a51165d54713f5991a26df7f6091536d24fea9042ff4b4"
-        }
-      ],
-      "hash": "sha256:206cb597df066eff80953c59393d27c395c8817fa7ad188ae9d6933673eac9f0",
-      "shots": [],
-      "noShot": {
-        "kind": "none",
-        "reason": "same screen as onboarding-012, whose frame shows it; not photographed on its own"
-      },
-      "design": null
-    },
-    {
       "id": "onboarding-054",
       "area": "onboarding",
       "group": {
@@ -15277,8 +15250,8 @@
       "id": "onboarding-069",
       "area": "onboarding",
       "group": {
-        "name": "Telegram",
-        "slug": "telegram"
+        "name": "Account upgrade",
+        "slug": "account-upgrade"
       },
       "title": "A number on another account cannot upgrade a trial",
       "file": "onboarding/onboarding-069.feature",
@@ -15297,114 +15270,6 @@
       "noShot": {
         "kind": "none",
         "reason": "not photographed on its own yet"
-      },
-      "design": null
-    },
-    {
-      "id": "onboarding-019",
-      "area": "onboarding",
-      "group": {
-        "name": "Telegram",
-        "slug": "telegram"
-      },
-      "title": "Telegram Passport logs in",
-      "file": "onboarding/onboarding-019.feature",
-      "metadata": {},
-      "tags": [
-        "@logged-out"
-      ],
-      "scenarios": [
-        {
-          "name": "Successful authorization",
-          "hash": "sha256:5c954a23bc524a25138076c08c1fb6bb7b34f68070a0e98db0f3309e64ba4281"
-        }
-      ],
-      "hash": "sha256:586f962711611f2f59bf524e28151195f337945e1a61980a54210bc6b9389269",
-      "shots": [],
-      "noShot": {
-        "kind": "failed",
-        "reason": "Telegram login is never offered on iOS and needs the Telegram app."
-      },
-      "design": null
-    },
-    {
-      "id": "onboarding-070",
-      "area": "onboarding",
-      "group": {
-        "name": "Email",
-        "slug": "email"
-      },
-      "title": "Without the Telegram app the web page opens",
-      "file": "onboarding/onboarding-070.feature",
-      "metadata": {},
-      "tags": [
-        "@logged-out"
-      ],
-      "scenarios": [
-        {
-          "name": "Telegram not installed",
-          "hash": "sha256:596d50a9dfe6cde5799e5a3883b5ef87abb3226b05018d8ecc8f35bd25786e08"
-        }
-      ],
-      "hash": "sha256:c841321b6afddc5ae5635945facd7be87f71188ae67be095c41f52b53513063d",
-      "shots": [],
-      "noShot": {
-        "kind": "none",
-        "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
-      },
-      "design": null
-    },
-    {
-      "id": "onboarding-071",
-      "area": "onboarding",
-      "group": {
-        "name": "Email",
-        "slug": "email"
-      },
-      "title": "A Telegram authorization can time out",
-      "file": "onboarding/onboarding-071.feature",
-      "metadata": {},
-      "tags": [
-        "@logged-out"
-      ],
-      "scenarios": [
-        {
-          "name": "Timeout",
-          "hash": "sha256:2284c408c307d4261de166f116f3fc55d38c98851710a8bbd310e63126b10e03"
-        }
-      ],
-      "hash": "sha256:82e68e6685e78fdb98d065ef4efbde3d63ed179d9aa64d0e947136cec4a20f77",
-      "shots": [],
-      "noShot": {
-        "kind": "none",
-        "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
-      },
-      "design": null
-    },
-    {
-      "id": "onboarding-072",
-      "area": "onboarding",
-      "group": {
-        "name": "Email",
-        "slug": "email"
-      },
-      "title": "A failure to open Telegram is reported",
-      "file": "onboarding/onboarding-072.feature",
-      "metadata": {},
-      "tags": [
-        "@logged-out"
-      ],
-      "scenarios": [
-        {
-          "name": "Cannot open Telegram",
-          "hash": "sha256:88251a98ade7010690708ffecadc0229a73f04e12005079d94782c3e103cb388"
-        }
-      ],
-      "hash": "sha256:84b8836109c4bea6d10477236083ae07740346425e0a2e54b95372e0373cf355",
-      "shots": [],
-      "noShot": {
-        "kind": "none",
-        "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
       },
       "design": null
     },

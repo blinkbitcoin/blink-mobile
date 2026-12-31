@@ -9,7 +9,7 @@ Feature: As a Blink user, I want to type my number with the right country code, 
   The **phone number** screen says "Enter your phone number, and we'll text you an access code." with
   a country picker prefilled from the device's detected country and the number field focused. A
   spinner replaces the form while the country and the supported countries load; the button names the
-  channel: "Send via SMS", "Send via WhatsApp" or "Send via Telegram".
+  channel: "Send via SMS" or "Send via WhatsApp".
 
   Scenario: Country detected
     Given I am not logged in

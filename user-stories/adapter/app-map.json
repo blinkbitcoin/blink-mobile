@@ -2481,21 +2481,6 @@
       "requires": []
     },
     {
-      "route": "telegramLoginValidate",
-      "navigator": "StackPhoneValidation",
-      "titles": [
-        "Send via Telegram"
-      ],
-      "reach": null,
-      "landmarks": [
-        {
-          "kind": "text",
-          "value": "Send via Telegram"
-        }
-      ],
-      "requires": []
-    },
-    {
       "route": "Home",
       "navigator": "Tab",
       "titles": [

@@ -2,7 +2,6 @@ import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
 import { BlinkInfo } from '@app/components/atomic/blink-info';
 import { ContactSupportButton } from '@app/components/contact-support-button/contact-support-button';
 import { CountryCodePicker } from '@app/components/phone-input/country-code-picker';
-import { PhoneCodeChannelType } from '@app/graphql/generated';
 import { useAppConfig } from '@app/hooks';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { radius } from '@app/rne-theme/radius';
@@ -128,7 +127,6 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
     captchaLoading,
     status,
     setPhoneNumber,
-    isTelegramSupported,
     isSmsSupported,
     isWhatsAppSupported,
     phoneInputInfo,
@@ -169,15 +167,6 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
     if (status !== RequestPhoneCodeStatus.SuccessRequestingCode) return;
 
     setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber);
-
-    if (phoneCodeChannel === PhoneCodeChannelType.Telegram) {
-      navigation.navigate('telegramLoginValidate', {
-        phone: validatedPhoneNumber || '',
-        type: screenType,
-        onboarding,
-      });
-      return;
-    }
 
     navigation.navigate('phoneLoginValidate', {
       type: screenType,
@@ -240,7 +229,7 @@ export const PhoneLoginInitiateScreen: React.FC<PhoneLoginInitiateScreenProps> =
         break;
     }
   }
-  if (!isSmsSupported && !isWhatsAppSupported && !isTelegramSupported) {
+  if (!isSmsSupported && !isWhatsAppSupported) {
     errorMessage = LL.PhoneLoginInitiateScreen.errorUnsupportedCountry();
   }
   if (isDisabledCountryAndCreateAccount) {

@@ -14,7 +14,6 @@ jest.mock('@app/screens/phone-auth-screen/request-phone-code-login', () => ({
   PhoneCodeChannelToFriendlyName: {
     SMS: 'SMS',
     WHATSAPP: 'WhatsApp',
-    TELEGRAM: 'Telegram',
   },
 }));
 

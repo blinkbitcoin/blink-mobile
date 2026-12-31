@@ -1541,10 +1541,6 @@
       "kind": "failed",
       "reason": "The human check (App Check or the captcha) runs on the Main instance only, which needs the real backend; the mock instances skip the code request."
     },
-    "onboarding-019": {
-      "kind": "failed",
-      "reason": "Telegram login is never offered on iOS and needs the Telegram app."
-    },
     "onboarding-033": {
       "kind": "none",
       "reason": "same screen as onboarding-001, whose frame shows it; not photographed on its own"
@@ -1625,10 +1621,6 @@
       "kind": "none",
       "reason": "same screen as onboarding-012, whose frame shows it; not photographed on its own"
     },
-    "onboarding-053": {
-      "kind": "none",
-      "reason": "same screen as onboarding-012, whose frame shows it; not photographed on its own"
-    },
     "onboarding-054": {
       "kind": "none",
       "reason": "same screen as onboarding-012, whose frame shows it; not photographed on its own"
@@ -1692,18 +1684,6 @@
     "onboarding-069": {
       "kind": "none",
       "reason": "not photographed on its own yet"
-    },
-    "onboarding-070": {
-      "kind": "none",
-      "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
-    },
-    "onboarding-071": {
-      "kind": "none",
-      "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
-    },
-    "onboarding-072": {
-      "kind": "none",
-      "reason": "same screen as onboarding-020, whose frame shows it; not photographed on its own"
     },
     "onboarding-073": {
       "kind": "none",

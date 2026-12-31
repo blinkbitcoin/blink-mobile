@@ -17,6 +17,8 @@ import {
 } from 'libphonenumber-js/mobile';
 import { useMemo, useState } from 'react';
 
+import type { PhoneLoginChannel } from './request-phone-code-login';
+
 export const RequestPhoneCodeStatus = {
   LoadingCountryCode: 'LoadingCountryCode',
   InputtingPhoneNumber: 'InputtingPhoneNumber',
@@ -45,14 +47,14 @@ type PhoneInputInfo = {
 };
 
 export type UseRequestPhoneCodeReturn = {
-  userSubmitPhoneNumber: (phoneCodeChannel: PhoneCodeChannelType) => void;
+  userSubmitPhoneNumber: (phoneCodeChannel: PhoneLoginChannel) => void;
   setStatus: (status: RequestPhoneCodeStatus) => void;
   status: RequestPhoneCodeStatus;
   phoneInputInfo?: PhoneInputInfo;
   validatedPhoneNumber?: string;
   isWhatsAppSupported: boolean;
   isSmsSupported: boolean;
-  phoneCodeChannel: PhoneCodeChannelType;
+  phoneCodeChannel: PhoneLoginChannel;
   error?: ErrorType;
   setCountryCode: (countryCode: CountryCode) => void;
   setPhoneNumber: (number: string) => void;
@@ -83,7 +85,7 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
   const [countryCode, setCountryCode] = useState<CountryCode | undefined>();
   const [rawPhoneNumber, setRawPhoneNumber] = useState<string>('');
   const [validatedPhoneNumber, setValidatedPhoneNumber] = useState<string | undefined>();
-  const [phoneCodeChannel, setPhoneCodeChannel] = useState<PhoneCodeChannelType>(
+  const [phoneCodeChannel, setPhoneCodeChannel] = useState<PhoneLoginChannel>(
     PhoneCodeChannelType.Sms,
   );
   const { appConfig } = useAppConfig();
@@ -155,7 +157,7 @@ export const useRequestPhoneCodeRegistration = (): UseRequestPhoneCodeReturn => 
     setStatus(RequestPhoneCodeStatus.InputtingPhoneNumber);
   };
 
-  const userSubmitPhoneNumber = async (phoneCodeChannel: PhoneCodeChannelType) => {
+  const userSubmitPhoneNumber = async (phoneCodeChannel: PhoneLoginChannel) => {
     if (
       status === RequestPhoneCodeStatus.LoadingCountryCode ||
       status === RequestPhoneCodeStatus.RequestingCode

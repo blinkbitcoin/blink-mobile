@@ -136,7 +136,6 @@ import { FeeRatesScreen } from '@app/screens/settings-screen/fee-rates-screen';
 import { NotificationSettingsScreen } from '@app/screens/settings-screen/notifications-screen';
 import { ThemeScreen } from '@app/screens/settings-screen/theme-screen';
 import { TransactionLimitsScreen } from '@app/screens/settings-screen/transaction-limits-screen';
-import { TelegramLoginScreen } from '@app/screens/telegram-login-screen/telegram-login-validate';
 import {
   AuthenticatorAppsScreen,
   AuthenticatorIntroScreen,
@@ -1364,13 +1363,6 @@ export const PhoneLoginNavigator = () => {
         component={PhoneLoginValidationScreen}
         options={(props) => ({
           title: getTitle(props.route.params.type),
-        })}
-      />
-      <StackPhoneValidation.Screen
-        name="telegramLoginValidate"
-        component={TelegramLoginScreen}
-        options={() => ({
-          title: LL.PhoneLoginInitiateScreen.telegram(),
         })}
       />
     </StackPhoneValidation.Navigator>

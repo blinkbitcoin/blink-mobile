@@ -1,6 +1,6 @@
 import { useApolloClient } from '@apollo/client/react';
 import { Action, useActionsContext } from '@app/components/actions';
-import { PREFIX_LINKING, TELEGRAM_CALLBACK_PATH } from '@app/config';
+import { PREFIX_LINKING } from '@app/config';
 import { applyDevSwitchLink } from '@app/config/dev-switch-link';
 import { isStartLoginLink } from '@app/config/start-login';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
@@ -362,7 +362,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
     },
     subscribe: (listener) => {
       const onReceiveURL = ({ url }: { url: string }) => {
-        if (url.includes(TELEGRAM_CALLBACK_PATH) || isDevLink(url)) return;
+        if (isDevLink(url)) return;
 
         /** With the account-closed gate armed, only the migration deeplink is honoured; any
          *  other would open a working screen on top of the blocker, so it is dropped: that

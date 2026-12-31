@@ -1,3 +1,4 @@
+import { setDevScenario } from '@app/config/dev-scenario';
 import { PhoneCodeChannelType } from '@app/graphql/generated';
 import { AccountLevel, LevelContextProvider } from '@app/graphql/level-context';
 import TypesafeI18n from '@app/i18n/i18n-react';
@@ -332,17 +333,6 @@ describe('PhoneLoginValidationScreen', () => {
       expect(screen.getByText(otherChannelHint('WhatsApp', 'SMS'))).toBeTruthy();
     });
 
-    it('suggests SMS as the other channel when the code went by Telegram', async () => {
-      mockUserLogin.mockResolvedValue({
-        data: { userLogin: { errors: [{ code: 'PHONE_CODE_ERROR', message: 'x' }] } },
-      });
-      await renderScreen({ params: { channel: PhoneCodeChannelType.Telegram } });
-
-      await typeCode('123456');
-
-      expect(screen.getByText(otherChannelHint('Telegram', 'SMS'))).toBeTruthy();
-    });
-
     it.each([
       ['TOO_MANY_REQUEST', 'TooManyAttempts', ERRORS.tooManyAttempts],
       ['PHONE_NOT_ALLOWED_TO_ONBOARD_ERROR', 'PhoneNotAllowed', ERRORS.phoneNotAllowed],
@@ -358,6 +348,18 @@ describe('PhoneLoginValidationScreen', () => {
       expect(mockLogValidateAuthCodeFailure).toHaveBeenCalledWith({ error: type });
       expect(screen.getByText(message)).toBeTruthy();
       expect(screen.getByText(otherChannelHint('SMS', 'WhatsApp'))).toBeTruthy();
+    });
+
+    it('refuses the code as from an unsupported IP under that developer scenario, without asking the server', async () => {
+      setDevScenario('onboarding:phone-ip-not-allowed');
+      await renderScreen();
+
+      await typeCode('123456');
+      setDevScenario(null);
+
+      expect(screen.getByText(ERRORS.ipNotAllowed)).toBeTruthy();
+      expect(mockUserLogin).not.toHaveBeenCalled();
+      expect(mockUserLoginUpgrade).not.toHaveBeenCalled();
     });
 
     it('prefers the invalid code error when several codes come back together', async () => {
