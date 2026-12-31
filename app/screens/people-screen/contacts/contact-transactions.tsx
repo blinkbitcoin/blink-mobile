@@ -15,7 +15,6 @@ import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useContactTransactions } from '@app/hooks/use-contact-transactions';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
-import { radius } from '@app/rne-theme/radius';
 import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import type { SectionTransactions } from '@app/screens/transaction-history/index.types';
@@ -27,7 +26,6 @@ import {
   ActivityIndicator,
   SectionList,
   type SectionListRenderItemInfo,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -59,38 +57,22 @@ type Props = {
 
 const keyExtractor = (item: { id: string }) => item.id;
 
-const GROUP_RADIUS = radius.default;
-
-/** The date group reads as one card, so only its outer rows carry the corners. */
-const groupStyles = StyleSheet.create({
-  firstRow: {
-    borderTopLeftRadius: GROUP_RADIUS,
-    borderTopRightRadius: GROUP_RADIUS,
-    overflow: 'hidden',
-  },
-  lastRow: {
-    borderBottomLeftRadius: GROUP_RADIUS,
-    borderBottomRightRadius: GROUP_RADIUS,
-    overflow: 'hidden',
-  },
-});
-
 // Rows here are deliberately not pressable: this list only shows the history
 // with one contact, it does not navigate into a transaction.
 const renderItem = ({
   item,
   index,
   section,
-}: SectionListRenderItemInfo<TransactionFragment, SectionTransactions>) => {
-  const isFirst = index === 0;
-  const isLast = index === section.data.length - 1;
-
-  return (
-    <View style={[isFirst && groupStyles.firstRow, isLast && groupStyles.lastRow]}>
-      <MemoizedTransactionItem txid={item.id} subtitle isFirst={isFirst} isLast={isLast} />
-    </View>
-  );
-};
+}: SectionListRenderItemInfo<TransactionFragment, SectionTransactions>) => (
+  // The card row draws the date group's corners and dividers itself, as in the history.
+  <MemoizedTransactionItem
+    variant="card"
+    txid={item.id}
+    subtitle
+    isFirst={index === 0}
+    isLast={index === section.data.length - 1}
+  />
+);
 
 export const ContactTransactions = ({ contact }: Props) => {
   const styles = useStyles();
@@ -250,9 +232,11 @@ const useStyles = makeStyles(({ colors }) => ({
     marginVertical: 48,
   },
 
+  // React Native's Text has no theme colour: without one it is black on the dark theme.
   noTransactionText: {
     fontFamily: fonts.regular,
     fontSize: 24,
+    color: colors.textOnBackground,
   },
 
   noTransactionView: {

@@ -11,4 +11,4 @@ Feature: As a Blink user, I want to reach old payments, so that the whole histor
   Scenario: Reaching the end of the page
     Given I am logged in
     When I open the transaction history
-    Then I see "Transaction History"
+    Then I see "Transaction history"

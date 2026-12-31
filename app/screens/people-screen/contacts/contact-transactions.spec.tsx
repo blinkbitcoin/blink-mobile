@@ -3,7 +3,6 @@ import { TxStatus, type UserContact } from '@app/graphql/generated';
 import { i18nObject } from '@app/i18n/i18n-util';
 import { loadLocale } from '@app/i18n/i18n-util.sync';
 import { light } from '@app/rne-theme/colors';
-import { radius } from '@app/rne-theme/radius';
 import theme from '@app/rne-theme/theme';
 import { groupTitleGap } from '@app/rne-theme/tokens';
 import { ContactTransactions } from '@app/screens/people-screen/contacts/contact-transactions';
@@ -86,15 +85,16 @@ type RowProps = {
   subtitle?: boolean;
   isFirst?: boolean;
   isLast?: boolean;
+  variant?: string;
 };
 
 const mockRowProps: RowProps[] = [];
 
 jest.mock('@app/components/transaction-item', () => ({
   ...jest.requireActual('@app/components/transaction-item'),
-  MemoizedTransactionItem: ({ txid, onPress, subtitle, isFirst, isLast }: RowProps) => {
+  MemoizedTransactionItem: ({ txid, onPress, subtitle, isFirst, isLast, variant }: RowProps) => {
     const { View } = jest.requireActual('react-native');
-    mockRowProps.push({ txid, onPress, subtitle, isFirst, isLast });
+    mockRowProps.push({ txid, onPress, subtitle, isFirst, isLast, variant });
     return <View testID={`transaction-${txid}`} />;
   },
 }));
@@ -154,7 +154,7 @@ const contactTransactionsScreen = () => (
 const renderContactTransactions = async () => render(contactTransactionsScreen());
 
 describe('ContactTransactions', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.clearAllMocks();
     mockRowProps.length = 0;
     mockUseIsAuthed.mockReturnValue(true);
@@ -287,7 +287,7 @@ describe('ContactTransactions', () => {
   });
 
   describe('self-custodial account', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       mockActiveAccountType.mockReturnValue(AccountType.SelfCustodial);
     });
 
@@ -373,7 +373,7 @@ describe('ContactTransactions', () => {
   });
 
   describe('list', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       mockUseQuery.mockReturnValue(
         custodialQuery({ edges: [{ node: makeFragment('custodial-tx') }] }),
       );
@@ -471,7 +471,7 @@ describe('ContactTransactions', () => {
       ]);
     });
 
-    it("rounds the group's outer corners and nothing in between", async () => {
+    it("draws every row as the card row, which rounds the group's outer corners", async () => {
       mockUseQuery.mockReturnValue(
         custodialQuery({
           edges: [
@@ -482,27 +482,11 @@ describe('ContactTransactions', () => {
         }),
       );
 
-      const { getByTestId } = await renderContactTransactions();
+      await renderContactTransactions();
 
-      /** The row wraps in the view that carries the corners, past the row component. */
-      const cornersOf = (txid: string) => {
-        let node = getByTestId(`transaction-${txid}`).parent;
-        while (node && typeof node.type !== 'string') node = node.parent;
-        return StyleSheet.flatten(node?.props.style);
-      };
-
-      expect(radius.default).toBe(12);
-      expect(cornersOf('first-tx')).toEqual({
-        borderTopLeftRadius: radius.default,
-        borderTopRightRadius: radius.default,
-        overflow: 'hidden',
-      });
-      expect(cornersOf('middle-tx')).toEqual({});
-      expect(cornersOf('last-tx')).toEqual({
-        borderBottomLeftRadius: radius.default,
-        borderBottomRightRadius: radius.default,
-        overflow: 'hidden',
-      });
+      // The corners belong to the card row now (see transaction-item.spec.tsx); the list
+      // only has to ask for it and say which rows open and close the group.
+      expect(mockRowProps.map(({ variant }) => variant)).toEqual(['card', 'card', 'card']);
     });
   });
 });

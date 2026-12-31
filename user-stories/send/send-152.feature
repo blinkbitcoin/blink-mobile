@@ -7,7 +7,7 @@
 Feature: As a Blink user, I want to check my history first, so that I decide whether to pay again.
 
   An unreadable history reads "This payment may already have gone through. Check your transaction
-  history before sending it again." with "Transaction History".
+  history before sending it again." with "Transaction history".
 
   Scenario: History unreadable
     Given my Bitcoin Balance holds 100000 sats
@@ -21,4 +21,4 @@ Feature: As a Blink user, I want to check my history first, so that I decide whe
     And I slide to send
     Then I see "This payment may already have gone through. Check your transaction history before sending it again."
     When I press back
-    Then I see "Transaction History"
+    Then I see "Transaction history"

@@ -13,4 +13,4 @@ Feature: As a non-custodial user who restored a wallet, I want old payments not 
     Given my active account is non-custodial
     And sample transactions exist in my history
     When I open the transaction history
-    Then I see "Transaction History"
+    Then I see "Transaction history"

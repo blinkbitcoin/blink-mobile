@@ -8,7 +8,7 @@ Feature: As a non-custodial user, I want a retry after a lost answer to never pa
 
   When a **non-custodial** send was dispatched but its outcome cannot be read back, nothing is sent
   again: review reads "This payment may already have gone through. Check your transaction history
-  before sending it again." with a "Transaction History" button.
+  before sending it again." with a "Transaction history" button.
 
   Scenario: Outcome unknown
     Given my Bitcoin Balance holds 10000 sats
@@ -22,4 +22,4 @@ Feature: As a non-custodial user, I want a retry after a lost answer to never pa
     Then I see "This payment may already have gone through. Check your transaction history before sending it again."
     And I see "Home"
     When I press back
-    Then I see "Transaction History"
+    Then I see "Transaction history"

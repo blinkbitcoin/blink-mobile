@@ -168,7 +168,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Transaction History
+        text: (?-i)Transaction history
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -176,27 +176,27 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Transaction History
+          text: (?-i)Transaction history
 - runFlow:
-    label: 'story-contract: case differs: "Transaction History"'
+    label: 'story-contract: case differs: "Transaction history"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Transaction History
+          text: Transaction history
 - extendedWaitUntil:
     visible:
-      text: Transaction History
+      text: Transaction history
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Transaction History
+        text: (?-i)Transaction history
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Transaction History"'
+    label: 'story-contract: case differs: "Transaction history"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:

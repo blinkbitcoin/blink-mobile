@@ -15,5 +15,5 @@ Feature: As a Blink user, I want to see only one balance's transactions, so that
     When I open the transaction history
     And I tap "All accounts"
     And I tap "Dollar"
-    Then I see "Transaction History"
+    Then I see "Transaction history"
     And I see "Dollar"

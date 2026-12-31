@@ -6,7 +6,7 @@
 @any
 Feature: As a Blink user, I want my transactions grouped by day, so that I can find a payment by when it happened.
 
-  The **Transaction History** lists every transaction of the account, newest first, under day headers
+  The **Transaction history** lists every transaction of the account, newest first, under day headers
   that read **Today**, **Yesterday**, or the date. Each row shows the description, a subtitle with the
   counterparty or type, the amount, and the date.
 

@@ -14,6 +14,7 @@ jest.mock('@app/utils/run-when-idle', () => ({
 jest.mock('@rn-vui/themed', () => ({
   makeStyles: (fn: (theme: { colors: Record<string, string> }) => Record<string, object>) => () =>
     fn({ colors: { white: '#fff', black: '#000' } }),
+  useTheme: () => ({ theme: { colors: { white: '#fff', black: '#000' } } }),
 }));
 
 jest.mock('@app/components/screen', () => ({
@@ -21,12 +22,28 @@ jest.mock('@app/components/screen', () => ({
     React.createElement('View', { testID: 'screen' }, children),
 }));
 
-const mockDropdownProps = jest.fn();
-jest.mock('@app/components/wallet-filter-dropdown', () => ({
-  WalletFilterDropdown: (props: Record<string, unknown>) => {
-    mockDropdownProps(props);
-    return React.createElement('View', { testID: 'wallet-filter-dropdown' });
-  },
+jest.mock('@app/components/wallet-summary', () => ({
+  WalletSummary: () => React.createElement('View', { testID: 'wallet-summary' }),
+}));
+
+jest.mock('@app/screens/transaction-history/use-history-wallet-summary', () => ({
+  useHistoryWalletSummary: (wallet: string) => ({
+    wallet,
+    balancePrimary: '',
+    balanceLoading: false,
+  }),
+}));
+
+jest.mock('@app/graphql/hide-amount-context', () => ({
+  useHideAmount: () => ({ hideAmount: false }),
+}));
+
+jest.mock('@app/hooks/use-transaction-notes-to-self', () => ({
+  useTransactionNotesToSelf: () => new Map(),
+}));
+
+jest.mock('@app/hooks/use-self-custodial-history-syncing', () => ({
+  useSelfCustodialHistorySyncing: () => false,
 }));
 
 jest.mock('@app/screens/transaction-history/transaction-history-skeleton', () => ({
@@ -557,9 +574,6 @@ describe('TransactionHistoryScreen branches', () => {
         refresh = list().props.onRefresh();
       });
       expect(list().props.refreshing).toBe(true);
-      expect(mockDropdownProps).toHaveBeenLastCalledWith(
-        expect.objectContaining({ loading: true }),
-      );
 
       await act(async () => {
         finishRefresh();

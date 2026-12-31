@@ -13,4 +13,4 @@ Feature: As a Blink user, I want to see that the history is loading, so that an 
     Given I am logged in
     And the transaction list stays loading
     When I open the transaction history
-    Then I see "Transaction History"
+    Then I see "Transaction history"

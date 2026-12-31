@@ -9475,7 +9475,7 @@ type RootTranslation = {
 		 */
 		recentTransactions: string
 		/**
-		 * T​r​a​n​s​a​c​t​i​o​n​ ​H​i​s​t​o​r​y
+		 * T​r​a​n​s​a​c​t​i​o​n​ ​h​i​s​t​o​r​y
 		 */
 		transactionHistoryTitle: string
 	}
@@ -10537,7 +10537,7 @@ type RootTranslation = {
 		 */
 		dollar: string
 		/**
-		 * A​L​L
+		 * A​l​l
 		 */
 		all: string
 		/**
@@ -24277,7 +24277,7 @@ export type TranslationFunctions = {
 		 */
 		recentTransactions: () => LocalizedString
 		/**
-		 * Transaction History
+		 * Transaction history
 		 */
 		transactionHistoryTitle: () => LocalizedString
 	}
@@ -25323,7 +25323,7 @@ export type TranslationFunctions = {
 		 */
 		dollar: () => LocalizedString
 		/**
-		 * ALL
+		 * All
 		 */
 		all: () => LocalizedString
 		/**

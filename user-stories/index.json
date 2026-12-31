@@ -9730,7 +9730,7 @@
       "scenarios": [
         {
           "name": "Open the transaction",
-          "hash": "sha256:23b81a2fd661ea9eb82d4cdd89e6c9ff59d1faa2c53073b724355fa743fff652"
+          "hash": "sha256:9a9c606ca6ead3c212a1c02d317e6afa647b1877e35f4157077d0c49859b01b9"
         }
       ],
       "hash": "sha256:5effc5669a0fae076da2a649e6006a96737eec8498d2b394e021b63006627cdb",
@@ -10580,7 +10580,7 @@
       "scenarios": [
         {
           "name": "Open the history",
-          "hash": "sha256:b4ff2c128b3aefe4614774e7b27f97f7cff87e8050045d1462bbc87fefa6c5ca"
+          "hash": "sha256:6123bfc0215f052b65c4956bed76cbe23b925d7d6831472d1d255162cbfa611e"
         }
       ],
       "hash": "sha256:a195b261542287301b2ffa09619277cab8ef6560c2575d873a5b90361e9b0719",
@@ -12035,7 +12035,7 @@
       "scenarios": [
         {
           "name": "Swipe",
-          "hash": "sha256:25cc4e066200c2d2ab8b4d06bf5049e59050979fc67b900a87a78680ce8fdd00"
+          "hash": "sha256:f2f64094921bedbe1c96becf64fa018cf8ca077c3ff92833b1578d2fb50833c5"
         }
       ],
       "hash": "sha256:609234fd982fde690bf2e99b54c1fac42f8ed302c7c673756769e10665c126f7",
@@ -12062,7 +12062,7 @@
       "scenarios": [
         {
           "name": "Tap",
-          "hash": "sha256:e2481547a59950265677e56432939bb49014195350a5dfcb3ade8742b0054a21"
+          "hash": "sha256:1a15292762f9f7b2038b454d12504b52d6ce1c5952e243eba483e9fe4d702b9a"
         }
       ],
       "hash": "sha256:c4f05d728e6cec578eaf5ed0f20df96579f703587a38317d0b8a799a0f020695",
@@ -25570,7 +25570,7 @@
       "scenarios": [
         {
           "name": "History unreadable",
-          "hash": "sha256:c12edf8a7d16a6338182513890feba0fdd0a9c837340a01f5065086b35588636"
+          "hash": "sha256:922cd0258eea0493dd58bed1ae7bff58dce4940fa365d923c98bc97a8e1c1b4e"
         }
       ],
       "hash": "sha256:9982f8a9a0ed7fe3c6e294afc38ef21777b0f8d4ddea604e165df49c379c2758",
@@ -25651,7 +25651,7 @@
       "scenarios": [
         {
           "name": "Outcome unknown",
-          "hash": "sha256:bb1b3931531975a76a1df5db33611838ef1c3f83d1ac7c0e0e9a4c547638b59b"
+          "hash": "sha256:395a08703de1235db2d2dee0985de38a1413c21435d672a2e53496aa35241ed0"
         }
       ],
       "hash": "sha256:f4f3a07b0dbbdcfbc56bf86348d9c7d49adc464e1cfb663bc635b52653e01104",
@@ -29798,7 +29798,7 @@
       "scenarios": [
         {
           "name": "Choosing the dollar wallet",
-          "hash": "sha256:8fe24c4d15bdeb350d3d36491ce7de7a34a712a4b806614b08ae4d5bec3a7570"
+          "hash": "sha256:45ac57718c8f1051aa4551a37f7fdfd63b7f0cd6d07af41c86dc81a4065af0d0"
         }
       ],
       "hash": "sha256:c3466928e4280b5d44c519e69b7fc68ec058b847b768d1e9888b894f6b220713",
@@ -29825,7 +29825,7 @@
       "scenarios": [
         {
           "name": "Preselected by the caller",
-          "hash": "sha256:4e9a2122c4984abaef94a492272f9cd9ffffb8dc70ae32d122e22c1c3a983e2c"
+          "hash": "sha256:2256e89b64bea140d1173dbf3d625fc7963250782b35cd2dd6d24175dc4d7658"
         }
       ],
       "hash": "sha256:8cff8490ac58b750d594aac636a62accdcd28bb6ebb908c2cc47771c68ba2424",
@@ -29905,7 +29905,7 @@
       "scenarios": [
         {
           "name": "First open on a slow connection",
-          "hash": "sha256:55cd6e5020e97409cfabfe6638d83cb375296176b98cd328b221340aea105dd6"
+          "hash": "sha256:29ec1e05b6377891c693aaaa744f30816a461c86f27de4e3a1593d0f598aa580"
         }
       ],
       "hash": "sha256:8b1684f7bccc42aef0d36910be22a95b94941529bc3930fd38f363d710d2f18a",
@@ -29931,7 +29931,7 @@
       "scenarios": [
         {
           "name": "Syncing at startup",
-          "hash": "sha256:9439f9e0a3207605edba3d34d35ab59530fd39f34798f355243d810a7858126f"
+          "hash": "sha256:2fcb8b4eda324d90a83db1879d87dc68455f050dd8e50cce5ca591d647141a54"
         }
       ],
       "hash": "sha256:ead912e4a7f863267e955bed399f5fe9f5c8cbd9c85067433f7f80ee79ecb16c",
@@ -29958,7 +29958,7 @@
       "scenarios": [
         {
           "name": "Pull to refresh",
-          "hash": "sha256:53d5b7234f3d0ba1847fe63fe3aa76a0aa4b94c196343c913f37b2fea703d7c4"
+          "hash": "sha256:c2e13d12d7ac1bd31636d8e9c7493e700722a24816f3a21080197aa3ae0a088e"
         }
       ],
       "hash": "sha256:6030cbd183e1b1c1ff906e68c724f5b1a323f82805a679f684c9b1edd7b5af96",
@@ -29984,7 +29984,7 @@
       "scenarios": [
         {
           "name": "Reaching the end of the page",
-          "hash": "sha256:d9caf6982ae8e7cb6bf1acc3ca579851b583f2b07b2a5a7db7a0ae91c9c889d1"
+          "hash": "sha256:1677bcb53605b93b4cf4c068a3b9ae5892a26676bad353e626f5f5541f91e880"
         }
       ],
       "hash": "sha256:48563c8228b5f61a29cdf57e7d4f8d34b459ade4fb6715c03571c2809b49fb2c",
@@ -30064,7 +30064,7 @@
       "scenarios": [
         {
           "name": "Opening the highlighted row",
-          "hash": "sha256:565f296f317e8af433acca05b5157fa10ba260bfb006b015362d10a864415c45"
+          "hash": "sha256:5cbc9c258ebb2fda9f374a2853eedcd7b57f923d04a68cd23546a6df90848e6f"
         }
       ],
       "hash": "sha256:6710bfdcdac7dd25a747ee5d08ee66c999234f445cc9fe41b0df0a2a42f67126",
@@ -30091,7 +30091,7 @@
       "scenarios": [
         {
           "name": "Seen on the next visit",
-          "hash": "sha256:a3de6609ad010bdb0ae87a815bac5bc7060412d8d37b4c15d950abbee8d4c5db"
+          "hash": "sha256:b34618a8360a3f0fd5ac248a72430fa1925f6c9fb08f6cf39dcb559a2eee1e84"
         }
       ],
       "hash": "sha256:d9684caf222b15b9912b827e555c1e0c8dd4a706782db41d7225f0b3325a78d0",
@@ -30118,7 +30118,7 @@
       "scenarios": [
         {
           "name": "Sent payments are not highlighted",
-          "hash": "sha256:92e91b674faccbaf6c96f0e5cf6228a853fbd8d00bd9049ce72ca9ec1e75bdbc"
+          "hash": "sha256:3419131da1c7185041629e3a68941159704d822755b26f64cfa3fb44d85099ae"
         }
       ],
       "hash": "sha256:8e5c7254f44f502515a0b20f96fff382bd7028f4704c35b55ef7d5bfcc7c0b4d",
@@ -30145,7 +30145,7 @@
       "scenarios": [
         {
           "name": "A restored non-custodial wallet",
-          "hash": "sha256:5254aff847f3afb8e1d8dc1271e5c86fd85dfbecd1713e35e67dd2c527d96dc8"
+          "hash": "sha256:501a6a391862b6a24a28811e4d273bd2d6dbec460e41443a7efc3619ca4bb519"
         }
       ],
       "hash": "sha256:052d6f123d46ea5592579390a42302697a1a717db44178d22bfa61e98a8cdd42",
@@ -30172,7 +30172,7 @@
       "scenarios": [
         {
           "name": "Hide balance is on",
-          "hash": "sha256:7f15edf3c5eed40e2b3253874d1d9194e27071333b6be1276f049a42d78375c7"
+          "hash": "sha256:7ba8412aaf8ad0b93b2d337234dda8c97d79ef844b1619d7b67d5f5b872d0a81"
         }
       ],
       "hash": "sha256:de550ded0b85c3c7bd058e8ecd5d6d7c4327a2fc047f7ab74ee1f825890d215a",

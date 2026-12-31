@@ -11,5 +11,5 @@ Feature: As a Blink user, I want a wallet's own history from its row, so that I 
   Scenario: Preselected by the caller
     Given I am logged in on Home
     When I tap "Bitcoin"
-    Then I see "Transaction History"
+    Then I see "Transaction history"
     And I see "Bitcoin"

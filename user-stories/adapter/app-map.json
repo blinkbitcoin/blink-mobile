@@ -923,7 +923,7 @@
       "route": "transactionHistory",
       "navigator": "RootNavigator",
       "titles": [
-        "Transaction History"
+        "Transaction history"
       ],
       "reach": {
         "from": "Home",
@@ -932,7 +932,7 @@
             "kind": "tap",
             "target": {
               "kind": "a11yLabel",
-              "value": "Transaction History"
+              "value": "Transaction history"
             }
           }
         ]
@@ -940,7 +940,7 @@
       "landmarks": [
         {
           "kind": "text",
-          "value": "Transaction History"
+          "value": "Transaction history"
         }
       ],
       "requires": []

@@ -14,4 +14,4 @@ Feature: As a Blink user, I want a payment I opened marked seen, so that the hig
     When I open the transaction history
     And I tap text "2,000"
     And I press back
-    Then I see "Transaction History"
+    Then I see "Transaction history"

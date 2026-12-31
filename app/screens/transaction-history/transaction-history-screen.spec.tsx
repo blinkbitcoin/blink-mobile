@@ -1,4 +1,5 @@
 import type { MockedResponse } from '@apollo/client/testing';
+import { WALLET_SUMMARY_TEST_ID as WALLET_CARD } from '@app/components/wallet-summary';
 import {
   TransactionListForDefaultAccountDocument,
   TxLastSeenDocument,
@@ -77,6 +78,8 @@ jest.mock('../../../__tests__/support/graphql-mocks', () => {
 // screen shares one stable callback instead of a fresh closure per row —
 // a fresh closure defeats React.memo and re-renders the whole list.
 const mockOnPressIdentities: ((txid: string) => void)[] = [];
+// Every render of every row, in order, so a test can follow one row's bounce prop.
+const mockRowRenders: { txid: string; highlight?: boolean; bounce?: boolean }[] = [];
 
 jest.mock('@app/components/transaction-item', () => {
   const React = jest.requireActual('react');
@@ -85,11 +88,13 @@ jest.mock('@app/components/transaction-item', () => {
   type Props = {
     txid: string;
     highlight?: boolean;
+    bounce?: boolean;
     testId?: string;
     onPress?: (txid: string) => void;
   };
 
-  const MemoizedTransactionItem = ({ txid, highlight, testId, onPress }: Props) => {
+  const MemoizedTransactionItem = ({ txid, highlight, bounce, testId, onPress }: Props) => {
+    mockRowRenders.push({ txid, highlight, bounce });
     if (onPress) {
       mockOnPressIdentities.push(onPress);
     }
@@ -128,9 +133,13 @@ const mockRouteWithCurrencyFilter = (
 const buildTransactionMocks = ({
   btcTxId,
   usdTxId,
+  usdDirection = 'RECEIVE',
+  btcMemo = null,
 }: {
   btcTxId: string;
   usdTxId: string;
+  usdDirection?: 'RECEIVE' | 'SEND';
+  btcMemo?: string | null;
 }): MockedResponse[] => {
   const wallets = [
     {
@@ -155,7 +164,7 @@ const buildTransactionMocks = ({
       id: btcTxId,
       status: 'SUCCESS',
       direction: 'RECEIVE',
-      memo: null,
+      memo: btcMemo,
       createdAt: 1700000000,
       settlementAmount: 1000,
       settlementFee: 0,
@@ -191,7 +200,7 @@ const buildTransactionMocks = ({
       __typename: 'Transaction',
       id: usdTxId,
       status: 'SUCCESS',
-      direction: 'RECEIVE',
+      direction: usdDirection,
       memo: null,
       createdAt: 1700000001,
       settlementAmount: 1000,
@@ -221,7 +230,7 @@ const buildTransactionMocks = ({
     },
   };
 
-  const makeResult = (edges: (typeof btcEdge)[]) => ({
+  const makeResult = (edges: (typeof btcEdge | typeof usdEdge)[]) => ({
     data: {
       me: {
         __typename: 'User',
@@ -247,7 +256,7 @@ const buildTransactionMocks = ({
     },
   });
 
-  const makeRequest = (walletIds: string[], edges: (typeof btcEdge)[]) => ({
+  const makeRequest = (walletIds: string[], edges: (typeof btcEdge | typeof usdEdge)[]) => ({
     request: {
       query: TransactionListForDefaultAccountDocument,
       variables: {
@@ -267,9 +276,10 @@ const buildTransactionMocks = ({
 };
 
 describe('TransactionHistoryScreen', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     loadLocale('en');
     mockOnPressIdentities.length = 0;
+    mockRowRenders.length = 0;
   });
 
   afterEach(async () => {
@@ -300,8 +310,7 @@ describe('TransactionHistoryScreen', () => {
     });
 
     // Force a screen re-render: a per-row closure would be rebuilt here.
-    const dropdown = screen.getByTestId('wallet-filter-dropdown');
-    await act(async () => fireEvent.press(dropdown));
+    await act(() => fireEvent.press(screen.getByTestId(WALLET_CARD)));
 
     expect(mockOnPressIdentities.length).toBeGreaterThan(1);
     expect(new Set(mockOnPressIdentities).size).toBe(1);
@@ -349,12 +358,8 @@ describe('TransactionHistoryScreen', () => {
     });
     await waitForStableRender(screen);
 
-    const dropdown = screen.getByTestId('wallet-filter-dropdown');
-    await act(async () => fireEvent.press(dropdown));
-
-    const btcOption = await screen.findByText('Bitcoin');
-
-    await act(async () => fireEvent.press(btcOption));
+    // The wallet card cycles All → Bitcoin → Dollar; one tap from All is Bitcoin.
+    await act(() => fireEvent.press(screen.getByTestId(WALLET_CARD)));
 
     // Wait for the refetched row, then settle: the dropped row is asserted by
     // absence, and `waitFor` alone would pass on any frame that has not
@@ -422,11 +427,8 @@ describe('TransactionHistoryScreen', () => {
     });
     await waitForStableRender(screen);
 
-    const dropdown = screen.getByTestId('wallet-filter-dropdown');
-    await act(async () => fireEvent.press(dropdown));
-
-    const usdOption = await screen.findByText('Dollar');
-    await act(async () => fireEvent.press(usdOption));
+    // One tap from Bitcoin is Dollar.
+    await act(() => fireEvent.press(screen.getByTestId(WALLET_CARD)));
 
     await waitFor(() => {
       expect(screen.getByTestId('transaction-by-index-0').props.children).toContain(
@@ -502,5 +504,37 @@ describe('TransactionHistoryScreen', () => {
     // min(lastSeenBtcId,lastSeenUsdId) = ...9015 and both are unseen => highlighted
     expect(screen.getByTestId('transaction-by-index-0').props.children).toContain('highlight');
     expect(screen.getByTestId('transaction-by-index-1').props.children).toContain('highlight');
+  });
+
+  it('bounces a highlighted row on its first render only, not when the list rebuilds', async () => {
+    currentTxLastSeen = {
+      btcId: '507f1f77bcf86cd799439015',
+      usdId: '507f1f77bcf86cd799439025',
+    };
+    currentMocks = buildTransactionMocks({
+      btcTxId: '507f1f77bcf86cd799439030',
+      usdTxId: '507f1f77bcf86cd799439040',
+    });
+
+    const screen = await render(
+      <ContextForScreen>
+        <TransactionHistoryScreen route={mockRouteWithCurrencyFilter()} />
+      </ContextForScreen>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('transaction-by-index-1').props.children).toContain(':highlight');
+    });
+    await waitForStableRender(screen);
+
+    // Rebuild the list, as a wallet switch does: the rows render again from scratch.
+    await act(() => fireEvent.press(screen.getByTestId(WALLET_CARD)));
+    await waitForStableRender(screen);
+
+    const btcRenders = mockRowRenders.filter(
+      ({ txid, highlight }) => txid === '507f1f77bcf86cd799439030' && highlight,
+    );
+    expect(btcRenders.length).toBeGreaterThan(1);
+    expect(btcRenders[0].bounce).toBe(true);
+    expect(btcRenders.slice(1).every(({ bounce }) => bounce === false)).toBe(true);
   });
 });

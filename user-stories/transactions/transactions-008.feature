@@ -15,6 +15,6 @@ Feature: As a Blink user, I want my amounts hidden in the history when my balanc
     And I am on "Security and Privacy" with "Always hide balance" on
     When I press back
     And I press back
-    And I tap the "Transaction History" icon
-    Then I see "Transaction History"
+    And I tap the "Transaction history" icon
+    Then I see "Transaction history"
     And I see "Balance hidden"

@@ -12,5 +12,5 @@ Feature: As a Blink user, I want only money that arrived highlighted, so that my
     Given I am logged in
     And sample transactions exist in my history
     When I open the transaction history
-    Then I see "Transaction History"
+    Then I see "Transaction history"
     And I see text "1,000"

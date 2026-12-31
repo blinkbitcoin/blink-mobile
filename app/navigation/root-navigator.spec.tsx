@@ -706,7 +706,8 @@ describe('RootStack', () => {
       transactionHistory: {
         title: LL.TransactionScreen.transactionHistoryTitle(),
         presentation: 'modal',
-        animation: 'slide_from_bottom',
+        // Closes in 250ms on Android, where slide_from_bottom takes 400ms both ways
+        animation: 'fade_from_bottom',
         gestureEnabled: false,
       },
       priceHistory: { title: LL.common.bitcoinPrice() },

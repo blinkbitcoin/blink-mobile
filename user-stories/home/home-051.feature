@@ -11,4 +11,4 @@ Feature: As a Blink user, I want to open the payment I was told about, so that I
   Scenario: Open the transaction
     Given an unseen transaction indicator is active
     When I tap text "+$2.00"
-    Then I see "Transaction History"
+    Then I see "Transaction history"

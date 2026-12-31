@@ -54,7 +54,7 @@
       ]
     },
     "transactionHistory": {
-      "$comment": "SlideUpHandle at the bottom of Home has accessibilityLabel Transaction History and opens with All accounts.",
+      "$comment": "SlideUpHandle at the bottom of Home has accessibilityLabel Transaction history and opens with All accounts.",
       "reach": {
         "from": "Home",
         "via": [

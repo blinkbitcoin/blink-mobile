@@ -11,6 +11,6 @@ Feature: As a Blink user, I want to refresh the history, so that I see a payment
   Scenario: Pull to refresh
     Given I am logged in
     And sample transactions exist in my history
-    And I am on "Transaction History"
+    And I am on "Transaction history"
     When I pull the list down
     Then I see "Today"

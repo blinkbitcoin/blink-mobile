@@ -13,4 +13,4 @@ Feature: As a Blink user, I want a wallet's payments from its row, so that I see
     Given I am on Home
     When Home loads
     And I tap "Bitcoin"
-    Then I see "Transaction History"
+    Then I see "Transaction history"

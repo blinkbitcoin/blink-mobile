@@ -1,10 +1,11 @@
 import { useFragment } from '@apollo/client/react';
 import { useBounceInAnimation } from '@app/components/animations';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
 import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
 import {
   type TransactionFragment,
   TransactionFragmentDoc,
-  type WalletCurrency,
+  WalletCurrency,
 } from '@app/graphql/generated';
 import { useHideAmount } from '@app/graphql/hide-amount-context';
 import { useAppConfig } from '@app/hooks';
@@ -15,9 +16,9 @@ import { radius } from '@app/rne-theme/radius';
 import { toWalletAmount } from '@app/types/amounts';
 import { testProps } from '@app/utils/testProps';
 import { useIsFocused } from '@react-navigation/native';
-import { ListItem, makeStyles, Text } from '@rn-vui/themed';
+import { ListItem, makeStyles, Text, useTheme } from '@rn-vui/themed';
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, {
   type SharedValue,
   useAnimatedStyle,
@@ -99,25 +100,45 @@ const BounceOnFocus: React.FC<{
   return null;
 };
 
+/**
+ * `list` is the full-width row Home uses. `card` is the 2026 row: it sits in a rounded
+ * date-group card (transaction history, contact screen), so the group's outer rows carry
+ * the corners and every other row a divider on top.
+ */
+export type TransactionItemVariant = 'list' | 'card';
+
 type Props = {
   txid: string;
+  variant?: TransactionItemVariant;
   subtitle?: boolean;
   isFirst?: boolean;
   isLast?: boolean;
   isOnHomeScreen?: boolean;
   testId?: string;
   highlight?: boolean;
+  /**
+   * Whether a highlighted row may bounce. Read once, when the row mounts: a list that
+   * remounts its rows (switching the wallet rebuilds the sections) passes false for a row
+   * that has already bounced, and a bounce in progress is never cut short by the value
+   * changing.
+   */
+  bounce?: boolean;
+  /** The user's own note to self on the payment; when set, it is the row's title. */
+  noteToSelf?: string;
   onPress?: (txid: string) => void;
 };
 
 const TransactionItem: React.FC<Props> = ({
   txid,
+  variant = 'list',
   subtitle = false,
   isFirst = false,
   isLast = false,
   isOnHomeScreen = false,
   testId = 'transaction-item',
   highlight = false,
+  bounce = true,
+  noteToSelf,
   onPress,
 }) => {
   // makeStyles memoizes on the props object identity, so an object literal here
@@ -127,6 +148,10 @@ const TransactionItem: React.FC<Props> = ({
     [isFirst, isLast, isOnHomeScreen, highlight],
   );
   const styles = useStyles(styleProps);
+  const cardStyles = useCardStyles(styleProps);
+  const {
+    theme: { colors },
+  } = useTheme();
 
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }), [scale]);
@@ -139,6 +164,7 @@ const TransactionItem: React.FC<Props> = ({
   // never mount it, so they never subscribe to navigation focus.
   const [everHighlighted, setEverHighlighted] = React.useState(highlight);
   if (highlight && !everHighlighted) setEverHighlighted(true);
+  const [canBounce] = React.useState(bounce);
 
   const { data: tx } = useFragment<TransactionFragment>({
     fragment: TransactionFragmentDoc,
@@ -156,10 +182,11 @@ const TransactionItem: React.FC<Props> = ({
 
   const { hideAmount } = useHideAmount();
 
-  const description = useDescriptionDisplay({
+  const paymentDescription = useDescriptionDisplay({
     tx,
     bankName: blinkInstance.name,
   });
+  const description = noteToSelf || paymentDescription;
 
   const handlePress = React.useCallback(() => onPress?.(txid), [onPress, txid]);
 
@@ -200,6 +227,67 @@ const TransactionItem: React.FC<Props> = ({
   const formattedSecondaryAmount =
     tx.settlementDisplayCurrency === tx.settlementCurrency ? undefined : formattedSettlementAmount;
 
+  if (variant === 'card') {
+    // A card row signs the display amount by direction: the backend writes a send
+    // negative, but the self-custodial mapper writes it unsigned.
+    const cardDisplayAmount = formatCurrency({
+      amountInMajorUnits: Math.abs(Number(tx.settlementDisplayAmount)) * (isReceive ? 1 : -1),
+      currency: tx.settlementDisplayCurrency,
+    });
+    const cardAmountStyle = isReceive ? cardStyles.receive : cardStyles.send;
+    const iconName =
+      walletCurrency === WalletCurrency.Usd
+        ? 'dollar'
+        : tx.settlementVia?.__typename === 'SettlementViaOnChain'
+          ? 'bitcoin'
+          : 'lightning';
+
+    return (
+      <Animated.View style={animatedStyle}>
+        {everHighlighted && canBounce ? <BounceOnFocus visible={highlight} scale={scale} /> : null}
+        <Pressable
+          {...testProps(testId)}
+          style={cardStyles.container}
+          onPress={onPress ? handlePress : undefined}
+          disabled={!onPress}
+          accessibilityRole={onPress ? 'button' : undefined}
+        >
+          {isFirst ? null : <View style={cardStyles.divider} />}
+          <BlinkIcon accessible={false} name={iconName} size={20} color={colors.accent} />
+          <View style={cardStyles.content} {...testProps('list-item-content')}>
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={cardStyles.title}
+              {...testProps('tx-description')}
+            >
+              {description}
+            </Text>
+            {subtitle ? (
+              <Text style={cardStyles.subtitle}>
+                <TransactionDate createdAt={tx.createdAt} status={tx.status} includeTime={false} />
+              </Text>
+            ) : null}
+          </View>
+          <View style={cardStyles.amounts}>
+            {hideAmount ? (
+              <HiddenBalancePlaceholder size="small" />
+            ) : (
+              <>
+                <Text style={[cardStyles.amountPrimary, cardAmountStyle]}>{cardDisplayAmount}</Text>
+                {formattedSecondaryAmount && (
+                  <Text style={[cardStyles.amountSecondary, cardAmountStyle]}>
+                    {formattedSecondaryAmount}
+                  </Text>
+                )}
+              </>
+            )}
+          </View>
+        </Pressable>
+      </Animated.View>
+    );
+  }
+
   return (
     // Always wrapped, so the element type at this position never depends on
     // `highlight`: React does not diff across a type change, and swapping the
@@ -208,7 +296,7 @@ const TransactionItem: React.FC<Props> = ({
     // below is conditional, and it sits in its own child slot so toggling it
     // leaves the row beside it untouched.
     <Animated.View style={animatedStyle}>
-      {everHighlighted ? <BounceOnFocus visible={highlight} scale={scale} /> : null}
+      {everHighlighted && canBounce ? <BounceOnFocus visible={highlight} scale={scale} /> : null}
       <ListItem
         {...testProps(testId)}
         containerStyle={styles.container}
@@ -309,5 +397,64 @@ const useStyles = makeStyles(({ colors }, props: UseStyleProps) => ({
     alignItems: 'flex-end',
     justifyContent: 'center',
     minHeight: 40,
+  },
+}));
+
+/** Figma `transaction-2026`: Paragraph 3 title over a Paragraph 4 date, amounts on the right. */
+const useCardStyles = makeStyles(({ colors }, props: UseStyleProps) => ({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: 10,
+    padding: 10,
+    overflow: 'hidden',
+    backgroundColor: props.highlight ? colors.neutral : colors.surfaceInteractive,
+    borderTopLeftRadius: props.isFirst ? radius.default : 0,
+    borderTopRightRadius: props.isFirst ? radius.default : 0,
+    borderBottomLeftRadius: props.isLast ? radius.default : 0,
+    borderBottomRightRadius: props.isLast ? radius.default : 0,
+  },
+  /** Figma `Line` between rows, inset 10 from each side like the row's padding. */
+  divider: {
+    position: 'absolute',
+    top: 0,
+    left: 10,
+    right: 10,
+    height: 1,
+    backgroundColor: colors.neutral,
+  },
+  content: {
+    flex: 1,
+  },
+  title: {
+    fontSize: 14,
+    lineHeight: 18,
+    color: colors.textOnBackground,
+  },
+  subtitle: {
+    fontSize: 12,
+    lineHeight: 18,
+    color: colors.textMuted,
+  },
+  amounts: {
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    minHeight: 36,
+  },
+  amountPrimary: {
+    fontSize: 14,
+    lineHeight: 18,
+    textAlign: 'right',
+  },
+  amountSecondary: {
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: 'right',
+  },
+  receive: {
+    color: colors.success,
+  },
+  send: {
+    color: colors.textOnBackground,
   },
 }));

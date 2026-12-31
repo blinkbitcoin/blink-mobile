@@ -11,4 +11,4 @@ Feature: As a non-custodial user, I want the history shown once complete, so tha
   Scenario: Syncing at startup
     Given my active account is non-custodial
     When I open the transaction history
-    Then I see "Transaction History"
+    Then I see "Transaction history"
