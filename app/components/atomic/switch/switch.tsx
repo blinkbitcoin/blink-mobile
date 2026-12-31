@@ -42,6 +42,8 @@ export const Switch: React.FC<SwitchProps> = ({
   const progress = useSharedValue(value ? 1 : 0);
   const skipNextAnimationRef = React.useRef(false);
 
+  /** On the press itself, not its start: a touch dragged away to cancel changes
+   *  nothing, and a screen reader's activation, which only presses, does. */
   const handlePress = () => {
     if (!disabled) {
       skipNextAnimationRef.current = true;
@@ -81,7 +83,7 @@ export const Switch: React.FC<SwitchProps> = ({
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel ?? LL.common.switch()}
       accessibilityState={{ checked: value, disabled }}
-      onPressIn={handlePress}
+      onPress={handlePress}
       hitSlop={HIT_SLOP}
       disabled={disabled}
       style={style}

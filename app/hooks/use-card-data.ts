@@ -15,8 +15,6 @@ gql`
             cardType
             status
             createdAt
-            dailyLimitCents
-            monthlyLimitCents
           }
           cardConsumerApplications {
             id

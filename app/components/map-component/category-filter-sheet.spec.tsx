@@ -58,7 +58,7 @@ describe('CategoryFilterSheet', () => {
     const { getByTestId } = await renderSheet({ onChange });
 
     await waitFor(() => expect(getByTestId('category-groceries')).toBeTruthy());
-    await fireEvent(getByTestId('category-groceries'), 'pressIn');
+    await fireEvent(getByTestId('category-groceries'), 'press');
 
     expect(onChange).toHaveBeenCalledWith(new Set(['groceries']));
   });
@@ -71,7 +71,7 @@ describe('CategoryFilterSheet', () => {
     });
 
     await waitFor(() => expect(getByTestId('category-bars')).toBeTruthy());
-    await fireEvent(getByTestId('category-bars'), 'pressIn');
+    await fireEvent(getByTestId('category-bars'), 'press');
 
     expect(onChange).toHaveBeenCalledWith(new Set(['groceries']));
   });

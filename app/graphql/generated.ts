@@ -262,7 +262,7 @@ export type CardCollateralBalanceQuery = { readonly __typename: 'Query', readonl
 export type CardQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CardQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly lastFour: string, readonly cardType: Types.CardType, readonly status: Types.CardStatus, readonly createdAt: string, readonly dailyLimitCents: number | null, readonly monthlyLimitCents: number | null }>, readonly cardConsumerApplications: ReadonlyArray<{ readonly __typename: 'ConsumerApplication', readonly id: string, readonly applicationStatus: Types.ApplicationStatus }> } } | null };
+export type CardQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly lastFour: string, readonly cardType: Types.CardType, readonly status: Types.CardStatus, readonly createdAt: string }>, readonly cardConsumerApplications: ReadonlyArray<{ readonly __typename: 'ConsumerApplication', readonly id: string, readonly applicationStatus: Types.ApplicationStatus }> } } | null };
 
 export type CardHolderQueryVariables = Exact<{
   cardId: string | number;
@@ -452,12 +452,12 @@ export type CardTransactionsPaginatedQueryVariables = Exact<{
 
 export type CardTransactionsPaginatedQuery = { readonly __typename: 'Query', readonly cardTransactionsPaginated: { readonly __typename: 'CardTransactionConnection', readonly edges: ReadonlyArray<{ readonly __typename: 'CardTransactionEdge', readonly cursor: string, readonly node: { readonly __typename: 'CardTransaction', readonly cardId: string, readonly id: string, readonly amount: number, readonly currency: string, readonly merchantName: string, readonly merchantCategory: string | null, readonly enrichedMerchantCategory: string | null, readonly merchantCategoryCode: string | null, readonly merchantCity: string | null, readonly merchantCountry: string | null, readonly status: Types.TransactionStatus, readonly createdAt: string, readonly satsAmount: number | null, readonly btcRate: number | null, readonly cardLastFour: string | null, readonly paymentMethod: Types.CardPaymentMethod | null, readonly declineReason: Types.CardDeclineReason | null } }>, readonly pageInfo: { readonly __typename: 'CardTransactionPageInfo', readonly endCursor: string | null, readonly hasNextPage: boolean, readonly hasPreviousPage: boolean, readonly startCursor: string | null } } };
 
-export type CardSpendingControlsFragment = { readonly __typename: 'Card', readonly id: string, readonly spendingLimits: ReadonlyArray<{ readonly __typename: 'SpendingLimit', readonly category: Types.SpendingCategory, readonly period: Types.SpendingPeriod, readonly limitCents: number }>, readonly spendingToggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: Types.SpendingCategory, readonly enabled: boolean }> };
+export type CardSpendingControlsFragment = { readonly __typename: 'Card', readonly id: string, readonly spendingControls: { readonly __typename: 'CardSpendingControls', readonly windows: ReadonlyArray<{ readonly __typename: 'SpendingWindow', readonly category: Types.SpendingCategory, readonly period: Types.SpendingPeriod, readonly spentCents: number, readonly limitCents: number | null, readonly maximumCents: number | null }>, readonly toggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: Types.SpendingCategory, readonly enabled: boolean }> } };
 
 export type CardSpendingControlsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CardSpendingControlsQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly spendingLimits: ReadonlyArray<{ readonly __typename: 'SpendingLimit', readonly category: Types.SpendingCategory, readonly period: Types.SpendingPeriod, readonly limitCents: number }>, readonly spendingToggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: Types.SpendingCategory, readonly enabled: boolean }> }> } } | null };
+export type CardSpendingControlsQuery = { readonly __typename: 'Query', readonly me: { readonly __typename: 'User', readonly id: string, readonly defaultAccount: { readonly __typename: 'ConsumerAccount', readonly id: string, readonly cards: ReadonlyArray<{ readonly __typename: 'Card', readonly id: string, readonly spendingControls: { readonly __typename: 'CardSpendingControls', readonly windows: ReadonlyArray<{ readonly __typename: 'SpendingWindow', readonly category: Types.SpendingCategory, readonly period: Types.SpendingPeriod, readonly spentCents: number, readonly limitCents: number | null, readonly maximumCents: number | null }>, readonly toggles: ReadonlyArray<{ readonly __typename: 'SpendingToggle', readonly category: Types.SpendingCategory, readonly enabled: boolean }> } }> } } | null };
 
 export type CardSpendingLimitSetMutationVariables = Exact<{
   input: Types.CardSpendingLimitSetInput;
@@ -471,7 +471,7 @@ export type CardSpendingLimitRemoveMutationVariables = Exact<{
 }>;
 
 
-export type CardSpendingLimitRemoveMutation = { readonly __typename: 'Mutation', readonly cardSpendingLimitRemove: { readonly __typename: 'CardSpendingLimitRemovePayload', readonly removedLimit: { readonly __typename: 'SpendingLimit', readonly category: Types.SpendingCategory, readonly period: Types.SpendingPeriod, readonly limitCents: number } } };
+export type CardSpendingLimitRemoveMutation = { readonly __typename: 'Mutation', readonly cardSpendingLimitRemove: { readonly __typename: 'CardSpendingLimitRemovePayload', readonly removedLimit: { readonly __typename: 'SpendingLimit', readonly category: Types.SpendingCategory, readonly period: Types.SpendingPeriod } } };
 
 export type CardSpendingToggleSetMutationVariables = Exact<{
   input: Types.CardSpendingToggleSetInput;
@@ -479,13 +479,6 @@ export type CardSpendingToggleSetMutationVariables = Exact<{
 
 
 export type CardSpendingToggleSetMutation = { readonly __typename: 'Mutation', readonly cardSpendingToggleSet: { readonly __typename: 'CardSpendingToggleSetPayload', readonly toggle: { readonly __typename: 'SpendingToggle', readonly category: Types.SpendingCategory, readonly enabled: boolean } } };
-
-export type CardUpdateLimitsMutationVariables = Exact<{
-  input: Types.CardUpdateInput;
-}>;
-
-
-export type CardUpdateLimitsMutation = { readonly __typename: 'Mutation', readonly cardUpdate: { readonly __typename: 'Card', readonly id: string, readonly dailyLimitCents: number | null, readonly monthlyLimitCents: number | null } };
 
 export type CardHolderKycQueryVariables = Exact<{
   cardId: string | number;
@@ -1334,14 +1327,18 @@ export const TransactionListFragmentDoc = gql`
 export const CardSpendingControlsFragmentDoc = gql`
     fragment CardSpendingControls on Card {
   id
-  spendingLimits {
-    category
-    period
-    limitCents
-  }
-  spendingToggles {
-    category
-    enabled
+  spendingControls {
+    windows {
+      category
+      period
+      spentCents
+      limitCents
+      maximumCents
+    }
+    toggles {
+      category
+      enabled
+    }
   }
 }
     `;
@@ -2633,8 +2630,6 @@ export const CardDocument = gql`
           cardType
           status
           createdAt
-          dailyLimitCents
-          monthlyLimitCents
         }
         cardConsumerApplications {
           id
@@ -3802,7 +3797,6 @@ export const CardSpendingLimitRemoveDocument = gql`
     removedLimit {
       category
       period
-      limitCents
     }
   }
 }
@@ -3865,39 +3859,6 @@ export function useCardSpendingToggleSetMutation(baseOptions?: ApolloReactHooks.
       }
 export type CardSpendingToggleSetMutationHookResult = ReturnType<typeof useCardSpendingToggleSetMutation>;
 export type CardSpendingToggleSetMutationResult = ApolloReactCommon.MutationResult<CardSpendingToggleSetMutation>;
-export const CardUpdateLimitsDocument = gql`
-    mutation cardUpdateLimits($input: CardUpdateInput!) {
-  cardUpdate(input: $input) {
-    id
-    dailyLimitCents
-    monthlyLimitCents
-  }
-}
-    `;
-
-/**
- * __useCardUpdateLimitsMutation__
- *
- * To run a mutation, you first call `useCardUpdateLimitsMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useCardUpdateLimitsMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [cardUpdateLimitsMutation, { data, loading, error }] = useCardUpdateLimitsMutation({
- *   variables: {
- *      input: // value for 'input'
- *   },
- * });
- */
-export function useCardUpdateLimitsMutation(baseOptions?: ApolloReactHooks.MutationHookOptions<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return ApolloReactHooks.useMutation<CardUpdateLimitsMutation, CardUpdateLimitsMutationVariables>(CardUpdateLimitsDocument, options);
-      }
-export type CardUpdateLimitsMutationHookResult = ReturnType<typeof useCardUpdateLimitsMutation>;
-export type CardUpdateLimitsMutationResult = ApolloReactCommon.MutationResult<CardUpdateLimitsMutation>;
 export const CardHolderKycDocument = gql`
     query cardHolderKyc($cardId: ID!) {
   cardHolder(cardId: $cardId) {

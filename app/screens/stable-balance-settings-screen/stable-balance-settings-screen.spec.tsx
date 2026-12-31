@@ -245,7 +245,7 @@ describe('StableBalanceSettingsScreen', () => {
   it('activates directly when BTC balance is zero (no conversion needed)', async () => {
     const { getByTestId, queryByTestId } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
 
     await waitFor(() => {
       expect(mockActivate).toHaveBeenCalledWith(baseContext.sdk, 'USDB');
@@ -259,7 +259,7 @@ describe('StableBalanceSettingsScreen', () => {
     mockWallet.mockReturnValue({ ...baseContext, isStableBalanceActive: true });
     const { getByTestId, queryByTestId } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
 
     await waitFor(() => {
       expect(mockDeactivate).toHaveBeenCalledWith(baseContext.sdk);
@@ -279,7 +279,7 @@ describe('StableBalanceSettingsScreen', () => {
     });
     const { getByTestId, getByText } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
 
     expect(getByTestId('stable-balance-confirm-modal')).toBeTruthy();
     expect(getByText('Activate Stable Balance')).toBeTruthy();
@@ -300,7 +300,7 @@ describe('StableBalanceSettingsScreen', () => {
     });
     const { getByTestId, getByText } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
 
     expect(getByTestId('stable-balance-confirm-modal')).toBeTruthy();
     expect(getByText('Deactivate Stable Balance')).toBeTruthy();
@@ -321,7 +321,7 @@ describe('StableBalanceSettingsScreen', () => {
     });
     const { getByTestId, getByText } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
     await fireEvent.press(getByText('Activate'));
 
     await waitFor(() => {
@@ -342,7 +342,7 @@ describe('StableBalanceSettingsScreen', () => {
     });
     const { getByTestId, getAllByText } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
     // Two "Deactivate" strings: hint text and modal button — press the last (button)
     const deactivateButtons = getAllByText('Deactivate');
     await fireEvent.press(deactivateButtons[deactivateButtons.length - 1]);
@@ -364,7 +364,7 @@ describe('StableBalanceSettingsScreen', () => {
     });
     const { getByTestId, getByText } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
     await fireEvent.press(getByText('Cancel'));
 
     expect(mockActivate).not.toHaveBeenCalled();
@@ -378,7 +378,7 @@ describe('StableBalanceSettingsScreen', () => {
 
     const { getByTestId } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
 
     await flushEffects();
 
@@ -389,7 +389,7 @@ describe('StableBalanceSettingsScreen', () => {
   it('calls refreshStableBalanceActive before refreshWallets after activating', async () => {
     const { getByTestId } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
 
     await waitFor(() => {
       expect(mockRefreshStableBalanceActive).toHaveBeenCalledTimes(1);
@@ -407,7 +407,7 @@ describe('StableBalanceSettingsScreen', () => {
     mockActivate.mockRejectedValueOnce(failure);
     const { getByTestId } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
 
     await waitFor(() => {
       expect(mockRecordError).toHaveBeenCalledWith(failure);
@@ -424,7 +424,7 @@ describe('StableBalanceSettingsScreen', () => {
     mockWallet.mockReturnValue({ ...baseContext, wallets: [] });
     const { getByTestId, queryByTestId } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
 
     await waitFor(() => {
       expect(mockActivate).toHaveBeenCalledWith(baseContext.sdk, 'USDB');
@@ -445,7 +445,7 @@ describe('StableBalanceSettingsScreen', () => {
     mockWallet.mockReturnValue({ ...baseContext, isStableBalanceActive: true });
     const { getByTestId } = await renderScreen();
 
-    await fireEvent(getByTestId('stable-balance-switch'), 'pressIn');
+    await fireEvent(getByTestId('stable-balance-switch'), 'press');
 
     await waitFor(() => {
       expect(mockRecordError).toHaveBeenCalledWith(failure);

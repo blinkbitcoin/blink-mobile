@@ -55,15 +55,15 @@ const viewStyleWithWidth = (width: number) => {
 const trackStyle = () => viewStyleWithWidth(51);
 const thumbStyle = () => viewStyleWithWidth(27);
 
-/** The host view does not carry onPressIn, so the real Pressable is wrapped to record it. The
+/** The host view does not carry onPress, so the real Pressable is wrapped to record it. The
  *  registry instance is the one the component reads Pressable from (a namespace import would
  *  be an interop copy the spy cannot reach). */
-const pressInHandlers: (() => void)[] = [];
+const pressHandlers: (() => void)[] = [];
 const reactNative = jest.requireActual<typeof import('react-native')>('react-native');
 const RealPressable = reactNative.Pressable;
 const RecordingPressable = ({ ref, ...props }: React.ComponentProps<typeof RealPressable>) => {
-  if (typeof props.onPressIn === 'function') {
-    pressInHandlers.push(props.onPressIn as () => void);
+  if (typeof props.onPress === 'function') {
+    pressHandlers.push(props.onPress as () => void);
   }
   return <RealPressable ref={ref} {...props} />;
 };
@@ -118,7 +118,7 @@ describe('Switch', () => {
       );
 
       const pressable = getByTestId('switch');
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
 
       expect(mockOnValueChange).toHaveBeenCalledWith(true);
       expect(mockOnValueChange).toHaveBeenCalledTimes(1);
@@ -130,10 +130,23 @@ describe('Switch', () => {
       );
 
       const pressable = getByTestId('switch');
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
 
       expect(mockOnValueChange).toHaveBeenCalledWith(false);
       expect(mockOnValueChange).toHaveBeenCalledTimes(1);
+    });
+
+    /** A touch dragged away to cancel only starts a press. */
+    it('changes nothing on a touch that never completes a press', async () => {
+      const { getByTestId } = await renderWithTheme(
+        <Switch value={false} onValueChange={mockOnValueChange} testID="switch" />,
+      );
+
+      const pressable = getByTestId('switch');
+      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'pressOut');
+
+      expect(mockOnValueChange).not.toHaveBeenCalled();
     });
 
     it('does not call onValueChange when disabled and pressed', async () => {
@@ -142,7 +155,7 @@ describe('Switch', () => {
       );
 
       const pressable = getByTestId('switch');
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
 
       expect(mockOnValueChange).not.toHaveBeenCalled();
     });
@@ -154,7 +167,7 @@ describe('Switch', () => {
 
       const pressable = getByTestId('switch');
 
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
       expect(mockOnValueChange).toHaveBeenCalledWith(true);
 
       await rerender(
@@ -165,7 +178,7 @@ describe('Switch', () => {
         </ThemeProvider>,
       );
 
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
       expect(mockOnValueChange).toHaveBeenCalledWith(false);
 
       expect(mockOnValueChange).toHaveBeenCalledTimes(2);
@@ -179,7 +192,7 @@ describe('Switch', () => {
       );
 
       const pressable = getByTestId('switch');
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
 
       expect(mockOnValueChange).not.toHaveBeenCalled();
     });
@@ -190,7 +203,7 @@ describe('Switch', () => {
       );
 
       const pressable = getByTestId('switch');
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
 
       expect(mockOnValueChange).toHaveBeenCalledWith(false);
     });
@@ -201,7 +214,7 @@ describe('Switch', () => {
       );
 
       const pressable = getByTestId('switch');
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
 
       expect(mockOnValueChange).toHaveBeenCalledWith(true);
     });
@@ -215,7 +228,7 @@ describe('Switch', () => {
 
       const pressable = getByTestId('switch');
 
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
       expect(mockOnValueChange).toHaveBeenLastCalledWith(true);
 
       await rerender(
@@ -225,7 +238,7 @@ describe('Switch', () => {
           </TypesafeI18n>
         </ThemeProvider>,
       );
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
       expect(mockOnValueChange).toHaveBeenLastCalledWith(false);
 
       await rerender(
@@ -235,7 +248,7 @@ describe('Switch', () => {
           </TypesafeI18n>
         </ThemeProvider>,
       );
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
       expect(mockOnValueChange).toHaveBeenLastCalledWith(true);
     });
 
@@ -249,7 +262,7 @@ describe('Switch', () => {
 
       const pressable = getByTestId('switch');
 
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
       expect(firstCallback).toHaveBeenCalledWith(true);
       expect(secondCallback).not.toHaveBeenCalled();
 
@@ -261,7 +274,7 @@ describe('Switch', () => {
         </ThemeProvider>,
       );
 
-      await fireEvent(pressable, 'pressIn');
+      await fireEvent(pressable, 'press');
       expect(secondCallback).toHaveBeenCalledWith(true);
       expect(firstCallback).toHaveBeenCalledTimes(1);
     });
@@ -357,7 +370,7 @@ describe('Switch', () => {
       );
       mockWithTiming.mockClear();
 
-      await fireEvent(screen.getByTestId('switch'), 'pressIn');
+      await fireEvent(screen.getByTestId('switch'), 'press');
       expect(mockWithTiming).toHaveBeenCalledTimes(1);
       expect(mockWithTiming).toHaveBeenCalledWith(1, { duration: 150 });
 
@@ -386,13 +399,13 @@ describe('Switch', () => {
       );
       mockWithTiming.mockClear();
 
-      await fireEvent(screen.getByTestId('switch'), 'pressIn');
+      await fireEvent(screen.getByTestId('switch'), 'press');
 
       expect(mockWithTiming).not.toHaveBeenCalled();
     });
 
     it('ignores a press handler call while disabled', async () => {
-      pressInHandlers.length = 0;
+      pressHandlers.length = 0;
       const pressableSpy = jest
         .spyOn(reactNative as unknown as { Pressable: unknown }, 'Pressable', 'get')
         .mockReturnValue(RecordingPressable);
@@ -403,10 +416,10 @@ describe('Switch', () => {
       pressableSpy.mockRestore();
       mockWithTiming.mockClear();
 
-      // A disabled Pressable never fires onPressIn, so the guard is reached directly.
-      const pressIn = pressInHandlers[pressInHandlers.length - 1];
-      expect(pressIn).toBeDefined();
-      pressIn();
+      // A disabled Pressable never fires onPress, so the guard is reached directly.
+      const press = pressHandlers[pressHandlers.length - 1];
+      expect(press).toBeDefined();
+      press();
 
       expect(mockWithTiming).not.toHaveBeenCalled();
       expect(mockOnValueChange).not.toHaveBeenCalled();
