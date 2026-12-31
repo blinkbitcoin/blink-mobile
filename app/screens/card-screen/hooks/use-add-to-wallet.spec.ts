@@ -342,6 +342,7 @@ describe('useAddToWallet', () => {
           fetchData: expect.any(Function),
           confirm: expect.any(Function),
           isAskerInFront: expect.any(Function),
+          onRecording: expect.any(Function),
         },
       );
       expect(answer).toBe(WalletAddResult.Added);
@@ -539,7 +540,8 @@ describe('useAddToWallet', () => {
 
     it('stays on the step, says so, and retries only the record', async () => {
       mockAddCardToWallet.mockResolvedValue(WalletAddResult.Unconfirmed);
-      const { result } = await renderWithCard();
+      const cardId = newHeldCardId();
+      const { result } = await renderWithCard(cardId);
 
       let answer: WalletAddResult | undefined;
       await act(async () => {
@@ -556,7 +558,7 @@ describe('useAddToWallet', () => {
 
       expect(mockAddCardToWallet).toHaveBeenCalledTimes(1);
       expect(mockConfirmCardInWallet).toHaveBeenCalledWith(
-        { cardId: 'card-1', lastFour: '4242' },
+        { cardId, lastFour: '4242' },
         expect.any(Function),
       );
       expect(answer).toBe(WalletAddResult.Added);
@@ -1089,6 +1091,29 @@ describe('useAddToWallet for a card Google is still provisioning', () => {
     expect(mockAddCardToWallet).not.toHaveBeenCalled();
   });
 
+  /** The token already held the member long enough before it landed, and its record is
+   *  turned away as busy. */
+  it('lets the member go on at once when the watch looks again at a token that already held them long enough', async () => {
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Pending);
+    const { result } = await renderWithCard(newHeldCardId());
+    for (let recheck = 0; recheck < 10; recheck += 1) await waitForRecheck();
+    expect(result.current.isWalletSettling).toBe(false);
+    mockCheckWalletEligibility
+      .mockResolvedValueOnce(WalletEligibility.AlreadyHeld)
+      .mockResolvedValue(WalletEligibility.Pending);
+    const record = deferred<WalletAddResult>();
+    mockConfirmCardInWallet.mockReturnValueOnce(record.promise);
+    await waitForRecheck();
+    expect(result.current.isWalletSettling).toBe(true);
+
+    await act(async () => {
+      record.resolve(WalletAddResult.Busy);
+    });
+
+    expect(result.current.isWalletSettling).toBe(false);
+    expect(mockAddCardToWallet).not.toHaveBeenCalled();
+  });
+
   /** The token landed, and blink-card never answers its record. */
   it('lets the member go on once the record of a token that landed goes unanswered, never pushing it', async () => {
     mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.Pending);
@@ -1324,6 +1349,140 @@ describe('useAddToWallet while where the card stands is settling', () => {
     });
 
     expect(result.current.isWalletSettling).toBe(false);
+  });
+
+  /** blink-card never answers the record an add the member started. */
+  describe('an add whose record goes unanswered', () => {
+    const hold = async (ms: number) => {
+      await act(async () => {
+        jest.advanceTimersByTime(ms);
+      });
+    };
+    const pressAdd = async (result: { current: ReturnType<typeof useAddToWallet> }) => {
+      await act(async () => {
+        result.current.addToWallet();
+      });
+    };
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('lets the member go on after a while once the button retries only the record', async () => {
+      mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld);
+      mockConfirmCardInWallet
+        .mockResolvedValueOnce(WalletAddResult.Unconfirmed)
+        .mockReturnValueOnce(new Promise(() => {}));
+      const { result } = await renderWithCard(newHeldCardId());
+      expect(result.current.canAddToWallet).toBe(true);
+
+      await pressAdd(result);
+      await hold(29_000);
+      expect(result.current.isWalletSettling).toBe(true);
+      await hold(1000);
+
+      expect(result.current.isWalletSettling).toBe(false);
+      expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(2);
+      expect(mockAddCardToWallet).not.toHaveBeenCalled();
+    });
+
+    it('lets the member go on after a while once the press finds the card already held', async () => {
+      mockCheckWalletEligibility
+        .mockResolvedValueOnce(WalletEligibility.Eligible)
+        .mockResolvedValue(WalletEligibility.AlreadyHeld);
+      mockConfirmCardInWallet.mockReturnValueOnce(new Promise(() => {}));
+      const { result } = await renderWithCard(newHeldCardId());
+
+      await pressAdd(result);
+      await hold(29_000);
+      expect(result.current.isWalletSettling).toBe(true);
+      await hold(1000);
+
+      expect(result.current.isWalletSettling).toBe(false);
+      expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(1);
+      expect(mockAddCardToWallet).not.toHaveBeenCalled();
+    });
+
+    it('lets the member go on after a while once the wallet took the card and its record is out', async () => {
+      mockAddCardToWallet.mockImplementationOnce(
+        (_card: WalletCard, { onRecording }: { onRecording: () => void }) => {
+          onRecording();
+          return new Promise(() => {});
+        },
+      );
+      const { result } = await renderWithCard(newHeldCardId());
+
+      await pressAdd(result);
+      await hold(29_000);
+      expect(result.current.isWalletSettling).toBe(true);
+      await hold(1000);
+
+      expect(result.current.isWalletSettling).toBe(false);
+      expect(mockAddCardToWallet).toHaveBeenCalledTimes(1);
+    });
+
+    it('holds the member as long as the wallet sheet is open', async () => {
+      mockAddCardToWallet.mockReturnValueOnce(new Promise(() => {}));
+      const { result } = await renderWithCard(newHeldCardId());
+
+      await pressAdd(result);
+      await hold(60_000);
+
+      expect(result.current.isWalletSettling).toBe(true);
+    });
+  });
+
+  /** The member moved on while blink-card was recording a card the wallet holds, and the
+   *  record failed. */
+  it('leaves a record that failed once the screen is gone to the card watch, which records it again', async () => {
+    jest.useFakeTimers();
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld);
+    const record = deferred<WalletAddResult>();
+    mockConfirmCardInWallet
+      .mockReturnValueOnce(record.promise)
+      .mockResolvedValue(WalletAddResult.Added);
+    const cardId = newHeldCardId();
+    const { unmount } = await renderWithCard(cardId);
+    await unmount();
+
+    await act(async () => {
+      record.resolve(WalletAddResult.Unconfirmed);
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(3000);
+    });
+
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(2);
+    expect(mockConfirmCardInWallet).toHaveBeenLastCalledWith(
+      { cardId, lastFour: '4242' },
+      expect.any(Function),
+    );
+    expect(mockAddCardToWallet).not.toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
+  /** Another screen recorded the card after this one's record failed. */
+  it('records nothing again from the button once the card was recorded elsewhere', async () => {
+    mockCheckWalletEligibility.mockResolvedValue(WalletEligibility.AlreadyHeld);
+    mockConfirmCardInWallet
+      .mockResolvedValueOnce(WalletAddResult.Unconfirmed)
+      .mockResolvedValueOnce(WalletAddResult.Added);
+    const cardId = newHeldCardId();
+    const first = await renderWithCard(cardId);
+    expect(first.result.current.canAddToWallet).toBe(true);
+    const second = await renderWithCard(cardId);
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(2);
+    expect(second.result.current.isWalletSettling).toBe(false);
+
+    let answer: WalletAddResult | undefined;
+    await act(async () => {
+      answer = await first.result.current.addToWallet();
+    });
+
+    expect(answer).toBe(WalletAddResult.Added);
+    expect(mockConfirmCardInWallet).toHaveBeenCalledTimes(2);
   });
 
   it.each([WalletEligibility.Eligible, WalletEligibility.Error, WalletEligibility.Unavailable])(

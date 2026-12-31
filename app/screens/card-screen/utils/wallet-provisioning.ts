@@ -37,11 +37,13 @@ const provisioningDataSource = (fetchData: FetchCardProvisioningData): FetchCard
 export type ConfirmWalletAdd = (cardId: string) => Promise<void>;
 
 /** What a wallet add asks of the app: blink-card's wallet data for the card, its record
- *  of the add, and whether the screen that asked is still in front. */
+ *  of the add, whether the screen that asked is still in front, and word that the wallet
+ *  holds the card and its record is out. */
 type WalletAddCallbacks = {
   fetchData: FetchCardProvisioningData;
   confirm: ConfirmWalletAdd;
   isAskerInFront: IsAskerInFront;
+  onRecording: () => void;
 };
 
 /** A wallet that cannot be asked is reported here, for every screen and watch that then
@@ -133,12 +135,10 @@ const ANSWERS_LEAVING_A_TOKEN: readonly WalletEligibility[] = [
 const settleClosedSheet = async (
   card: WalletCard,
   wallet: DeviceWallet,
-  confirm: ConfirmWalletAdd,
+  record: () => Promise<WalletAddResult>,
 ): Promise<WalletAddResult | undefined> => {
   const answer = await askWallet(wallet, card).catch(() => WalletEligibility.Error);
-  if (answer === WalletEligibility.AlreadyHeld) {
-    return recordCardInWallet(card.cardId, confirm);
-  }
+  if (answer === WalletEligibility.AlreadyHeld) return record();
   const isTokenLeftBehind = ANSWERS_LEAVING_A_TOKEN.includes(answer);
   if (isTokenLeftBehind) return WalletAddResult.Pending;
   return undefined;
@@ -146,20 +146,25 @@ const settleClosedSheet = async (
 
 const provisionCard = async (
   card: WalletCard,
-  { fetchData, confirm, isAskerInFront }: WalletAddCallbacks,
+  { fetchData, confirm, isAskerInFront, onRecording }: WalletAddCallbacks,
 ): Promise<WalletAddResult> => {
   const sdk = await walletSdk();
   if (!sdk) throw new Error('This build carries no device wallet SDK');
   const data = await provisioningDataSource(fetchData)(card.cardId);
   const wallet = deviceWalletFor(sdk);
+  /** The wallet holds the card, so only blink-card's record of it is left. */
+  const record = (): Promise<WalletAddResult> => {
+    onRecording();
+    return recordCardInWallet(card.cardId, confirm);
+  };
   /** The wallet's sheet for the card, and what it ends in: the card recorded, or what a
    *  sheet the member closed left behind. A stale add opened no sheet, so it records
    *  nothing either. */
   const addThroughSheet = async (): Promise<WalletAddResult> => {
     const result = await wallet.add(card, data, isAskerInFront);
-    if (result === WalletAddResult.Added) return recordCardInWallet(card.cardId, confirm);
+    if (result === WalletAddResult.Added) return record();
     if (result !== WalletAddResult.Cancelled) return result;
-    const leftBehind = await settleClosedSheet(card, wallet, confirm);
+    const leftBehind = await settleClosedSheet(card, wallet, record);
     return leftBehind ?? WalletAddResult.Cancelled;
   };
   /** Only the wallet's own step fails here, since a record and a second look never throw.
@@ -168,7 +173,7 @@ const provisionCard = async (
   try {
     return await addThroughSheet();
   } catch (err) {
-    const leftBehind = await settleClosedSheet(card, wallet, confirm);
+    const leftBehind = await settleClosedSheet(card, wallet, record);
     if (!leftBehind) throw err;
     recordAppError(toError(err));
     return leftBehind;

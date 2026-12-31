@@ -33,7 +33,8 @@ const recordedHeldCardIds = new Set<string>();
 
 /** How long a token Google is still provisioning holds the member: one that takes longer
  *  is still watched, and recorded once it lands, but no longer keeps them from going on.
- *  A record blink-card has not answered holds them as long, for the same reason. */
+ *  A record blink-card has not answered holds them as long, for the same reason, whether
+ *  the screen, the card's watch or an add the member started runs it. */
 const PENDING_WALLET_HOLD_MS = 30_000;
 
 /** Where the shown card stands with the wallet, and with blink-card's record of it. */
@@ -73,6 +74,9 @@ type FollowedToken = { readonly card: WalletCard };
 
 /** Where a card stands, kept with the card it is about and the token it follows. */
 type CardState = { card: WalletCard; state: WalletState; token?: FollowedToken };
+
+/** blink-card's record of a card the wallet holds, run by an add the member started. */
+type AddRecord = { readonly card: WalletCard };
 
 /** What the wallet's answer makes of the card. */
 const STATE_OF_ANSWER: Record<WalletEligibility, WalletState> = {
@@ -140,6 +144,7 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
   const [confirmWalletAddMutation] = useCardWalletAddConfirmMutation();
   const [cardState, setCardState] = useState<CardState>();
   const [isAdding, setIsAdding] = useState(false);
+  const [addRecord, setAddRecord] = useState<AddRecord>();
   const { run } = useInFlightGuard();
   const isMounted = useIsMounted();
 
@@ -252,13 +257,17 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
       );
       const isRecorded = result === WalletAddResult.Added;
       if (isRecorded) recordedHeldCardIds.add(card.cardId);
+      /** The screen moved off the card, so its button can no longer try the record
+       *  again: the card's watch does. */
+      const isRecordLeftOwed = !isRecorded && !isCardShown(card);
+      if (isRecordLeftOwed) watchLeftToken(card);
       const recordedState = isRecorded ? WalletState.Added : WalletState.Unconfirmed;
       settle(card, recordedState);
       const isRecordFailed = result === WalletAddResult.Unconfirmed;
       const shouldSayRecordFailed = isRecordFailed && isCardInFront(card);
       if (shouldSayRecordFailed) toastShow({ message: LL.errors.unexpectedError(), LL });
     },
-    [settle, confirmWalletAdd, isCardInFront, LL],
+    [settle, confirmWalletAdd, isCardShown, watchLeftToken, isCardInFront, LL],
   );
 
   /** The latest record, read where an answer lands, so the checks and watches that
@@ -330,6 +339,16 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
   }, [isRecording, cardState]);
   const isRecordHoldOver = isRecording && recordHeldLongEnough === cardState;
 
+  /** The add's record that has held the member long enough, counted from when the add
+   *  came down to it. */
+  const [addRecordHeldLongEnough, setAddRecordHeldLongEnough] = useState<AddRecord>();
+  useEffect(() => {
+    if (!addRecord) return undefined;
+    const timer = setTimeout(() => setAddRecordHeldLongEnough(addRecord), PENDING_WALLET_HOLD_MS);
+    return () => clearTimeout(timer);
+  }, [addRecord]);
+  const isAddRecordHoldOver = addRecord !== undefined && addRecordHeldLongEnough === addRecord;
+
   /** A token Google is still provisioning settles on its own. The card's watch outlives
    *  this screen, so the card is recorded once it lands even after the member moved on,
    *  and the screen follows it while it shows the card: the record of a token that
@@ -347,19 +366,35 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
     [client],
   );
 
+  /** An add the member started is down to blink-card's record of the card, which holds
+   *  them no longer than any record does. */
+  const holdAddRecord = useCallback(
+    (card: WalletCard) => {
+      if (isMounted()) setAddRecord({ card });
+    },
+    [isMounted],
+  );
+
+  /** Records from the button a card the wallet already holds. One recorded since, by the
+   *  card's watch or another screen, is not recorded again. */
+  const recordFromButton = useCallback(
+    (card: WalletCard): Promise<WalletAddResult> => {
+      if (recordedHeldCardIds.has(card.cardId)) return Promise.resolve(WalletAddResult.Added);
+      holdAddRecord(card);
+      return confirmCardInWallet(card, confirmWalletAdd);
+    },
+    [holdAddRecord, confirmWalletAdd],
+  );
+
   /** What the button does now: record an add the wallet already took, or ask the wallet
    *  again and push the card to it. The wallet is asked right before every push, so a
    *  card added from the wallet itself, or a token it began, since its last answer is
    *  recorded or watched, never pushed twice. */
   const runWalletAdd = useCallback(
     async (card: WalletCard): Promise<WalletAddResult | undefined> => {
-      if (walletState === WalletState.Unconfirmed) {
-        return confirmCardInWallet(card, confirmWalletAdd);
-      }
+      if (walletState === WalletState.Unconfirmed) return recordFromButton(card);
       const answer = await checkEligibility(card);
-      if (answer === WalletEligibility.AlreadyHeld) {
-        return confirmCardInWallet(card, confirmWalletAdd);
-      }
+      if (answer === WalletEligibility.AlreadyHeld) return recordFromButton(card);
       if (answer === WalletEligibility.Pending) return WalletAddResult.Pending;
       settle(card, STATE_OF_ANSWER[answer]);
       if (answer === WalletEligibility.Error) throw new Error('The wallet check failed');
@@ -374,9 +409,19 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
         fetchData: fetchProvisioningData,
         confirm: confirmWalletAdd,
         isAskerInFront,
+        onRecording: () => holdAddRecord(card),
       });
     },
-    [walletState, checkEligibility, settle, isCardInFront, fetchProvisioningData, confirmWalletAdd],
+    [
+      walletState,
+      recordFromButton,
+      checkEligibility,
+      settle,
+      isCardInFront,
+      fetchProvisioningData,
+      confirmWalletAdd,
+      holdAddRecord,
+    ],
   );
 
   const isOffered = OFFERED_STATES.includes(walletState);
@@ -401,6 +446,10 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
           settle(walletCard, WalletState.Added);
         }
         if (isCardUnconfirmed) settle(walletCard, WalletState.Unconfirmed);
+        /** The screen moved off the card, so its button can no longer try the record
+         *  again: the card's watch does. */
+        const isRecordLeftOwed = isCardUnconfirmed && !isCardShown(walletCard);
+        if (isRecordLeftOwed) watchLeftToken(walletCard);
         /** A sheet that closed and may have left a token behind, one Google is still
          *  provisioning or one the wallet could not say about, has the card watched until
          *  the wallet answers: never pushed twice, and Skip waits for it. */
@@ -419,7 +468,10 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
         if (isStillInFront()) toastShow({ message: LL.errors.unexpectedError(), LL });
         return undefined;
       } finally {
-        if (isMounted()) setIsAdding(false);
+        if (isMounted()) {
+          setIsAdding(false);
+          setAddRecord(undefined);
+        }
       }
     });
   }, [
@@ -428,6 +480,7 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
     run,
     isCardInFront,
     runWalletAdd,
+    isCardShown,
     watchLeftToken,
     settle,
     isMounted,
@@ -444,7 +497,10 @@ export const useAddToWallet = (cardId: string | undefined, lastFour: string | un
   const isStateSettling = SETTLING_STATES.includes(walletState);
   const isHoldOver = isProvisioningHoldOver || isRecordHoldOver;
   const isMemberHeld = isStateSettling && !isHoldOver;
-  const isWalletSettling = isAdding || isMemberHeld;
+  /** The wallet's sheet holds the member as long as it is open; only the record left after
+   *  it holds them no longer than any record does. */
+  const isAddHeld = isAdding && !isAddRecordHoldOver;
+  const isWalletSettling = isAddHeld || isMemberHeld;
 
   return { canAddToWallet, isWalletUnavailable, isWalletSettling, isAdding, addToWallet };
 };

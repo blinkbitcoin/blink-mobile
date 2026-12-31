@@ -30,11 +30,15 @@ const fetchProvisioningData = (cardId: string) => mockFetchProvisioningData(card
 const mockConfirm = jest.fn();
 const confirm = (cardId: string) => mockConfirm(cardId);
 
+/** Told once the wallet holds the card and its record is out. */
+const mockOnRecording = jest.fn();
+
 /** An add asked for by a screen, which says whether it is still in front with the card. */
 const askedBy = (isAskerInFront: () => boolean) => ({
   fetchData: fetchProvisioningData,
   confirm,
   isAskerInFront,
+  onRecording: mockOnRecording,
 });
 const askedInFront = askedBy(() => true);
 
@@ -151,6 +155,10 @@ describe('addCardToWallet', () => {
 
     await expect(addCardToWallet(card, askedInFront)).resolves.toBe(WalletAddResult.Added);
     expect(mockConfirm).toHaveBeenCalledWith('card-1');
+    expect(mockOnRecording).toHaveBeenCalledTimes(1);
+    expect(mockOnRecording.mock.invocationCallOrder[0]).toBeLessThan(
+      mockConfirm.mock.invocationCallOrder[0],
+    );
   });
 
   it("records nothing when the user dismisses the wallet's sheet", async () => {
@@ -165,6 +173,7 @@ describe('addCardToWallet', () => {
 
     await expect(addCardToWallet(card, askedInFront)).resolves.toBe(WalletAddResult.Cancelled);
     expect(mockConfirm).not.toHaveBeenCalled();
+    expect(mockOnRecording).not.toHaveBeenCalled();
   });
 
   it('leaves the add unconfirmed, not failed, when blink-card does not record it', async () => {
@@ -321,6 +330,7 @@ describe("addCardToWallet once the wallet's sheet closes without the card", () =
       await expect(addCardToWallet(card, askedInFront)).resolves.toBe(WalletAddResult.Added);
       expect(mockConfirm).toHaveBeenCalledTimes(1);
       expect(mockConfirm).toHaveBeenCalledWith('card-1');
+      expect(mockOnRecording).toHaveBeenCalledTimes(1);
     });
 
     it('leaves a card that landed anyway unconfirmed when blink-card does not record it', async () => {
@@ -385,6 +395,7 @@ describe("addCardToWallet once the wallet's sheet closes without the card", () =
 
       await expect(addCardToWallet(card, askedInFront)).resolves.toBe(WalletAddResult.Added);
       expect(mockConfirm).toHaveBeenCalledTimes(1);
+      expect(mockOnRecording).toHaveBeenCalledTimes(1);
     });
   });
 
