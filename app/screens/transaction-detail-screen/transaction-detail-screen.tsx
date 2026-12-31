@@ -638,8 +638,8 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
           </Pressable>
         </View>
 
-        {/* What Share captures: the send receipt, drawn off screen at the size of the
-            screen and only while the capture runs. */}
+        {/* What Share captures: the send receipt, drawn off screen, cut to its content
+            and only while the capture runs. */}
         {isTakingScreenshot && <TransactionReceipt ref={viewRef} {...receipt} />}
       </View>
     </Screen>

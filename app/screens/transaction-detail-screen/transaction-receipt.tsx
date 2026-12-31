@@ -1,7 +1,3 @@
-import React from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
-import ViewShot, { type ViewShotRef } from 'react-native-view-shot';
-
 import LogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
 import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
 import { useSettingsScreenQuery } from '@app/graphql/generated';
@@ -12,6 +8,9 @@ import {
   PaymentDetailsSection,
 } from '@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen';
 import { makeStyles, useTheme } from '@rn-vui/themed';
+import React from 'react';
+import { useWindowDimensions, View } from 'react-native';
+import ViewShot, { type ViewShotRef } from 'react-native-view-shot';
 
 type TransactionReceiptProps = {
   isReceive: boolean;
@@ -31,8 +30,8 @@ type TransactionReceiptProps = {
 
 /**
  * What Share captures: the send receipt, filled from a transaction. It is drawn off
- * screen at the size of the screen, laid out like the send receipt's screen, and only
- * mounted while the capture runs.
+ * screen as wide as the screen and as tall as its content, laid out like the send
+ * receipt's screen, and only mounted while the capture runs.
  */
 export const TransactionReceipt = React.forwardRef<ViewShotRef, TransactionReceiptProps>(
   (
@@ -61,27 +60,22 @@ export const TransactionReceipt = React.forwardRef<ViewShotRef, TransactionRecei
     const Logo = mode === 'dark' ? LogoDarkMode : LogoLightMode;
 
     return (
-      <ViewShot
-        ref={ref}
-        style={[styles.receipt, { left: window.width, width: window.width, height: window.height }]}
-      >
+      <ViewShot ref={ref} style={[styles.receipt, { left: window.width, width: window.width }]}>
         <View style={styles.screenContainer}>
           <Logo height={110} />
           <View style={styles.container}>
-            <ScrollView>
-              <PaymentDetailsSection
-                currencyAmount={currencyAmount}
-                satAmount={satAmount}
-                currencyFeeAmount={currencyFeeAmount}
-                satFeeAmount={satFeeAmount}
-                usernameTitle={isReceive ? (counterParty ?? '') : ownUsername}
-                destination={isReceive ? ownUsername : counterParty}
-                createdAt={createdAt}
-                paymentType={paymentType}
-                LL={LL}
-              />
-              <NoteSection noteMessage={note ?? ''} LL={LL} />
-            </ScrollView>
+            <PaymentDetailsSection
+              currencyAmount={currencyAmount}
+              satAmount={satAmount}
+              currencyFeeAmount={currencyFeeAmount}
+              satFeeAmount={satFeeAmount}
+              usernameTitle={isReceive ? (counterParty ?? '') : ownUsername}
+              destination={isReceive ? ownUsername : counterParty}
+              createdAt={createdAt}
+              paymentType={paymentType}
+              LL={LL}
+            />
+            <NoteSection noteMessage={note ?? ''} LL={LL} />
           </View>
         </View>
       </ViewShot>
@@ -91,21 +85,20 @@ export const TransactionReceipt = React.forwardRef<ViewShotRef, TransactionRecei
 
 TransactionReceipt.displayName = 'TransactionReceipt';
 
-// The send receipt screen's layout: logo on top, cards centred below it
+// The send receipt screen's layout, cut to its content: logo on top, cards below it
 const useStyles = makeStyles(({ colors }) => ({
   receipt: {
     position: 'absolute',
     top: 0,
     backgroundColor: colors.backgroundDefault,
   },
+  // The last card's own 12 bottom margin plus this 8 leaves 20 below it
   screenContainer: {
-    flexGrow: 1,
     marginHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 8,
   },
   container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
     marginTop: 20,
   },
 }));
