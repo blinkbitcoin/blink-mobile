@@ -2,6 +2,37 @@
 import type { ApolloLink } from '@apollo/client';
 import { type Observable, of } from 'rxjs';
 
+const spendingWindow = (category: string, period: string, limitCents: number | null) => ({
+  __typename: 'SpendingWindow',
+  category,
+  period,
+  spentCents: 0,
+  limitCents,
+  maximumCents: null,
+});
+
+/** The card's spending controls as blink-card answers them: every window, set or not. */
+const spendingControls = ({
+  spendingMonthlyCents,
+  atmDailyCents,
+}: {
+  spendingMonthlyCents: number | null;
+  atmDailyCents: number | null;
+}) => ({
+  __typename: 'CardSpendingControls',
+  windows: [
+    spendingWindow('SPENDING', 'DAILY', 100_000),
+    spendingWindow('SPENDING', 'MONTHLY', spendingMonthlyCents),
+    spendingWindow('ATM', 'DAILY', atmDailyCents),
+    spendingWindow('ATM', 'MONTHLY', null),
+  ],
+  toggles: [
+    { __typename: 'SpendingToggle', category: 'ATM', enabled: true },
+    { __typename: 'SpendingToggle', category: 'ONLINE', enabled: true },
+    { __typename: 'SpendingToggle', category: 'CONTACTLESS', enabled: true },
+  ],
+});
+
 const FIXTURE_CARD = {
   __typename: 'Card',
   id: 'fixture-card-1',
@@ -9,8 +40,6 @@ const FIXTURE_CARD = {
   cardType: 'VIRTUAL',
   status: 'ACTIVE',
   createdAt: Math.floor(Date.UTC(new Date().getUTCFullYear(), 0, 1) / 1000),
-  dailyLimitCents: 100_000,
-  monthlyLimitCents: 500_000,
   shippingAddress: {
     __typename: 'CardShippingAddress',
     firstName: 'Satoshi',
@@ -24,31 +53,7 @@ const FIXTURE_CARD = {
     countryCode: 'US',
     phoneNumber: '+12125551234',
   },
-  spendingLimits: [
-    {
-      __typename: 'CardSpendingLimit',
-      category: 'ATM',
-      period: 'DAILY',
-      limitCents: 20_000,
-    },
-  ],
-  spendingToggles: [
-    {
-      __typename: 'CardSpendingToggle',
-      category: 'ATM',
-      enabled: true,
-    },
-    {
-      __typename: 'CardSpendingToggle',
-      category: 'ONLINE',
-      enabled: true,
-    },
-    {
-      __typename: 'CardSpendingToggle',
-      category: 'CONTACTLESS',
-      enabled: true,
-    },
-  ],
+  spendingControls: spendingControls({ spendingMonthlyCents: 500_000, atmDailyCents: 20_000 }),
 } as const;
 
 const FIXTURE_CARD_TX = {
@@ -98,7 +103,9 @@ export const handleCardScenario = (
     ...FIXTURE_CARD,
     status,
     cardType,
-    ...(scenario === 'card:no-limits' ? { monthlyLimitCents: null, spendingLimits: [] } : {}),
+    ...(scenario === 'card:no-limits'
+      ? { spendingControls: spendingControls({ spendingMonthlyCents: null, atmDailyCents: null }) }
+      : {}),
   };
 
   switch (op.operationName) {
@@ -331,30 +338,18 @@ export const handleCardScenario = (
         },
       });
     case 'cardUpdate':
-    case 'cardUpdateLimits':
     case 'cardClose': {
       if (scenario === 'card:lock-error') {
         return of({ data: { cardUpdate: null } });
       }
-      if (scenario === 'card:limit-error') {
-        return of({ errors: [{ message: 'Failed to update limit' }] });
-      }
       if (scenario === 'card:close-error') {
         return of({ data: { cardUpdate: null } });
       }
-      const input = (
-        op.variables as {
-          input?: { status?: string; dailyLimitCents?: number; monthlyLimitCents?: number };
-        }
-      )?.input;
+      const input = (op.variables as { input?: { status?: string } })?.input;
       if (input?.status) statusOverride = input.status;
       const updatedCard = {
         ...card,
         status: statusOverride ?? card.status,
-        ...(input?.dailyLimitCents !== undefined ? { dailyLimitCents: input.dailyLimitCents } : {}),
-        ...(input?.monthlyLimitCents !== undefined
-          ? { monthlyLimitCents: input.monthlyLimitCents }
-          : {}),
       };
       return of({
         data: {
@@ -363,6 +358,9 @@ export const handleCardScenario = (
       });
     }
     case 'cardSpendingLimitSet': {
+      if (scenario === 'card:limit-error') {
+        return of({ errors: [{ message: 'Failed to update limit' }] });
+      }
       const input = (
         op.variables as { input?: { category?: string; period?: string; limitCents?: number } }
       )?.input;
@@ -381,6 +379,9 @@ export const handleCardScenario = (
       });
     }
     case 'cardSpendingLimitRemove': {
+      if (scenario === 'card:limit-error') {
+        return of({ errors: [{ message: 'Failed to update limit' }] });
+      }
       const input = (op.variables as { input?: { category?: string; period?: string } })?.input;
       return of({
         data: {
@@ -390,7 +391,6 @@ export const handleCardScenario = (
               __typename: 'CardSpendingLimit',
               category: input?.category ?? 'ATM',
               period: input?.period ?? 'DAILY',
-              limitCents: 20_000,
             },
           },
         },
