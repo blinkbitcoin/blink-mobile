@@ -2786,6 +2786,7 @@
     "noteToSelfNoticeBody": "Ako ponovno instalirate aplikaciju, sve će se izgubiti.",
     "noteToSelfNoticeTurnOnBackup": "Uključi sigurnosnu kopiju",
     "noteToSelfNoticeBackedUpTitle": "Vaše bilješke imaju sigurnosnu kopiju",
+    "noteToSelfBackupSuccess": "Vaš novčanik i bilješke imaju sigurnosnu kopiju",
     "noteToSelfNoticeBackedUpBody": "Spremljene su na ovom telefonu i u vašoj sigurnosnoj kopiji na {provider}, pa se vraćaju kada vratite novčanik.",
     "openInExplorer": "Otvori u pregledniku",
     "openInDecoder": "Otvori u dekoderu",

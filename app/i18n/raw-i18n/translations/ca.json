@@ -2786,6 +2786,7 @@
     "noteToSelfNoticeBody": "Si tornes a instal·lar l'aplicació, es perdran totes.",
     "noteToSelfNoticeTurnOnBackup": "Activa la còpia de seguretat",
     "noteToSelfNoticeBackedUpTitle": "Les teves notes tenen còpia de seguretat",
+    "noteToSelfBackupSuccess": "La teva cartera i les teves notes tenen còpia de seguretat",
     "noteToSelfNoticeBackedUpBody": "Es desen en aquest telèfon i a la teva còpia de seguretat de {provider}, així que tornen quan restaures la cartera.",
     "openInExplorer": "Obre a l'explorador",
     "openInDecoder": "Obre al descodificador",

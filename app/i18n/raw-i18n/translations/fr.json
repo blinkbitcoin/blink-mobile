@@ -2786,6 +2786,7 @@
         "noteToSelfNoticeBody": "Si vous réinstallez l'application, elles seront toutes perdues.",
         "noteToSelfNoticeTurnOnBackup": "Activer la sauvegarde",
         "noteToSelfNoticeBackedUpTitle": "Vos notes sont sauvegardées",
+        "noteToSelfBackupSuccess": "Votre portefeuille et vos notes sont sauvegardés",
         "noteToSelfNoticeBackedUpBody": "Elles sont enregistrées sur ce téléphone et dans votre sauvegarde {provider}, et reviennent quand vous restaurez votre portefeuille.",
         "openInExplorer": "Ouvrir dans l'explorateur",
         "openInDecoder": "Ouvrir dans le décodeur",

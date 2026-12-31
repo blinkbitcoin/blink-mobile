@@ -2786,6 +2786,7 @@
         "noteToSelfNoticeBody": "アプリを再インストールすると、すべて失われます。",
         "noteToSelfNoticeTurnOnBackup": "バックアップをオンにする",
         "noteToSelfNoticeBackedUpTitle": "メモはバックアップされています",
+        "noteToSelfBackupSuccess": "ウォレットとメモはバックアップされています",
         "noteToSelfNoticeBackedUpBody": "このスマートフォンと{provider}のバックアップに保存されているため、ウォレットを復元するとメモも戻ります。",
         "openInExplorer": "エクスプローラーで開く",
         "openInDecoder": "デコーダーで開く",

@@ -126,6 +126,9 @@ jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
       common: { cancel: () => 'Cancel' },
+      TransactionDetailScreen: {
+        noteToSelfBackupSuccess: () => 'Your wallet and notes are backed up',
+      },
       BackupScreen: {
         BackupMethod: {
           googleDrive: () => 'Google Drive',
@@ -200,6 +203,26 @@ describe('useCloudBackup', () => {
       noExistingFile,
     );
     expect(mockCompleteBackup).toHaveBeenCalledWith({ method: 'cloud' });
+  });
+
+  /** Opened from a transaction's note to self popup: the success says the notes are in the
+   *  backup too, so it never reads as the plain wallet backup, and returns to that transaction. */
+  it('names the notes and returns to the transaction when the note to self popup started it', async () => {
+    mockUpload.mockResolvedValue({ success: true });
+
+    const { result } = await renderHook(() =>
+      useCloudBackup({ isEncrypted: false, password: '', returnToTransactionId: 'tx-1' }),
+    );
+
+    await act(async () => {
+      await result.current.handleBackup();
+    });
+
+    expect(mockCompleteBackup).toHaveBeenCalledWith({
+      method: 'cloud',
+      message: 'Your wallet and notes are backed up',
+      returnToTransactionId: 'tx-1',
+    });
   });
 
   /** The success path tags the analytics event by platform; on android that is google_drive. */

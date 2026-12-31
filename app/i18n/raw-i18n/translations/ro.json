@@ -2786,6 +2786,7 @@
     "noteToSelfNoticeBody": "Dacă reinstalați aplicația, se vor pierde toate.",
     "noteToSelfNoticeTurnOnBackup": "Activați copia de siguranță",
     "noteToSelfNoticeBackedUpTitle": "Notele dvs. au o copie de siguranță",
+    "noteToSelfBackupSuccess": "Portofelul și notele dvs. au o copie de siguranță",
     "noteToSelfNoticeBackedUpBody": "Sunt salvate pe acest telefon și în copia de siguranță {provider}, așa că revin când vă restaurați portofelul.",
     "openInExplorer": "Deschide în explorer",
     "openInDecoder": "Deschide în decodor",

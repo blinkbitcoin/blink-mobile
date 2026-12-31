@@ -344,7 +344,9 @@ export type RootStackParamList = {
   cardOnboardingProcessingScreen: { applicationId: string };
   cardOnboardingApprovedScreen: undefined;
   selfCustodialBackupMethod: undefined;
-  selfCustodialCloudBackup: undefined;
+  /** `returnToTransactionId`: opened from a transaction's note to self popup, which the
+   *  finished backup returns to. */
+  selfCustodialCloudBackup: { returnToTransactionId?: string } | undefined;
   selfCustodialBackupSecurityChecks: undefined;
   selfCustodialBackupPhrase: { step: PhraseStep };
   selfCustodialViewBackupSecurityChecks: undefined;
@@ -354,7 +356,9 @@ export type RootStackParamList = {
     successMessage?: string;
   };
   selfCustodialBackupBundleExport: undefined;
-  selfCustodialBackupSuccess: { reBackup?: boolean; message?: string } | undefined;
+  selfCustodialBackupSuccess:
+    | { reBackup?: boolean; message?: string; returnToTransactionId?: string }
+    | undefined;
   /** The settings entry applies the choice to the active account and returns. The
    *  onboarding entries declare their onward step: restore passes the
    *  account id (mode stored now); creation has none yet, so the mode rides to wallet

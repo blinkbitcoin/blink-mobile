@@ -662,7 +662,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
           onDismiss={dismissNoteToSelfNotice}
           onTurnOnBackup={() => {
             turnOnNoteToSelfBackup();
-            navigation.navigate('selfCustodialCloudBackup');
+            navigation.navigate('selfCustodialCloudBackup', { returnToTransactionId: txid });
           }}
         />
 

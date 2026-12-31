@@ -2786,6 +2786,7 @@
     "noteToSelfNoticeBody": "Hvis du geninstallerer appen, går de alle tabt.",
     "noteToSelfNoticeTurnOnBackup": "Slå sikkerhedskopi til",
     "noteToSelfNoticeBackedUpTitle": "Dine noter er sikkerhedskopieret",
+    "noteToSelfBackupSuccess": "Din tegnebog og dine noter er sikkerhedskopieret",
     "noteToSelfNoticeBackedUpBody": "De er gemt på denne telefon og i din sikkerhedskopi på {provider}, så de kommer tilbage, når du gendanner din tegnebog.",
     "openInExplorer": "Åbn i explorer",
     "openInDecoder": "Åbn i dekoder",
