@@ -1,16 +1,14 @@
 import { buildAddressSchema, romanize } from '@app/screens/card-screen/utils/address-schema';
-import { getCountryMetadata } from '@app/utils/address-metadata';
 import { describe } from '@jest/globals';
 
-jest.mock('@app/utils/address-metadata', () => {
-  const { mockAddressMetadata } = jest.requireActual<
-    typeof import('../../../../__tests__/screens/card-screen/helpers/mock-address-metadata')
-  >('../../../../__tests__/screens/card-screen/helpers/mock-address-metadata');
-  return {
-    ...mockAddressMetadata,
-    getCountryMetadata: jest.fn(mockAddressMetadata.getCountryMetadata),
-  };
-});
+jest.mock(
+  '@app/utils/address-metadata',
+  () =>
+    jest.requireActual<
+      typeof import('../../../../__tests__/screens/card-screen/helpers/mock-address-metadata')
+    >('../../../../__tests__/screens/card-screen/helpers/mock-address-metadata')
+      .mockAddressMetadata,
+);
 
 describe('buildAddressSchema', () => {
   describe('US (ACSZ)', () => {
@@ -160,17 +158,15 @@ describe('buildAddressSchema', () => {
     });
   });
 
+  /** blink-card ships only to a full address, whatever the country's own format leaves out. */
   describe('metadata without a require string', () => {
-    it('makes no address field required except names and country', () => {
-      jest.mocked(getCountryMetadata).mockReturnValueOnce({ key: 'AQ', name: 'Antarctica' });
-
+    it('still requires the street, city, region and postal code, with the names and country', () => {
       const schema = buildAddressSchema('AQ');
 
-      expect(getCountryMetadata).toHaveBeenLastCalledWith('AQ');
-      expect(schema.fields.line1.required).toBe(false);
-      expect(schema.fields.city.required).toBe(false);
-      expect(schema.fields.region.required).toBe(false);
-      expect(schema.fields.postalCode.required).toBe(false);
+      expect(schema.fields.line1.required).toBe(true);
+      expect(schema.fields.city.required).toBe(true);
+      expect(schema.fields.region.required).toBe(true);
+      expect(schema.fields.postalCode.required).toBe(true);
       expect(schema.fields.firstName.required).toBe(true);
       expect(schema.fields.countryCode.required).toBe(true);
     });
