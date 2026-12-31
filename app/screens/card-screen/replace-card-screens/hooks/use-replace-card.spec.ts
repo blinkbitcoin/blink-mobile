@@ -5,7 +5,7 @@ import {
   type ReplaceCardOutcomeType,
   useReplaceCard,
 } from '@app/screens/card-screen/replace-card-screens/hooks/use-replace-card';
-import { Issue, type IssueType } from '@app/screens/card-screen/replace-card-screens/steps';
+import { Issue, type IssueType } from '@app/screens/card-screen/replace-card-screens/steps/types';
 import { it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 
