@@ -136,7 +136,7 @@ type ControlsState = {
 const setupMocks = (overrides?: {
   cardData?: Partial<typeof defaultCardData> & { card?: typeof activeCard };
   windows?: Record<string, LimitWindow>;
-  togglesOff?: ReadonlyArray<ToggleCategory>;
+  togglesOff?: readonly ToggleCategory[];
   controls?: Partial<ControlsState>;
 }) => {
   mockUseCardData.mockReturnValue({ ...defaultCardData, ...overrides?.cardData });
