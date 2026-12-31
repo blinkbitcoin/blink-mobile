@@ -9364,6 +9364,66 @@
       "design": null
     },
     {
+      "id": "home-109",
+      "area": "home",
+      "group": {
+        "name": "Header and balance",
+        "slug": "header-and-balance"
+      },
+      "title": "The price history has no Buy and sell button while it is unavailable",
+      "file": "home/home-109.feature",
+      "metadata": {},
+      "tags": [],
+      "scenarios": [
+        {
+          "name": "No Buy and sell button",
+          "hash": "sha256:0ee2636ab5f8f0402a631bea0423ad028e7106cdda18de81b4da7a3b6fd946df"
+        },
+        {
+          "name": "No Buy and sell button at Level 2",
+          "hash": "sha256:d81fcebf4f92d5c22c58b2ce4e24837b66701f33c337eb71eaecc43f923ad8eb"
+        }
+      ],
+      "hash": "sha256:0d514df63bfd736710e538800912577b49cbaf6e486b05b906ae054f19003c4b",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as home-002, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
+      "id": "home-110",
+      "area": "home",
+      "group": {
+        "name": "Header and balance",
+        "slug": "header-and-balance"
+      },
+      "title": "The range tabs switch the price chart's period",
+      "file": "home/home-110.feature",
+      "metadata": {},
+      "tags": [
+        "@any"
+      ],
+      "scenarios": [
+        {
+          "name": "Switch to one week",
+          "hash": "sha256:7eeabfaee6494ede1b4be0cd1e23195034a1fed7d9fab64930f72227f9b7065e"
+        },
+        {
+          "name": "Switch to five years",
+          "hash": "sha256:ab08f6828341ff432b9b57c80aa115d29a3bb2ff4befcdb2760fd67b568837b3"
+        }
+      ],
+      "hash": "sha256:a8a748b5fc79c3d4a82f5afa7da74b6539aad3a8a11e6f3f462c33015ce753c9",
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "same screen as home-002, whose frame shows it; not photographed on its own"
+      },
+      "design": null
+    },
+    {
       "id": "home-042",
       "area": "home",
       "group": {
