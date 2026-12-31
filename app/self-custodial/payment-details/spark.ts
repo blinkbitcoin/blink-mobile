@@ -1,38 +1,37 @@
-import { type BreezSdkInterface } from "@breeztech/breez-sdk-spark-react-native"
-
-import { WalletCurrency } from "@app/graphql/generated"
-import { PaymentType as SelfCustodialPaymentType } from "@app/types/transaction"
-import {
+import { WalletCurrency } from '@app/graphql/generated';
+import type {
+  BaseCreatePaymentDetailsParams,
   ConvertMoneyAmount,
+  IdempotencyKeyRef,
   PaymentDetail,
   PaymentDetailSendPaymentGetFee,
   PaymentDetailSetMemo,
   SetAmount,
   SetSendingWalletDescriptor,
-  BaseCreatePaymentDetailsParams,
-  IdempotencyKeyRef,
-} from "@app/screens/send-bitcoin-screen/payment-details/index.types"
-import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
+} from '@app/screens/send-bitcoin-screen/payment-details/index.types';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 
-import { fetchUsdbBalance, resolveSendTokenIdentifier, toSdkSendAmount } from "../bridge"
-import { ScRail } from "../measurement"
+import { fetchUsdbBalance, resolveSendTokenIdentifier, toSdkSendAmount } from '../bridge';
+import { ScRail } from '../measurement';
 
 import {
   createGetFee,
   createSendMutation,
+  type DollarQuotePolicy,
   requestedAsOf,
   sendAllFeePolicy,
-  type DollarQuotePolicy,
-} from "./send-helpers"
+} from './send-helpers';
 
 type CreateSparkParams<T extends WalletCurrency> = {
-  sdk: BreezSdkInterface
-  address: string
-  unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>
-  idempotencyKeyRef?: IdempotencyKeyRef
+  sdk: BreezSdkInterface;
+  address: string;
+  unitOfAccountAmount: MoneyAmount<WalletOrDisplayCurrency>;
+  idempotencyKeyRef?: IdempotencyKeyRef;
   /** Slid to 100%: the whole balance, with the fee taken out of it. */
-  sendMax?: boolean
-} & BaseCreatePaymentDetailsParams<T>
+  sendMax?: boolean;
+} & BaseCreatePaymentDetailsParams<T>;
 
 export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>(
   params: CreateSparkParams<T>,
@@ -46,7 +45,7 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
     destinationSpecifiedMemo,
     senderSpecifiedMemo,
     sendMax,
-  } = params
+  } = params;
 
   /**
    * Same holder for every rebuild, as the LNURL detail keeps it: the send hook mints the
@@ -54,26 +53,25 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
    * retried after a throw is refused by the SDK as a duplicate rather than paid twice.
    * What a lost attempt leaves behind is kept by destination, apart from the detail.
    */
-  const idempotencyKeyRef: IdempotencyKeyRef = params.idempotencyKeyRef ?? {}
-  const paramsWithKey: CreateSparkParams<T> = { ...params, idempotencyKeyRef }
+  const idempotencyKeyRef: IdempotencyKeyRef = params.idempotencyKeyRef ?? {};
+  const paramsWithKey: CreateSparkParams<T> = { ...params, idempotencyKeyRef };
 
-  const memo = destinationSpecifiedMemo || senderSpecifiedMemo
+  const memo = destinationSpecifiedMemo || senderSpecifiedMemo;
   const settlementAmount = convertMoneyAmount(
     unitOfAccountAmount,
     sendingWalletDescriptor.currency,
-  )
+  );
 
-  const feePolicy = sendAllFeePolicy(sendMax, sendingWalletDescriptor.currency)
-  const isSendingMax = Boolean(sendMax)
+  const feePolicy = sendAllFeePolicy(sendMax, sendingWalletDescriptor.currency);
+  const isSendingMax = Boolean(sendMax);
   /**
    * A dollar send-all moves the USDB the wallet holds, to the base unit, as a plain
    * token transfer: there is no conversion and no fee to take out, and the balance on
    * screen is rounded to the cent (blink-wip#2426 SA5-S).
    */
-  const isDollarSendAll =
-    isSendingMax && sendingWalletDescriptor.currency === WalletCurrency.Usd
-  const isBitcoinSendAll = feePolicy !== undefined
-  const dollarSendAllPolicy: DollarQuotePolicy = { kind: "transfer", quoteRef: {} }
+  const isDollarSendAll = isSendingMax && sendingWalletDescriptor.currency === WalletCurrency.Usd;
+  const isBitcoinSendAll = feePolicy !== undefined;
+  const dollarSendAllPolicy: DollarQuotePolicy = { kind: 'transfer', quoteRef: {} };
 
   const prepareParams = {
     sdk,
@@ -88,7 +86,7 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
       ? toSdkSendAmount(settlementAmount.amount, sendingWalletDescriptor.currency)
       : undefined,
     tokenIdentifier: resolveSendTokenIdentifier(sendingWalletDescriptor.currency),
-  }
+  };
 
   const sendPaymentAndGetFee: PaymentDetailSendPaymentGetFee<T> = settlementAmount.amount
     ? {
@@ -104,7 +102,7 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
           requestedAs: requestedAsOf(unitOfAccountAmount, settlementAmount),
         }),
       }
-    : { canSendPayment: false, canGetFee: false }
+    : { canSendPayment: false, canGetFee: false };
 
   const setAmount: SetAmount<T> = (newAmount, newSendMax) =>
     createSelfCustodialSparkPaymentDetails({
@@ -112,7 +110,7 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
       idempotencyKeyRef: undefined,
       unitOfAccountAmount: newAmount,
       sendMax: newSendMax,
-    })
+    });
 
   const setMemo: PaymentDetailSetMemo<T> = destinationSpecifiedMemo
     ? { canSetMemo: false }
@@ -123,7 +121,7 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
             ...paramsWithKey,
             senderSpecifiedMemo: newMemo,
           }),
-      }
+      };
 
   const setSendingWalletDescriptor: SetSendingWalletDescriptor<T> = (desc) =>
     createSelfCustodialSparkPaymentDetails({
@@ -131,10 +129,10 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
       idempotencyKeyRef: undefined,
       sendingWalletDescriptor: desc,
       sendMax: false,
-    })
+    });
 
   const setConvertMoneyAmount = (fn: ConvertMoneyAmount) =>
-    createSelfCustodialSparkPaymentDetails({ ...paramsWithKey, convertMoneyAmount: fn })
+    createSelfCustodialSparkPaymentDetails({ ...paramsWithKey, convertMoneyAmount: fn });
 
   return {
     destination: address,
@@ -155,5 +153,5 @@ export const createSelfCustodialSparkPaymentDetails = <T extends WalletCurrency>
     isFeeIncluded: isSendingMax,
     ...setMemo,
     ...sendPaymentAndGetFee,
-  } as PaymentDetail<T>
-}
+  } as PaymentDetail<T>;
+};

@@ -1,13 +1,13 @@
 type AccountNameSource = {
-  isActive: boolean
-  liveLightningAddress: string | null | undefined
-  persistedLightningAddress: string | null | undefined
-  anonymousName: string
-}
+  isActive: boolean;
+  liveLightningAddress: string | null | undefined;
+  persistedLightningAddress: string | null | undefined;
+  anonymousName: string;
+};
 
 /** A blank address is no address: it must not mask a stored one or render an empty title. */
 const presentAddress = (address: string | null | undefined): string | null =>
-  address?.trim() || null
+  address?.trim() || null;
 
 /**
  * The name a self-custodial account goes by in the account list, on the removal lock and
@@ -25,7 +25,7 @@ export const selfCustodialAccountName = ({
   anonymousName,
 }: AccountNameSource): string => {
   const address = isActive
-    ? presentAddress(liveLightningAddress) ?? presentAddress(persistedLightningAddress)
-    : presentAddress(persistedLightningAddress)
-  return address ?? anonymousName
-}
+    ? (presentAddress(liveLightningAddress) ?? presentAddress(persistedLightningAddress))
+    : presentAddress(persistedLightningAddress);
+  return address ?? anonymousName;
+};

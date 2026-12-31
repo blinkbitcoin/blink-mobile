@@ -1,31 +1,31 @@
+import { reportError } from '@app/utils/error-logging';
+import { sleep } from '@app/utils/sleep';
+import { withTimeout } from '@app/utils/with-timeout';
 import {
+  type BreezSdkInterface,
   ConversionInfo,
   ConversionPurpose,
   ConversionStatus,
+  type Payment,
   PaymentDetails,
   PaymentStatus,
-  type BreezSdkInterface,
-  type Payment,
   type SparkHtlcDetails,
-} from "@breeztech/breez-sdk-spark-react-native"
-
-import { reportError } from "@app/utils/error-logging"
-import { sleep } from "@app/utils/sleep"
-import { withTimeout } from "@app/utils/with-timeout"
+} from '@breeztech/breez-sdk-spark-react-native';
 
 import {
   getPaymentById,
   listReceivedPaymentsOldestFirst,
   listReceivedPaymentsSince,
+  listSentPaymentsOldestFirst,
   listSentPaymentsSince,
   newestSentPaymentTimestamp,
-  syncSelfCustodialWallet,
   type PaymentsPage,
-} from "../bridge/wallet"
-import { conversionInfoOf } from "../mappers/transaction"
-import { SelfCustodialErrorCode } from "../sdk-error"
+  syncSelfCustodialWallet,
+} from '../bridge/wallet';
+import { conversionInfoOf, isPendingOwnConversionSend } from '../mappers/transaction';
+import { SelfCustodialErrorCode } from '../sdk-error';
 
-import { type LostSend } from "./lost-attempts"
+import type { LostConversion, LostSend } from './lost-attempts';
 
 /**
  * How a send whose outcome the SDK lost is looked for before it is treated as never made.
@@ -43,8 +43,8 @@ import { type LostSend } from "./lost-attempts"
  * held as the attempt was lost). It is paged through to its end, so a busy wallet cannot
  * push the payment past the first page.
  */
-const LOST_SEND_ATTEMPTS = 3
-const LOST_SEND_DELAY_MS = 2000
+const LOST_SEND_ATTEMPTS = 3;
+const LOST_SEND_DELAY_MS = 2000;
 /**
  * How long one look may spend inside the SDK before it is abandoned. Without it the lookup
  * is bounded in attempts but not in time: the SDK calls are awaited with nothing to stop
@@ -58,53 +58,53 @@ const LOST_SEND_DELAY_MS = 2000
  * stays connected (see `syncSelfCustodialWallet`). A later look's sync does not join that
  * one: the coordinator drains its waiter batch before running the sync and notifies only
  * that batch, so a caller arriving afterwards is served by the next pass of the loop
- * (`sdk/sync_coordinator.rs` @0.23.1, unchanged at 0.27.1). What that leaves behind is a
- * look whose own work carries on after nothing is waiting for it, which is what
- * `isExpired` is for.
+ * (`sdk/sync_coordinator.rs` @0.23.1, and still so after its rework at 0.32.0). What
+ * that leaves behind is a look whose own work carries on after nothing is waiting for
+ * it, which is what `isExpired` is for.
  */
-const LOST_SEND_ATTEMPT_TIMEOUT_MS = 15_000
-const LOST_SEND_LOOKBACK_SECONDS = 24 * 60 * 60
-const LOST_SEND_PAGE_SIZE = 50
+const LOST_SEND_ATTEMPT_TIMEOUT_MS = 15_000;
+const LOST_SEND_LOOKBACK_SECONDS = 24 * 60 * 60;
+const LOST_SEND_PAGE_SIZE = 50;
 /** Far beyond what a wallet sends in the window: hitting it means the pages never got
  *  shorter, and a history that was not read to its end is one that was not read. */
-const LOST_SEND_MAX_PAGES = 20
+const LOST_SEND_MAX_PAGES = 20;
 
 type FindLostSendParams = {
-  sdk: BreezSdkInterface
+  sdk: BreezSdkInterface;
   /** When the attempt was dispatched, in milliseconds. */
-  startedAtMs: number
+  startedAtMs: number;
   /** The wallet's own clock as the attempt was lost: see `LostSend.walletClockSec`. */
-  walletClockSec: number
+  walletClockSec: number;
   /** Whether a payment in the history is one this attempt may have made. */
-  matches: (payment: Payment) => boolean
-}
+  matches: (payment: Payment) => boolean;
+};
 
 export type LostSendLookup =
   | {
-      readonly status: "found"
-      readonly payment: Payment
+      readonly status: 'found';
+      readonly payment: Payment;
       /** Matches that ended failed, each the end of an attempt: for telemetry only, since
        *  none of them is the attempt landing. */
-      readonly failed: ReadonlyArray<Payment>
+      readonly failed: readonly Payment[];
     }
   /** The last look read the history to its end and none of it was the payment: the one
    *  answer that makes the send safe to try again. */
-  | { readonly status: "not-found"; readonly failed: ReadonlyArray<Payment> }
+  | { readonly status: 'not-found'; readonly failed: readonly Payment[] }
   /** The last look could not read the history, or found a send it cannot tell apart from
    *  the attempt, so nothing is known: not the payment, and not its absence. The error
    *  it met is carried for the caller to report. */
-  | { readonly status: "unreadable"; readonly error: unknown }
+  | { readonly status: 'unreadable'; readonly error: unknown };
 
 type HistoryScan = {
-  matches: Payment[]
+  matches: Payment[];
   /** Whether the window holds a send the wallet has not described yet. Such a payment
    *  carries nothing to match on, and a Lightning send can sit that way until the
    *  wallet has fetched what it paid, so it may be the attempt itself. */
-  hasUndescribedSend: boolean
+  hasUndescribedSend: boolean;
   /** Set when the wallet could not catch up with the server first. The local history
    *  can still show the payment, but not that it is absent. */
-  syncFailure?: { readonly error: unknown }
-}
+  syncFailure?: { readonly error: unknown };
+};
 
 /**
  * A send the wallet records without details. Besides a Lightning send it has not fetched
@@ -116,16 +116,13 @@ type HistoryScan = {
  * "not-found", is what keeps a retry from paying again meanwhile: narrowing it reopens that.
  */
 export const isUndescribedSend = (payment: Payment): boolean =>
-  payment.details === undefined && payment.status !== PaymentStatus.Failed
+  payment.details === undefined && payment.status !== PaymentStatus.Failed;
 
-const isCompleted = (payment: Payment): boolean =>
-  payment.status === PaymentStatus.Completed
+const isCompleted = (payment: Payment): boolean => payment.status === PaymentStatus.Completed;
 
-const isPendingPayment = (payment: Payment): boolean =>
-  payment.status === PaymentStatus.Pending
+const isPendingPayment = (payment: Payment): boolean => payment.status === PaymentStatus.Pending;
 
-const isFailedPayment = (payment: Payment): boolean =>
-  payment.status === PaymentStatus.Failed
+const isFailedPayment = (payment: Payment): boolean => payment.status === PaymentStatus.Failed;
 
 /**
  * The payments a look reads, page by page, and the ones among them that may be the
@@ -136,14 +133,14 @@ type HistoryKind = {
   listPage: (
     sdk: BreezSdkInterface,
     page: PaymentsPage,
-  ) => ReturnType<typeof listSentPaymentsSince>
-  isUndescribed: (payment: Payment) => boolean
-}
+  ) => ReturnType<typeof listSentPaymentsSince>;
+  isUndescribed: (payment: Payment) => boolean;
+};
 
 const SENT_PAYMENTS: HistoryKind = {
   listPage: listSentPaymentsSince,
   isUndescribed: isUndescribedSend,
-}
+};
 
 /** What a conversion delivered is matched once the wallet has labeled it as a
  *  conversion's, or past its window whether or not it has, so nothing received stands in
@@ -151,7 +148,7 @@ const SENT_PAYMENTS: HistoryKind = {
 const RECEIVED_PAYMENTS: HistoryKind = {
   listPage: listReceivedPaymentsOldestFirst,
   isUndescribed: () => false,
-}
+};
 
 /**
  * One look: the wallet catches up with the server, then its payments of the kind looked
@@ -163,23 +160,23 @@ const RECEIVED_PAYMENTS: HistoryKind = {
  * the pages after it still count.
  */
 type ScanHistoryParams = {
-  sdk: BreezSdkInterface
-  since: bigint
-  matches: (payment: Payment) => boolean
-  kind: HistoryKind
+  sdk: BreezSdkInterface;
+  since: bigint;
+  matches: (payment: Payment) => boolean;
+  kind: HistoryKind;
   /** Whether a payment is past what the look needs to read: once a page read oldest
    *  first reaches one, every page after it is later still. */
-  isPastLook?: (payment: Payment) => boolean
+  isPastLook?: (payment: Payment) => boolean;
   /** Filled as the pages come in rather than returned at the end, so what a look already
    *  saw outlives the look itself. A page that fails, a history with no end, and a look
    *  abandoned at its deadline all leave the caller whatever the pages before showed. */
-  into: HistoryScan
+  into: HistoryScan;
   /** Whether the look that owns this scan is already over. The SDK calls cannot be
    *  cancelled, so an abandoned look keeps running inside them and would come back long
    *  afterwards to read a history nobody is waiting for — a burst of paging at exactly
    *  the moment the wallet is busy catching up. Checked between awaits instead. */
-  isExpired: () => boolean
-}
+  isExpired: () => boolean;
+};
 
 const scanHistorySince = async ({
   sdk,
@@ -196,49 +193,49 @@ const scanHistorySince = async ({
    * not end the look; it only rules out "not-found".
    */
   try {
-    await syncSelfCustodialWallet(sdk)
+    await syncSelfCustodialWallet(sdk);
   } catch (err) {
-    reportError("Self-custodial lost send lookup", err)
-    into.syncFailure = { error: err }
+    reportError('Self-custodial lost send lookup', err);
+    into.syncFailure = { error: err };
   }
-  if (isExpired()) return
+  if (isExpired()) return;
 
   for (let page = 0; page < LOST_SEND_MAX_PAGES; page += 1) {
     const { payments } = await kind.listPage(sdk, {
       fromTimestamp: since,
       limit: LOST_SEND_PAGE_SIZE,
       offset: page * LOST_SEND_PAGE_SIZE,
-    })
+    });
 
     /** Read up to where the look ends only: a payment past it, on the page that reaches
      *  it, is no more what is looked for than one on a later page. */
-    const withinLook = payments.filter((payment) => !isPastLook?.(payment))
-    into.matches.push(...withinLook.filter(matches))
-    if (withinLook.some(kind.isUndescribed)) into.hasUndescribedSend = true
+    const withinLook = payments.filter((payment) => !isPastLook?.(payment));
+    into.matches.push(...withinLook.filter(matches));
+    if (withinLook.some(kind.isUndescribed)) into.hasUndescribedSend = true;
 
-    const isLastPage = payments.length < LOST_SEND_PAGE_SIZE
-    const isPastWhatIsLookedFor = withinLook.length < payments.length
-    const isLookOver = isLastPage || isPastWhatIsLookedFor || isExpired()
-    if (isLookOver) return
+    const isLastPage = payments.length < LOST_SEND_PAGE_SIZE;
+    const isPastWhatIsLookedFor = withinLook.length < payments.length;
+    const isLookOver = isLastPage || isPastWhatIsLookedFor || isExpired();
+    if (isLookOver) return;
   }
 
-  throw new Error(`Lost send lookup ran past ${LOST_SEND_MAX_PAGES} pages without an end`)
-}
+  throw new Error(`Lost send lookup ran past ${LOST_SEND_MAX_PAGES} pages without an end`);
+};
 
 /** What a look that showed no payment of the attempt is able to say. */
 const withoutPayment = (
   { syncFailure, hasUndescribedSend }: HistoryScan,
-  failed: ReadonlyArray<Payment>,
+  failed: readonly Payment[],
 ): LostSendLookup => {
-  if (syncFailure) return { status: "unreadable", error: syncFailure.error }
+  if (syncFailure) return { status: 'unreadable', error: syncFailure.error };
   if (hasUndescribedSend) {
     return {
-      status: "unreadable",
-      error: new Error("Lost send lookup met an undescribed send"),
-    }
+      status: 'unreadable',
+      error: new Error('Lost send lookup met an undescribed send'),
+    };
   }
-  return { status: "not-found", failed }
-}
+  return { status: 'not-found', failed };
+};
 
 /**
  * The payment an attempt made in spite of throwing, "not-found" when the last look read
@@ -260,15 +257,19 @@ export const findLostSend = ({
   walletClockSec,
   matches,
 }: FindLostSendParams): Promise<LostSendLookup> => {
-  const earliestSec = Math.min(Math.floor(startedAtMs / 1000), walletClockSec)
-  const since = BigInt(Math.max(0, earliestSec - LOST_SEND_LOOKBACK_SECONDS))
-  return lookForPayment({ sdk, since, matches, kind: SENT_PAYMENTS })
-}
+  const earliestSec = Math.min(Math.floor(startedAtMs / 1000), walletClockSec);
+  const since = BigInt(Math.max(0, earliestSec - LOST_SEND_LOOKBACK_SECONDS));
+  return lookForPayment({ sdk, since, matches, kind: SENT_PAYMENTS });
+};
 
 type LookForPaymentParams = Pick<
   ScanHistoryParams,
-  "sdk" | "since" | "matches" | "kind" | "isPastLook"
->
+  'sdk' | 'since' | 'matches' | 'kind' | 'isPastLook'
+> & {
+  /** Whether the first look that reads the history answers: for a payment that is there
+   *  as soon as it exists, where the other looks wait for one that may turn up late. */
+  isOneReadEnough?: boolean;
+};
 
 /** The looks themselves, over the payments of one kind made since `since`. */
 const lookForPayment = async ({
@@ -277,20 +278,20 @@ const lookForPayment = async ({
   matches,
   kind,
   isPastLook,
+  isOneReadEnough = false,
 }: LookForPaymentParams): Promise<LostSendLookup> => {
-  let lastLook: LostSendLookup = { status: "not-found", failed: [] }
+  let lastLook: LostSendLookup = { status: 'not-found', failed: [] };
 
   for (let attempt = 1; attempt <= LOST_SEND_ATTEMPTS; attempt += 1) {
-    const scan: HistoryScan = { matches: [], hasUndescribedSend: false }
+    const scan: HistoryScan = { matches: [], hasUndescribedSend: false };
     /** Set once this look has its answer, so the work still running inside it stops at
      *  its next await rather than paging a history nobody will read. */
-    let isOver = false
+    let isOver = false;
     /** A payment of the invoice that the pages already showed is evidence, and nothing
      *  afterwards unshows it: not a page that fails, not a history without an end, and
      *  not the look running out of time. Read before the failure is reported, so the one
      *  thing a look is for is never lost to the way the look ended. */
-    const landed = () =>
-      scan.matches.find(isCompleted) ?? scan.matches.find(isPendingPayment)
+    const landed = () => scan.matches.find(isCompleted) ?? scan.matches.find(isPendingPayment);
     try {
       await withTimeout(
         scanHistorySince({
@@ -303,30 +304,32 @@ const lookForPayment = async ({
           isExpired: () => isOver,
         }),
         LOST_SEND_ATTEMPT_TIMEOUT_MS,
-        "Self-custodial lost send lookup",
-      )
-      const payment = landed()
-      const failed = scan.matches.filter(isFailedPayment)
-      if (payment) return { status: "found", payment, failed }
-      lastLook = withoutPayment(scan, failed)
+        'Self-custodial lost send lookup',
+      );
+      const payment = landed();
+      const failed = scan.matches.filter(isFailedPayment);
+      if (payment) return { status: 'found', payment, failed };
+      lastLook = withoutPayment(scan, failed);
     } catch (err) {
-      const payment = landed()
+      const payment = landed();
       /** The failed ones are only the ones this look reached: telemetry a later look can
        *  still complete, where the payment itself cannot wait. */
       if (payment)
-        return { status: "found", payment, failed: scan.matches.filter(isFailedPayment) }
-      reportError("Self-custodial lost send lookup", err)
-      lastLook = { status: "unreadable", error: err }
+        return { status: 'found', payment, failed: scan.matches.filter(isFailedPayment) };
+      reportError('Self-custodial lost send lookup', err);
+      lastLook = { status: 'unreadable', error: err };
     } finally {
-      isOver = true
+      isOver = true;
     }
 
-    const isLastAttempt = attempt === LOST_SEND_ATTEMPTS
-    if (!isLastAttempt) await sleep(LOST_SEND_DELAY_MS)
+    const isAnswered = isOneReadEnough && lastLook.status !== 'unreadable';
+    if (isAnswered) return lastLook;
+    const isLastAttempt = attempt === LOST_SEND_ATTEMPTS;
+    if (!isLastAttempt) await sleep(LOST_SEND_DELAY_MS);
   }
 
-  return lastLook
-}
+  return lastLook;
+};
 
 /**
  * The payment an attempt made under `key`: the SDK records a keyed send with the key as
@@ -341,51 +344,47 @@ export const findPaymentUnderKey = async ({
   sdk,
   key,
 }: {
-  sdk: BreezSdkInterface
-  key: string
+  sdk: BreezSdkInterface;
+  key: string;
 }): Promise<LostSendLookup> => {
-  let lastLook: LostSendLookup = { status: "not-found", failed: [] }
+  let lastLook: LostSendLookup = { status: 'not-found', failed: [] };
 
   for (let attempt = 1; attempt <= LOST_SEND_ATTEMPTS; attempt += 1) {
     try {
       lastLook = await withTimeout(
         lookUnderKey(sdk, key),
         LOST_SEND_ATTEMPT_TIMEOUT_MS,
-        "Self-custodial lost send lookup",
-      )
+        'Self-custodial lost send lookup',
+      );
     } catch (err) {
-      reportError("Self-custodial lost send lookup", err)
-      lastLook = { status: "unreadable", error: err }
+      reportError('Self-custodial lost send lookup', err);
+      lastLook = { status: 'unreadable', error: err };
     }
-    if (lastLook.status === "found") return lastLook
+    if (lastLook.status === 'found') return lastLook;
 
-    const isLastAttempt = attempt === LOST_SEND_ATTEMPTS
-    if (!isLastAttempt) await sleep(LOST_SEND_DELAY_MS)
+    const isLastAttempt = attempt === LOST_SEND_ATTEMPTS;
+    if (!isLastAttempt) await sleep(LOST_SEND_DELAY_MS);
   }
 
-  return lastLook
-}
+  return lastLook;
+};
 
-const lookUnderKey = async (
-  sdk: BreezSdkInterface,
-  key: string,
-): Promise<LostSendLookup> => {
-  let syncFailure: { error: unknown } | undefined
+const lookUnderKey = async (sdk: BreezSdkInterface, key: string): Promise<LostSendLookup> => {
+  let syncFailure: { error: unknown } | undefined;
   try {
-    await syncSelfCustodialWallet(sdk)
+    await syncSelfCustodialWallet(sdk);
   } catch (err) {
-    reportError("Self-custodial lost send lookup", err)
-    syncFailure = { error: err }
+    reportError('Self-custodial lost send lookup', err);
+    syncFailure = { error: err };
   }
 
-  const payment = await getPaymentById(sdk, key.toLowerCase())
-  const isFound =
-    payment !== undefined && (isCompleted(payment) || isPendingPayment(payment))
-  if (isFound) return { status: "found", payment, failed: [] }
-  if (syncFailure) return { status: "unreadable", error: syncFailure.error }
-  const isFailed = payment !== undefined && isFailedPayment(payment)
-  return { status: "not-found", failed: isFailed ? [payment] : [] }
-}
+  const payment = await getPaymentById(sdk, key.toLowerCase());
+  const isFound = payment !== undefined && (isCompleted(payment) || isPendingPayment(payment));
+  if (isFound) return { status: 'found', payment, failed: [] };
+  if (syncFailure) return { status: 'unreadable', error: syncFailure.error };
+  const isFailed = payment !== undefined && isFailedPayment(payment);
+  return { status: 'not-found', failed: isFailed ? [payment] : [] };
+};
 
 /**
  * The wallet's own clock for an attempt just lost: when the newest send it holds was
@@ -399,14 +398,14 @@ export const readWalletClockSec = async (sdk: BreezSdkInterface): Promise<number
     const newest = await withTimeout(
       newestSentPaymentTimestamp(sdk),
       LOST_SEND_ATTEMPT_TIMEOUT_MS,
-      "Wallet clock read",
-    )
-    return newest === undefined ? 0 : Number(newest)
+      'Wallet clock read',
+    );
+    return newest === undefined ? 0 : Number(newest);
   } catch (err) {
-    reportError("Self-custodial wallet clock", err)
-    return 0
+    reportError('Self-custodial wallet clock', err);
+    return 0;
   }
-}
+};
 
 /**
  * The HTLC a payment in the wallet's history settled, whichever rail carried it: a
@@ -414,23 +413,21 @@ export const readWalletClockSec = async (sdk: BreezSdkInterface): Promise<number
  * directly. Both carry the invoice's payment hash and, once released, its preimage.
  */
 export const htlcDetailsOf = (payment: Payment): SparkHtlcDetails | undefined => {
-  const details = payment.details
-  if (!details) return undefined
-  if (PaymentDetails.Lightning.instanceOf(details)) return details.inner.htlcDetails
-  if (PaymentDetails.Spark.instanceOf(details)) return details.inner.htlcDetails
-  return undefined
-}
+  const details = payment.details;
+  if (!details) return undefined;
+  if (PaymentDetails.Lightning.instanceOf(details)) return details.inner.htlcDetails;
+  if (PaymentDetails.Spark.instanceOf(details)) return details.inner.htlcDetails;
+  return undefined;
+};
 
 /** The Spark invoice a payment in the wallet's history paid, bitcoin or token. */
 export const sparkInvoiceOf = (payment: Payment): string | undefined => {
-  const details = payment.details
-  if (!details) return undefined
-  if (PaymentDetails.Spark.instanceOf(details))
-    return details.inner.invoiceDetails?.invoice
-  if (PaymentDetails.Token.instanceOf(details))
-    return details.inner.invoiceDetails?.invoice
-  return undefined
-}
+  const details = payment.details;
+  if (!details) return undefined;
+  if (PaymentDetails.Spark.instanceOf(details)) return details.inner.invoiceDetails?.invoice;
+  if (PaymentDetails.Token.instanceOf(details)) return details.inner.invoiceDetails?.invoice;
+  return undefined;
+};
 
 /**
  * Whether a payment in the wallet's history is one the lost attempts made: by payment
@@ -438,15 +435,15 @@ export const sparkInvoiceOf = (payment: Payment): string | undefined => {
  * paying it share, and that no other payment does.
  */
 export const isPaymentOfLostSend = (
-  lost: Pick<LostSend, "paymentHashes" | "sparkInvoices">,
+  lost: Pick<LostSend, 'paymentHashes' | 'sparkInvoices'>,
   payment: Payment,
 ): boolean => {
-  const paymentHash = htlcDetailsOf(payment)?.paymentHash
-  const isLostHash = paymentHash !== undefined && lost.paymentHashes.includes(paymentHash)
-  if (isLostHash) return true
-  const sparkInvoice = sparkInvoiceOf(payment)
-  return sparkInvoice !== undefined && lost.sparkInvoices.includes(sparkInvoice)
-}
+  const paymentHash = htlcDetailsOf(payment)?.paymentHash;
+  const isLostHash = paymentHash !== undefined && lost.paymentHashes.includes(paymentHash);
+  if (isLostHash) return true;
+  const sparkInvoice = sparkInvoiceOf(payment);
+  return sparkInvoice !== undefined && lost.sparkInvoices.includes(sparkInvoice);
+};
 
 /**
  * Where the wallet's received payments stood as a conversion went out, which is what is
@@ -461,9 +458,9 @@ export const isPaymentOfLostSend = (
  * apart, rather than from a phone clock that may be ahead.
  */
 export type ReceivedHistoryMark = {
-  walletClockSec: number
-  knownPaymentIds: ReadonlyArray<string>
-}
+  walletClockSec: number;
+  knownPaymentIds: readonly string[];
+};
 
 /**
  * Reads where the wallet's received payments stand, once the wallet has caught up: a
@@ -482,8 +479,8 @@ export const markReceivedHistory = async (
   await withTimeout(
     syncSelfCustodialWallet(sdk),
     LOST_SEND_ATTEMPT_TIMEOUT_MS,
-    "Received history mark sync",
-  )
+    'Received history mark sync',
+  );
   const { payments } = await withTimeout(
     listReceivedPaymentsSince(sdk, {
       fromTimestamp: 0n,
@@ -491,18 +488,18 @@ export const markReceivedHistory = async (
       offset: 0,
     }),
     LOST_SEND_ATTEMPT_TIMEOUT_MS,
-    "Received history mark",
-  )
-  if (payments.length === 0) return { walletClockSec: 0, knownPaymentIds: [] }
-  const nowSec = Math.floor(nowMs / 1000)
-  const newestSec = Number(payments[0].timestamp)
-  const dayBefore = Math.max(0, Math.min(newestSec, nowSec) - LOST_SEND_LOOKBACK_SECONDS)
-  const isPageFull = payments.length === LOST_SEND_PAGE_SIZE
-  const oldestRead = isPageFull ? Number(payments[payments.length - 1].timestamp) : 0
-  const walletClockSec = Math.max(dayBefore, oldestRead)
-  const known = payments.filter((payment) => Number(payment.timestamp) >= walletClockSec)
-  return { walletClockSec, knownPaymentIds: known.map((payment) => payment.id) }
-}
+    'Received history mark',
+  );
+  if (payments.length === 0) return { walletClockSec: 0, knownPaymentIds: [] };
+  const nowSec = Math.floor(nowMs / 1000);
+  const newestSec = Number(payments[0].timestamp);
+  const dayBefore = Math.max(0, Math.min(newestSec, nowSec) - LOST_SEND_LOOKBACK_SECONDS);
+  const isPageFull = payments.length === LOST_SEND_PAGE_SIZE;
+  const oldestRead = isPageFull ? Number(payments[payments.length - 1].timestamp) : 0;
+  const walletClockSec = Math.max(dayBefore, oldestRead);
+  const known = payments.filter((payment) => Number(payment.timestamp) >= walletClockSec);
+  return { walletClockSec, knownPaymentIds: known.map((payment) => payment.id) };
+};
 
 /**
  * What a conversion was quoted to deliver: dollars, which the wallet records as a payment
@@ -512,36 +509,36 @@ export const markReceivedHistory = async (
  * whether auto-convert made it, which tells whose it is to settle once found.
  */
 export type ExpectedDelivery = {
-  tokenIdentifier?: string
-  amount: number
-  amountIn?: number
-  isAutomatic: boolean
+  tokenIdentifier?: string;
+  amount: number;
+  amountIn?: number;
+  isAutomatic: boolean;
   /** For auto-convert's: when the receive it converts was recorded. */
-  receiveRecordedAtMs?: number
-}
+  receiveRecordedAtMs?: number;
+};
 
 /** How far an amount can be from the one a quote named and still be it: the quote's
  *  slippage, and some. */
-const AMOUNT_TOLERANCE_BPS = 100
+const AMOUNT_TOLERANCE_BPS = 100;
 
 /** How far above the quote a delivery can come in and still be it: the pool's price can
  *  move in the user's favour between the quote and the swap, with no cap but this one. */
-const DELIVERY_SURPLUS_BPS = 1000
+const DELIVERY_SURPLUS_BPS = 1000;
 
 /** Whether an amount is about the one a quote named, either way. */
 export const isAboutAmount = (amount: number, quoted: number): boolean =>
-  Math.abs(amount - quoted) <= (quoted * AMOUNT_TOLERANCE_BPS) / 10_000
+  Math.abs(amount - quoted) <= (quoted * AMOUNT_TOLERANCE_BPS) / 10_000;
 
 /** Whether a delivered amount is what a quote named: not much below it, as slippage
  *  allows, and up to a better price above it. */
 export const isAboutDelivered = (amount: number, quoted: number): boolean => {
-  const isAboveFloor = amount >= quoted - (quoted * AMOUNT_TOLERANCE_BPS) / 10_000
-  const isBelowCeiling = amount <= quoted + (quoted * DELIVERY_SURPLUS_BPS) / 10_000
-  return isAboveFloor && isBelowCeiling
-}
+  const isAboveFloor = amount >= quoted - (quoted * AMOUNT_TOLERANCE_BPS) / 10_000;
+  const isBelowCeiling = amount <= quoted + (quoted * DELIVERY_SURPLUS_BPS) / 10_000;
+  return isAboveFloor && isBelowCeiling;
+};
 
 const isDelivering = (status: ConversionStatus): boolean =>
-  status === ConversionStatus.Completed || status === ConversionStatus.Pending
+  status === ConversionStatus.Completed || status === ConversionStatus.Pending;
 
 /**
  * Whether a payment in the wallet's history is what a conversion this app made delivered:
@@ -552,32 +549,28 @@ const isDelivering = (status: ConversionStatus): boolean =>
  * none of these.
  */
 export const isDeliveryOfOwnConversion = (payment: Payment): boolean => {
-  const info = conversionInfoOf(payment)
-  if (!info || !ConversionInfo.Amm.instanceOf(info)) return false
-  const { purpose } = info.inner
-  const isOwn =
-    purpose !== undefined && ConversionPurpose.SelfTransfer.instanceOf(purpose)
-  const status = payment.conversionDetails?.status ?? info.inner.status
-  return isOwn && isDelivering(status)
-}
+  const info = conversionInfoOf(payment);
+  if (!info || !ConversionInfo.Amm.instanceOf(info)) return false;
+  const { purpose } = info.inner;
+  const isOwn = purpose !== undefined && ConversionPurpose.SelfTransfer.instanceOf(purpose);
+  const status = payment.conversionDetails?.status ?? info.inner.status;
+  return isOwn && isDelivering(status);
+};
 
 /** Whether the wallet records a payment the way a delivery of that asset comes in. */
-const isRecordedAs = (
-  payment: Payment,
-  { tokenIdentifier }: ExpectedDelivery,
-): boolean => {
-  const { details } = payment
-  if (!details) return false
-  if (tokenIdentifier === undefined) return PaymentDetails.Spark.instanceOf(details)
-  const isToken = PaymentDetails.Token.instanceOf(details)
-  return isToken && details.inner.metadata.identifier === tokenIdentifier
-}
+const isRecordedAs = (payment: Payment, { tokenIdentifier }: ExpectedDelivery): boolean => {
+  const { details } = payment;
+  if (!details) return false;
+  if (tokenIdentifier === undefined) return PaymentDetails.Spark.instanceOf(details);
+  const isToken = PaymentDetails.Token.instanceOf(details);
+  return isToken && details.inner.metadata.identifier === tokenIdentifier;
+};
 
 /** What a conversion's delivery paid in, once the wallet has filled in its legs. */
 export const paidInOf = (payment: Payment): number | undefined => {
-  const paidIn = payment.conversionDetails?.conversions?.[0]?.from.amount
-  return paidIn === undefined ? undefined : Number(paidIn)
-}
+  const paidIn = payment.conversionDetails?.conversions?.[0]?.from.amount;
+  return paidIn === undefined ? undefined : Number(paidIn);
+};
 
 /**
  * Whether a payment delivers what an attempt was quoted to: its asset, about as much, and,
@@ -585,27 +578,27 @@ export const paidInOf = (payment: Payment): number | undefined => {
  * paid in another amount is another conversion's, whatever it delivered.
  */
 export const isDeliveryAsExpected = (payment: Payment, delivery: ExpectedDelivery) => {
-  const paidIn = paidInOf(payment)
+  const paidIn = paidInOf(payment);
   const isPaidInAsQuoted =
     paidIn === undefined ||
     delivery.amountIn === undefined ||
-    isAboutAmount(paidIn, delivery.amountIn)
+    isAboutAmount(paidIn, delivery.amountIn);
   return (
     isRecordedAs(payment, delivery) &&
     isAboutDelivered(Number(payment.amount), delivery.amount) &&
     isPaidInAsQuoted
-  )
-}
+  );
+};
 
 /** Whether the wallet records no conversion purpose on a payment: no conversion at all,
  *  or a delivering one recorded without its purpose. */
 const hasNoConversionPurpose = (payment: Payment): boolean => {
-  const info = conversionInfoOf(payment)
-  if (!info) return true
-  if (!ConversionInfo.Amm.instanceOf(info)) return false
-  const status = payment.conversionDetails?.status ?? info.inner.status
-  return info.inner.purpose === undefined && isDelivering(status)
-}
+  const info = conversionInfoOf(payment);
+  if (!info) return true;
+  if (!ConversionInfo.Amm.instanceOf(info)) return false;
+  const status = payment.conversionDetails?.status ?? info.inner.status;
+  return info.inner.purpose === undefined && isDelivering(status);
+};
 
 /**
  * Whether a payment may be what a conversion delivered before the wallet says so: received
@@ -619,22 +612,22 @@ const hasNoConversionPurpose = (payment: Payment): boolean => {
  */
 const isUnlabeledDelivery = (
   payment: Payment,
-  expectedDeliveries: ReadonlyArray<ExpectedDelivery>,
+  expectedDeliveries: readonly ExpectedDelivery[],
 ): boolean =>
   hasNoConversionPurpose(payment) &&
-  expectedDeliveries.some((delivery) => isDeliveryAsExpected(payment, delivery))
+  expectedDeliveries.some((delivery) => isDeliveryAsExpected(payment, delivery));
 
 /** A lost conversion as it is looked for: where the received payments stood as it went
  *  out, what each of its attempts was quoted to deliver, and when the latest went out. */
 export type LostConversionLook = ReceivedHistoryMark & {
-  expectedDeliveries: ReadonlyArray<ExpectedDelivery>
-  lastAttemptAtMs: number
-}
+  expectedDeliveries: readonly ExpectedDelivery[];
+  lastAttemptAtMs: number;
+};
 
 /** How far past a lost conversion's latest attempt its delivery is looked for: a day, far
  *  past the minutes a swap takes to deliver, so a phone clock behind the server's by up
  *  to a day still reaches it, and a busy wallet's later receives are never read. */
-const LOST_CONVERSION_LOOK_AHEAD_SECONDS = LOST_SEND_LOOKBACK_SECONDS
+const LOST_CONVERSION_LOOK_AHEAD_SECONDS = LOST_SEND_LOOKBACK_SECONDS;
 
 /**
  * Whether a payment in the wallet's history is what a conversion lost after `lost` was
@@ -643,25 +636,18 @@ const LOST_CONVERSION_LOOK_AHEAD_SECONDS = LOST_SEND_LOOKBACK_SECONDS
  * once the wallet has caught up (`markReceivedHistory`), so a payment it does not know
  * came in after it, and an older one revealed by a later catch-up is already known.
  */
-export const isPaymentOfLostConversion = (
-  lost: LostConversionLook,
-  payment: Payment,
-): boolean => {
-  const isSinceMark = Number(payment.timestamp) >= lost.walletClockSec
-  const isKnown = lost.knownPaymentIds.includes(payment.id)
+export const isPaymentOfLostConversion = (lost: LostConversionLook, payment: Payment): boolean => {
+  const isSinceMark = Number(payment.timestamp) >= lost.walletClockSec;
+  const isKnown = lost.knownPaymentIds.includes(payment.id);
   const isDelivery =
-    isDeliveryOfOwnConversion(payment) ||
-    isUnlabeledDelivery(payment, lost.expectedDeliveries)
-  return isSinceMark && !isKnown && isDelivery
-}
+    isDeliveryOfOwnConversion(payment) || isUnlabeledDelivery(payment, lost.expectedDeliveries);
+  return isSinceMark && !isKnown && isDelivery;
+};
 
 /** Whether a payment is what a conversion lost after `lost` was marked delivered, and the
  *  wallet has labeled it as an own conversion's delivery. */
-const isLabeledPaymentOfLostConversion = (
-  lost: LostConversionLook,
-  payment: Payment,
-): boolean =>
-  isDeliveryOfOwnConversion(payment) && isPaymentOfLostConversion(lost, payment)
+const isLabeledPaymentOfLostConversion = (lost: LostConversionLook, payment: Payment): boolean =>
+  isDeliveryOfOwnConversion(payment) && isPaymentOfLostConversion(lost, payment);
 
 /**
  * What a conversion lost after `lost` was marked delivered, looked for as `findLostSend`
@@ -676,31 +662,72 @@ export const findLostConversion = ({
   lost,
   isLabelRequired,
 }: {
-  sdk: BreezSdkInterface
-  lost: LostConversionLook
-  isLabelRequired: boolean
+  sdk: BreezSdkInterface;
+  lost: LostConversionLook;
+  isLabelRequired: boolean;
 }): Promise<LostSendLookup> => {
-  const lookUntilSec =
-    Math.floor(lost.lastAttemptAtMs / 1000) + LOST_CONVERSION_LOOK_AHEAD_SECONDS
+  const lookUntilSec = Math.floor(lost.lastAttemptAtMs / 1000) + LOST_CONVERSION_LOOK_AHEAD_SECONDS;
   const isOfLostConversion = isLabelRequired
     ? isLabeledPaymentOfLostConversion
-    : isPaymentOfLostConversion
+    : isPaymentOfLostConversion;
   return lookForPayment({
     sdk,
     since: BigInt(lost.walletClockSec),
     matches: (payment) => isOfLostConversion(lost, payment),
     kind: RECEIVED_PAYMENTS,
     isPastLook: (payment) => Number(payment.timestamp) > lookUntilSec,
-  })
-}
+  });
+};
+
+/** Sent payments looked through, oldest first, for a transfer of the user's own still
+ *  settling: such a payment is never undescribed. */
+const SENT_CONVERSION_PAYMENTS: HistoryKind = {
+  listPage: listSentPaymentsOldestFirst,
+  isUndescribed: () => false,
+};
+
+/**
+ * A transfer of the user's own still settling in the SDK, sent from where the received
+ * payments stood as a lost conversion went out up to a day past its latest attempt, as its
+ * delivery is looked for: past the window in which a lost conversion is taken to still
+ * deliver, one the SDK holds pending may deliver yet. The SDK records that payment as it
+ * sends it, so the first look that reads the history answers. One that cannot read it is
+ * tried again, as the delivery's look is: right after a connect the wallet's first sync
+ * can outlast a look, and every later conversion waits behind this one's turn. Unread by
+ * the last, it answers "unreadable", and nothing converts on it.
+ *
+ * Read from no earlier than a day before the conversion first went out: the mark bounds
+ * the received payments, and may stand weeks back, where a wallet's sends since would run
+ * the look past its page cap and refuse every conversion as unreadable.
+ */
+export const findPendingOwnConversion = ({
+  sdk,
+  lost,
+}: {
+  sdk: BreezSdkInterface;
+  lost: Pick<LostConversion, 'walletClockSec' | 'startedAtMs' | 'lastAttemptAtMs'>;
+}): Promise<LostSendLookup> => {
+  const lookUntilSec = Math.floor(lost.lastAttemptAtMs / 1000) + LOST_CONVERSION_LOOK_AHEAD_SECONDS;
+  const dayBeforeStartSec = Math.floor(lost.startedAtMs / 1000) - LOST_SEND_LOOKBACK_SECONDS;
+  return lookForPayment({
+    sdk,
+    since: BigInt(Math.max(lost.walletClockSec, dayBeforeStartSec)),
+    matches: isPendingOwnConversionSend,
+    kind: SENT_CONVERSION_PAYMENTS,
+    isPastLook: (payment) => Number(payment.timestamp) > lookUntilSec,
+    isOneReadEnough: true,
+  });
+};
 
 /**
  * The failures the SDK raises before it sends anything: the amount, the request or the
  * funds were refused on the way in. Shown at once, since the looks that follow a throw
- * are for a payment that may have been dispatched, and none was.
+ * are for a payment that may have been dispatched, and none was. From 0.32 also a
+ * conversion quote refused as the price moved, which the SDK raises before the deposit.
  */
 export const CODES_RAISED_BEFORE_DISPATCH: ReadonlySet<SelfCustodialErrorCode> = new Set([
   SelfCustodialErrorCode.InsufficientFunds,
   SelfCustodialErrorCode.BelowMinimum,
   SelfCustodialErrorCode.InvalidInput,
-])
+  SelfCustodialErrorCode.QuoteMoved,
+]);

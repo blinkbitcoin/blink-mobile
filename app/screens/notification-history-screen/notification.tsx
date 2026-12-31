@@ -1,16 +1,17 @@
-import React, { useEffect, useState } from "react"
-import { StatefulNotificationsQuery } from "@app/graphql/generated"
-import { Icon, Text, makeStyles, useTheme } from "@rn-vui/themed"
-import { View, Linking } from "react-native"
-import { timeAgo, toGaloyIconName } from "./utils"
-import { TouchableWithoutFeedback } from "react-native-gesture-handler"
-import { BLINK_DEEP_LINK_PREFIX } from "@app/config"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BLINK_DEEP_LINK_PREFIX } from '@app/config';
+import type { StatefulNotificationsQuery } from '@app/graphql/generated';
+import { Icon, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Linking, View } from 'react-native';
+import { Pressable } from 'react-native-gesture-handler';
+import { timeAgo, toBlinkIconName } from './utils';
 
 /** A notification as the history query returns it. */
 type HistoryNotification = NonNullable<
-  StatefulNotificationsQuery["me"]
->["statefulNotificationsWithoutBulletinEnabled"]["nodes"][number]
+  StatefulNotificationsQuery['me']
+>['statefulNotificationsWithoutBulletinEnabled']['nodes'][number];
 
 /**
  * Only what the row shows, typed from the history query rather than from the schema: a
@@ -19,8 +20,8 @@ type HistoryNotification = NonNullable<
  */
 type NotificationProps = Pick<
   HistoryNotification,
-  "title" | "body" | "createdAt" | "acknowledgedAt" | "icon" | "action"
->
+  'title' | 'body' | 'createdAt' | 'acknowledgedAt' | 'icon' | 'action'
+>;
 
 export const Notification: React.FC<NotificationProps> = ({
   title,
@@ -30,33 +31,31 @@ export const Notification: React.FC<NotificationProps> = ({
   icon,
   action,
 }) => {
-  const [isAcknowledged, setIsAcknowledged] = useState(Boolean(acknowledgedAt))
-  const styles = useStyles({ isAcknowledged })
+  const [isAcknowledged, setIsAcknowledged] = useState(Boolean(acknowledgedAt));
+  const styles = useStyles({ isAcknowledged });
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  useEffect(() => {
-    if (acknowledgedAt && !isAcknowledged) {
-      setIsAcknowledged(true)
-    }
-  }, [acknowledgedAt, isAcknowledged])
+  /** Once acknowledged, the row stays acknowledged even if the prop is later cleared. */
+  if (acknowledgedAt && !isAcknowledged) {
+    setIsAcknowledged(true);
+  }
 
-  const iconName = toGaloyIconName(icon)
-  const iconColor = isAcknowledged ? colors.textMuted : colors.textOnBackground
+  const iconName = toBlinkIconName(icon);
+  const iconColor = isAcknowledged ? colors.textMuted : colors.textOnBackground;
 
   return (
-    <TouchableWithoutFeedback
+    <Pressable
       onPress={() => {
-        if (action?.__typename === "OpenDeepLinkAction")
-          Linking.openURL(BLINK_DEEP_LINK_PREFIX + action.deepLink)
-        else if (action?.__typename === "OpenExternalLinkAction")
-          Linking.openURL(action.url)
+        if (action?.__typename === 'OpenDeepLinkAction')
+          Linking.openURL(BLINK_DEEP_LINK_PREFIX + action.deepLink);
+        else if (action?.__typename === 'OpenExternalLinkAction') Linking.openURL(action.url);
       }}
     >
       <View style={styles.container}>
         {iconName ? (
-          <GaloyIcon name={iconName} color={iconColor} size={26} />
+          <BlinkIcon name={iconName} color={iconColor} size={26} />
         ) : (
           <Icon
             type="ionicon"
@@ -78,30 +77,28 @@ export const Notification: React.FC<NotificationProps> = ({
           </Text>
         </View>
       </View>
-    </TouchableWithoutFeedback>
-  )
-}
+    </Pressable>
+  );
+};
 
-const useStyles = makeStyles(
-  ({ colors }, { isAcknowledged }: { isAcknowledged: boolean }) => ({
-    container: {
-      padding: 10,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.surfaceInteractive,
-      display: "flex",
-      flexDirection: "row",
-      columnGap: 12,
-      alignItems: "center",
-    },
-    /**
-     * Without flex: 1 the text column sizes to its content inside the row,
-     * pushing long titles and bodies past the screen edge instead of wrapping.
-     */
-    content: {
-      flex: 1,
-    },
-    text: {
-      color: isAcknowledged ? colors.textMuted : colors.textOnBackground,
-    },
-  }),
-)
+const useStyles = makeStyles(({ colors }, { isAcknowledged }: { isAcknowledged: boolean }) => ({
+  container: {
+    padding: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.surfaceInteractive,
+    display: 'flex',
+    flexDirection: 'row',
+    columnGap: 12,
+    alignItems: 'center',
+  },
+  /**
+   * Without flex: 1 the text column sizes to its content inside the row,
+   * pushing long titles and bodies past the screen edge instead of wrapping.
+   */
+  content: {
+    flex: 1,
+  },
+  text: {
+    color: isAcknowledged ? colors.textMuted : colors.textOnBackground,
+  },
+}));

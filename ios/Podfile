@@ -15,8 +15,18 @@ node_require('react-native-permissions/scripts/setup.rb')
 # https://github.com/invertase/react-native-firebase/issues/8883
 ENV['RCT_USE_PREBUILT_RNCORE'] ||= '0'
 
-platform :ios, min_ios_version_supported
+# The lowest iOS the app supports: the latest major, as the shared-workflows platform
+# versions require (versions.json platforms.ios.deploymentTarget; sync-tooling reads
+# this line). The Xcode project's IPHONEOS_DEPLOYMENT_TARGET matches it.
+platform :ios, '27.0'
 prepare_react_native_project!
+
+# Firebase from CocoaPods, statically linked like every other pod. React Native Firebase
+# 26 defaults to Swift Package Manager, whose Firebase products need dynamic linkage; 26
+# is the last major that can still take the CocoaPods route (Firebase iOS 12.19.3, the
+# last CocoaPods release), and only when this is set before any target block. 27 needs
+# the move to dynamic frameworks (docs/dependency-holds.md).
+$RNFirebaseDisableSPM = true
 
 setup_permissions([
   'Camera',
@@ -30,7 +40,7 @@ if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
 end
 
-target 'GaloyApp' do
+target 'BlinkApp' do
   config = use_native_modules!
 
   use_frameworks! :linkage => :static
@@ -41,7 +51,6 @@ target 'GaloyApp' do
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
-  pod 'glog', :podspec => '../node_modules/react-native/third-party-podspecs/glog.podspec', :modular_headers => false
 
   # The MeaWallet SDK configuration, present only where scripts/install-meawallet-mpp.sh
   # could install it.
@@ -64,6 +73,22 @@ target 'GaloyApp' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Xcode 27 rejects iOS deployment targets below 15.0 (Xcode 26 only warned).
+    # Some pods still declare older minimums (9.0-13.4), so raise them to React
+    # Native's floor. Not to the app's own 27.0: Swift compiled for iOS 27 adds a
+    # fourth exception personality routine (__swift_exceptionPersonality) beside
+    # Rust's (Breez), C++'s and Objective-C's, and the linker's compact unwind can
+    # encode only three. The app target's deployment target sets the minimum iOS.
+    min_ios = Gem::Version.new(min_ios_version_supported)
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current && Gem::Version.new(current) < min_ios
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+      end
+    end
 
     # Keep fmt on C++17 to avoid Xcode 26.5 consteval failures.
     installer.pods_project.targets.each do |target|

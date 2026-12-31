@@ -1,9 +1,8 @@
 {
-  description = "Galoy Mobile dev environment";
+  description = "Blink Mobile dev environment";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.05";
     flake-utils.url = "github:numtide/flake-utils";
     android.url = "github:tadfisher/android-nixpkgs";
     ruby-nix.url = "github:bobvanderlinden/nixpkgs-ruby";
@@ -13,7 +12,6 @@
   outputs = {
     self,
     nixpkgs,
-    nixpkgs-stable,
     flake-utils,
     android,
     ruby-nix,
@@ -25,33 +23,36 @@
     }
     // flake-utils.lib.eachSystem ["aarch64-darwin" "x86_64-darwin" "x86_64-linux"] (
       system: let
-        nodejsOverlay = self: super: {
-          nodejs = super.nodejs_24;
-          yarn = super.yarn.override {
-            nodejs = super.nodejs_24;
-          };
-        };
-
         inherit (nixpkgs) lib;
         pkgs = import nixpkgs {
           inherit system;
           overlays = [
             self.overlay
             ruby-nix.overlays.default
-            nodejsOverlay
           ];
-        };
-
-        pkgsStable = import nixpkgs-stable {
-          inherit system;
         };
 
         nativeBuildInputs = with pkgs;
           [
             node-gyp
-            yarn
+            # Node 25+ no longer ships corepack. This pnpm switches itself to the
+            # version package.json's packageManager field pins (the pnpm 12 CI
+            # installs from .mise.toml).
+            pnpm
+            # typos, gitleaks and the CI linters run through mise at the versions
+            # .mise.toml and shared-workflows pin
+            mise
             jdk17
-            tilt
+            # E2E flows (.maestro/), at the release shared-workflows' E2E job installs:
+            # MAESTRO_VERSION and MAESTRO_SHA256 in @blinkbitcoin/app-tooling's
+            # versions.json. __tests__/tooling/maestro-pin.spec.ts keeps the two in step.
+            (maestro.overrideAttrs (_: rec {
+              version = "2.12.0";
+              src = fetchurl {
+                url = "https://github.com/mobile-dev-inc/maestro/releases/download/cli-${version}/maestro.zip";
+                sha256 = "a6044a84542f522f434c5dc3d609e60c7446d423f3ed1b2ae513f5c48663ec5e";
+              };
+            }))
             alejandra
             gnumake
             docker-compose
@@ -60,13 +61,18 @@
             vendir
             jq
             ytt
+            # Screenshots of the user stories (`pnpm stories:import`) are LFS objects
+            git-lfs
 
             # Overlays
             android-sdk
-            nodejs
-            pkgs."ruby-3.3.0"
+            # Node 26 for the shell only. An overlay (nodejs = nodejs_26) would also swap
+            # the Node every other package is built with, so none of them (mise among
+            # them) would match cache.nixos.org and each would compile from source.
+            nodejs_26
+            # Keep in step with .ruby-version and ruby in .mise.toml.
+            pkgs."ruby-3.3.14"
             bundler
-            fastlane
             scrcpy
 
             # Fix for `unf_ext` build issue
@@ -75,8 +81,14 @@
           ++ lib.optionals stdenv.isDarwin [
             cocoapods
             watchman
-            xcodes
             apple-sdk
+            # macOS's own tar for CocoaPods, ahead of the GNU tar stdenv puts on PATH.
+            # Firebase's pod archives are packed on a Mac and carry AppleDouble `._*`
+            # entries: bsdtar folds them into extended attributes, GNU tar writes them
+            # out as files, so the archive no longer unpacks to one folder, CocoaPods
+            # does not flatten it, and the pod (FirebaseAnalytics, GoogleAppMeasurement)
+            # installs empty. CI runs pod install outside Nix, with this same tar.
+            (writeShellScriptBin "tar" ''exec /usr/bin/tar "$@"'')
           ];
       in {
         packages = {
@@ -84,10 +96,12 @@
             with sdkPkgs;
               [
                 build-tools-36-0-0
+                build-tools-37-0-0
                 cmdline-tools-latest
                 emulator
                 platform-tools
                 platforms-android-36
+                platforms-android-37-0
                 ndk-27-3-13750724
                 cmake-3-22-1
               ]
@@ -110,9 +124,8 @@
           LD_LIBRARY_PATH = "${pkgs.stdenv.cc.cc.lib}/lib";
 
           shellHook = ''
-            export HOST_PROJECT_PATH="$(pwd)"
-            export COMPOSE_PROJECT_NAME=galoy-quickstart
-            export GALOY_QUICKSTART_PATH="dev/vendor/galoy-quickstart"
+            # Maestro (E2E) sends anonymous usage analytics unless told not to
+            export MAESTRO_CLI_NO_ANALYTICS=1
 
             # Check if the AVD already exists
             if ! avdmanager list avd -c | grep -q Pixel_API_36; then
@@ -121,29 +134,39 @@
               echo no | avdmanager create avd --force -n Pixel_API_36 --abi "google_apis_playstore/$ARCH" --package "system-images;android-36;google_apis_playstore;$ARCH" --device 'pixel_8'
             fi
 
-            XCODE_VERSION="26.5"
-            XCODE_BUILD="17F42" # When updating xcode version, get it by running xcodes installed
-            if [[ $(uname) == "Darwin" ]] && [ -z "$CI" ]; then
-              sudo xcodes install $XCODE_VERSION 2>/dev/null
-              sudo xcodes installed
-              sudo xcodes select $XCODE_VERSION
-              if ! sudo xcodes installed | grep "$XCODE_VERSION ($XCODE_BUILD) (Selected)" -q; then
-                echo -e "\e[1;33m================================================\e[0m"
-                echo -e "\e[1;33mXCode $XCODE_VERSION was not found or is not selected\e[0m"
-                echo -e "\e[1;33mYou can install it with \e[0m\e[1;32mxcodes install $XCODE_VERSION\e[0m\e[1;33m and select it with \e[0m\e[1;32mxcodes select $XCODE_VERSION\e[0m\e[1;33m\e[0m"
-                echo -e "\e[1;33miOS Builds might not work as expected if the right XCode Version is not being used\e[0m"
-                echo -e "\e[1;33m================================================\e[0m"
-              fi
-            fi
+            # The Xcode this project builds with (React Native 0.88 + Xcode 27 needs the
+            # react-native-nitro-modules patch in pnpm-workspace.yaml). The shell finds the
+            # installed Xcode with this build number and uses it for this session only
+            # (DEVELOPER_DIR); it never installs or switches the system-wide Xcode.
+            XCODE_VERSION="27.2"
+            XCODE_BUILD="27B52"
 
             # Fix clang for XCode builds
             export PATH=$(echo $PATH | tr ':' '\n' | grep -v clang | paste -sd ':' -)
 
-            # XCode needs to find this Node binary
             if [[ $(uname) == "Darwin" ]]; then
+              # XCode needs to find this Node binary
               echo "export NODE_BINARY=\"$(which node)\"" > ios/.xcode.env.local
-              export DEVELOPER_DIR="$(xcodes installed | awk '/^[0-9]/ {print $NF}')/Contents/Developer"
-              export PATH="$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin:$DEVELOPER_DIR/usr/bin:$PATH"
+
+              XCODE_APP=""
+              for app in /Applications/Xcode*.app; do
+                if [ "$(/usr/libexec/PlistBuddy -c 'Print :ProductBuildVersion' "$app/Contents/version.plist" 2>/dev/null)" = "$XCODE_BUILD" ]; then
+                  XCODE_APP="$app"
+                  break
+                fi
+              done
+
+              if [ -n "$XCODE_APP" ]; then
+                export DEVELOPER_DIR="$XCODE_APP/Contents/Developer"
+                export PATH="$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain/usr/bin:$DEVELOPER_DIR/usr/bin:$PATH"
+              else
+                echo -e "\e[1;33m================================================\e[0m"
+                echo -e "\e[1;33mXcode $XCODE_VERSION ($XCODE_BUILD) is not installed in /Applications.\e[0m"
+                echo -e "\e[1;33mInstall it with xcodes 2.x (Homebrew; the nixpkgs xcodes cannot sign in to Apple):\e[0m"
+                echo -e "\e[1;32m  brew install xcodes && xcodes install $XCODE_VERSION --experimental-unxip\e[0m"
+                echo -e "\e[1;33miOS builds use the system Xcode until then: $(xcode-select -p)\e[0m"
+                echo -e "\e[1;33m================================================\e[0m"
+              fi
             fi
 
             # Check and install Rosetta 2 on macOS to enable emulator support

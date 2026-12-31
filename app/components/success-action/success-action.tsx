@@ -1,23 +1,26 @@
-import React from "react"
-import { StyleProp, TextStyle, View } from "react-native"
-import { makeStyles } from "@rn-vui/themed"
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { type StyleProp, type TextStyle, View } from 'react-native';
 
-import { FieldWithEvent } from "./field-with-icon"
+import { FieldWithEvent } from './field-with-icon';
 
 type SuccessActionComponentProps = {
-  visible?: boolean
-  title: string
-  text?: string | null
-  subValue?: string
-  inlineSubValue?: boolean
-  titleStyle?: StyleProp<TextStyle>
-  onPress?: () => void
-}
+  visible?: boolean;
+  title: string;
+  text?: string | null;
+  subValue?: string;
+  inlineSubValue?: boolean;
+  titleStyle?: StyleProp<TextStyle>;
+  onPress?: () => void;
+};
 
+/** The LNURL success-action tags (LUD-09); the app acts on AES, the rest mirror the spec. */
 export enum SuccessActionTag {
-  AES = "aes",
-  MESSAGE = "message",
-  URL = "url",
+  AES = 'aes',
+  /** @public */
+  MESSAGE = 'message',
+  /** @public */
+  URL = 'url',
 }
 
 export const SuccessActionComponent: React.FC<SuccessActionComponentProps> = ({
@@ -29,10 +32,10 @@ export const SuccessActionComponent: React.FC<SuccessActionComponentProps> = ({
   titleStyle,
   onPress,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   if (!visible || !text) {
-    return <></>
+    return null;
   }
   return (
     <View style={styles.fieldContainer}>
@@ -45,10 +48,10 @@ export const SuccessActionComponent: React.FC<SuccessActionComponentProps> = ({
         onPress={onPress}
       />
     </View>
-  )
-}
+  );
+};
 const useStyles = makeStyles(() => ({
   fieldContainer: {
-    minWidth: "100%",
+    minWidth: '100%',
   },
-}))
+}));

@@ -37,7 +37,7 @@
         "discardSecretBody": "C'est la seule fois où le secret est affiché. Si vous quittez maintenant, la clé ne pourra pas être récupérée et vous devrez en créer une nouvelle.",
         "done": "Terminé"
     },
-    "GaloyAddressScreen": {
+    "BlinkAddressScreen": {
         "title": "Recevoir le paiement en utilisant :",
         "buttonTitle": "Définir votre adresse",
         "yourLightningAddress": "Votre adresse Lightning",
@@ -2088,6 +2088,7 @@
         }
     },
     "GetStartedScreen": {
+        "logoLabel": "Logo Blink",
         "logInCreateAccount": "Se connecter / créer un compte",
         "createAccount": "Créer un nouveau compte",
         "exploreWallet": "Explorer le portefeuille",
@@ -2298,6 +2299,7 @@
         "redeemAmountFrom": "Échanger {amountToRedeem: string} depuis {domain: string}"
     },
     "ScanningQRCodeScreen": {
+        "openGallery": "Scanner un code QR depuis vos photos",
         "invalidContent": "Nous avons trouvé :\n\n{found: string}\n\nCeci n'est pas une adresse valide pour une facture Lightning.",
         "expiredContent": "Nous avons trouvé : \n\n{found: string}\n\nCette facture a expiré",
         "unresolvedContent": "Nous avons trouvé :\n\n{found: string}\n\nNous n'avons pas pu traiter ce code. Il a peut-être expiré, ou le service est temporairement indisponible. Demandez un nouveau code ou réessayez plus tard.",
@@ -2772,7 +2774,9 @@
         "findingAccount": "Recherche du compte associé à ce paiement...",
         "txNotFoundInAccounts": "Ce paiement est introuvable dans les comptes de cet appareil. Il appartient peut-être à un compte déconnecté.",
         "txLoadFailed": "Impossible de charger ce paiement. Vérifiez votre connexion et réessayez.",
-        "switchedForPayment": "Passage à {identifier: string} pour afficher ce paiement"
+        "switchedForPayment": "Passage à {identifier: string} pour afficher ce paiement",
+        "copy": "Copier {entry: string}",
+        "openInBrowser": "Ouvrir {entry: string} dans le navigateur"
     },
     "FeeRatesScreen": {
         "title": "Taux de frais",
@@ -3198,6 +3202,18 @@
         "tapToSetAmount": "Fixer le montant"
     },
     "Accessibility": {
+        "amountIn": "Montant en {currency: string}",
+        "clear": "Effacer",
+        "copyInviteLink": "Copier le lien d'invitation",
+        "hideBalance": "Masquer le solde",
+        "hidePassword": "Masquer le mot de passe",
+        "loading": "Chargement",
+        "mapPlace": "Lieu qui accepte le bitcoin",
+        "moreInfo": "Plus d'informations",
+        "openInBrowser": "Ouvrir dans le navigateur",
+        "showBalance": "Afficher le solde",
+        "showPassword": "Afficher le mot de passe",
+        "swapAccounts": "Inverser les comptes",
         "deleteKey": "Effacer",
         "swapCurrencyHint": "Change la devise dans laquelle vous saisissez le montant",
         "switchToWallet": "Passer à {wallet: string}",

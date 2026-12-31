@@ -1,6 +1,6 @@
-import { AccountType } from "@app/types/wallet"
+import { AccountType } from '@app/types/wallet';
 
-import { useAccountRegistry } from "./use-account-registry"
+import { useAccountRegistry } from './use-account-registry';
 
 /**
  * Whether the selected account is known to be custodial: the registry has settled and
@@ -10,6 +10,6 @@ import { useAccountRegistry } from "./use-account-registry"
  * `useActiveWallet()` falls back to a custodial placeholder for a missing account.
  */
 export const useIsCustodialAccountConfirmed = (): boolean => {
-  const { activeAccount, loading } = useAccountRegistry()
-  return !loading && activeAccount?.type === AccountType.Custodial
-}
+  const { activeAccount, loading } = useAccountRegistry();
+  return !loading && activeAccount?.type === AccountType.Custodial;
+};

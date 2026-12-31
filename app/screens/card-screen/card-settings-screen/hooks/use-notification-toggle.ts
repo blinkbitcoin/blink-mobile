@@ -1,28 +1,27 @@
 import {
   NotificationChannel,
-  NotificationSettings,
+  type NotificationSettings,
   useAccountDisableNotificationCategoryMutation,
   useAccountEnableNotificationCategoryMutation,
   useNotificationSettingsQuery,
-} from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { toastShow } from "@app/utils/toast"
+} from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { toastShow } from '@app/utils/toast';
 
 export const NotificationCategory = {
-  Payments: "Payments",
-  Marketing: "Marketing",
-}
+  Payments: 'Payments',
+  Marketing: 'Marketing',
+};
 
-type NotificationCategoryType =
-  (typeof NotificationCategory)[keyof typeof NotificationCategory]
+type NotificationCategoryType = (typeof NotificationCategory)[keyof typeof NotificationCategory];
 
 type BuildAccountPayloadParams = {
-  notificationSettings: NotificationSettings
-  accountId: string
-  category: string
-  enabled: boolean
-}
+  notificationSettings: NotificationSettings;
+  accountId: string;
+  category: string;
+  enabled: boolean;
+};
 
 const buildAccountPayload = ({
   notificationSettings,
@@ -32,7 +31,7 @@ const buildAccountPayload = ({
 }: BuildAccountPayloadParams) => {
   const disabledCategories = enabled
     ? notificationSettings.push.disabledCategories.filter((c) => c !== category)
-    : [...notificationSettings.push.disabledCategories, category]
+    : [...notificationSettings.push.disabledCategories, category];
 
   return {
     account: {
@@ -41,27 +40,27 @@ const buildAccountPayload = ({
         push: {
           enabled: true,
           disabledCategories,
-          __typename: "NotificationChannelSettings" as const,
+          __typename: 'NotificationChannelSettings' as const,
         },
-        __typename: "NotificationSettings" as const,
+        __typename: 'NotificationSettings' as const,
       },
-      __typename: "ConsumerAccount" as const,
+      __typename: 'ConsumerAccount' as const,
     },
     errors: [],
-    __typename: "AccountUpdateNotificationSettingsPayload" as const,
-  }
-}
+    __typename: 'AccountUpdateNotificationSettingsPayload' as const,
+  };
+};
 
 export const useNotificationToggle = () => {
-  const { LL } = useI18nContext()
-  const isAuthed = useIsAuthed()
+  const { LL } = useI18nContext();
+  const isAuthed = useIsAuthed();
   const { data } = useNotificationSettingsQuery({
-    fetchPolicy: "cache-first",
+    fetchPolicy: 'cache-first',
     skip: !isAuthed,
-  })
+  });
 
-  const accountId = data?.me?.defaultAccount?.id
-  const notificationSettings = data?.me?.defaultAccount?.notificationSettings
+  const accountId = data?.me?.defaultAccount?.id;
+  const notificationSettings = data?.me?.defaultAccount?.notificationSettings;
 
   const [enableNotificationCategory] = useAccountEnableNotificationCategoryMutation({
     optimisticResponse:
@@ -73,10 +72,10 @@ export const useNotificationToggle = () => {
               category: input.category,
               enabled: true,
             }),
-            __typename: "Mutation",
+            __typename: 'Mutation',
           })
         : undefined,
-  })
+  });
 
   const [disableNotificationCategory] = useAccountDisableNotificationCategoryMutation({
     optimisticResponse:
@@ -88,30 +87,30 @@ export const useNotificationToggle = () => {
               category: input.category,
               enabled: false,
             }),
-            __typename: "Mutation",
+            __typename: 'Mutation',
           })
         : undefined,
-  })
+  });
 
   const isCategoryEnabled = (category: NotificationCategoryType) =>
     notificationSettings?.push.disabledCategories
       ? !notificationSettings.push.disabledCategories.includes(category)
-      : false
+      : false;
 
   const toggleCategory = async (category: NotificationCategoryType, enabled: boolean) => {
     try {
-      const mutation = enabled ? enableNotificationCategory : disableNotificationCategory
+      const mutation = enabled ? enableNotificationCategory : disableNotificationCategory;
       await mutation({
         variables: { input: { category, channel: NotificationChannel.Push } },
-      })
+      });
     } catch {
       toastShow({
         message: LL.CardFlow.CardSettings.notificationToggleError(),
-        type: "warning",
+        type: 'warning',
         LL,
-      })
+      });
     }
-  }
+  };
 
-  return { isCategoryEnabled, toggleCategory }
-}
+  return { isCategoryEnabled, toggleCategory };
+};

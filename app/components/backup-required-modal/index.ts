@@ -1,1 +1,1 @@
-export { BackupRequiredModal } from "./backup-required-modal"
+export { BackupRequiredModal } from './backup-required-modal';

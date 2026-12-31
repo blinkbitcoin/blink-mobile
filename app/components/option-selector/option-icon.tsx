@@ -1,37 +1,31 @@
-import React from "react"
-import { View } from "react-native"
-import { makeStyles, useTheme } from "@rn-vui/themed"
-import { GaloyIcon, IconNamesType } from "../atomic/galoy-icon"
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import { View } from 'react-native';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
-export const OptionIcon = ({
-  icon,
-  isSelected,
-}: {
-  icon?: IconNamesType
-  isSelected: boolean
-}) => {
-  const styles = useStyles()
+export const OptionIcon = ({ icon, isSelected }: { icon?: IconNamesType; isSelected: boolean }) => {
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   if (icon) {
     return (
       <View style={styles.iconContainer}>
-        <GaloyIcon
+        <BlinkIcon
+          accessible={false}
           name={icon}
           size={24}
           color={isSelected ? colors.accent : colors.textDisabled}
         />
       </View>
-    )
+    );
   }
-}
+};
 
 const useStyles = makeStyles(() => ({
   iconContainer: {
     marginLeft: 16,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-}))
+}));
