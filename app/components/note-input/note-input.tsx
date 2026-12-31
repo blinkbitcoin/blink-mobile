@@ -1,34 +1,35 @@
-import React, { useEffect, useRef, useState } from "react"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { isIos } from '@app/utils/helper';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
   Pressable,
-  View,
+  type StyleProp,
   TextInput,
-  StyleProp,
-  ViewStyle,
+  type TextInputInstance,
   TouchableOpacity,
-} from "react-native"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
-import { isIos } from "@app/utils/helper"
+  View,
+  type ViewStyle,
+} from 'react-native';
 
-import { radius } from "@app/rne-theme/radius"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
-import { makeStyles, useTheme } from "@rn-vui/themed"
-import { fonts } from "@app/rne-theme/fonts"
-
-import { GaloyIcon } from "../atomic/galoy-icon"
+import { BlinkIcon } from '../atomic/blink-icon';
 
 export type NoteInputProps = {
-  onBlur?: (() => void) | undefined
-  onChangeText?: ((text: string) => void) | undefined
-  value?: string | undefined
-  editable?: boolean | undefined
-  style?: StyleProp<ViewStyle>
-  big?: boolean
-  iconSize?: number
-  fontSize?: number
-}
+  onBlur?: (() => void) | undefined;
+  onChangeText?: ((text: string) => void) | undefined;
+  value?: string | undefined;
+  editable?: boolean | undefined;
+  style?: StyleProp<ViewStyle>;
+  big?: boolean;
+  iconSize?: number;
+  fontSize?: number;
+};
 
 export const NoteInput: React.FC<NoteInputProps> = ({
   onChangeText,
@@ -40,40 +41,34 @@ export const NoteInput: React.FC<NoteInputProps> = ({
   iconSize = 18,
   fontSize = 16,
 }) => {
-  const { LL } = useI18nContext()
-  const [isFocused, setIsFocused] = useState(false)
-  const styles = useStyles({ editable: Boolean(editable), big, isFocused })
+  const { LL } = useI18nContext();
+  const [isFocused, setIsFocused] = useState(false);
+  const styles = useStyles({ editable: Boolean(editable), big, isFocused });
   const {
     theme: { colors },
-  } = useTheme()
-  const textInputRef = useRef<TextInput>(null)
+  } = useTheme();
+  const textInputRef = useRef<TextInputInstance>(null);
 
   /** Android's back gesture closes the keyboard but keeps the field focused; let go of it
    *  too, so the field never looks focused with no keyboard to type on. */
   useEffect(() => {
-    const sub = Keyboard.addListener("keyboardDidHide", () =>
-      textInputRef.current?.blur(),
-    )
-    return () => sub.remove()
-  }, [])
+    const sub = Keyboard.addListener('keyboardDidHide', () => textInputRef.current?.blur());
+    return () => sub.remove();
+  }, []);
 
   const focusTextInput = () => {
     if (textInputRef.current) {
-      textInputRef.current.focus()
+      textInputRef.current.focus();
     }
-  }
+  };
   return (
     // The whole field focuses the input, since the input itself is only one line tall. Not
     // an element of its own for a screen reader, which reaches the input directly.
-    <Pressable
-      style={[styles.fieldBackground, style]}
-      onPress={focusTextInput}
-      accessible={false}
-    >
+    <Pressable style={[styles.fieldBackground, style]} onPress={focusTextInput} accessible={false}>
       <View style={styles.noteContainer}>
         <TextInput
           maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-          {...testProps("add-note")}
+          {...testProps('add-note')}
           accessibilityLabel={LL.NoteInput.addNote()}
           style={[styles.noteInput, { fontSize }]}
           placeholder={LL.NoteInput.addNote()}
@@ -81,11 +76,12 @@ export const NoteInput: React.FC<NoteInputProps> = ({
           onChangeText={onChangeText}
           onFocus={() => setIsFocused(true)}
           onBlur={() => {
-            setIsFocused(false)
-            onBlur?.()
+            setIsFocused(false);
+            onBlur?.();
           }}
           value={value}
           editable={editable}
+          accessibilityState={{ disabled: editable === false }}
           selectTextOnFocus
           maxLength={500}
           ref={textInputRef}
@@ -97,12 +93,12 @@ export const NoteInput: React.FC<NoteInputProps> = ({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <GaloyIcon name={"pencil"} size={iconSize} color={colors.accent} />
+          <BlinkIcon name={'pencil'} size={iconSize} color={colors.accent} />
         </TouchableOpacity>
       </View>
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(
   (
@@ -110,14 +106,14 @@ const useStyles = makeStyles(
     { editable, big, isFocused }: { editable: boolean; big: boolean; isFocused: boolean },
   ) => ({
     fieldBackground: {
-      flexDirection: "row",
-      borderStyle: "solid",
-      overflow: "hidden",
+      flexDirection: 'row',
+      borderStyle: 'solid',
+      overflow: 'hidden',
       /** Lifts to grey6 while typed in, as the conversion fields do. */
       backgroundColor: isFocused ? colors.surfacePressed : colors.surfaceInteractive,
       paddingHorizontal: 10,
       borderRadius: radius.default,
-      alignItems: "center",
+      alignItems: 'center',
       minHeight: big ? 60 : 50,
       opacity: editable ? 1 : 0.5,
     },
@@ -126,16 +122,16 @@ const useStyles = makeStyles(
     },
     noteContainer: {
       flex: 1,
-      flexDirection: "row",
+      flexDirection: 'row',
     },
     noteIconContainer: {
-      justifyContent: "center",
-      alignItems: "flex-start",
+      justifyContent: 'center',
+      alignItems: 'flex-start',
       paddingLeft: 20,
     },
     noteIcon: {
-      justifyContent: "center",
-      alignItems: "center",
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     noteInput: {
       flex: 1,
@@ -148,4 +144,4 @@ const useStyles = makeStyles(
       paddingVertical: 0,
     },
   }),
-)
+);

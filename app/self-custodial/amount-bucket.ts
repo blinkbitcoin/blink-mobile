@@ -1,9 +1,9 @@
 /* eslint-disable camelcase */
 import {
+  type Payment,
   PaymentDetails,
   PaymentMethod,
-  type Payment,
-} from "@breeztech/breez-sdk-spark-react-native"
+} from '@breeztech/breez-sdk-spark-react-native';
 
 /**
  * The size of a payment as Enhanced telemetry reports it: one of six bands of its value
@@ -16,42 +16,42 @@ import {
  * The value banded is the payment's own amount, fees excluded.
  */
 export const ScAmountBucket = {
-  Under1k: "under_1k",
-  From1kTo10k: "1k_10k",
-  From10kTo100k: "10k_100k",
-  From100kTo1m: "100k_1m",
-  From1mTo10m: "1m_10m",
-  Over10m: "over_10m",
-} as const
+  Under1k: 'under_1k',
+  From1kTo10k: '1k_10k',
+  From10kTo100k: '10k_100k',
+  From100kTo1m: '100k_1m',
+  From1mTo10m: '1m_10m',
+  Over10m: 'over_10m',
+} as const;
 
-export type ScAmountBucket = (typeof ScAmountBucket)[keyof typeof ScAmountBucket]
+export type ScAmountBucket = (typeof ScAmountBucket)[keyof typeof ScAmountBucket];
 
 /** Compared as bigint: an SDK amount is a U128, and narrowing it to a number first could
  *  move a value across an edge. */
 export const amountBucketForSats = (sats: bigint): ScAmountBucket => {
-  if (sats < 1_000n) return ScAmountBucket.Under1k
-  if (sats < 10_000n) return ScAmountBucket.From1kTo10k
-  if (sats < 100_000n) return ScAmountBucket.From10kTo100k
-  if (sats < 1_000_000n) return ScAmountBucket.From100kTo1m
-  if (sats < 10_000_000n) return ScAmountBucket.From1mTo10m
-  return ScAmountBucket.Over10m
-}
+  if (sats < 1_000n) return ScAmountBucket.Under1k;
+  if (sats < 10_000n) return ScAmountBucket.From1kTo10k;
+  if (sats < 100_000n) return ScAmountBucket.From10kTo100k;
+  if (sats < 1_000_000n) return ScAmountBucket.From100kTo1m;
+  if (sats < 10_000_000n) return ScAmountBucket.From1mTo10m;
+  return ScAmountBucket.Over10m;
+};
 
-const SATS_PER_BTC = 100_000_000
+const SATS_PER_BTC = 100_000_000;
 
 /** What a dollar payment needs to be banded in sats: the price of one BTC in US dollars,
  *  and the identifier of the dollar token. Either missing leaves a dollar payment
  *  unbanded. */
 export type BandingPrice = {
-  usdPerBtc: number | undefined
-  usdTokenIdentifier: string | null
-}
+  usdPerBtc: number | undefined;
+  usdTokenIdentifier: string | null;
+};
 
-export type BandablePayment = Partial<Pick<Payment, "amount" | "method" | "details">>
+export type BandablePayment = Partial<Pick<Payment, 'amount' | 'method' | 'details'>>;
 
 /** The price is taken to a millionth of a dollar: finer than any feed quotes, so the
  *  rounding never moves a payment across a band edge. */
-const PRICE_SCALE = 1_000_000
+const PRICE_SCALE = 1_000_000;
 
 /**
  * A dollar (USDB) amount in whole sats at the given price, floored.
@@ -60,22 +60,18 @@ const PRICE_SCALE = 1_000_000
  * must land in the band it opens. In floating point, $888.8888 at $88,888.88 per BTC,
  * exactly 1,000,000 sats, came out as 999,999.99… and was floored a band too low.
  */
-const tokenAmountInSats = (
-  amount: bigint,
-  decimals: number,
-  usdPerBtc: number,
-): bigint | null => {
+const tokenAmountInSats = (amount: bigint, decimals: number, usdPerBtc: number): bigint | null => {
   /** A zero, negative or non-finite rate is a broken feed entry, not a price. */
-  if (!Number.isFinite(usdPerBtc) || usdPerBtc <= 0) return null
-  if (!Number.isInteger(decimals) || decimals < 0) return null
-  const microUsdPerBtc = BigInt(Math.round(usdPerBtc * PRICE_SCALE))
-  if (microUsdPerBtc <= 0n) return null
+  if (!Number.isFinite(usdPerBtc) || usdPerBtc <= 0) return null;
+  if (!Number.isInteger(decimals) || decimals < 0) return null;
+  const microUsdPerBtc = BigInt(Math.round(usdPerBtc * PRICE_SCALE));
+  if (microUsdPerBtc <= 0n) return null;
   // sats = amount / 10^decimals dollars / (microUsdPerBtc / 10^6 dollars per BTC) * 10^8
   return (
     (amount * BigInt(SATS_PER_BTC) * BigInt(PRICE_SCALE)) /
     (10n ** BigInt(decimals) * microUsdPerBtc)
-  )
-}
+  );
+};
 
 /**
  * The band of a settled payment, or null when it cannot be told: no amount, a token other
@@ -90,23 +86,23 @@ export const amountBucketForPayment = (
   { amount, method, details }: BandablePayment,
   { usdPerBtc, usdTokenIdentifier }: BandingPrice,
 ): ScAmountBucket | null => {
-  if (typeof amount !== "bigint" || amount < 0n) return null
+  if (typeof amount !== 'bigint' || amount < 0n) return null;
 
   switch (method) {
     case PaymentMethod.Lightning:
     case PaymentMethod.Spark:
     case PaymentMethod.Deposit:
     case PaymentMethod.Withdraw:
-      return amountBucketForSats(amount)
+      return amountBucketForSats(amount);
     case PaymentMethod.Token: {
-      if (!details || !PaymentDetails.Token.instanceOf(details)) return null
-      const { identifier, decimals } = details.inner.metadata
-      if (!usdTokenIdentifier || identifier !== usdTokenIdentifier) return null
-      if (usdPerBtc === undefined) return null
-      const sats = tokenAmountInSats(amount, decimals, usdPerBtc)
-      return sats === null ? null : amountBucketForSats(sats)
+      if (!details || !PaymentDetails.Token.instanceOf(details)) return null;
+      const { identifier, decimals } = details.inner.metadata;
+      if (!usdTokenIdentifier || identifier !== usdTokenIdentifier) return null;
+      if (usdPerBtc === undefined) return null;
+      const sats = tokenAmountInSats(amount, decimals, usdPerBtc);
+      return sats === null ? null : amountBucketForSats(sats);
     }
     default:
-      return null
+      return null;
   }
-}
+};

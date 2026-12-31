@@ -1,41 +1,37 @@
-import { useCallback, useMemo } from "react"
-
-import { GaloyInstance, resolveGaloyInstanceOrDefault } from "@app/config"
-import {
-  useSimulatedOutage,
-  withSimulatedGraphqlOutage,
-} from "@app/config/simulated-outage"
-import { usePersistentStateContext } from "@app/store/persistent-state"
+import { type BlinkInstance, resolveBlinkInstanceOrDefault } from '@app/config';
+import { useSimulatedOutage, withSimulatedGraphqlOutage } from '@app/config/simulated-outage';
+import { usePersistentStateContext } from '@app/store/persistent-state';
+import { useCallback, useMemo } from 'react';
 
 export const useAppConfig = () => {
-  const { persistentState, updateState } = usePersistentStateContext()
+  const { persistentState, updateState } = usePersistentStateContext();
   /** A no-op outside `__DEV__`, where the store always reads "no outage". */
-  const simulatedOutage = useSimulatedOutage()
+  const simulatedOutage = useSimulatedOutage();
 
   const appConfig = useMemo(
     () => ({
-      token: persistentState.galoyAuthToken,
-      galoyInstance: withSimulatedGraphqlOutage(
-        resolveGaloyInstanceOrDefault(persistentState.galoyInstance),
+      token: persistentState.blinkAuthToken,
+      blinkInstance: withSimulatedGraphqlOutage(
+        resolveBlinkInstanceOrDefault(persistentState.blinkInstance),
         simulatedOutage.graphql,
       ),
     }),
-    [persistentState.galoyAuthToken, persistentState.galoyInstance, simulatedOutage],
-  )
+    [persistentState.blinkAuthToken, persistentState.blinkInstance, simulatedOutage],
+  );
 
-  const setGaloyInstance = useCallback(
-    (newInstance: GaloyInstance) => {
+  const setBlinkInstance = useCallback(
+    (newInstance: BlinkInstance) => {
       updateState((state) => {
         if (state)
           return {
             ...state,
-            galoyInstance: newInstance,
-          }
-        return undefined
-      })
+            blinkInstance: newInstance,
+          };
+        return undefined;
+      });
     },
     [updateState],
-  )
+  );
 
   const saveToken = useCallback(
     async (token: string) => {
@@ -43,33 +39,33 @@ export const useAppConfig = () => {
         if (state)
           return {
             ...state,
-            galoyAuthToken: token,
-          }
-        return undefined
-      })
+            blinkAuthToken: token,
+          };
+        return undefined;
+      });
     },
     [updateState],
-  )
+  );
 
   const saveTokenAndInstance = useCallback(
-    async ({ token, instance }: { token: string; instance: GaloyInstance }) => {
+    async ({ token, instance }: { token: string; instance: BlinkInstance }) => {
       updateState((state) => {
         if (state)
           return {
             ...state,
-            galoyInstance: instance,
-            galoyAuthToken: token,
-          }
-        return undefined
-      })
+            blinkInstance: instance,
+            blinkAuthToken: token,
+          };
+        return undefined;
+      });
     },
     [updateState],
-  )
+  );
 
   return {
     appConfig,
-    setGaloyInstance,
+    setBlinkInstance,
     saveToken,
     saveTokenAndInstance,
-  }
-}
+  };
+};

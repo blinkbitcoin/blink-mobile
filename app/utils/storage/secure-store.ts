@@ -1,4 +1,4 @@
-import * as Keychain from "react-native-keychain"
+import * as Keychain from 'react-native-keychain';
 
 /**
  * The Keychain-backed secure store: one item per slot, read and written through
@@ -16,7 +16,7 @@ import * as Keychain from "react-native-keychain"
  *
  * See blinkbitcoin/blink-wip#1160.
  */
-const SERVER_NAMESPACE = "secure-store.blink.local"
+const SERVER_NAMESPACE = 'secure-store.blink.local';
 
 /**
  * One server per slot, and never a server another feature already owns.
@@ -31,7 +31,7 @@ const SERVER_NAMESPACE = "secure-store.blink.local"
  * The same by-server delete is why the namespace must not collide with
  * `BLINK_DOMAIN`: a slot stored there would erase the iCloud mnemonic backup.
  */
-export const serverFor = (slot: string): string => `${SERVER_NAMESPACE}/${slot}`
+export const serverFor = (slot: string): string => `${SERVER_NAMESPACE}/${slot}`;
 
 /**
  * "Nothing stored" is kept distinct from "the read failed". Collapsing them is
@@ -39,14 +39,14 @@ export const serverFor = (slot: string): string => `${SERVER_NAMESPACE}/${slot}`
  * credential downstream.
  */
 export type SecureRead =
-  | { readonly status: "found"; readonly value: string }
-  | { readonly status: "absent" }
-  | { readonly status: "failed"; readonly err: unknown }
+  | { readonly status: 'found'; readonly value: string }
+  | { readonly status: 'absent' }
+  | { readonly status: 'failed'; readonly err: unknown };
 
 export type SecureExists =
-  | { readonly status: "yes" }
-  | { readonly status: "no" }
-  | { readonly status: "failed"; readonly err: unknown }
+  | { readonly status: 'yes' }
+  | { readonly status: 'no' }
+  | { readonly status: 'failed'; readonly err: unknown };
 
 /**
  * `getInternetCredentials` resolves `false` only for `errSecItemNotFound` and
@@ -60,14 +60,14 @@ export type SecureExists =
  */
 export const secureRead = async (slot: string): Promise<SecureRead> => {
   try {
-    const credentials = await Keychain.getInternetCredentials(serverFor(slot))
-    if (credentials === false) return { status: "absent" }
-    if (!credentials.password) return { status: "absent" }
-    return { status: "found", value: credentials.password }
+    const credentials = await Keychain.getInternetCredentials(serverFor(slot));
+    if (credentials === false) return { status: 'absent' };
+    if (!credentials.password) return { status: 'absent' };
+    return { status: 'found', value: credentials.password };
   } catch (err) {
-    return { status: "failed", err }
+    return { status: 'failed', err };
   }
-}
+};
 
 /**
  * Existence without decryption. `hasInternetCredentials` resolves `YES` even on
@@ -77,13 +77,13 @@ export const secureRead = async (slot: string): Promise<SecureRead> => {
  */
 export const secureExists = async (slot: string): Promise<SecureExists> => {
   try {
-    const exists = await Keychain.hasInternetCredentials({ server: serverFor(slot) })
-    if (exists) return { status: "yes" }
-    return { status: "no" }
+    const exists = await Keychain.hasInternetCredentials({ server: serverFor(slot) });
+    if (exists) return { status: 'yes' };
+    return { status: 'no' };
   } catch (err) {
-    return { status: "failed", err }
+    return { status: 'failed', err };
   }
-}
+};
 
 /**
  * The secret always goes in `password`; `username` carries the slot name so
@@ -112,23 +112,23 @@ export const secureWrite = async (
   value: string,
   accessible: Keychain.ACCESSIBLE,
 ): Promise<boolean> => {
-  if (!value) return false
+  if (!value) return false;
 
   try {
     const result = await Keychain.setInternetCredentials(serverFor(slot), slot, value, {
       accessible,
-    })
-    return result !== false
+    });
+    return result !== false;
   } catch {
-    return false
+    return false;
   }
-}
+};
 
 export const secureRemove = async (slot: string): Promise<boolean> => {
   try {
-    await Keychain.resetInternetCredentials({ server: serverFor(slot) })
-    return true
+    await Keychain.resetInternetCredentials({ server: serverFor(slot) });
+    return true;
   } catch {
-    return false
+    return false;
   }
-}
+};

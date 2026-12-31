@@ -1,0 +1,31 @@
+query Globals {
+  globals {
+    network
+    nodesIds
+    blockInfo {
+      blockHash
+      blockHeight
+    }
+    feesInformation {
+      deposit {
+        minBankFee
+        minBankFeeThreshold
+        tiers {
+          maxAmount
+          amount
+        }
+      }
+      inactivityFee {
+        usdCentsPerMonth
+        effectiveFrom
+      }
+    }
+    accountLimitsByLevel {
+      level
+      interval
+      withdrawal
+      internalSend
+      convert
+    }
+  }
+}

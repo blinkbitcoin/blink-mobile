@@ -1,1 +1,1 @@
-export * from "./percentage-selector"
+export * from './percentage-selector';

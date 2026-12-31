@@ -37,7 +37,7 @@
     "discardSecretBody": "A titok csak most jelenik meg. Ha most távozik, a kulcs nem állítható vissza, és újat kell létrehoznia.",
     "done": "Kész"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Fizetés fogadása így:",
     "buttonTitle": "Állítsd be a címed",
     "yourLightningAddress": "A Lightning címed",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink logó",
     "logInCreateAccount": "Bejelentkezés / felhasználói fiók létrehozása",
     "createAccount": "Új fiók létrehozása",
     "exploreWallet": "Tárca felfedezése",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "Beváltás: {amountToRedeem: string} innen: {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "QR kód beolvasása a fotóidból",
     "invalidContent": "Ezt találtuk:\n\n{found: string}\n\nEz nem egy érvényes Bitcoin cím vagy Lightning fizetési kérelem",
     "expiredContent": "Ezt találtuk:\n\n{found: string}\n\nEz a fizetési kérelem lejárt",
     "unresolvedContent": "Ezt találtuk:\n\n{found: string}\n\nNem tudtuk feldolgozni ezt a kódot. Lehet, hogy lejárt, vagy a szolgáltatás átmenetileg nem érhető el. Kérj új kódot, vagy próbáld újra később.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "A fizetéshez tartozó fiók keresése...",
     "txNotFoundInAccounts": "Ez a fizetés nem található az eszköz egyik fiókjában sem. Lehet, hogy egy kijelentkezett fiókhoz tartozik.",
     "txLoadFailed": "Nem sikerült betölteni ezt a fizetést. Ellenőrizze a kapcsolatot, és próbálja újra.",
-    "switchedForPayment": "Átváltás erre: {identifier: string}, hogy megjelenjen ez a fizetés"
+    "switchedForPayment": "Átváltás erre: {identifier: string}, hogy megjelenjen ez a fizetés",
+    "copy": "{entry: string} másolása",
+    "openInBrowser": "{entry: string} megnyitása a böngészőben"
   },
   "FeeRatesScreen": {
     "title": "Díjszabás",
@@ -3198,6 +3202,18 @@
     "tapToSetAmount": "Összeg beállítása"
   },
   "Accessibility": {
+    "amountIn": "Összeg ebben: {currency: string}",
+    "clear": "Törlés",
+    "copyInviteLink": "Meghívó link másolása",
+    "hideBalance": "Egyenleg elrejtése",
+    "hidePassword": "Jelszó elrejtése",
+    "loading": "Betöltés",
+    "mapPlace": "Bitcoint elfogadó hely",
+    "moreInfo": "További információ",
+    "openInBrowser": "Megnyitás böngészőben",
+    "showBalance": "Egyenleg megjelenítése",
+    "showPassword": "Jelszó megjelenítése",
+    "swapAccounts": "Számlák felcserélése",
     "deleteKey": "Törlés",
     "swapCurrencyHint": "Átváltja a pénznemet, amelyben az összeget megadja",
     "switchToWallet": "Váltás erre: {wallet: string}",

@@ -1,40 +1,41 @@
-import React, { useEffect, useState, useSyncExternalStore } from "react"
-
-import { ApolloClient, useApolloClient } from "@apollo/client"
-import { useFeatureFlags, useRemoteConfig } from "@app/config/feature-flags-context"
-import { RegionCheckDocument, RegionCheckQuery } from "@app/graphql/generated"
-import { AccountMode } from "@app/types/account"
+import type { ApolloClient } from '@apollo/client';
+import { useApolloClient } from '@apollo/client/react';
+import { useFeatureFlags, useRemoteConfig } from '@app/config/feature-flags-context';
+import { RegionCheckDocument, type RegionCheckQuery } from '@app/graphql/generated';
+import { AccountMode } from '@app/types/account';
 import {
   getIpCountryLookupGeneration,
   resolveIpCountryCodeCached,
   subscribeToIpCountryLookup,
-} from "@app/utils/ip-country-lookup"
+} from '@app/utils/ip-country-lookup';
+import type React from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
-import { useSelfCustodialAccountMode } from "../hooks/use-self-custodial-account-mode"
-import { useSparkNetwork } from "../hooks/use-spark-network"
-import { measurementGeneration, measureOnce, ScEvent } from "../measurement"
-import { regionCheckOutcome } from "../region-check-outcome"
+import { useSelfCustodialAccountMode } from '../hooks/use-self-custodial-account-mode';
+import { useSparkNetwork } from '../hooks/use-spark-network';
+import { measurementGeneration, measureOnce, ScEvent } from '../measurement';
+import { regionCheckOutcome } from '../region-check-outcome';
 
 /** The server's country for this session, or undefined when it resolved none or could
  *  not be reached. Never served from a cache: the answer follows the connection. Never
  *  merged into a request already in flight either: Apollo joins identical queries by
  *  default, and the one in flight may be the previous session's. */
-const fetchRegionCountry = (client: ApolloClient<object>): Promise<string | undefined> =>
+const fetchRegionCountry = (client: ApolloClient): Promise<string | undefined> =>
   client
     .query<RegionCheckQuery>({
       query: RegionCheckDocument,
-      fetchPolicy: "no-cache",
+      fetchPolicy: 'no-cache',
       context: { queryDeduplication: false },
     })
     .then(({ data }) => data?.regionCheck?.countryCode ?? undefined)
-    .catch(() => undefined)
+    .catch(() => undefined);
 
 type SessionCountries = {
   /** The session, account and network the reads were made for. */
-  sessionKey: string
-  regionCountry: string | undefined
-  ipCountry: string | undefined
-}
+  sessionKey: string;
+  regionCountry: string | undefined;
+  ipCountry: string | undefined;
+};
 
 /**
  * Reports the region check once per session per account (`sc_region_checked`, KB-27,
@@ -56,37 +57,37 @@ type SessionCountries = {
  * whose context ends before it is delivered.
  */
 const RegionCheckReporter: React.FC = () => {
-  const client = useApolloClient()
+  const client = useApolloClient();
   const {
     selfCustodialCreationBlockedCountries,
     selfCustodialDollarBalanceBlockedCountries,
     selfCustodialTransferBlockedCountries,
-  } = useRemoteConfig()
-  const { remoteConfigReady } = useFeatureFlags()
-  const { activeAccountId } = useSelfCustodialAccountMode()
-  const network = useSparkNetwork()
+  } = useRemoteConfig();
+  const { remoteConfigReady } = useFeatureFlags();
+  const { activeAccountId } = useSelfCustodialAccountMode();
+  const network = useSparkNetwork();
   const ipGeneration = useSyncExternalStore(
     subscribeToIpCountryLookup,
     getIpCountryLookupGeneration,
-  )
-  const sessionKey = `${ipGeneration}:${activeAccountId}:${network}`
-  const [countries, setCountries] = useState<SessionCountries | null>(null)
+  );
+  const sessionKey = `${ipGeneration}:${activeAccountId}:${network}`;
+  const [countries, setCountries] = useState<SessionCountries | null>(null);
 
   useEffect(() => {
-    let active = true
+    let active = true;
     Promise.all([resolveIpCountryCodeCached(), fetchRegionCountry(client)]).then(
       ([ipCountry, regionCountry]) => {
-        if (active) setCountries({ sessionKey, regionCountry, ipCountry })
+        if (active) setCountries({ sessionKey, regionCountry, ipCountry });
       },
-    )
+    );
     return () => {
-      active = false
-    }
-  }, [client, sessionKey])
+      active = false;
+    };
+  }, [client, sessionKey]);
 
   useEffect(() => {
     /** An empty list mid-fetch would read as a country nothing restricts. */
-    if (!remoteConfigReady || countries?.sessionKey !== sessionKey) return
+    if (!remoteConfigReady || countries?.sessionKey !== sessionKey) return;
     measureOnce(
       `region:${measurementGeneration()}:${ipGeneration}`,
       ScEvent.RegionChecked,
@@ -99,7 +100,7 @@ const RegionCheckReporter: React.FC = () => {
           transfer: selfCustodialTransferBlockedCountries,
         },
       }),
-    )
+    );
   }, [
     countries,
     sessionKey,
@@ -108,14 +109,14 @@ const RegionCheckReporter: React.FC = () => {
     selfCustodialCreationBlockedCountries,
     selfCustodialDollarBalanceBlockedCountries,
     selfCustodialTransferBlockedCountries,
-  ])
+  ]);
 
-  return null
-}
+  return null;
+};
 
 /** Mounted only for an Enhanced account, so this adds no location lookup to a custodial,
  *  Incognito or unset session: in Incognito no lookup may run at all. */
 export const RegionCheckTelemetryMount: React.FC = () => {
-  const { accountMode } = useSelfCustodialAccountMode()
-  return accountMode === AccountMode.Enhanced ? <RegionCheckReporter /> : null
-}
+  const { accountMode } = useSelfCustodialAccountMode();
+  return accountMode === AccountMode.Enhanced ? <RegionCheckReporter /> : null;
+};

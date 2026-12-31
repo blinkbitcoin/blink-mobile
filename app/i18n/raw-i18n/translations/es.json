@@ -37,7 +37,7 @@
         "discardSecretBody": "Esta es la única vez que se muestra el secreto. Si sales ahora, la clave no se podrá recuperar y tendrás que crear una nueva.",
         "done": "Listo"
     },
-    "GaloyAddressScreen": {
+    "BlinkAddressScreen": {
         "title": "Recibe pagos usando: ",
         "buttonTitle": "Establece tu dirección ",
         "yourLightningAddress": "Tu dirección Lightning",
@@ -2088,6 +2088,7 @@
         }
     },
     "GetStartedScreen": {
+        "logoLabel": "Logotipo de Blink",
         "logInCreateAccount": "Log in / Crear Cuenta",
         "createAccount": "Crear nueva cuenta",
         "exploreWallet": "Explora la wallet",
@@ -2298,6 +2299,7 @@
         "redeemAmountFrom": "Canjear {amountToRedeem: string} de {domain: string}"
     },
     "ScanningQRCodeScreen": {
+        "openGallery": "Escanear un código QR de tus fotos",
         "invalidContent": "Encontramos lo siguiente:\n\n{found: string}\n\nEsto no es una dirección Bitcoin o factura Lightning válida",
         "expiredContent": "Hemos encontrado:\n\n{found: string}\n\nEsta factura ha caducado",
         "unresolvedContent": "Hemos encontrado:\n\n{found: string}\n\nNo hemos podido procesar este código. Puede que haya caducado o que el servicio no esté disponible temporalmente. Pide un código nuevo o vuelve a intentarlo más tarde.",
@@ -2772,7 +2774,9 @@
         "findingAccount": "Buscando la cuenta de este pago...",
         "txNotFoundInAccounts": "Este pago no se encontró en ninguna cuenta de este dispositivo. Puede pertenecer a una cuenta cuya sesión fue cerrada.",
         "txLoadFailed": "No se pudo cargar este pago. Verifica tu conexión e intenta de nuevo.",
-        "switchedForPayment": "Se cambió a {identifier: string} para mostrar este pago"
+        "switchedForPayment": "Se cambió a {identifier: string} para mostrar este pago",
+        "copy": "Copiar {entry: string}",
+        "openInBrowser": "Abrir {entry: string} en el navegador"
     },
     "FeeRatesScreen": {
         "title": "Tarifas de comisiones",
@@ -3198,6 +3202,18 @@
         "tapToSetAmount": "Fijar cantidad"
     },
     "Accessibility": {
+        "amountIn": "Monto en {currency: string}",
+        "clear": "Borrar",
+        "copyInviteLink": "Copiar enlace de invitación",
+        "hideBalance": "Ocultar saldo",
+        "hidePassword": "Ocultar contraseña",
+        "loading": "Cargando",
+        "mapPlace": "Lugar que acepta bitcoin",
+        "moreInfo": "Más información",
+        "openInBrowser": "Abrir en el navegador",
+        "showBalance": "Mostrar saldo",
+        "showPassword": "Mostrar contraseña",
+        "swapAccounts": "Intercambiar cuentas",
         "deleteKey": "Borrar",
         "swapCurrencyHint": "Cambia la moneda en la que escribes la cantidad",
         "switchToWallet": "Cambiar a {wallet: string}",
