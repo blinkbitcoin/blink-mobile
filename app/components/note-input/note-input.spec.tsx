@@ -243,3 +243,20 @@ describe('NoteInput limit border', () => {
     expect(field().borderWidth).toBeUndefined();
   });
 });
+
+describe('NoteInput focus callback', () => {
+  it('tells the caller when the field is focused', async () => {
+    const onFocus = jest.fn();
+    await render(
+      <TypesafeI18n locale="en">
+        <ThemeProvider theme={theme}>
+          <NoteInput editable value="" onChangeText={jest.fn()} onFocus={onFocus} />
+        </ThemeProvider>
+      </TypesafeI18n>,
+    );
+
+    await fireEvent(screen.getByTestId('add-note'), 'focus');
+
+    expect(onFocus).toHaveBeenCalledTimes(1);
+  });
+});

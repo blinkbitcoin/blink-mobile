@@ -20,6 +20,9 @@ jest.mock('@app/components/atomic/blink-primary-button', () =>
 jest.mock('@app/graphql/generated', () =>
   jest.requireActual('../helpers/transaction-detail-mocks').mockGeneratedGraphql(),
 );
+jest.mock('@app/hooks/use-transaction-note-to-self', () =>
+  jest.requireActual('../helpers/transaction-detail-mocks').mockTransactionNoteToSelf(),
+);
 jest.mock('@app/hooks/use-display-currency', () =>
   jest.requireActual('../helpers/transaction-detail-mocks').mockDisplayCurrency(),
 );

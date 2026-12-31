@@ -90,6 +90,11 @@ jest.mock('@app/hooks', () => ({
     .useTransactionSeenState,
 }));
 
+jest.mock('@app/hooks/use-transaction-note-to-self', () =>
+  jest
+    .requireActual('../../../__tests__/helpers/transaction-detail-mocks')
+    .mockTransactionNoteToSelf(),
+);
 jest.mock('@app/hooks/use-display-currency', () => ({
   useDisplayCurrency: () => ({
     formatMoneyAmount: () => '1,000 sats',

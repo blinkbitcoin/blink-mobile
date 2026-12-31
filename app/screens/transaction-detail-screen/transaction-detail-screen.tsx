@@ -24,12 +24,15 @@ import { useActiveWallet } from '@app/hooks/use-active-wallet';
 import { useDisplayCurrency } from '@app/hooks/use-display-currency';
 import { useResolveTransactionAccount } from '@app/hooks/use-resolve-transaction-account';
 import { useScreenshot } from '@app/hooks/use-screenshot';
+import { useTransactionNoteToSelf } from '@app/hooks/use-transaction-note-to-self';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import { TransactionNoteToSelfNoticeModal } from '@app/self-custodial/components/transaction-note-to-self-notice-modal';
 import { useSelfCustodialTransactionFragments } from '@app/self-custodial/hooks/use-self-custodial-transaction-fragments';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import { toWalletAmount } from '@app/types/amounts';
 import { NO_TRANSACTIONS, PaymentType } from '@app/types/transaction';
+import { TRANSACTION_NOTE_TO_SELF_MAX_LENGTH } from '@app/types/transaction-note-to-self';
 import { testProps } from '@app/utils/testProps';
 import { toastShow } from '@app/utils/toast';
 import { type RouteProp, useNavigation } from '@react-navigation/native';
@@ -82,7 +85,6 @@ type Props = {
   route: RouteProp<RootStackParamList, 'transactionDetail'>;
 };
 
-const NOTE_TO_SELF_MAX_LENGTH = 140;
 const EMPTY_VALUE = '-';
 
 export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
@@ -94,8 +96,6 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
 
   const viewRef = React.useRef<ViewShotRef>(null);
   const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef);
-  // Not saved yet: the note to self lives only while the screen is open
-  const [noteToSelf, setNoteToSelf] = React.useState('');
 
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { hideAmount, toggleHideAmount } = useHideAmount();
@@ -104,6 +104,15 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
     appConfig: { blinkInstance },
   } = useAppConfig();
   const { txid } = route.params;
+  // Saved on this device for self-custodial; custodial keeps it only while the screen is open
+  const {
+    noteToSelf,
+    setNoteToSelf,
+    save: saveNoteToSelf,
+    onFocus: onNoteToSelfFocus,
+    isNoticeVisible: isNoteToSelfNoticeVisible,
+    dismissNotice: dismissNoteToSelfNotice,
+  } = useTransactionNoteToSelf(txid);
 
   const { data: homeData } = useHomeAuthedQuery({ fetchPolicy: 'cache-only' });
 
@@ -597,7 +606,13 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
             {isSelfCustodial ? (
               <NoteInput
                 value={noteToSelf}
-                onChangeText={setNoteToSelf}
+                onChangeText={(text) => {
+                  setNoteToSelf(text);
+                  // The clear icon empties the field without a blur
+                  if (!text) saveNoteToSelf();
+                }}
+                onBlur={saveNoteToSelf}
+                onFocus={onNoteToSelfFocus}
                 editable
                 big={false}
                 fontSize={14}
@@ -607,7 +622,7 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
                 limitBorder
                 placeholder={LL.TransactionDetailScreen.addNoteToSelf()}
                 placeholderTextColor={colors.textMuted}
-                maxLength={NOTE_TO_SELF_MAX_LENGTH}
+                maxLength={TRANSACTION_NOTE_TO_SELF_MAX_LENGTH}
                 style={styles.noteToSelfField}
               />
             ) : null}
@@ -641,6 +656,11 @@ export const TransactionDetailScreen: React.FC<Props> = ({ route }) => {
         {/* What Share captures: the send receipt, drawn off screen, cut to its content
             and only while the capture runs. */}
         {isTakingScreenshot && <TransactionReceipt ref={viewRef} {...receipt} />}
+
+        <TransactionNoteToSelfNoticeModal
+          isVisible={isNoteToSelfNoticeVisible}
+          onDismiss={dismissNoteToSelfNotice}
+        />
       </View>
     </Screen>
   );

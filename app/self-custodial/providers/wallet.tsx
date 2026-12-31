@@ -32,6 +32,7 @@ import {
   getSelfCustodialLightningAddress,
   setSelfCustodialLightningAddress,
 } from '../storage/account-index';
+import { preloadTransactionNotesToSelf } from '../storage/transaction-notes-to-self';
 
 /**
  * The statuses a fresh start can actually clear, which is a narrower set than
@@ -188,6 +189,11 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
   // ...and forgets which account the SDK last answered for.
   useEffect(() => {
     sdkAnsweredForRef.current = null;
+  }, [activeSelfCustodialAccountId]);
+
+  /** Notes to self are read before any details screen asks, so they show with it. */
+  useEffect(() => {
+    if (activeSelfCustodialAccountId) preloadTransactionNotesToSelf(activeSelfCustodialAccountId);
   }, [activeSelfCustodialAccountId]);
 
   /**

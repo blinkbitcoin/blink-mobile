@@ -22,6 +22,7 @@ import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
 export type NoteInputProps = {
   onBlur?: (() => void) | undefined;
+  onFocus?: () => void;
   onChangeText?: ((text: string) => void) | undefined;
   value?: string | undefined;
   editable?: boolean | undefined;
@@ -46,6 +47,7 @@ export const NoteInput: React.FC<NoteInputProps> = ({
   value,
   editable,
   onBlur,
+  onFocus,
   style,
   big = true,
   iconSize = 18,
@@ -101,7 +103,10 @@ export const NoteInput: React.FC<NoteInputProps> = ({
           placeholder={label}
           placeholderTextColor={placeholderTextColor ?? colors.textOnBackground}
           onChangeText={onChangeText}
-          onFocus={() => setIsFocused(true)}
+          onFocus={() => {
+            setIsFocused(true);
+            onFocus?.();
+          }}
           onBlur={() => {
             setIsFocused(false);
             onBlur?.();
