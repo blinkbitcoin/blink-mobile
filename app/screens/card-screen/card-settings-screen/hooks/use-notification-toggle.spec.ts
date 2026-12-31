@@ -105,7 +105,7 @@ describe('useNotificationToggle', () => {
 
     const { result } = await renderHook(() => useNotificationToggle());
 
-    expect(result.current.isCategoryEnabled(NotificationCategory.Payments)).toBe(false);
+    expect(result.current.isCategoryEnabled(NotificationCategory.CardAlerts)).toBe(false);
     expect(result.current.isCategoryEnabled(NotificationCategory.Marketing)).toBe(false);
   });
 
@@ -267,7 +267,7 @@ describe('useNotificationToggle', () => {
     const { result } = await renderHook(() => useNotificationToggle());
 
     await act(async () => {
-      await result.current.toggleCategory(NotificationCategory.Payments, false);
+      await result.current.toggleCategory(NotificationCategory.CardAlerts, false);
     });
 
     expect(mockToastShow).toHaveBeenCalledTimes(1);
