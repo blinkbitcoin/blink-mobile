@@ -280,7 +280,9 @@ describe('useNotificationToggle', () => {
   });
 
   it('shows no toast when the mutation succeeds', async () => {
-    mockEnableMutate.mockResolvedValue({ data: {} });
+    mockEnableMutate.mockResolvedValue({
+      data: { accountEnableNotificationCategory: { errors: [] } },
+    });
 
     const { result } = await renderHook(() => useNotificationToggle());
 
