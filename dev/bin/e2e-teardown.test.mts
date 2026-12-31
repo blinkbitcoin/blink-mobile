@@ -35,6 +35,19 @@ for (const { path, version } of BASHES)
       assert.equal(calls().at(-1), 'backend down DUMP=');
     });
 
+    it("leaves the backend running on GitHub's own machine, which is thrown away", () => {
+      const { root, run, calls } = box('');
+      const env = { WORKFLOWS_OUT: `${root}/out`, RUNNER_ENVIRONMENT: 'github-hosted' };
+      assert.equal(run(SCRIPT, [], env).status, 0);
+      assert.deepEqual(calls(), [`backend dump DUMP=${root}/out/backend.log`]);
+    });
+
+    it('stops the backend on a machine of our own, which is kept', () => {
+      const { run, calls } = box('');
+      assert.equal(run(SCRIPT, [], { RUNNER_ENVIRONMENT: 'self-hosted' }).status, 0);
+      assert.deepEqual(calls(), ['backend down DUMP=']);
+    });
+
     it('fails when the backend did not stop', () => {
       const { run } = box('exit 4\n');
       assert.equal(run(SCRIPT).status, 4);
