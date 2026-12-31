@@ -39,7 +39,8 @@ export const ReplaceCardOutcome = {
   AlreadyRequested: 'alreadyRequested',
   /** blink-card answered and refused the request, so it didn't go. */
   Failed: 'failed',
-  /** No answer says whether the request went, as when the network lost it: it may have. */
+  /** Whether a request stands isn't known, as when the network lost the answer, or an
+   *  open one couldn't be canceled: one may. */
   Unknown: 'unknown',
 } as const;
 
@@ -172,9 +173,10 @@ export const useReplaceCard = () => {
         case CancelOpenReplacementOutcome.InProgress:
           toastShow({ message: errorsLL.paymentInProgress(), LL });
           return ALREADY_REQUESTED;
+        /** The open request may still stand, so its lock stays with it. */
         case CancelOpenReplacementOutcome.Failed:
           toastShow({ message: errorsLL.replaceFailed(), LL });
-          return FAILED;
+          return UNKNOWN;
       }
     },
     [sendReplace, isMounted, cancelOpenReplacement, refuseAsAlreadyRequested, LL],

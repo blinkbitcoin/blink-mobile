@@ -214,13 +214,14 @@ describe('useReplaceCard', () => {
       );
     });
 
-    it("fails when the open one can't be read or canceled", async () => {
+    /** The open one may still stand. */
+    it("leaves the outcome unknown when the open one can't be read or canceled", async () => {
       mockMutate.mockResolvedValue(refusedAsRequested);
       mockCancelOpen.mockResolvedValue(CancelOpenReplacementOutcome.Failed);
 
       const outcome = await replace();
 
-      expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed);
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
       expect(mockMutate).toHaveBeenCalledTimes(1);
       expect(toastShow).toHaveBeenCalledWith(
         expect.objectContaining({ message: 'Failed to replace card. Please try again.' }),
@@ -416,7 +417,7 @@ describe('useReplaceCard', () => {
 
       const outcome = await replace();
 
-      expect(outcome?.outcome).toBe(ReplaceCardOutcome.Failed);
+      expect(outcome?.outcome).toBe(ReplaceCardOutcome.Unknown);
       expect(toastShow).toHaveBeenCalledWith(expect.objectContaining({ message: 'Network error' }));
     });
   });

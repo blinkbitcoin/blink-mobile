@@ -219,6 +219,7 @@ type Rendered = Awaited<ReturnType<typeof render>>;
 const REQUESTED = { outcome: 'requested', replacementId: 'r-1' };
 const FAILED = { outcome: 'failed' };
 const ALREADY_REQUESTED = { outcome: 'alreadyRequested' };
+const UNKNOWN = { outcome: 'unknown' };
 
 /** The address a member types on the delivery step, with an accent Rain does not take.
  *  One field at a time, as the form spreads the address it last rendered. */
@@ -2553,7 +2554,7 @@ describe('ReplaceCardScreen with its request out', () => {
     mockCardReplace.mockImplementationOnce(
       () =>
         new Promise((resolve) => {
-          refuse = () => resolve('failed');
+          refuse = () => resolve(FAILED);
         }),
     );
     const first = await renderReplaceScreen();
@@ -2615,7 +2616,7 @@ describe('ReplaceCardScreen with its request out', () => {
     mockCardReplace.mockImplementationOnce(
       () =>
         new Promise((resolve) => {
-          refuse = () => resolve('failed');
+          refuse = () => resolve(FAILED);
         }),
     );
     const first = await renderReplaceScreen();
@@ -3226,5 +3227,121 @@ describe('ReplaceCardScreen payment', () => {
     await act(async () => finish('paid'));
 
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+});
+
+/** A request that may have gone, or one already open, keeps the lock until it's known:
+ *  only blink-card's refusal, or a payment that ends the request, gives it back. */
+describe('ReplaceCardScreen after a request that did not go through', () => {
+  beforeEach(resetMocks);
+
+  afterEach(async () => {
+    await flushEffects();
+  });
+
+  /** Back from Confirm to the first step, then Damaged. */
+  const reportDamaged = async (rendered: Rendered) => {
+    await goBack();
+    await goBack();
+    await pressText(rendered, 'Damaged card');
+    await pressText(rendered, 'Continue');
+  };
+
+  /** Lost, the request, then Back to the first step and Damaged. */
+  const reportDamagedAfterLostRequest = async (cardId: string) => {
+    mockRouteCardId = cardId;
+    const rendered = await renderReplaceScreen();
+    await reachConfirm(rendered, 'Lost card');
+    expect(mockCardStatus).toBe('LOCKED');
+    await pressText(rendered, 'Pay $100.00');
+    expect(mockCardReplace).toHaveBeenCalledTimes(1);
+    await reportDamaged(rendered);
+    return rendered;
+  };
+
+  it.each([
+    ['whose answer was lost', UNKNOWN],
+    ['refused as one already open', ALREADY_REQUESTED],
+  ])('keeps the lock with a request %s, through Back and Damaged', async (_name, result) => {
+    mockCardReplace.mockResolvedValueOnce(result);
+
+    const rendered = await reportDamagedAfterLostRequest(`card-request-${result.outcome}`);
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+    expect(mockPayReplacement).not.toHaveBeenCalled();
+    expect(rendered.getByText('Delivery options')).toBeTruthy();
+  });
+
+  it('warns the card stays locked after a request whose answer was lost', async () => {
+    mockRouteCardId = 'card-request-lost-warning';
+    mockCardReplace.mockResolvedValueOnce(UNKNOWN);
+    const rendered = await renderReplaceScreen();
+    await reachConfirm(rendered, 'Lost card');
+
+    await pressText(rendered, 'Pay $100.00');
+
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(toastShow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message:
+          'Your card was locked but the replacement failed. Please contact support for assistance.',
+      }),
+    );
+  });
+
+  it('gives the lock back to the flow once blink-card refuses the request, so Damaged undoes it', async () => {
+    mockCardReplace.mockResolvedValueOnce(FAILED);
+
+    await reportDamagedAfterLostRequest('card-request-refused');
+
+    expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+    expect(mockCardStatus).toBe('ACTIVE');
+  });
+
+  /** A first request whose answer was lost, then a second one refused. */
+  it('keeps the lock with an earlier request that may have gone when a later one is refused', async () => {
+    mockRouteCardId = 'card-lost-then-refused';
+    mockCardReplace.mockResolvedValueOnce(UNKNOWN).mockResolvedValueOnce(FAILED);
+    const rendered = await renderReplaceScreen();
+    await reachConfirm(rendered, 'Lost card');
+    await pressText(rendered, 'Pay $100.00');
+    await pressText(rendered, 'Pay $100.00');
+    expect(mockCardReplace).toHaveBeenCalledTimes(2);
+
+    await reportDamaged(rendered);
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
+  });
+
+  /** The request went, and its payment answered. */
+  it.each([
+    ['ends it with the fee back', 'refunded'],
+    ['finds no such request', 'notFound'],
+  ])(
+    'gives the lock back to the flow once a payment %s, so Damaged undoes it',
+    async (_name, paid) => {
+      mockPayReplacement.mockResolvedValueOnce(paid);
+
+      await reportDamagedAfterLostRequest(`card-payment-${paid}`);
+
+      expect(mockPayReplacement).toHaveBeenCalledWith('r-1');
+      expect(mockUnlockCard).toHaveBeenCalledTimes(1);
+      expect(mockCardStatus).toBe('ACTIVE');
+    },
+  );
+
+  /** The request went, and its payment may have been charged or waits for funds. */
+  it.each([
+    ["didn't go through", 'notPaid'],
+    ['finds the balance short', 'shortOfBalance'],
+  ])('keeps the lock with a request whose payment %s', async (_name, paid) => {
+    mockPayReplacement.mockResolvedValueOnce(paid);
+
+    await reportDamagedAfterLostRequest(`card-payment-${paid}`);
+
+    expect(mockUnlockCard).not.toHaveBeenCalled();
+    expect(mockCardStatus).toBe('LOCKED');
   });
 });

@@ -56,6 +56,9 @@ type StepConfig = {
   isButtonDisabled: boolean;
 };
 
+/** A request whose lock already went with it has nothing to give back. */
+const keepLockWithRequest = (): void => undefined;
+
 export const ReplaceCardScreen: React.FC = () => {
   const styles = useStyles();
   const {
@@ -131,7 +134,6 @@ export const ReplaceCardScreen: React.FC = () => {
     queueFlowLockDecision,
     handLockToRequest,
     completeFlow,
-    handLockToRequest,
   } = useReplaceCardFlow({
     cardId,
     isVirtualCard,
@@ -354,8 +356,9 @@ export const ReplaceCardScreen: React.FC = () => {
   }, [completeFlow, isMounted, navigation, LL, colors.success]);
 
   /** Asks for the replacement, or takes the one kept for the same choices whose payment
-   *  didn't go through. None when it couldn't be asked for. A visit left meanwhile
-   *  cancels and asks for nothing more. */
+   *  didn't go through, with what gives the flow its lock back should the request turn
+   *  out gone. None when it couldn't be asked for. A visit left meanwhile cancels and
+   *  asks for nothing more. */
   const requestReplacement = useCallback(
     async (
       requestKey: string,
@@ -363,14 +366,17 @@ export const ReplaceCardScreen: React.FC = () => {
       isVisitCurrent: () => boolean,
     ) => {
       const keptId = readUnpaidReplacement(cardId, requestKey);
-      if (keptId) return keptId;
+      /** A kept request's lock went with it when its payment didn't go through. */
+      if (keptId) return { replacementId: keptId, giveLockBack: keepLockWithRequest };
 
       /** The flow's lock as it is now: the read right before the request may have
        *  locked the card. It goes with the request from here on. */
       const isLockedByFlowBeforeRequest = readFlowLock().isLocked;
       const giveLockBack = handLockToRequest();
       const result = await replaceCard(request, isVisitCurrent);
-      if (result.outcome === ReplaceCardOutcome.Requested) return result.replacementId;
+      if (result.outcome === ReplaceCardOutcome.Requested) {
+        return { replacementId: result.replacementId, giveLockBack };
+      }
 
       /** Only a refusal says the request didn't go. An open one, or one whose answer was
        *  lost, keeps the lock until it's known, so Damaged never undoes it meanwhile. */
@@ -431,8 +437,9 @@ export const ReplaceCardScreen: React.FC = () => {
     }
 
     const { request, key: requestKey } = chosenRequest;
-    const replacementId = await requestReplacement(requestKey, request, isVisitCurrent);
-    if (!replacementId) return;
+    const requested = await requestReplacement(requestKey, request, isVisitCurrent);
+    if (!requested) return;
+    const { replacementId, giveLockBack } = requested;
 
     /** A screen or a confirmation left meanwhile pays nothing: the request waits unpaid,
      *  and the same choices get it back from blink-card. */
@@ -466,14 +473,15 @@ export const ReplaceCardScreen: React.FC = () => {
         refetchBalance().catch(() => undefined);
         break;
       /** The payment told the member why, and may have been charged: the request may go
-       *  on, so the lock of a card reported lost or stolen is the request's, never undone
-       *  by a later damaged. The next tap pays the kept request again. */
+       *  on, so the lock of a card reported lost or stolen stays the request's, never
+       *  undone by a later damaged. The next tap pays the kept request again. */
       case PayReplacementOutcome.NotPaid:
-        if (isLockWanted) handLockToRequest();
         break;
-      /** The payment told the member why: the next tap asks for a new request. */
+      /** The payment told the member why: the request is gone, so the flow holds its
+       *  lock again, and the next tap asks for a new request. */
       case PayReplacementOutcome.Refunded:
       case PayReplacementOutcome.NotFound:
+        giveLockBack();
         break;
     }
   }, [
@@ -488,7 +496,6 @@ export const ReplaceCardScreen: React.FC = () => {
     isMounted,
     cardId,
     payReplacement,
-    handLockToRequest,
     LL,
     replacementFee,
     refetchBalance,

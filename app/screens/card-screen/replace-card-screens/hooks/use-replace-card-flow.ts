@@ -255,8 +255,6 @@ type UseReplaceCardFlowReturn = {
    *  should blink-card refuse the request. */
   handLockToRequest: () => () => void;
   completeFlow: () => void;
-  /** The request went, or may have: the card's lock is the request's from now on. */
-  handLockToRequest: () => void;
 };
 
 export const useReplaceCardFlow = ({
@@ -388,6 +386,5 @@ export const useReplaceCardFlow = ({
     queueFlowLockDecision: queueCardFlowLockDecision,
     handLockToRequest,
     completeFlow,
-    handLockToRequest,
   };
 };
