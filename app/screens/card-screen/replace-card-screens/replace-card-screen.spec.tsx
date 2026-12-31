@@ -1393,7 +1393,7 @@ describe('ReplaceCardScreen lock across visits', () => {
     await act(() => onBeforeRemove(backEvent));
 
     expect(backEvent.preventDefault).toHaveBeenCalled();
-    expect(rendered.getByText('Submit request')).toBeTruthy();
+    expect(rendered.getByText('Confirm replacement')).toBeTruthy();
     await act(async () => {
       answerRead('LOCKED');
     });
@@ -1401,6 +1401,44 @@ describe('ReplaceCardScreen lock across visits', () => {
 
     expect(mockUnlockCard).not.toHaveBeenCalled();
     expect(mockCardReplace).toHaveBeenCalledWith(expect.objectContaining({ issue: 'lost' }));
+  });
+
+  /** The card's fresh read before a lost or stolen request has no loading of its own. */
+  it('shows the Submit button busy for the whole submit, the read before the request included', async () => {
+    mockRouteCardId = 'card-busy-during-read';
+    const rendered = await renderReplaceScreen();
+    await pressText(rendered, 'Lost card');
+    await pressText(rendered, 'Continue');
+    let answerRead: (status: string) => void = () => {};
+    mockRefetchCards.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerRead = (status) =>
+            resolve({
+              data: {
+                me: { defaultAccount: { cards: [{ id: mockRouteCardId, status }] } },
+              },
+            });
+        }),
+    );
+    await typeAddress(rendered, { line1: '12 Rue Hélène', postalCode: '10001' });
+    await pressText(rendered, 'Continue');
+    expect(steppedCardLayout().props.loading).toBe(false);
+
+    await act(async () => {
+      await fireEvent.press(rendered.getByText('Submit request'));
+    });
+
+    expect(mockRefetchCards).toHaveBeenCalledTimes(2);
+    expect(steppedCardLayout().props.loading).toBe(true);
+
+    await act(async () => {
+      answerRead('LOCKED');
+    });
+    await flushEffects();
+
+    expect(mockCardReplace).toHaveBeenCalledTimes(1);
+    expect(steppedCardLayout().props.loading).toBe(false);
   });
 
   /** A card the member froze, unfrozen elsewhere, is locked by the read right before the
@@ -1704,8 +1742,9 @@ describe('ReplaceCardScreen lock across visits', () => {
     await pressText(rendered, 'Continue');
     await act(async () => {
       await fireEvent.press(rendered.getByText('Submit request'));
-      await fireEvent.press(rendered.getByText('Submit request'));
     });
+    /** The button is busy now: a second tap that landed before reaches the handler. */
+    await forceSubmit();
     await act(async () => finish('requested'));
 
     expect(mockCardReplace).toHaveBeenCalledTimes(1);
@@ -2343,7 +2382,7 @@ describe('ReplaceCardScreen with its request out', () => {
     await waitOutThePreviousDecision();
 
     expect((await pressBack()).preventDefault).not.toHaveBeenCalled();
-    expect(rendered.getByText('Submit request')).toBeTruthy();
+    expect(rendered.getByText('Confirm replacement')).toBeTruthy();
   });
 
   /** The request may still go once the screen is gone: a later damaged keeps the lock. */

@@ -313,7 +313,10 @@ export const ReplaceCardScreen: React.FC = () => {
   ]);
 
   /** A second tap can land before the loading state disables the button. */
-  const { run: runSubmitOnce } = submitGuard;
+  const { run: runSubmitOnce, isRunning: isSubmitRunning } = submitGuard;
+  /** Busy from the tap until the submit ends: the card's fresh read before a lost or
+   *  stolen request has no loading of its own, nor has the time between requests. */
+  const isSubmitBusy = useSyncExternalStore(submitGuard.subscribe, isSubmitRunning);
   const submitOnce = useCallback(
     () =>
       runSubmitOnce(async () => {
@@ -338,7 +341,7 @@ export const ReplaceCardScreen: React.FC = () => {
     reportIssueGuard.isRunning,
   );
 
-  const loading = replaceLoading || lockLoading || isReportIssueBusy;
+  const loading = replaceLoading || lockLoading || isReportIssueBusy || isSubmitBusy;
 
   const stepConfig = useMemo((): StepConfig => {
     switch (currentStep) {
