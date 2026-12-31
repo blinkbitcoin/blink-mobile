@@ -203,7 +203,7 @@ tags:
 - runFlow:
     when:
       visible:
-        text: (?-i)Restore wallet, Backup phrase
+        text: (?-i)Restore wallet button
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
@@ -211,14 +211,14 @@ tags:
       "true": ${output.storyContractExactCase}
     commands:
       - tapOn:
-          text: (?-i)Restore wallet, Backup phrase
+          text: (?-i)Restore wallet button
 - runFlow:
-    label: 'story-contract: case differs: "Restore wallet, Backup phrase"'
+    label: 'story-contract: case differs: "Restore wallet button"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
-          text: Restore wallet, Backup phrase
+          text: Restore wallet button
 - extendedWaitUntil:
     visible:
       text: Accept
