@@ -1668,8 +1668,8 @@ describe('ReplaceCardScreen lock across visits', () => {
 
     const rendered = await renderReplaceScreen();
     await pressText(rendered, 'Lost card');
-    // The press resolves only once the lock does, which waits on finishLock(): start it
-    // without awaiting, let its act() settle, and tap again while the lock is out.
+    // fireEvent runs the handler inside act() but does not wait for the promise it returns,
+    // so the lock stays out until finishLock(): let the first press settle, then tap again.
     const continueButton = rendered.getByText('Continue');
     const firstPress = fireEvent.press(continueButton);
     await new Promise<void>((resolve) => {
