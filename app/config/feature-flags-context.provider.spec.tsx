@@ -138,6 +138,11 @@ describe('FeatureFlagContextProvider', () => {
       });
     });
 
+    // A device that never reaches Firebase must not show the unavailable Buy and sell button
+    it('ships buyAndSellEnabled switched off', () => {
+      expect(defaultRemoteConfig.buyAndSellEnabled).toBe(false);
+    });
+
     it('fetches without a minimum interval, giving up after ten seconds', () => {
       expect(registeredSettings).toEqual({
         minimumFetchIntervalMillis: 0,
@@ -228,6 +233,7 @@ describe('FeatureFlagContextProvider', () => {
         nonCustodialEnabled: true,
         stableBalanceEnabled: true,
         btcMapPlacesEnabled: false,
+        buyAndSellEnabled: true,
         autoConvertMaxAttempts: 5,
         autoConvertPollMaxAttempts: 10,
         autoConvertPollIntervalMs: 250,
@@ -284,6 +290,7 @@ describe('FeatureFlagContextProvider', () => {
         nonCustodialEnabled: true,
         stableBalanceEnabled: true,
         btcMapPlacesEnabled: false,
+        buyAndSellEnabled: true,
         autoConvertMaxAttempts: 5,
         autoConvertPollMaxAttempts: 10,
         autoConvertPollIntervalMs: 250,
