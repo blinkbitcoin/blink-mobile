@@ -291,6 +291,52 @@ describe('resolve lnurl destination', () => {
         );
       }
     });
+
+    it('keeps a positive fixed amount as LNURL-pay rather than losing it to intraledger', async () => {
+      const lnurlPayParams = {
+        ...manualMockLnUrlPayServiceResponse('alice@ourdomain.com'),
+        min: 65 as Satoshis,
+        max: 65 as Satoshis,
+      };
+      mockRequestPayServiceParams.mockResolvedValue(lnurlPayParams);
+      mockGetParams.mockResolvedValue(manualMockLNURLResponse());
+      lnurlPaymentDestinationParams.accountDefaultWalletQuery.mockClear();
+
+      const destination = await resolveLnurlDestination(lnurlPaymentDestinationParams);
+
+      expect(destination).toEqual(
+        expect.objectContaining({
+          valid: true,
+          validDestination: expect.objectContaining({
+            paymentType: PaymentType.Lnurl,
+            lnurlParams: lnurlPayParams,
+          }),
+        }),
+      );
+      expect(lnurlPaymentDestinationParams.accountDefaultWalletQuery).not.toHaveBeenCalled();
+    });
+
+    it('does not treat an unpayable zero/zero response as a fixed amount', async () => {
+      const lnurlPayParams = {
+        ...manualMockLnUrlPayServiceResponse('alice@ourdomain.com'),
+        min: 0 as Satoshis,
+        max: 0 as Satoshis,
+      };
+      mockRequestPayServiceParams.mockResolvedValue(lnurlPayParams);
+      mockGetParams.mockResolvedValue(manualMockLNURLResponse());
+
+      const destination = await resolveLnurlDestination(lnurlPaymentDestinationParams);
+
+      expect(destination).toEqual(
+        expect.objectContaining({
+          valid: true,
+          validDestination: expect.objectContaining({
+            paymentType: PaymentType.Intraledger,
+            handle: 'alice',
+          }),
+        }),
+      );
+    });
   });
 
   describe('with username on external domain', () => {
