@@ -603,14 +603,14 @@ importers:
         specifier: 2.6.12
         version: 2.6.12
       '@blinkbitcoin/app-tooling':
-        specifier: github:blinkbitcoin/shared-workflows#460eb27ac5e25c784e138639d526dd0fb7fcf3c4&path:/packages/app-tooling
-        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4#path:/packages/app-tooling(@biomejs/biome@2.6.12)(@commitlint/config-conventional@21.3.0)(jest@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)))(lefthook@2.3.3)(oxlint@1.99.0)(typescript@7.1.2)
+        specifier: github:blinkbitcoin/shared-workflows#503a222cc31ed638d729835624c6c53ec6b7b94e&path:/packages/app-tooling
+        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e#path:/packages/app-tooling(@biomejs/biome@2.6.12)(@commitlint/config-conventional@21.3.0)(jest@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)))(lefthook@2.3.3)(oxlint@1.99.0)(typescript@7.1.2)
       '@blinkbitcoin/shard-runner':
-        specifier: github:blinkbitcoin/shared-workflows#460eb27ac5e25c784e138639d526dd0fb7fcf3c4&path:/packages/shard-runner
-        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4#path:/packages/shard-runner
+        specifier: github:blinkbitcoin/shared-workflows#503a222cc31ed638d729835624c6c53ec6b7b94e&path:/packages/shard-runner
+        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e#path:/packages/shard-runner
       '@blinkbitcoin/story-contract':
-        specifier: github:blinkbitcoin/shared-workflows#460eb27ac5e25c784e138639d526dd0fb7fcf3c4&path:/packages/story-contract
-        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4#path:/packages/story-contract(0c5e1d759e913558996b3c7ad8fc4dd7)
+        specifier: github:blinkbitcoin/shared-workflows#503a222cc31ed638d729835624c6c53ec6b7b94e&path:/packages/story-contract
+        version: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e#path:/packages/story-contract(0c5e1d759e913558996b3c7ad8fc4dd7)
       '@breeztech/breez-sdk-spark':
         specifier: 0.32.0
         version: 0.32.0
@@ -1482,9 +1482,9 @@ packages:
   '@bitcoinerlab/secp256k1@1.1.1':
     resolution: {integrity: sha512-uhjW51WfVLpnHN7+G0saDcM/k9IqcyTbZ+bDgLF3AX8V/a3KXSE9vn7UPBrcdU72tp0J4YPR7BHp2m7MLAZ/1Q==}
 
-  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4#path:/packages/app-tooling':
-    resolution: {gitHosted: true, integrity: sha512-w0eno5JbXNNtawI4REGO3svvxYjS2Nc9IVde52HdXqQ+QXEktljFsTXj2tw5epX4HqBC+d31IyodcW1FCv9Glg==, path: /packages/app-tooling, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4}
-    version: 0.18.0
+  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e#path:/packages/app-tooling':
+    resolution: {gitHosted: true, integrity: sha512-hFy650Gmo3duofMIvhBXIljv/mUcB0nTs+9Ct8LBNo9QVHrTz7L3TsCPcqai9En5SlfE1vIlD2C/B43OZsFQmQ==, path: /packages/app-tooling, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e}
+    version: 0.19.0
     engines: {node: '>=22.12'}
     hasBin: true
     peerDependencies:
@@ -1537,14 +1537,14 @@ packages:
       react: '*'
       react-native: '*'
 
-  '@blinkbitcoin/shard-runner@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4#path:/packages/shard-runner':
-    resolution: {gitHosted: true, integrity: sha512-w0eno5JbXNNtawI4REGO3svvxYjS2Nc9IVde52HdXqQ+QXEktljFsTXj2tw5epX4HqBC+d31IyodcW1FCv9Glg==, path: /packages/shard-runner, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4}
+  '@blinkbitcoin/shard-runner@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e#path:/packages/shard-runner':
+    resolution: {gitHosted: true, integrity: sha512-hFy650Gmo3duofMIvhBXIljv/mUcB0nTs+9Ct8LBNo9QVHrTz7L3TsCPcqai9En5SlfE1vIlD2C/B43OZsFQmQ==, path: /packages/shard-runner, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e}
     version: 0.2.1
     engines: {node: '>=26'}
     hasBin: true
 
-  '@blinkbitcoin/story-contract@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4#path:/packages/story-contract':
-    resolution: {gitHosted: true, integrity: sha512-w0eno5JbXNNtawI4REGO3svvxYjS2Nc9IVde52HdXqQ+QXEktljFsTXj2tw5epX4HqBC+d31IyodcW1FCv9Glg==, path: /packages/story-contract, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4}
+  '@blinkbitcoin/story-contract@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e#path:/packages/story-contract':
+    resolution: {gitHosted: true, integrity: sha512-hFy650Gmo3duofMIvhBXIljv/mUcB0nTs+9Ct8LBNo9QVHrTz7L3TsCPcqai9En5SlfE1vIlD2C/B43OZsFQmQ==, path: /packages/story-contract, tarball: https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e}
     version: 0.5.0
     engines: {node: '>=26'}
     hasBin: true
@@ -9531,7 +9531,7 @@ snapshots:
       '@noble/hashes': 1.8.0
       '@noble/secp256k1': 1.7.1
 
-  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4#path:/packages/app-tooling(@biomejs/biome@2.6.12)(@commitlint/config-conventional@21.3.0)(jest@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)))(lefthook@2.3.3)(oxlint@1.99.0)(typescript@7.1.2)':
+  '@blinkbitcoin/app-tooling@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e#path:/packages/app-tooling(@biomejs/biome@2.6.12)(@commitlint/config-conventional@21.3.0)(jest@30.5.2(@types/node@24.3.1)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.16.30)(@types/node@24.3.1)(typescript@7.1.2)))(lefthook@2.3.3)(oxlint@1.99.0)(typescript@7.1.2)':
     optionalDependencies:
       '@biomejs/biome': 2.6.12
       '@commitlint/config-conventional': 21.3.0
@@ -9555,9 +9555,9 @@ snapshots:
       react: 19.3.1
       react-native: 0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(@react-native-community/cli@21.1.2(supports-color@8.1.1)(typescript@7.1.2))(@react-native/metro-config@0.88.2(@babel/core@7.29.16(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.3)(react@19.3.1)(supports-color@8.1.1)
 
-  '@blinkbitcoin/shard-runner@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4#path:/packages/shard-runner': {}
+  '@blinkbitcoin/shard-runner@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e#path:/packages/shard-runner': {}
 
-  '@blinkbitcoin/story-contract@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/460eb27ac5e25c784e138639d526dd0fb7fcf3c4#path:/packages/story-contract(0c5e1d759e913558996b3c7ad8fc4dd7)':
+  '@blinkbitcoin/story-contract@https://codeload.github.com/blinkbitcoin/shared-workflows/tar.gz/503a222cc31ed638d729835624c6c53ec6b7b94e#path:/packages/story-contract(0c5e1d759e913558996b3c7ad8fc4dd7)':
     dependencies:
       '@anthropic-ai/sdk': 1.19.0(zod@4.6.7)
       '@babel/core': 7.29.0(supports-color@8.1.1)
