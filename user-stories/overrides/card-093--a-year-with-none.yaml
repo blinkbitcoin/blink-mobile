@@ -1,0 +1,18 @@
+hash: sha256:66ea70e6405d86c581e2b0ce82097db330cf71d015de6878365fbc853735d9bc
+# The story taps "2026", the year it was written in. A card with no transactions lists the
+# current year alone, so from January 1, 2027 there is no "2026" to tap. The step taps the year
+# that is listed, whichever it is; everything else is as written. To be corrected upstream in
+# blink-stories; this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: { kind: custodial } }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'card:no-transactions' },
+    }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: text, value: Card } }
+  - { kind: expectVisible, target: { kind: text, value: Blink Card } }
+  - { kind: tap, target: { kind: text, value: Statements } }
+  - { kind: tap, target: { kind: textMatches, value: '20[0-9]{2}' } }
+  - { kind: expectVisible, target: { kind: text, value: No statements } }

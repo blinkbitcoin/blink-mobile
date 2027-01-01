@@ -11,5 +11,5 @@ story("map-006: Surveyed this year", async (app) => {
   await app.tap({ text: "Search" });
   await app.type("lolita", { text: "Search" });
   await app.tap({ text: "Café Lolita" });
-  await app.expectVisible({ text: "Verified March 3, 2026" });
+  await app.expectVisible({ pattern: "Verified [A-Z][a-z]+ [0-9]{1,2}, 20[0-9]{2}" });
 });

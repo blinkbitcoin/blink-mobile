@@ -10,6 +10,6 @@ story("card-093: A year with none", async (app) => {
   await app.tap({ text: "Card" });
   await app.expectVisible({ text: "Blink Card" });
   await app.tap({ text: "Statements" });
-  await app.tap({ text: "2026" });
+  await app.tap({ pattern: "20[0-9]{2}" });
   await app.expectVisible({ text: "No statements" });
 });

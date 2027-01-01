@@ -142,21 +142,8 @@ tags:
           text: Café Lolita
 - extendedWaitUntil:
     visible:
-      text: Verified March 3, 2026
+      text: Verified [A-Z][a-z]+ [0-9]{1,2}, 20[0-9]{2}
     timeout: 15000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Verified March 3, 2026
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    label: 'story-contract: case differs: "Verified March 3, 2026"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - evalScript: ${true}
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:

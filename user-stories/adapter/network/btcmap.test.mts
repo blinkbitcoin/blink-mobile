@@ -3,6 +3,8 @@ import { describe, it } from 'node:test';
 import { btcMap } from './btcmap.mts';
 
 const ask = (path: string) => btcMap(path);
+const place = (id: number) =>
+  (ask(`/btcmap/v4/places/${id}`)?.body ?? {}) as Record<string, unknown>;
 const rows = (path: string) => ask(path)?.body as Record<string, unknown>[];
 
 describe('btcMap', () => {
@@ -53,8 +55,22 @@ describe('btcMap', () => {
     });
   });
 
+  it('surveyed every place but one 30 days ago or never, whatever the day a story is played', () => {
+    const surveyed = (id: number) => {
+      const at = place(id).verified_at;
+      return at === undefined
+        ? null
+        : Math.round((Date.now() - Date.parse(String(at))) / 86_400_000);
+    };
+    assert.deepEqual([1001, 1002, 1003, 1005, 1006].map(surveyed), [30, 30, 30, null, 30]);
+    // The one that is out of date, and stays so.
+    assert.ok((surveyed(1004) ?? 0) > 365);
+  });
+
   it('gives a place in full, as BTC Map words it', () => {
-    assert.deepEqual(ask('/btcmap/v4/places/1001')?.body, {
+    const { verified_at: surveyed, ...lolita } = place(1001);
+    assert.match(String(surveyed), /^\d{4}-\d\d-\d\dT[\d:.]+Z$/);
+    assert.deepEqual(lolita, {
       id: 1001,
       lat: 13.496743,
       lon: -89.439462,
@@ -69,7 +85,6 @@ describe('btcMap', () => {
       facebook: 'cafelolita',
       instagram: 'cafelolita',
       opening_hours: '24/7',
-      verified_at: '2026-03-03T12:00:00Z',
       description: 'Specialty coffee and Bitcoin in El Zonte.',
       'osm:payment:uri': 'https://pay.blink.sv/lolita',
       osm_id: 'node:1001',

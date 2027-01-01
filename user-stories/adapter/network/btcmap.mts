@@ -12,6 +12,12 @@
  */
 type Place = Readonly<Record<string, string | number>>;
 
+/**
+ * When the places the app calls verified were surveyed: 30 days ago. The app calls a place
+ * verified for one year, so a date written here would turn a story red on its anniversary.
+ */
+const SURVEYED_LATELY = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+
 const NAMED: readonly Place[] = [
   {
     id: 1001,
@@ -28,7 +34,7 @@ const NAMED: readonly Place[] = [
     facebook: 'cafelolita',
     instagram: 'cafelolita',
     opening_hours: '24/7',
-    verified_at: '2026-03-03T12:00:00Z',
+    verified_at: SURVEYED_LATELY,
     description: 'Specialty coffee and Bitcoin in El Zonte.',
     'osm:payment:uri': 'https://pay.blink.sv/lolita',
     osm_id: 'node:1001',
@@ -41,7 +47,7 @@ const NAMED: readonly Place[] = [
     name: 'Pupusería El Sol',
     address: 'Playa El Zonte',
     opening_hours: 'Mo-Su 10:00-21:00',
-    verified_at: '2026-12-01T00:00:00Z',
+    verified_at: SURVEYED_LATELY,
     osm_id: 'node:1002',
   },
   {
@@ -51,7 +57,7 @@ const NAMED: readonly Place[] = [
     icon: 'hotel',
     name: 'Hotel Playa',
     address: 'El Zonte Beachfront',
-    verified_at: '2026-12-01T00:00:00Z',
+    verified_at: SURVEYED_LATELY,
     osm_id: 'node:1003',
   },
   {
@@ -81,7 +87,7 @@ const NAMED: readonly Place[] = [
     name: 'Night Owl',
     address: 'West Road, El Zonte',
     opening_hours: 'Mo-Su off',
-    verified_at: '2026-03-03T12:00:00Z',
+    verified_at: SURVEYED_LATELY,
     osm_id: 'node:1006',
   },
 ];
