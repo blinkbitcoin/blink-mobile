@@ -34,7 +34,7 @@ lock_file="$dev/docker-compose.lock.yml"
 # `docker exec`, so the stack never clashes with another on the same machine.
 published_services=" oathkeeper "
 
-eval "$(node "$repo/node_modules/@blinkbitcoin/app-tooling/bin/ports.mjs" --sh --root "$repo")"
+eval "$("$repo/node_modules/.bin/ports" --sh --root "$repo")"
 export BLINK_BACKEND_PORT="$MOCK_API_PORT"
 # Core's helpers send their GraphQL here.
 export GALOY_ENDPOINT="localhost:$BLINK_BACKEND_PORT"
@@ -106,7 +106,8 @@ lock() {
   } >"$tmp"
   local name image digest has_ports
   while IFS=$'\t' read -r name image has_ports; do
-    [ -n "$image" ] || continue
+    # A service without an image of its own (jq says "-": read would skip an empty field).
+    [ "$image" != - ] || continue
     if [[ "$image" == *@sha256:* ]]; then
       digest="${image#*@}"
       image="${image%@*}"
@@ -114,7 +115,7 @@ lock() {
       digest=""
       [ "${REFRESH:-}" = 1 ] || digest="$(locked_digest "$image")"
       if [ -z "$digest" ]; then
-        digest="$(docker buildx imagetools inspect "$image" --format '{{json .Manifest}}' | jq -r '.digest')"
+        digest="$(docker buildx imagetools inspect "$image" --format '{{json .Manifest}}' | jq -r '.digest' || true)"
         [[ "$digest" == sha256:* ]] || die "could not resolve a digest for $image"
         log "looked up $image: $digest"
       fi
@@ -123,9 +124,9 @@ lock() {
     if [ "$has_ports" = true ] && [[ "$published_services" != *" $name "* ]]; then
       printf '    ports: !reset []\n' >>"$tmp"
     fi
-  done < <(jq -r '.services | to_entries[] | [.key, (.value.image // ""), (.value.ports != null)] | @tsv' <<<"$services")
+  done < <(jq -r '.services | to_entries[] | [.key, (.value.image // "-"), (.value.ports != null)] | @tsv' <<<"$services")
   mv "$tmp" "$lock_file"
-  log "wrote ${lock_file#"$dev/../"}"
+  log "wrote ${lock_file#"$repo/"}"
 }
 
 # Core's init_lnd_channel tries `openchannel` ten times back to back, right after
@@ -185,6 +186,56 @@ channel_count() {
   (helpers && lnd_cli listchannels 2>/dev/null | jq '.channels | length') || echo 0
 }
 
+# One GraphQL call to the local API, its answer on stdout: api_call QUERY VARIABLES [TOKEN].
+api_call() {
+  curl -s -m 10 -H 'Content-Type: application/json' ${3:+-H "Authorization: Bearer $3"} \
+    -d "$(jq -n --arg query "$1" --argjson variables "$2" '{query: $query, variables: $variables}')" \
+    "$GALOY_ENDPOINT/graphql"
+}
+
+# Does what the quickstart is about to do: log in, then get a Bitcoin address. Fails with the
+# API's answer, or `no answer`, in api_answer. TRY (0 to 99) picks the phone number, a new
+# user each time: the API allows 8 logins an hour for a number and 20 addresses for an
+# account, so trying one user again and again, the quickstart's own above all, locks it out.
+api_answer=""
+api_works() {
+  local phone token wallet input
+  phone="$(printf '+165055501%02d' "$1")"
+  # shellcheck disable=SC2016 # $input is GraphQL's variable, not the shell's
+  api_answer="$(api_call 'mutation ($input: UserLoginInput!) { userLogin(input: $input) { authToken errors { message } } }' \
+    "$(jq -n --arg phone "$phone" '{input: {phone: $phone, code: "000000"}}')")" || api_answer="no answer"
+  token="$(jq -r '.data.userLogin.authToken // empty' <<<"$api_answer" 2>/dev/null)" || return 1
+  [ -n "$token" ] || return 1
+  api_answer="$(api_call '{ me { defaultAccount { wallets { id walletCurrency } } } }' '{}' "$token")" ||
+    api_answer="no answer"
+  wallet="$(jq -r '.data.me.defaultAccount.wallets[]? | select(.walletCurrency == "BTC") .id' <<<"$api_answer" 2>/dev/null)" || return 1
+  [ -n "$wallet" ] || return 1
+  input="$(jq -n --arg id "$wallet" '{input: {walletId: $id}}')"
+  # shellcheck disable=SC2016 # as above
+  api_answer="$(api_call 'mutation ($input: OnChainAddressCreateInput!) { onChainAddressCreate(input: $input) { address errors { message } } }' \
+    "$input" "$token")" || api_answer="no answer"
+  jq -e '.data.onChainAddressCreate.address' <<<"$api_answer" >/dev/null 2>&1
+}
+
+# The quickstart waits for a public query only, then logs its user in and asks for an
+# address at once. The services behind those two can start later than the gateway: the
+# quickstart then stops with no message at all, its own retry of the login never retrying
+# (`login_user && break` hides the failure). So wait here until both work.
+wait_for_api() {
+  local attempt
+  for ((attempt = 1; attempt <= 60; attempt++)); do
+    api_works "$attempt" && return 0
+    [ "$attempt" -eq 60 ] || sleep 2
+  done
+  die "the API is not ready after 60 tries; its last answer: $api_answer"
+}
+
+run_quickstart() {
+  (cd "$dev" && bash "$quickstart/bin/quickstart.sh") && return 0
+  api_works 0 && die "quickstart failed, though the API logs a user in and gives an address"
+  die "quickstart failed; the API answers: $api_answer"
+}
+
 up() {
   command -v docker >/dev/null || die "docker is not installed"
   require_pinned
@@ -203,7 +254,8 @@ up() {
   # never ran or never finished (a fresh stack, or an earlier `up` that failed).
   if [ "$(channel_count)" -eq 0 ]; then
     log "seeding the chain and opening the lightning channel"
-    (cd "$dev" && bash "$quickstart/bin/quickstart.sh")
+    wait_for_api
+    run_quickstart
     ensure_channel
     balance_channel
   else
@@ -227,7 +279,7 @@ case "${1:-}" in
     lock
     ;;
   *)
-    sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac

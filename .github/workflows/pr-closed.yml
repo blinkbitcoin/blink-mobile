@@ -8,4 +8,4 @@ permissions:
 jobs:
   pr-closed:
     name: Cleanup
-    uses: blinkbitcoin/shared-workflows/.github/workflows/pr-closed.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/pr-closed.yml@503a222cc31ed638d729835624c6c53ec6b7b94e # v0.39.0

@@ -1,0 +1,17 @@
+# The save fails in this scenario, and the app then puts the switch back on with the toast, so
+# the step library's "I switch … off", which waits for the switch to read off afterwards,
+# never ends. The switch is checked to be on and then tapped, which is switching it off.
+hash: sha256:d9abdd62499acc0a511a243ccfe51828e4e10c393a1e378136e6dd50b751a86a
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: dev-scenario, on: 'card:notif-error' } }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: text, value: Card } }
+  - { kind: tap, target: { kind: a11yLabel, value: Card settings } }
+  - { kind: expectVisible, target: { kind: text, value: Card settings } }
+  - { kind: expectSwitch, target: { kind: a11yLabel, value: Transaction alerts }, on: true }
+  - { kind: tap, target: { kind: a11yLabel, value: Transaction alerts } }
+  - {
+      kind: expectVisible,
+      target: { kind: textMatches, value: '(.*\. )?Failed to update notification settings[\s\S]*' },
+    }

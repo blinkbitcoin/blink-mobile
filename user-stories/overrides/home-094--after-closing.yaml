@@ -1,0 +1,18 @@
+# "After closing": the modal "Secure your funds" is shown from 21,000 sats (home-026), and the
+# Given's wallet holds 10,000, which only gets the banner: the plan's "Close" closed the banner
+# the story then looks for. The wallet is funded with 50,000 sats the way home-026 does it, which
+# is also the one amount the dev-switch flow leaves the modal up for.
+# The modal is closed with Back, as the fixture flows close it: its only close control is an icon
+# with no accessible name (app/components/custom-modal/custom-modal.tsx, "modal-close"; the
+# backup modal passes no closeIconButtonAccessibilityLabel), so nothing on it reads "Close".
+# The modal covers Home, so Home's own checks ("I am on Home", "Home is focused") come after it.
+hash: sha256:e7e5741a5fd357de8d0edb30344335da09d5776b69319a174412c21da18ed9ae
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: dev-scenario, on: 'sc:fund:50000' } }
+  - { kind: expectVisible, target: { kind: text, value: Secure your funds } }
+  - { kind: back }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }
+  - { kind: expectVisible, target: { kind: text, value: Your funds are at risk } }
+  - { kind: expectNotVisible, target: { kind: text, value: Secure your funds } }

@@ -1,0 +1,12 @@
+hash: sha256:31fdfeba4eb27da2c4fae7030699d8bcdba70ee29e70cdcaccb608d51ed64935
+# The Notifications row is further down Settings than a phone shows at first, so a person has
+# to scroll to it. The scroll is the one step added; the rest is as written. To be corrected
+# upstream in blink-stories ('And I scroll to "Notifications: All"'); this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: text, value: Home } }
+  - { kind: tap, target: { kind: a11yLabel, value: Settings } }
+  - { kind: expectVisible, target: { kind: text, value: Account } }
+  - { kind: scroll, until: { kind: textStartsWith, value: 'Notifications: ' } }
+  - { kind: expectVisible, target: { kind: textStartsWith, value: 'Notifications: ' } }
+  - { kind: expectVisible, target: { kind: textMatches, value: '.*All' } }

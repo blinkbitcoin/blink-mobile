@@ -179,7 +179,7 @@ describe('ErrorMsgBottomSheet', () => {
       const { onClose, onPrimaryPress } = await renderSheet();
       const sheet = screen.getByTestId(SHEET_TEST_ID);
 
-      expect(sheet.props.accessibilityViewIsModal).toBe(true);
+      expect(sheet.parent?.props.accessibilityViewIsModal).toBe(true);
       await act(async () => {
         await fireEvent(sheet, 'accessibilityEscape');
       });

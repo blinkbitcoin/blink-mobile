@@ -25,8 +25,13 @@ tags:
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
+      FIXTURE: network-fault
+      FIXTURE_PARAMS: '{"name":"receive-address-create","on":"true"}'
+- runScript:
+    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
+    env:
       FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"receive:address-pending"}'
+      FIXTURE_PARAMS: '{"name":"dev-scenario","on":"receive:address-create-pending"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:

@@ -1,3 +1,4 @@
+import { setDevScenario } from '@app/config/dev-scenario';
 import { useShippingAddressDraft } from '@app/screens/card-screen/hooks/use-shipping-address-draft';
 import type { ShippingAddress } from '@app/screens/card-screen/types';
 import { act, renderHook } from '@testing-library/react-native';
@@ -55,6 +56,35 @@ describe('useShippingAddressDraft', () => {
       postalCode: '',
       countryCode: 'US',
     });
+  });
+
+  describe('under a card scenario of a debug build', () => {
+    afterEach(() => setDevScenario(null));
+
+    it('starts empty for a physical card, as it does for a member', async () => {
+      setDevScenario('card:physical');
+
+      const { result } = await renderHook(() => useShippingAddressDraft(cardholderAddress));
+
+      expect(result.current[0]).toMatchObject({ line1: '', city: '', postalCode: '' });
+    });
+
+    it.each(['card:active', 'card:physical:address-filled'])(
+      'starts as the address on file under %s, whose stories enter none',
+      async (scenario) => {
+        setDevScenario(scenario);
+
+        const { result } = await renderHook(() => useShippingAddressDraft(cardholderAddress));
+
+        expect(result.current[0]).toMatchObject({
+          line1: '123 Main Street',
+          city: 'New York',
+          region: 'NY',
+          postalCode: '10001',
+          countryCode: 'US',
+        });
+      },
+    );
   });
 
   it('starts without a name when there is no cardholder yet', async () => {

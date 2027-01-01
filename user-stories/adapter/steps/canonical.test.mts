@@ -33,6 +33,8 @@ describe('canonical step matchers', () => {
   it('resolves composable preconditions, actions, and assertions', async () => {
     const cases: readonly (readonly [string, unknown, string | null])[] = [
       ['Given my username is "satoshi"', [runFixture('account', { username: 'satoshi' })], null],
+      ['Then the share sheet opens', [expectVisible(text('Close'))], null],
+      ['When I close the share sheet', [tap(text('Close'))], null],
       [
         'Given the username "satoshi" is available',
         [runFixture('account', { freeUsername: 'satoshi' })],
@@ -157,7 +159,12 @@ describe('canonical step matchers', () => {
       ],
       ['When I type "lolita" into "Search"', [type('lolita', text('Search'))], null],
       ['When I type "000000" into "6 Digit Code"', [type('000000', text('6 Digit Code'))], null],
-      ['When I type "250" into "Daily spending"', [type('250', a11y('Daily spending'))], null],
+      ['When I type "250" into "Daily spending"', [type('250', a11y('Daily limit'))], null],
+      [
+        'When I type "wrong" into "Password"',
+        [type('wrong', a11y('Encryption password')), hideKeyboard()],
+        null,
+      ],
       ['When I type "200" into "Daily ATM limits"', [type('200', a11y('Daily ATM limits'))], null],
       [
         'When I type "abc" into "Minimum amount (SAT)"',
@@ -178,6 +185,20 @@ describe('canonical step matchers', () => {
         'When I type "2.5" into "Dollar"',
         [tap(dynamicText('$0')), tap(text('2')), tap(dynamicText('.')), tap(text('5'))],
         null,
+      ],
+      [
+        'When I type "hal@finney.org" into "hal@finney.org"',
+        [
+          runFixture('account', { freeEmail: 'hal@finney.org' }),
+          type('hal@finney.org', text('hal@finney.org')),
+          hideKeyboard(),
+        ],
+        'custodial',
+      ],
+      [
+        'When I type "hal@finney.org" into "hal@finney.org"',
+        [type('hal@finney.org', text('hal@finney.org')), hideKeyboard()],
+        'logged-out',
       ],
       [
         'When I type "66667777" into "Phone Number"',
@@ -326,6 +347,19 @@ describe('canonical step matchers', () => {
     assert.equal(completeNonCustodial.length, 33);
   });
 
+  it('sets two-factor up on the account itself, and Blink’s refusal to take it off on the network', async () => {
+    assert.deepEqual(
+      await steps.actions('Given the two-factor code entered to disable 2FA is wrong'),
+      [runFixture('account', { twoFactor: 'true' })],
+    );
+    assert.deepEqual(
+      await steps.actions(
+        'Given the server refuses removing two-factor authentication for the balance',
+      ),
+      [runFixture('account', { twoFactor: 'true', faults: 'two-factor-removal-refused' })],
+    );
+  });
+
   it('declares explicit capability requirements for non-local/hardware preconditions', async () => {
     assert.equal((await steps.resolve('When I swipe diagonally')).kind, 'pending');
     assert.equal((await steps.resolve('When I swipe diagonally on "pubKey"')).kind, 'pending');
@@ -347,8 +381,15 @@ describe('canonical step matchers', () => {
       ['Given a Spark dollar token is configured', [], 'non-custodial'],
       ['Given a funded non-custodial wallet on regtest', ['credentials:breez'], 'non-custodial'],
       ['Given a standalone bundled build is running', ['backend:bundled-js'], 'non-custodial'],
+      ['Given I am on Android', ['platform:android'], 'custodial'],
+      ['Given I am on an iPhone', ['platform:ios'], 'custodial'],
+      ['Given the password manager is enabled on iOS', [], 'non-custodial'],
+      ['Given the password manager is not enabled on iOS', [], 'non-custodial'],
       ['Given Blink is down', [], 'non-custodial'],
       ['Given the address server is down', [], 'non-custodial'],
+      ['Given the list of currencies cannot be loaded', [], 'custodial'],
+      ['Given creating a receive address stays pending', [], 'custodial'],
+      ['Given creating a receive address stays pending', [], 'non-custodial'],
       ['Given custodial sends drop the answer', [], 'custodial'],
       ['Given custodial sends fail before sending', [], 'custodial'],
       ['Given custodial send history lookups fail', [], 'custodial'],

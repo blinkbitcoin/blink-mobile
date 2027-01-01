@@ -1,0 +1,20 @@
+hash: sha256:8f5e0c75320e71d44b50e928f5cc560709f2e27f7e22344ef9eaa5880e34757c
+# "Accept" restores the wallet for real, with the wallet library, which needs its key. The
+# story does not say so (no "@non-custodial": it starts logged out), so it is said here, and a
+# run that has no key leaves it out instead of failing it.
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [credentials:breez]
+actions:
+  - { kind: runFixture, name: account, params: { kind: logged-out } }
+  - { kind: runFixture, name: dev-switch, params: { name: non-custodial, on: 'true' } }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'account:cloud:restore-one' },
+    }
+  - { kind: tap, target: { kind: text, value: Log in / Restore } }
+  - { kind: tap, target: { kind: text, value: Non-custodial } }
+  - { kind: tap, target: { kind: text, value: Continue } }
+  - { kind: tap, target: { kind: text, value: Google Drive } }
+  - { kind: tap, target: { kind: text, value: Accept } }
+  - { kind: expectVisible, target: { kind: text, value: Balances } }

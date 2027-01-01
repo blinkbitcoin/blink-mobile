@@ -302,6 +302,28 @@ describe('BlinkSliderButton', () => {
       expect(screen.queryByText('Slide to send')).toBeNull();
     });
 
+    it('reads each label out whole while it is typed in, in place of the faded handle', async () => {
+      await renderSlider({ busyLabels: labels, isLoading: true });
+      const read = (label: string) =>
+        screen.queryByLabelText(label, { includeHiddenElements: false });
+
+      expect(read('Reviewing')?.props.accessibilityState).toEqual({ busy: true });
+      expect(screen.queryByTestId('slider', { includeHiddenElements: false })).toBeNull();
+
+      await act(() => jest.advanceTimersByTime(3000));
+      expect(read('Signing')).toBeTruthy();
+      expect(read('Reviewing')).toBeNull();
+    });
+
+    it('reads the one busy label out when there is no list', async () => {
+      await renderSlider({ isLoading: true });
+
+      expect(
+        screen.getByLabelText('Confirming', { includeHiddenElements: false }).props
+          .accessibilityState,
+      ).toEqual({ busy: true });
+    });
+
     it('types each label in', async () => {
       await renderSlider({ busyLabels: labels, isLoading: true });
       await act(() => jest.advanceTimersByTime(35 * 3));

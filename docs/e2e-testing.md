@@ -16,7 +16,7 @@ repository holds only the flows.
 - **Backend:** staging for the logged-out flows, and the local backend
   ([Local backend](./local-backend.md)) for the logged-in ones: the job's setup hook
   (`dev/bin/e2e-setup.sh`) starts it before the suite, and the teardown hook keeps its logs
-  with the forensics and stops it. A debug build starts a fresh install on staging
+  with the forensics and, on a machine that is kept, stops it. A debug build starts a fresh install on staging
   (`defaultBlinkInstanceId` in `app/store/persistent-state/state-migrations.ts`), so E2E never
   sends traffic to production. App Check answers 403 on an emulator, as it does in development.
 - **Flows** (`.maestro/flows/`, in the order `.maestro/config.yaml` pins):
@@ -34,12 +34,32 @@ hand-written `app-map.overrides.json` on top; `make ci` fails when it is stale, 
 the navigators, a screen's title or a control's label means running it again.
 
 Each story flow starts in a fresh account made for it on the local backend, which its
-account flow logs the app in to by handing the developer screen the account's session token
-(`@blinkbitcoin/story-contract` fixtures). With `make backend-up` and Metro
+account flow logs the app in to by starting it with the account's session token in a link,
+`blink://dev-login?token=…&scenario=…` (`app/config/start-login.ts`; `@blinkbitcoin/story-contract`
+fixtures). Only a debug build reads that link, only when it starts, and always for the Local
+instance; without a token the app starts logged out. A story that needs a developer switch (a
+dev scenario, a feature flag, an outage) sets it the same way in the running app:
+`blink://dev-switch?scenario=card:active` (`app/config/dev-switch-link.ts`). With `make backend-up` and Metro
 running, `pnpm stories:fixtures` serves the fixtures that make those accounts
-(`user-stories/adapter/fixtures`) and prints its URL. `pnpm stories:run` with
+(`user-stories/adapter/fixtures`) and prints its URL. `pnpm stories:emulator` with
 `STORY_FIXTURES_URL=<url>` then runs every ready story flow on the attached device and
 reports each green or red (`user-stories/reports/run.json`).
+
+Some stories break the network ("Blink is down", a list that cannot load). That happens
+outside the app: `pnpm stories:fixtures` also starts a proxy in front of the local backend, at
+`APP_PORT_BASE` + 5, which passes everything on but what the story breaks
+(`@blinkbitcoin/story-contract/network`), and plays BTC Map under `/btcmap`. Send an Android device's
+backend port to it before the run: `STORY_PROXY_PORT=8085 pnpm connect:android` with
+`APP_PORT_BASE=8080`. Without that the app talks to the backend directly and such a story fails.
+An iOS simulator has no route to the proxy yet.
+
+The same stories also run in Jest, with no emulator, and that is what CI plays on every pull
+request: [User Story Tests](./user-story-tests.md).
+
+The same flows run in a browser, without a device, on the app drawn by react-native-web:
+`pnpm stories:browser:serve` builds and serves it, `pnpm stories:browser` runs them against the same
+backend and fixtures ([`web/README.md`](../web/README.md)). It is the quick way to run a story
+while working on a screen; what is about the phone itself still needs the emulator.
 
 Story flows start from a clean app (`launchApp: clearState`). On Android that also erases
 where the debug app finds Metro, which `pnpm connect:android` set, so the app falls back to
@@ -83,8 +103,8 @@ What app code the story flows reach, and what none does
    bundle has any of it.
 2. `APP_PORT_BASE=8080 pnpm stories:fixtures --coverage`: the fixtures, and the coverage
    service, which clears what an earlier run collected.
-3. `STORY_FIXTURES_URL=<url> pnpm stories:run --coverage`: the flows say which story runs, and
-   where their setup (the developer-screen login) and their steps begin and end, so only
+3. `STORY_FIXTURES_URL=<url> pnpm stories:emulator --coverage`: the flows say which story runs, and
+   where their setup (the login) and their steps begin and end, so only
    what each story's own steps run counts; what only setup ran is marked "setup only".
 4. `pnpm test:coverage` (Jest's report, to compare with), then `pnpm stories:coverage`: the
    reports in `coverage-e2e/` (`stories.json` by story) and

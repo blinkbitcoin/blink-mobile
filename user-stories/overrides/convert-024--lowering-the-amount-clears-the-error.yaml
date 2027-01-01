@@ -1,0 +1,27 @@
+hash: sha256:c803e1011c77e9609a9f73c60e9b4fc09b1da72d7b8ba4a5409369ed2982aaed
+# "Lowering the amount": the first amount is deleted before the second is typed. The step
+# library's typing into "Bitcoin" only adds digits, so the field read 200009000.
+actions:
+  - { kind: runFixture, name: account, params: { bitcoinSats: '10000' } }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Transfer } }
+  - { kind: tap, target: { kind: text, value: Transfer } }
+  - { kind: expectVisible, target: { kind: text, value: Transfer funds } }
+  - { kind: tap, target: { kind: dynamicText, value: 0 SAT } }
+  - { kind: tap, target: { kind: text, value: '2' } }
+  - { kind: tap, target: { kind: text, value: '0' } }
+  - { kind: tap, target: { kind: text, value: '0' } }
+  - { kind: tap, target: { kind: text, value: '0' } }
+  - { kind: tap, target: { kind: text, value: '0' } }
+  - { kind: tap, target: { kind: a11yLabel, value: Delete } }
+  - { kind: tap, target: { kind: a11yLabel, value: Delete } }
+  - { kind: tap, target: { kind: a11yLabel, value: Delete } }
+  - { kind: tap, target: { kind: a11yLabel, value: Delete } }
+  - { kind: tap, target: { kind: a11yLabel, value: Delete } }
+  - { kind: tap, target: { kind: dynamicText, value: 0 SAT } }
+  - { kind: tap, target: { kind: text, value: '9' } }
+  - { kind: tap, target: { kind: text, value: '0' } }
+  - { kind: tap, target: { kind: text, value: '0' } }
+  - { kind: tap, target: { kind: text, value: '0' } }
+  - { kind: expectEnabled, target: { kind: text, value: Review transfer }, enabled: true }
+  - { kind: expectNotVisible, target: { kind: text, value: Exceeds available balance } }

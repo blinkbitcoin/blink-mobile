@@ -8,7 +8,7 @@ Feature: As a non-custodial user, I want a backup method that suits me, so that 
 
   **Choose your backup method** recommends the cloud provider of the platform, "Apple iCloud" on iOS
   and "Google Drive" on Android, and also offers "Manual backup"; on Android a "Password manager"
-  option appears when the device has one.
+  option appears when the device has one, and on an iPhone if the password manager is enabled on iOS.
 
   Scenario: The choices on iOS
     Given my active account is non-custodial

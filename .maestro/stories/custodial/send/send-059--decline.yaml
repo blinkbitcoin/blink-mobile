@@ -124,17 +124,17 @@ tags:
           text: "No"
 - extendedWaitUntil:
     visible:
-      text: Scan QR
+      text: Scan a QR code from your photos
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Scan QR
+        text: (?-i)Scan a QR code from your photos
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Scan QR"'
+    label: 'story-contract: case differs: "Scan a QR code from your photos"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:

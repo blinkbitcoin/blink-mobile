@@ -7,4 +7,6 @@ if [ -n "${WORKFLOWS_OUT:-}" ]; then
   mkdir -p "$WORKFLOWS_OUT"
   DUMP="$WORKFLOWS_OUT/backend.log" bash "$here/backend.sh" dump || true
 fi
+# GitHub throws its own machine away with the job, and stopping there takes 40 seconds.
+if [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; then exit 0; fi
 bash "$here/backend.sh" down

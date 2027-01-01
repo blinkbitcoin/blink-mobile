@@ -1,0 +1,19 @@
+hash: sha256:a1a910b1b89653e630118db20f639898840083de7279eeb098a7e6fc795daf29
+# The story is about a release build: there three taps on the logo do nothing, because the
+# developer screen is not in the build at all (use-secret-menu-trigger.ts, root-navigator.tsx:
+# both behind __DEV__). The stories run on a debug build, where the same three taps open the
+# developer screen, so as written it fails on an emulator and in Jest alike. The step library
+# has the setup line for this, "Given a standalone bundled build is running", which says the
+# story needs a build the test setup does not have (backend:bundled-js); this story lacks it,
+# so it is added here as the requirement that line carries. The user's steps are as written.
+# story-contract then holds the story as blocked and no run takes it until a setup lists that
+# build as available. To be corrected upstream in blink-stories; this file goes when it is.
+requires: [backend:bundled-js]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Blink logo } }
+  - { kind: tap, target: { kind: a11yLabel, value: Blink logo } }
+  - { kind: tap, target: { kind: a11yLabel, value: Blink logo } }
+  - { kind: expectVisible, target: { kind: a11yLabel, value: Blink logo } }
+  - { kind: expectVisible, target: { kind: text, value: Create new account } }
+  - { kind: expectNotVisible, target: { kind: dynamicText, value: Developer } }

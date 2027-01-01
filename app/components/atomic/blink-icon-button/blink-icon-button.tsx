@@ -22,8 +22,7 @@ import {
  * own, an accessibilityLabel. The type requires one of the two.
  */
 type ButtonName =
-  | { text: string; accessibilityLabel?: string }
-  | { text?: undefined; accessibilityLabel: string };
+  { text: string; accessibilityLabel?: string } | { text?: undefined; accessibilityLabel: string };
 
 export type BlinkIconButtonProps = {
   name: IconNamesType;

@@ -134,6 +134,7 @@ export const CloudRestoreScreen: React.FC = () => {
         </Text>
         <PasswordInput
           label={LL.BackupScreen.CloudBackup.password()}
+          accessibilityLabel={LL.BackupScreen.CloudBackup.encryptionPassword()}
           value={password}
           onChangeText={setPassword}
           error={passwordError ?? undefined}

@@ -13138,6 +13138,10 @@ type RootTranslation = {
 			 */
 			password: string
 			/**
+			 * E​n​c​r​y​p​t​i​o​n​ ​p​a​s​s​w​o​r​d
+			 */
+			encryptionPassword: string
+			/**
 			 * (​1​2​ ​c​h​a​r​a​c​t​e​r​s​ ​m​i​n​i​m​u​m​)
 			 */
 			passwordPlaceholder: string
@@ -14286,10 +14290,6 @@ type RootTranslation = {
 		 * S​a​v​e​ ​t​o​ ​a​ ​p​a​s​s​w​o​r​d​ ​m​a​n​a​g​e​r
 		 */
 		saveToPasswordManager: string
-		/**
-		 * S​h​a​r​e​ ​t​o​ ​a​ ​p​a​s​s​w​o​r​d​ ​m​a​n​a​g​e​r
-		 */
-		shareToPasswordManager: string
 		/**
 		 * C​o​p​y​ ​f​o​r​ ​m​a​n​u​a​l​ ​b​a​c​k​u​p
 		 */
@@ -27783,6 +27783,10 @@ export type TranslationFunctions = {
 			 */
 			password: () => LocalizedString
 			/**
+			 * Encryption password
+			 */
+			encryptionPassword: () => LocalizedString
+			/**
 			 * (12 characters minimum)
 			 */
 			passwordPlaceholder: () => LocalizedString
@@ -28905,10 +28909,6 @@ export type TranslationFunctions = {
 		 * Save to a password manager
 		 */
 		saveToPasswordManager: () => LocalizedString
-		/**
-		 * Share to a password manager
-		 */
-		shareToPasswordManager: () => LocalizedString
 		/**
 		 * Copy for manual backup
 		 */

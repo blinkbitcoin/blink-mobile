@@ -163,26 +163,26 @@ tags:
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: Biometric
-        checked: false
-        rightOf:
-          text: Biometric
+        text: (?-i)Biometric
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Biometric
+- runFlow:
+    label: 'story-contract: case differs: "Biometric"'
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
           text: Biometric
-          checked: false
-          rightOf:
-            text: Biometric
-- extendedWaitUntil:
-    visible:
-      text: Biometric
-      checked: true
-      rightOf:
-        text: Biometric
-    timeout: 15000
 - extendedWaitUntil:
     visible:
       text: (.*\. )?Please register at least one biometric sensor in order to use biometric based authentication\.[\s\S]*

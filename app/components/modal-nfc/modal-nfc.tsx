@@ -1,12 +1,7 @@
 import { BlinkIcon } from '@app/components/atomic/blink-icon';
-import { LNURL_DOMAINS } from '@app/config';
-import {
-  useAccountDefaultWalletLazyQuery,
-  useScanningQrCodeScreenQuery,
-  WalletCurrency,
-} from '@app/graphql/generated';
-import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useAccountDefaultWalletLazyQuery, WalletCurrency } from '@app/graphql/generated';
 import { usePriceConversion } from '@app/hooks';
+import { useScanContext } from '@app/hooks/use-scan-context';
 import { useI18nContext } from '@app/i18n/i18n-react';
 import { parseDestination } from '@app/screens/send-bitcoin-screen/payment-destination';
 import {
@@ -20,7 +15,7 @@ import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import * as React from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import Modal from 'react-native-modal';
-import NfcManager, { Ndef, type NdefRecord, NfcTech } from 'react-native-nfc-manager';
+import NfcManager, { Ndef, type NdefRecord, NfcError, NfcTech } from 'react-native-nfc-manager';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BlinkSecondaryButton } from '../atomic/blink-secondary-button';
@@ -31,9 +26,16 @@ export const ModalNfc: React.FC<{
   settlementAmount?: WalletAmount<WalletCurrency>;
   receiveViaNFC: (destination: ReceiveDestination) => Promise<void>;
 }> = ({ isActive, setIsActive, settlementAmount, receiveViaNFC }) => {
-  const { data } = useScanningQrCodeScreenQuery({ skip: !useIsAuthed() });
-  const wallets = data?.me?.defaultAccount.wallets;
-  const bitcoinNetwork = data?.globals?.network;
+  const scanContext = useScanContext();
+  const { bitcoinNetwork } = scanContext;
+  const hasWallets = scanContext.myWalletIds.length > 0;
+
+  /** The wallets are a new list on every balance refresh of a self-custodial wallet, which
+   *  must not start a second read while the reader waits for a card. */
+  const scanContextRef = React.useRef(scanContext);
+  React.useLayoutEffect(() => {
+    scanContextRef.current = scanContext;
+  });
 
   const [accountDefaultWalletQuery] = useAccountDefaultWalletLazyQuery({
     fetchPolicy: 'no-cache',
@@ -74,7 +76,7 @@ export const ModalNfc: React.FC<{
       return;
     }
 
-    if (!LL || !wallets || !bitcoinNetwork || !isActive || !receiveViaNFC || !settlementAmount) {
+    if (!LL || !hasWallets || !bitcoinNetwork || !isActive || !receiveViaNFC || !settlementAmount) {
       return;
     }
 
@@ -118,13 +120,13 @@ export const ModalNfc: React.FC<{
 
         lnurl = Ndef.text.decodePayload(new Uint8Array(result.payload));
       } catch (error) {
-        if (!isIOS) {
-          // TODO: error that show as an Alert or onscreen message
-          // but only when it's not user initiated
-          // currently error returned is empty
-          Alert.alert(LL.SettingsScreen.nfcError());
+        // The user closed the sheet: there is no failure to tell them of.
+        if (error instanceof NfcError.UserCancel) {
+          dismiss();
+          return;
         }
 
+        Alert.alert(LL.SettingsScreen.nfcError());
         // biome-ignore lint/suspicious/noConsole: deliberate error report for a failed NFC read
         console.error({ error }, `can't fetch the Ndef payload`);
         dismiss();
@@ -136,9 +138,9 @@ export const ModalNfc: React.FC<{
 
       const destination = await parseDestination({
         rawInput: lnurl,
-        myWalletIds: wallets.map((wallet) => wallet.id),
+        myWalletIds: scanContextRef.current.myWalletIds,
         bitcoinNetwork,
-        lnurlDomains: LNURL_DOMAINS,
+        lnurlDomains: scanContextRef.current.lnurlDomains,
         accountDefaultWalletQuery,
       });
       logParseDestinationResult(destination);
@@ -171,7 +173,7 @@ export const ModalNfc: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     LL,
-    wallets,
+    hasWallets,
     bitcoinNetwork,
     accountDefaultWalletQuery,
     isActive,

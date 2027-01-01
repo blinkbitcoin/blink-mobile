@@ -19,16 +19,9 @@ tags:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"custodial"}'
+      FIXTURE_PARAMS: '{"kind":"custodial","faults":"currency-list"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
-- runScript:
-    file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
-    env:
-      FIXTURE: dev-switch
-      FIXTURE_PARAMS: '{"name":"graphql-outage","on":"true"}'
-- runFlow:
-    file: ../../../../user-stories/adapter/fixtures/dev-switch.yaml
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:

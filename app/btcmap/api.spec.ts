@@ -6,6 +6,7 @@ import {
   fetchPlacesSnapshot,
 } from '@app/btcmap/api';
 import { BTCMAP_MAX_PAGES, BTCMAP_PAGE_SIZE } from '@app/btcmap/config';
+import { BtcMapFixtureMode, setBtcMapFixtureMode } from '@app/config/btcmap-fixture';
 import axios from 'axios';
 
 jest.mock('axios');
@@ -724,5 +725,46 @@ describe('toPlaceDetails via fetchPlaceDetails', () => {
     });
 
     expect((await fetchPlaceDetails(7)).paymentUrl).toBe('https://app.pouch.ph/a%2Fb');
+  });
+});
+
+describe('with the test places switched on', () => {
+  afterEach(() => {
+    setBtcMapFixtureMode(BtcMapFixtureMode.Off);
+  });
+
+  it('asks the stand-in beside the local backend for everything, and reads it as BTC Map', async () => {
+    setBtcMapFixtureMode(BtcMapFixtureMode.On);
+    mockedGet.mockResolvedValue({
+      data: [{ id: 1001, lat: 13.5, lon: -89.4, icon: 'local_cafe', name: 'Café Lolita' }],
+      headers: {},
+    });
+
+    const { places } = await fetchPlacesSnapshot();
+    await fetchPlacesDelta('2026-01-01T00:00:00Z');
+    const near = await fetchPlacesNear({ latitude: 13.5, longitude: -89.4 }, 5);
+    mockedGet.mockResolvedValue({ data: { id: 1001, name: 'Café Lolita' }, headers: {} });
+    const details = await fetchPlaceDetails(1001);
+
+    expect(mockedGet.mock.calls.map(([url]) => url)).toEqual([
+      'http://localhost:8082/btcmap/places.json',
+      'http://localhost:8082/btcmap/v4/places',
+      'http://localhost:8082/btcmap/v4/places/search',
+      'http://localhost:8082/btcmap/v4/places/1001',
+    ]);
+    expect(places).toEqual([
+      { id: 1001, latitude: 13.5, longitude: -89.4, icon: 'local_cafe', boostedUntil: undefined },
+    ]);
+    expect(near).toEqual([
+      {
+        id: 1001,
+        latitude: 13.5,
+        longitude: -89.4,
+        icon: 'local_cafe',
+        boostedUntil: undefined,
+        name: 'Café Lolita',
+      },
+    ]);
+    expect(details.name).toBe('Café Lolita');
   });
 });

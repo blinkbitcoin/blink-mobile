@@ -1,0 +1,50 @@
+name: CI / Stories
+# Any of the user stories, by hand: "Run workflow" on the Actions tab. It only reports. What
+# blocks a pull request is the Stories job of ci.yml (docs/user-story-tests.md).
+on:
+  workflow_dispatch:
+    inputs:
+      jest:
+        description: On a simulated phone, as Android and as iPhone (minutes)
+        type: choice
+        options: [none, smoke, full]
+        default: full
+      browser:
+        description: The app as it looks, in a browser
+        type: choice
+        options: [none, smoke, full]
+        default: full
+      emulator:
+        description: The built app on an Android emulator (hours)
+        type: choice
+        options: [none, smoke, full]
+        default: none
+permissions:
+  contents: read
+concurrency:
+  group: ci-stories-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  stories:
+    name: Stories
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-stories.yml@503a222cc31ed638d729835624c6c53ec6b7b94e # v0.39.0
+    with:
+      jest: ${{ inputs.jest }}
+      browser: ${{ inputs.browser }}
+      emulator: ${{ inputs.emulator }}
+      # Show everything: the next one runs although the one before it failed.
+      keep-going: true
+      jest-shards: 6
+      browser-shards: 4
+      emulator-shards: 10
+      setup-script: dev/bin/stories-setup.sh
+      teardown-script: dev/bin/stories-teardown.sh
+      services-script: dev/bin/stories-services.sh
+      needs-secrets: credentials:breez
+      android-package: com.galoyapp
+      # A bare app, launched plainly: it has no dev-client launcher (ci.yml).
+      native-stack: bare
+      dev-client: false
+    secrets:
+      stories-secrets: |
+        BREEZ_API_KEY=${{ secrets.STORIES_BREEZ_API_KEY }}

@@ -1,0 +1,26 @@
+hash: sha256:62b86ca3fe8f220005a8bb6033e5ab956a5059ee36b2b74ef4159a3baa26285d
+# "Accept" restores the wallet for real, with the wallet library, which needs its key. The
+# story does not say so (no "@non-custodial": it starts logged out), so it is said here, and a
+# run that has no key leaves it out instead of failing it.
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [credentials:breez]
+actions:
+  - { kind: runFixture, name: account, params: { kind: logged-out } }
+  - { kind: runFixture, name: dev-switch, params: { name: non-custodial, on: 'true' } }
+  - { kind: runFixture, name: dev-switch, params: { name: region-gate, on: 'false' } }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'account:restore:valid' },
+    }
+  - { kind: tap, target: { kind: text, value: Log in / Restore } }
+  - { kind: tap, target: { kind: text, value: Non-custodial } }
+  - { kind: tap, target: { kind: text, value: Continue } }
+  - { kind: tap, target: { kind: text, value: Manual backup } }
+  - { kind: tap, target: { kind: text, value: Paste } }
+  - { kind: tap, target: { kind: text, value: Next 6 words } }
+  - { kind: expectVisible, target: { kind: text, value: Restore wallet } }
+  - { kind: tap, target: { kind: a11yLabel, value: Restore wallet button } }
+  - { kind: expectVisible, target: { kind: text, value: Accept } }
+  - { kind: tap, target: { kind: text, value: Accept } }
+  - { kind: expectVisible, target: { kind: text, value: Welcome to non-custodial Blink } }

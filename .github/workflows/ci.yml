@@ -13,7 +13,7 @@ concurrency:
 jobs:
   checks:
     name: Checks
-    uses: blinkbitcoin/shared-workflows/.github/workflows/check.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/check.yml@503a222cc31ed638d729835624c6c53ec6b7b94e # v0.39.0
     with:
       # ios/ and android/ are committed: React Native without Expo.
       native-stack: bare
@@ -26,7 +26,34 @@ jobs:
     needs: checks
     # `!= 'false'`: an output that never arrived still runs the suite.
     if: ${{ needs.checks.outputs.unit-changed != 'false' }}
-    uses: blinkbitcoin/shared-workflows/.github/workflows/test-unit.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-unit.yml@503a222cc31ed638d729835624c6c53ec6b7b94e # v0.39.0
+  # The user stories (docs/user-story-tests.md), cheapest first: the browser starts only when
+  # Jest passed. Each is none, smoke (the short list in user-stories/story-contract.config.mts)
+  # or full. The names are the commands: `pnpm stories:jest`, stories:browser, stories:emulator.
+  stories:
+    name: Stories
+    needs: [checks, unit]
+    if: >-
+      !cancelled() &&
+      needs.checks.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.unit.result) &&
+      needs.checks.outputs.e2e-changed != 'false'
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-stories.yml@503a222cc31ed638d729835624c6c53ec6b7b94e # v0.39.0
+    with:
+      jest: full
+      browser: smoke
+      emulator: none
+      # Machines for each phone; a full run is every story as Android and as iPhone.
+      jest-shards: 6
+      setup-script: dev/bin/stories-setup.sh
+      teardown-script: dev/bin/stories-teardown.sh
+      services-script: dev/bin/stories-services.sh
+      # The non-custodial stories play the real Breez library, which needs its key. Without it
+      # they are skipped, and a warning on the run and in the summary says so.
+      needs-secrets: credentials:breez
+    secrets:
+      stories-secrets: |
+        BREEZ_API_KEY=${{ secrets.STORIES_BREEZ_API_KEY }}
   e2e:
     name: E2E
     # After unit, so a failed unit run never costs an emulator run. A test-only or
@@ -37,7 +64,7 @@ jobs:
       needs.checks.result == 'success' &&
       contains(fromJSON('["success", "skipped"]'), needs.unit.result) &&
       needs.checks.outputs.e2e-changed != 'false'
-    uses: blinkbitcoin/shared-workflows/.github/workflows/test-e2e.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/test-e2e.yml@503a222cc31ed638d729835624c6c53ec6b7b94e # v0.39.0
     with:
       native-stack: bare
       # No dev-client launcher in a bare app: it is launched plainly and loads

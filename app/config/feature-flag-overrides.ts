@@ -2,7 +2,8 @@ import { createExternalStore, useExternalStore } from '@app/utils/external-store
 import { loadJson, saveJson } from '@app/utils/storage';
 
 /**
- * Developer-only overrides for the two self-custodial rollout flags.
+ * Developer-only overrides for the two self-custodial rollout flags, the region gate and the
+ * iPhone's password manager.
  *
  * Those flags arrive from Firebase Remote Config and ship defaulting to `false`, and
  * `fetchAndActivate` needs Google Play Services — so on an emulator without them the
@@ -37,12 +38,14 @@ export type FeatureFlagOverrides = {
   nonCustodialEnabled: FlagOverride;
   stableBalanceEnabled: FlagOverride;
   restrictedRegion: FlagOverride;
+  iosPasswordManagerEnabled: FlagOverride;
 };
 
 const NO_OVERRIDES: FeatureFlagOverrides = Object.freeze({
   nonCustodialEnabled: FlagOverride.Default,
   stableBalanceEnabled: FlagOverride.Default,
   restrictedRegion: FlagOverride.Default,
+  iosPasswordManagerEnabled: FlagOverride.Default,
 });
 
 const OVERRIDES_KEY = 'developerFeatureFlagOverrides';
@@ -55,7 +58,8 @@ const isFlagOverride = (value: unknown): value is FlagOverride =>
 const isDefaulted = (overrides: FeatureFlagOverrides): boolean =>
   overrides.nonCustodialEnabled === FlagOverride.Default &&
   overrides.stableBalanceEnabled === FlagOverride.Default &&
-  overrides.restrictedRegion === FlagOverride.Default;
+  overrides.restrictedRegion === FlagOverride.Default &&
+  overrides.iosPasswordManagerEnabled === FlagOverride.Default;
 
 const parseStored = (raw: unknown): FeatureFlagOverrides => {
   if (!raw || typeof raw !== 'object') return NO_OVERRIDES;
@@ -63,15 +67,22 @@ const parseStored = (raw: unknown): FeatureFlagOverrides => {
     nonCustodialEnabled,
     stableBalanceEnabled,
     restrictedRegion = FlagOverride.Default,
+    iosPasswordManagerEnabled = FlagOverride.Default,
   } = raw as Partial<Record<keyof FeatureFlagOverrides, unknown>>;
   if (
     !isFlagOverride(nonCustodialEnabled) ||
     !isFlagOverride(stableBalanceEnabled) ||
-    !isFlagOverride(restrictedRegion)
+    !isFlagOverride(restrictedRegion) ||
+    !isFlagOverride(iosPasswordManagerEnabled)
   ) {
     return NO_OVERRIDES;
   }
-  const parsed = { nonCustodialEnabled, stableBalanceEnabled, restrictedRegion };
+  const parsed = {
+    nonCustodialEnabled,
+    stableBalanceEnabled,
+    restrictedRegion,
+    iosPasswordManagerEnabled,
+  };
   return isDefaulted(parsed) ? NO_OVERRIDES : parsed;
 };
 
@@ -98,7 +109,8 @@ export const setFeatureFlagOverride = (patch: Partial<FeatureFlagOverrides>): vo
   if (
     next.nonCustodialEnabled === current.nonCustodialEnabled &&
     next.stableBalanceEnabled === current.stableBalanceEnabled &&
-    next.restrictedRegion === current.restrictedRegion
+    next.restrictedRegion === current.restrictedRegion &&
+    next.iosPasswordManagerEnabled === current.iosPasswordManagerEnabled
   ) {
     return;
   }

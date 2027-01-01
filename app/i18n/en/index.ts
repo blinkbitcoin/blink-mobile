@@ -4098,6 +4098,7 @@ const en: BaseTranslation = {
       description: 'We will save a backup of your backup phrase to your {provider: string}.',
       encryptCheckbox: 'Encrypt with additional password',
       password: 'Password',
+      encryptionPassword: 'Encryption password',
       passwordPlaceholder: '(12 characters minimum)',
       confirmPassword: 'Confirm password',
       confirmPasswordPlaceholder: 'Enter password again',
@@ -4464,7 +4465,6 @@ const en: BaseTranslation = {
     backupDescription:
       'If you lose your phone, this key lets you set up your authenticator again. Save it somewhere other than this phone.',
     saveToPasswordManager: 'Save to a password manager',
-    shareToPasswordManager: 'Share to a password manager',
     copyForManualBackup: 'Copy for manual backup',
     passwordManagerUnavailable:
       'No password manager available on this device. Copy the key for a manual backup instead.',

@@ -297,15 +297,50 @@ describe('useReceiveFlow', () => {
       );
     });
 
-    it('does nothing when not ready (Loading state)', async () => {
-      const request = createMockRequest({ state: 'Loading' });
-      const { result } = await renderHook(() => useReceiveFlow(request as never, defaultCarousel));
+    it('switches once the request is ready when tapped while it loads', async () => {
+      const loading = createMockRequest({ state: 'Loading' });
+      const { result, rerender } = await renderHook(
+        ({ request }: { request: MockRequest }) =>
+          useReceiveFlow(request as never, defaultCarousel),
+        { initialProps: { request: loading } },
+      );
 
       await act(() => {
         result.current.handleToggleWallet();
       });
+      expect(loading.switchReceivingWallet).not.toHaveBeenCalled();
 
-      expect(request.switchReceivingWallet).not.toHaveBeenCalled();
+      const ready = createMockRequest();
+      await rerender({ request: ready });
+
+      expect(ready.switchReceivingWallet).toHaveBeenCalledTimes(1);
+      expect(ready.switchReceivingWallet).toHaveBeenCalledWith(
+        Invoice.Lightning,
+        WalletCurrency.Usd,
+      );
+      expect(defaultCarousel.syncOnchainWallet).toHaveBeenCalledWith(WalletCurrency.Usd);
+
+      const later = createMockRequest();
+      await rerender({ request: later });
+      expect(later.switchReceivingWallet).not.toHaveBeenCalled();
+    });
+
+    it('stays on the wallet when tapped twice while the request loads', async () => {
+      const loading = createMockRequest({ state: 'Loading' });
+      const { result, rerender } = await renderHook(
+        ({ request }: { request: MockRequest }) =>
+          useReceiveFlow(request as never, defaultCarousel),
+        { initialProps: { request: loading } },
+      );
+
+      await act(() => {
+        result.current.handleToggleWallet();
+        result.current.handleToggleWallet();
+      });
+      const ready = createMockRequest();
+      await rerender({ request: ready });
+
+      expect(ready.switchReceivingWallet).not.toHaveBeenCalled();
     });
   });
 

@@ -17,6 +17,7 @@ import {
   hideKeyboard,
   launch,
   openLink,
+  platform,
   runFixture,
   scroll,
   setNetwork,
@@ -31,6 +32,7 @@ import {
   When,
   wait,
 } from '@blinkbitcoin/story-contract/dsl';
+import { appString } from '../app-strings.mts';
 
 const absent = (label: string) => [expectNotVisible(text(label))];
 const textContaining = (value: string) =>
@@ -60,6 +62,8 @@ const localDynamicText = (value: string, namespace: string | null) => {
   }
   return dynamicText(value);
 };
+/** The email field, named by its placeholder, which is its label too. */
+const EMAIL_FIELD = appString('EmailRegistrationInitiateScreen.placeholder');
 const DIRECTIONS = new Set(['up', 'down', 'left', 'right'] as const);
 type Direction = 'up' | 'down' | 'left' | 'right';
 const FIRST_SECTION_LESSONS = [
@@ -194,18 +198,31 @@ export default [
     tap(dynamicText(country)),
     wait(500),
   ]),
-  When('I type {string} into {string}', (value, field) => {
+  When('I type {string} into {string}', (value, field, { namespace }) => {
     // On Android, hideKeyboard presses Back, which closes full-screen Search modals (onRequestClose).
     if (field === 'Search') return [type(value, text(field))];
     // Unclaimed deposit refund input uses regtest placeholder "bcrt1q..." below its label.
     if (field === 'Bitcoin address for refund') {
       return [type(value, dynamicText('bcrt1q...')), hideKeyboard()];
     }
+    // The field an account adds its email address in, named by its placeholder. Blink lets one
+    // account hold an address and the local backend keeps its accounts between runs, so the
+    // address is taken from whoever holds it before the flow starts, as a username is
+    // (fixtures/account.mts, freeEmail). Logging in with an address takes it from nobody.
+    if (field === EMAIL_FIELD && namespace === 'custodial') {
+      return [
+        runFixture('account', { freeEmail: value }),
+        type(value, text(field)),
+        hideKeyboard(),
+      ];
+    }
     // Phone/email validation code inputs carry accessibilityLabel "6 Digit Code" and auto-submit on 6 digits.
     if (field === '6 Digit Code') return [type(value, text(field))];
     // Card limit and splash minimum fields share label text with a sibling <Text>, so target by a11y label.
+    // The daily one's label is its own: "Daily spending" is also the title of the current limit.
+    if (field === 'Daily spending') return [type(value, a11y('Daily limit'))];
+    if (field === 'Password') return [type(value, a11y('Encryption password')), hideKeyboard()];
     if (
-      field === 'Daily spending' ||
       field === 'Monthly spending limits' ||
       field === 'Daily ATM limits' ||
       field === 'Minimum amount (SAT)'
@@ -315,8 +332,43 @@ export default [
     fixtures: [fixture('account', { kind: 'non-custodial', bitcoinSats: '10000' })],
   }),
   Given('a standalone bundled build is running', () => [], { requires: [backend('bundled-js')] }),
+  // A scenario about what one phone alone does; the other phone has a scenario of its own.
+  Given('I am on Android', () => [], { requires: [platform('android')] }),
+  Given('I am on an iPhone', () => [], { requires: [platform('ios')] }),
+  // The app's own flag for it (iosPasswordManagerEnabled): Android offers it without one.
+  Given('the password manager is enabled on iOS', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'ios-password-manager', on: 'true' })],
+  }),
+  Given('the password manager is not enabled on iOS', () => [], {
+    fixtures: [fixture('dev-switch', { name: 'ios-password-manager', on: 'false' })],
+  }),
+  // An iPhone's share sheet, by its close button: what else it reads is the system's.
+  Then('the share sheet opens', () => [expectVisible(text('Close'))]),
+  When('I close the share sheet', () => [tap(text('Close'))]),
+  // Broken on the network, where an outage is: no request connects and the live connection
+  // drops (the network-fault fixture), with no switch in the app.
   Given('Blink is down', () => [], {
-    fixtures: [fixture('dev-switch', { name: 'graphql-outage', on: 'true' })],
+    fixtures: [fixture('network-fault', { name: 'backend-down', on: 'true' })],
+  }),
+  // On before the login: what the app has loaded once it keeps, and Home loads the list too.
+  Given('the list of currencies cannot be loaded', () => [], {
+    fixtures: [fixture('account', { faults: 'currency-list' })],
+  }),
+  // A custodial account asks Blink for a new address, which the network holds; a
+  // non-custodial wallet asks its own library, where only the app's scenario reaches.
+  Given('creating a receive address stays pending', () => [
+    runFixture('network-fault', { name: 'receive-address-create', on: 'true' }),
+    runFixture('dev-switch', { name: 'dev-scenario', on: 'receive:address-create-pending' }),
+  ]),
+  // Two-factor is on for real (the account fixture), so no code the story types is the
+  // authenticator's, and Blink itself says it is wrong.
+  Given('the two-factor code entered to disable 2FA is wrong', () => [], {
+    fixtures: [fixture('account', { twoFactor: 'true' })],
+  }),
+  // Blink takes two-factor off only below a balance; that refusal is its answer on the
+  // network, to an account that really has two-factor on.
+  Given('the server refuses removing two-factor authentication for the balance', () => [], {
+    fixtures: [fixture('account', { twoFactor: 'true', faults: 'two-factor-removal-refused' })],
   }),
   Given('the address server is down', () => [], {
     fixtures: [fixture('dev-switch', { name: 'lnurl-outage', on: 'true' })],

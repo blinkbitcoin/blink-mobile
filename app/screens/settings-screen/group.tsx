@@ -37,7 +37,13 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
   return (
     <View>
       {name && (
-        <Text {...testProps(`${name}-group`)} style={[styles.title, titleStyle]}>
+        <Text
+          {...testProps(`${name}-group`)}
+          style={[styles.title, titleStyle]}
+          /** A disabled group reads as one element by this name, which would else be read twice. */
+          accessibilityElementsHidden={disabled}
+          importantForAccessibility={disabled ? 'no' : 'auto'}
+        >
           {name}
         </Text>
       )}

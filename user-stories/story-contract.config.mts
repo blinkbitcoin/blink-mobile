@@ -2,6 +2,12 @@
 // this directory are written by `pnpm stories:import`: edit them in blinkbitcoin/blink-stories,
 // never here. adapter/ (the step library), overrides/ and this file are Blink's own;
 // reports/ and ../.maestro/stories are written by `pnpm stories:report` and `stories:compile`.
+
+import builds from './jest-data/app/builds.json' with { type: 'json' };
+import exclusive from './jest-data/app/exclusive.json' with { type: 'json' };
+import hardware from './jest-data/app/hardware.json' with { type: 'json' };
+import iphone from './jest-data/app/iphone.json' with { type: 'json' };
+
 export default {
   source: {
     repo: 'blinkbitcoin/blink-stories',
@@ -42,12 +48,63 @@ export default {
     // Step patterns a reviewer declined from proposals, each with why: `pnpm stories:propose`
     // leaves them out. Take an entry out once the library can do what its reason asks.
     declinedPatterns: 'adapter/steps/declined.json',
-    // `pnpm stories:run` (tools/story-contract/docs/cli.md): the ready flows on the device,
+    // `pnpm stories:emulator` (tools/story-contract/docs/cli.md): the ready flows on the device,
     // told the app and where the fixture service listens (pnpm stories:fixtures prints it).
     run: { env: { APP_ID: 'com.galoyapp' }, passEnv: ['STORY_FIXTURES_URL'] },
+    // The short list, what a run of size `smoke` plays (.github/workflows/ci.yml): the screens
+    // people use most, one story or two for each. Everything else is the full run's.
+    smoke: [
+      'logged-out/onboarding-015--valid-code',
+      'logged-out/onboarding-074--valid-code',
+      'logged-out/account-016--the-wallet-is-created',
+      'custodial/home-003--loaded',
+      'custodial/send-028--summary',
+      'custodial/send-051--sent',
+      'custodial/receive-002--paycode',
+      'custodial/receive-005--set-an-amount',
+      'custodial/receive-014--paid',
+      'custodial/convert-007--successful-transfer',
+      'custodial/card-008--the-dashboard-loads',
+      'custodial/card-010--freezing',
+      'custodial/transactions-001--settled-transactions-across-days',
+      'custodial/transactions-010--a-sent-lightning-payment',
+      'custodial/people-024--paying-the-contact',
+      'custodial/map-005--opening-a-place',
+      'custodial/earn-023--right-answer',
+      'custodial/settings-001--a-custodial-level-1-account-sees-every-group',
+      'custodial/settings-026--fixing-the-theme-to-dark',
+      'custodial/security-003--setting-a-pin',
+    ],
+    // `pnpm stories:browser` (web/README.md): the ready flows in a browser, on the app's web build
+    // that web/app.mts serves. The screen is the size of the Jest stories' phone.
+    web: {
+      url: `http://localhost:${process.env.WEB_PREVIEW_PORT ?? 8083}`,
+      screen: { width: 390, height: 844, scale: 2, safeArea: { top: 47, bottom: 24 } },
+      workers: 4,
+      // Fixtures that take what there is one of: a name, from whichever account has it, and the
+      // network, which a fault breaks for every story at once.
+      exclusive: [
+        { fixture: 'account', param: 'username', unless: { kind: 'non-custodial' } },
+        { fixture: 'account', param: 'freeUsername' },
+        { fixture: 'account', param: 'freeEmail' },
+        { fixture: 'account', param: 'faults' },
+        { fixture: 'network-fault', param: 'name' },
+      ],
+    },
     fixtureFlows: {
       account: 'adapter/fixtures/account.yaml',
       'dev-switch': 'adapter/fixtures/dev-switch.yaml',
+    },
+    // Each plan is a Jest test too, on story-contract's virtual phone (its docs/jest.md): what
+    // Blink's stories need besides is in jest-data/app, each list with its reasons.
+    jest: {
+      stories: 'jest-data/stories',
+      story: 'jest-data/app/story.ts',
+      config: 'jest-data/jest.config.ts',
+      exclusive,
+      releaseBuild: builds.release,
+      hardware: hardware.stories,
+      iphone,
     },
     // accept formats the step modules it moves into adapter/steps with the app's formatter.
     format: ['pnpm', 'exec', 'biome', 'format', '--write'],

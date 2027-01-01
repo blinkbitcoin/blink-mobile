@@ -33,6 +33,9 @@ overrides:
   # Scoped to Breez, and it wins silently over whatever a later Breez asks for:
   # __tests__/patches/uniffi-bindgen-react-native-pin.spec.ts fails until it is revisited.
   '@breeztech/breez-sdk-spark-react-native>uniffi-bindgen-react-native': '0.29.3-1'
+  # The Breez library's build for a computer (the user stories in Jest) can keep a wallet in
+  # Postgres, which no story does.
+  '@breeztech/breez-sdk-spark>pg': '-'
   'cipher-base': '^1.0.6'
   'ejs': '3.1.9'
   'elliptic': '^6.6.1'
@@ -123,6 +126,9 @@ auditConfig:
 allowBuilds:
   # downloads the SDK's prebuilt Android/iOS binaries (checksum-verified)
   '@breeztech/breez-sdk-spark-react-native': true
+  # downloads the prebuilt database the Breez library's build for a computer keeps a wallet in
+  # (the user stories in Jest)
+  better-sqlite3: true
   # installs the esbuild binary (tsx)
   esbuild: true
   # builds the native addon (falls back to JS without it)

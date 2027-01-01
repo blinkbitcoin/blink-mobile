@@ -1,0 +1,28 @@
+hash: sha256:0bd5e77d7ba73132950d00468be625d722357932dd74554aaf6822c3fe5b6186
+# "I background and return to the app" brings the running app back as it was left (the step
+# starts it again without stopping it, adapter/steps/canonical.mts), so the place's sheet is
+# still open over the map, and Home's "Balances" the story then expects is not on screen. The
+# story was written when that step stopped the app. Every step and the assertion are kept as
+# written; what is added is how a person gets from the sheet to Home before the assertion:
+#   And I expand the place sheet
+#   And I tap the "Close" icon
+#   And I tap the "Home" icon
+# The sheet opens part of the way, and Close is at its foot, below the screen until then.
+# Upstream, the sibling map-041 ends the same steps with 'Then I see text "Café Lolita"'. To
+# be corrected upstream in blink-stories; this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: btcmap-fixture, on: 'true' } }
+  - { kind: tap, target: { kind: a11yLabel, value: Map } }
+  - { kind: expectVisible, target: { kind: text, value: Search } }
+  - { kind: tap, target: { kind: text, value: Search } }
+  - { kind: type, text: lolita, target: { kind: text, value: Search } }
+  - { kind: tap, target: { kind: dynamicText, value: Café Lolita } }
+  - { kind: tap, target: { kind: text, value: Navigate } }
+  - { kind: wait, ms: 2000 }
+  - { kind: background }
+  - { kind: launch, clearState: false, stopApp: false }
+  - { kind: swipe, from: { kind: text, value: Navigate }, direction: up }
+  - { kind: tap, target: { kind: a11yLabel, value: Close } }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: expectVisible, target: { kind: text, value: Balances } }

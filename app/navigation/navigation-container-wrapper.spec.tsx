@@ -118,6 +118,11 @@ jest.mock('@app/custodial/providers/two-factor-enforcement', () => {
   };
 });
 
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
+  useApolloClient: () => ({ refetchQueries: jest.fn().mockResolvedValue([]) }),
+}));
+
 jest.mock('@app/graphql/is-authed-context', () => ({
   useIsAuthed: () => mockIsAuthed,
 }));
@@ -141,6 +146,7 @@ jest.mock('@rn-vui/themed', () => ({
 }));
 
 import { Action } from '@app/components/actions';
+import { getDevScenario, setDevScenario } from '@app/config/dev-scenario';
 import { DEEP_LINK_SCREENS } from '@app/navigation/deep-link-screens';
 import {
   blockerEntryRoute,
@@ -1201,6 +1207,40 @@ describe('NavigationContainerWrapper linking', () => {
 
     await waitFor(() => expect(openURLSpy).toHaveBeenCalledWith('lightning:lnbc1launch'));
     expect(openURLSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a developer login link to the state loader, never opening it as a screen', async () => {
+    getInitialURLSpy.mockResolvedValue('blink://dev-login?token=t');
+    await renderWrapper(<LockProbe />);
+
+    await act(async () => {
+      await currentLinking().getInitialURL();
+    });
+    const { listener, receive } = subscribe();
+    await receive('blink://dev-login?token=t');
+    await unlockApp();
+
+    expect(openURLSpy).not.toHaveBeenCalled();
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('sets a developer switch from a link, at launch or while running, and opens no screen', async () => {
+    getInitialURLSpy.mockResolvedValue('blink://dev-switch?scenario=launch');
+    await renderWrapper(<LockProbe />);
+
+    await act(async () => {
+      await currentLinking().getInitialURL();
+    });
+    expect(getDevScenario()).toBe('launch');
+
+    const { listener, receive } = subscribe();
+    await receive('blink://dev-switch?scenario=running');
+    expect(getDevScenario()).toBe('running');
+
+    await unlockApp();
+    expect(openURLSpy).not.toHaveBeenCalled();
+    expect(listener).not.toHaveBeenCalled();
+    setDevScenario(null);
   });
 
   it('opens nothing after unlock when the app was not launched from a url', async () => {

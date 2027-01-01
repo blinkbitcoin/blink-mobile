@@ -8,6 +8,13 @@ services:
   oathkeeper:
     ports: !override ['${BLINK_BACKEND_PORT:?start the stack with dev/bin/backend.sh}:4455']
 
+  # The API never closes an idle connection under the router (see the file it loads).
+  galoy:
+    environment:
+      NODE_OPTIONS: --require /keep-connections.cjs
+    volumes:
+      - ${HOST_PROJECT_PATH:-.}/bin/keep-connections.cjs:/keep-connections.cjs:ro
+
   # Mines a regtest block every 5s, so on-chain sends confirm and lightning
   # channels stay usable while the app is driven by hand or by Maestro. It mines to
   # bitcoind's "outside" wallet, which init-onchain creates; until then the call

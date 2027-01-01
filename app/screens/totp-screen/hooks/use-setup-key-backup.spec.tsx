@@ -78,12 +78,6 @@ describe('useSetupKeyBackup', () => {
 
   /** The password manager the user has answers the system sheet, as it does for the
    *  self-custodial backup. */
-  it("says the system's save sheet takes the key on Android", async () => {
-    const { result } = await renderBackup();
-
-    expect(result.current.canRaiseSaveSheet).toBe(true);
-  });
-
   it('saves the key as a password named after its account, and says so', async () => {
     await saveWith();
 
@@ -216,12 +210,6 @@ describe('useSetupKeyBackup', () => {
   describe('on iOS', () => {
     beforeEach(() => {
       jest.replaceProperty(Platform, 'OS', 'ios');
-    });
-
-    it("says the system's save sheet cannot take the key", async () => {
-      const { result } = await renderBackup();
-
-      expect(result.current.canRaiseSaveSheet).toBe(false);
     });
 
     it('hands the key, with its account, to the share sheet', async () => {

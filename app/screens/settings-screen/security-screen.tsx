@@ -196,7 +196,10 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
         <ListItem containerStyle={styles.listItemContainer}>
           <BlinkIcon accessible={false} name="fingerprint" size={24} />
           <ListItem.Content>
-            <ListItem.Title>{LL.SecurityScreen.biometricTitle()}</ListItem.Title>
+            {/** Each switch carries its row's title for a screen reader, which would else read it twice. */}
+            <ListItem.Title accessibilityElementsHidden importantForAccessibility="no">
+              {LL.SecurityScreen.biometricTitle()}
+            </ListItem.Title>
             <ListItem.Subtitle style={styles.textContainer}>
               {LL.SecurityScreen.biometricDescription()}
             </ListItem.Subtitle>
@@ -214,7 +217,9 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
         <ListItem containerStyle={styles.listItemContainer}>
           <BlinkIcon accessible={false} name="eye-slash" size={24} />
           <ListItem.Content>
-            <ListItem.Title>{LL.SecurityScreen.hideBalanceTitle()}</ListItem.Title>
+            <ListItem.Title accessibilityElementsHidden importantForAccessibility="no">
+              {LL.SecurityScreen.hideBalanceTitle()}
+            </ListItem.Title>
           </ListItem.Content>
           <Switch
             testID="always-hide-balance-switch"
@@ -229,7 +234,9 @@ export const SecurityScreen: React.FC<Props> = ({ route, navigation }) => {
         <ListItem containerStyle={styles.listItemContainer}>
           <BlinkIcon accessible={false} name="lock-closed" size={24} />
           <ListItem.Content>
-            <ListItem.Title>{LL.SecurityScreen.pinTitle()}</ListItem.Title>
+            <ListItem.Title accessibilityElementsHidden importantForAccessibility="no">
+              {LL.SecurityScreen.pinTitle()}
+            </ListItem.Title>
             <ListItem.Subtitle style={styles.textContainer}>
               {LL.SecurityScreen.pinDescription()}
             </ListItem.Subtitle>

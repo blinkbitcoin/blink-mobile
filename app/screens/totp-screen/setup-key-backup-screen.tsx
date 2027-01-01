@@ -40,12 +40,7 @@ export const SetupKeyBackupScreen: React.FC = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList, 'totpRegistrationBackup'>>();
   const { params } = useRoute<RouteProp<RootStackParamList, 'totpRegistrationBackup'>>();
-  const { saveToPasswordManager, canRaiseSaveSheet, reportManualCopy } = useSetupKeyBackup(params);
-  /** Says what the row does: a save where the system takes the key, a share where the
-   *  user picks their password manager from the share sheet. */
-  const passwordManagerTitle = canRaiseSaveSheet
-    ? LL.AuthenticatorOnboarding.saveToPasswordManager()
-    : LL.AuthenticatorOnboarding.shareToPasswordManager();
+  const { saveToPasswordManager, reportManualCopy } = useSetupKeyBackup(params);
 
   /** The done screen takes this one's place: once the user says the key is kept, no way
    *  back from there shows it again. */
@@ -78,7 +73,7 @@ export const SetupKeyBackupScreen: React.FC = () => {
           <SettingItemRow
             leftIcon="key-outline"
             leftIconSize={OPTION_ICON_SIZE}
-            title={passwordManagerTitle}
+            title={LL.AuthenticatorOnboarding.saveToPasswordManager()}
             onPress={saveToPasswordManager}
           />
         </View>

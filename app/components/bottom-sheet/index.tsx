@@ -499,10 +499,8 @@ export const BottomSheet: React.FC<Props> = ({
           isInline ? (event) => setMeasuredHeight(event.nativeEvent.layout.height) : undefined
         }
         testID={testID}
-        // A screen reader stays inside a modal sheet, and its escape gesture closes it the
-        // way the scrim and Android back do. An inline sheet leaves the screen around it
-        // readable, as it does to touch.
-        accessibilityViewIsModal={!isInline}
+        // A screen reader's escape gesture closes the sheet the way the scrim and Android
+        // back do.
         onAccessibilityEscape={onEscape}
       >
         <View style={styles.handle} />
@@ -558,7 +556,9 @@ export const BottomSheet: React.FC<Props> = ({
     >
       {/* Gestures inside a Modal need their own root on Android — the one in
           app.tsx does not reach into a separate window. */}
-      <GestureHandlerRootView style={styles.root}>
+      {/* A screen reader stays inside the sheet's window. It is the window that says so and
+          not the sheet, which would hide a toast shown beside it. */}
+      <GestureHandlerRootView style={styles.root} accessibilityViewIsModal>
         <Animated.View style={[styles.backdrop, backdropStyle]}>
           {/* Touch only: read first, a full-screen "Close" stood between a screen reader
               and the sheet's message. Its escape gesture closes the sheet instead. */}

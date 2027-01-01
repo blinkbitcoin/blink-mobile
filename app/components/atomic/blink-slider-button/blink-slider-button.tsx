@@ -54,6 +54,8 @@ const ARC_GAP_RATE = Math.PI * 0.9;
 
 const isRTL = I18nManager.isRTL;
 
+const BUSY = { busy: true };
+
 export const SLIDER_PAN_TEST_ID = 'slider-pan';
 export const SLIDER_TRACK_TEST_ID = 'slider-track';
 
@@ -74,7 +76,7 @@ type SwipeButtonPropsType = {
   disabled?: boolean;
   /** Handle colour; defaults to `accent`. The arrow on it is white in both themes. */
   accentColor?: string;
-  /** The handle, the one element a screen reader reaches, e.g. to move focus to it. */
+  /** The handle, the one element a screen reader reaches at rest, e.g. to move focus to it. */
   handleRef?: Ref<HostInstance>;
 };
 
@@ -219,13 +221,17 @@ const BlinkSliderButton = ({
             entering={FadeIn.duration(250).delay(COMPLETE_DURATION_MS)}
             style={styles.labelContainer}
             pointerEvents="none"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
           >
             {busyLabels?.length ? (
               <RotatingLabel labels={busyLabels} />
             ) : (
-              <Text style={styles.busyText}>{loadingText}</Text>
+              <Text
+                style={styles.busyText}
+                accessibilityLabel={loadingText}
+                accessibilityState={BUSY}
+              >
+                {loadingText}
+              </Text>
             )}
           </Animated.View>
         </>
@@ -247,8 +253,11 @@ const BlinkSliderButton = ({
           style={[styles.handle, { backgroundColor: accentColor ?? colors.accent }, handleStyle]}
           pointerEvents={busy ? 'none' : 'auto'}
           {...testProps('slider')}
-          /* The handle is the one element a screen reader reaches, named for the label on
-             the track (which it hides) and sent by an activate. */
+          /* At rest the handle is the one element a screen reader reaches, named for the
+             label on the track (which it hides) and sent by an activate. While busy it has
+             faded out, which hides it from VoiceOver, so the label speaks for itself. */
+          accessibilityElementsHidden={busy}
+          importantForAccessibility={busy ? 'no-hide-descendants' : 'auto'}
           accessibilityRole="button"
           accessibilityLabel={busy ? busyLabel : idleLabel}
           accessibilityState={{ disabled: disabled || busy, busy }}
@@ -377,7 +386,13 @@ const RotatingLabel = ({ labels }: { labels: readonly string[] }) => {
   }, [isTyped, reduceMotion]);
 
   return (
-    <Text style={styles.busyText} numberOfLines={1}>
+    // Read out whole, whatever has been typed of it so far.
+    <Text
+      style={styles.busyText}
+      numberOfLines={1}
+      accessibilityLabel={text}
+      accessibilityState={BUSY}
+    >
       {isTyped ? text : characters.slice(0, typed).join('')}
       {/* Reserve the dots' width so the label does not shift as they cycle. */}
       <Text style={styles.busyText}>{'.'.repeat(dots)}</Text>

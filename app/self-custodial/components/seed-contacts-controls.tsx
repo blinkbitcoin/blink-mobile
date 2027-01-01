@@ -33,7 +33,6 @@ export const SeedContactsControls: React.FC<{
     <View>
       <Text style={headerStyle}>Seed non-custodial contacts</Text>
       <BlinkInput
-        label="Seed contacts input"
         placeholder="Seed contacts input"
         autoCapitalize="none"
         autoCorrect={false}

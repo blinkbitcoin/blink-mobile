@@ -36,6 +36,9 @@ type IconProps = {
 
 type InputFieldProps = {
   label: string;
+  /** What a screen reader calls the field, when `label` alone also names something else on
+   *  the screen. */
+  accessibilityLabel?: string;
   value: string;
   onPress?: () => void;
   onChangeText?: (text: string) => void;
@@ -68,6 +71,7 @@ type StyleProps = {
 
 export const InputField: React.FC<InputFieldProps> = ({
   label,
+  accessibilityLabel = label,
   value,
   rightIcon,
   onPress,
@@ -171,7 +175,7 @@ export const InputField: React.FC<InputFieldProps> = ({
             placeholder={placeholder ?? label}
             placeholderTextColor={colors.textDisabled}
             selectionColor={colors.accent}
-            accessibilityLabel={label}
+            accessibilityLabel={accessibilityLabel}
             keyboardType={keyboardType}
             maxLength={maxLength}
             editable={!disabled}
@@ -219,7 +223,7 @@ export const InputField: React.FC<InputFieldProps> = ({
       onPress={onPress}
       activeOpacity={0.7}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
     >
       {content}
     </TouchableOpacity>

@@ -1,0 +1,33 @@
+hash: sha256:6cf339a4f57c57b483a22d7856769f27f1bdd63c3efc3a649969cbc34f809987
+# The story is about the human check, which only the Main instance asks for
+# (request-phone-code-login.ts: Local and Staging skip the code request). The Main instance is
+# where a store build starts and a test build never does, so it runs on a release build
+# (backend:bundled-js), as onboarding-060 does, and the phone number is typed in full, since
+# only Local fills it in.
+# App Check vouches for no emulator and no virtual phone, so the app asks for a captcha. The
+# backend under test has no GeeTest behind it: its two answers, the challenge and that the
+# solved one is taken, are played (the network-fault fixture's captcha-challenge and
+# captcha-passed), and so is GeeTest's window on the virtual phone, whose words "GeeTest
+# captcha" and "Solve" are that phone's own. What the app does between them is its own.
+# On an emulator GeeTest's real window would refuse the played challenge, so this shows the
+# app's part only; that the real window opens and works is for a person on a real phone.
+requires: [backend:bundled-js]
+actions:
+  - { kind: runFixture, name: account, params: { faults: 'captcha-challenge,captcha-passed' } }
+  - { kind: tap, target: { kind: text, value: Log in / Restore } }
+  - { kind: tap, target: { kind: text, value: Custodial } }
+  - { kind: tap, target: { kind: text, value: Continue } }
+  - { kind: expectVisible, target: { kind: text, value: Select preferred login method. } }
+  - { kind: tap, target: { kind: text, value: SMS } }
+  - { kind: tap, target: { kind: text, value: Use SMS } }
+  - { kind: tap, target: { kind: textStartsWith, value: + } }
+  - { kind: wait, ms: 500 }
+  - { kind: type, text: salv, target: null }
+  - { kind: tap, target: { kind: dynamicText, value: El Salvador (+503) } }
+  - { kind: wait, ms: 500 }
+  - { kind: type, text: '66667777', target: { kind: text, value: Phone Number } }
+  - { kind: hideKeyboard }
+  - { kind: tap, target: { kind: text, value: Send via SMS } }
+  - { kind: expectVisible, target: { kind: dynamicText, value: GeeTest captcha } }
+  - { kind: tap, target: { kind: dynamicText, value: Solve } }
+  - { kind: expectVisible, target: { kind: text, value: 6 Digit Code } }

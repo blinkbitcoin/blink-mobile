@@ -1,0 +1,16 @@
+# "A network without a dollar token": the account flow turns the region gate off for every
+# non-custodial wallet (adapter/fixtures/account.yaml), and in a debug build a gate that is off
+# also counts as a network with a dollar token (app/self-custodial/hooks/use-spark-network.ts),
+# so Transfer was not greyed and opened "Transfer funds". The gate is put back to the app's own
+# behaviour with the developer link, which is what the dev-switch fixture opens for its switches
+# (it has no word for "default" yet). Everything else is the library's plan.
+hash: sha256:590532c1debad340ff87be329c6fdffc4765ef9bfa0fce7645efdc9f12cebd35
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: openLink, url: 'blink://dev-switch?restrictedRegion=default' }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: tap, target: { kind: text, value: Transfer } }
+  - { kind: expectVisible, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Receive } }
+  - { kind: expectNotVisible, target: { kind: text, value: Transfer funds } }

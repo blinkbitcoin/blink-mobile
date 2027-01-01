@@ -1,0 +1,14 @@
+# "a Spark dollar token is configured" resolves to an account fixture of the non-custodial
+# kind whatever account the variant runs in. In the non-custodial variant that is the variant's
+# own account; in the custodial one it asked for a second, non-custodial account from an app
+# already logged in to the custodial one, which the account flow cannot make (it starts from
+# the logged-out screen's "Create new account") and the scenario does not ask for. Here the
+# dollar balance is asked of the variant's own account: a Spark dollar token for a
+# non-custodial wallet, and nothing more for a custodial account, which always has its Dollar
+# wallet. Everything else is the library's plan.
+hash: sha256:54f8ac010a8a73d35b8ef139cfb65de21121d82e486f94b23a8be3792d42614a
+actions:
+  - { kind: runFixture, name: account, params: { sparkDollar: 'true' } }
+  - { kind: runFixture, name: dev-switch, params: { name: region-gate, on: 'true' } }
+  - { kind: expectVisible, target: { kind: text, value: Dollar } }
+  - { kind: expectVisible, target: { kind: text, value: not available in your region } }

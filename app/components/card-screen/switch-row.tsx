@@ -28,7 +28,14 @@ export const SwitchRow: React.FC<SwitchRowProps> = ({
   return (
     <ListItem containerStyle={styles.listItemContainer}>
       <ListItem.Content>
-        <ListItem.Title style={styles.listItemTitle}>{title}</ListItem.Title>
+        {/** Its switch carries the title for a screen reader, which would else read it twice. */}
+        <ListItem.Title
+          style={styles.listItemTitle}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        >
+          {title}
+        </ListItem.Title>
         {description && (
           <ListItem.Subtitle style={styles.listItemSubtitle}>{description}</ListItem.Subtitle>
         )}

@@ -1,0 +1,20 @@
+{
+  // Type checking of the Jest data adapter, its tests and the story tests it generates
+  // (make check-stories-data-adapter). They import the app, so they are checked as the app is;
+  // the app's own tsconfig leaves this directory out.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    // It runs in Node, on Node's own fetch and sockets, not in the app's JavaScript engine.
+    "lib": ["esnext", "dom", "dom.iterable"],
+    // The rules and fixtures shared with the emulator (../adapter) name their files in full.
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@app/*": ["../../app/*"],
+      "@mocks/*": ["../../__mocks__/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "../../app/types/declaration.d.ts"],
+  "exclude": ["stories"]
+}

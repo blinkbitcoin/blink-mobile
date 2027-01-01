@@ -1,0 +1,17 @@
+hash: sha256:cfe112c634fc131dce70a4052f9705a02681acfdde0886626d09ae843c9f980e
+# The story expects "Verified March 3, 2026", and a place counts as verified for one year, so it
+# would fail from March 3, 2027. The map the story plays against says the place was surveyed 30
+# days ago (adapter/network/btcmap.mts), and the step expects "Verified" with a date, whichever
+# it is. To be corrected upstream in blink-stories; this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: btcmap-fixture, on: 'true' } }
+  - { kind: tap, target: { kind: a11yLabel, value: Map } }
+  - { kind: expectVisible, target: { kind: text, value: Search } }
+  - { kind: tap, target: { kind: text, value: Search } }
+  - { kind: type, text: lolita, target: { kind: text, value: Search } }
+  - { kind: tap, target: { kind: dynamicText, value: Café Lolita } }
+  - {
+      kind: expectVisible,
+      target: { kind: textMatches, value: 'Verified [A-Z][a-z]+ [0-9]{1,2}, 20[0-9]{2}' },
+    }

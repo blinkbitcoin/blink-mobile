@@ -1,9 +1,10 @@
 import { createExternalStore, useExternalStore } from '@app/utils/external-store';
 
 /**
- * Developer-only switch that serves deterministic local BTC Map places around El Zonte
- * instead of hitting live btcmap.org, so map E2E stories can run offline and repeatably.
- * Hard-gated to `__DEV__`: release builds always read `Off`.
+ * Developer-only switch that asks a stand-in beside the local backend for the map's places
+ * instead of live btcmap.org (`app/btcmap/endpoints.ts`), so map E2E stories can run offline
+ * and repeatably: a test run plays BTC Map there, with places around El Zonte. The app holds
+ * no places itself. Hard-gated to `__DEV__`: release builds always read `Off`.
  */
 export const BtcMapFixtureMode = {
   Off: 'off',

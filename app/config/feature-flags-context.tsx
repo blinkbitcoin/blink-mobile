@@ -82,6 +82,7 @@ const CustodialTwoFactorEnforcementEnabledKey = 'custodialTwoFactorEnforcementEn
 const CustodialTwoFactorThresholdsKey = 'custodialTwoFactorThresholds';
 const FeeRatesConfigKey = 'feeRatesConfig';
 const InactivityFeeEnabledKey = 'inactivityFeeEnabled';
+const IosPasswordManagerEnabledKey = 'iosPasswordManagerEnabled';
 const CloudBundleStaleAfterMsKey = 'cloudBundleStaleAfterMs';
 const IncomingTransactionSplashMinSatsKey = 'incomingTransactionSplashMinSats';
 
@@ -165,6 +166,7 @@ type RemoteConfig = {
   [CustodialTwoFactorThresholdsKey]: TwoFactorThresholds;
   [FeeRatesConfigKey]: FeeRatesConfig;
   [InactivityFeeEnabledKey]: boolean;
+  [IosPasswordManagerEnabledKey]: boolean;
   [CloudBundleStaleAfterMsKey]: number;
   [IncomingTransactionSplashMinSatsKey]: number;
 };
@@ -382,6 +384,10 @@ export const defaultRemoteConfig: RemoteConfig = {
    *  amount comes from `globals.feesInformation.inactivityFee`, the same config the
    *  backend charges from, so it is never priced here (blink-wip#1200). */
   inactivityFeeEnabled: true,
+  /** Whether an iPhone offers the password manager (its iCloud Keychain) for backing up a
+   *  wallet's phrase and restoring it, as Android always does. Off by default: the save and
+   *  the restore are written, but no real iPhone has shown them to work yet. */
+  iosPasswordManagerEnabled: false,
   /** How long the cloud copy of the emergency bundle may trail the one on the device
    *  before the home says so. An upload lands within seconds, so a week behind means
    *  uploads stopped: a lapsed sign-in, or the cloud drive turned off (#4337). */
@@ -841,6 +847,11 @@ const readRemoteConfig = (): RemoteConfig => {
 
   const feeRatesConfig = getRemoteConfigNumericObject(FeeRatesConfigKey, defaultFeeRatesConfig);
 
+  const iosPasswordManagerEnabled = readBoolean(
+    IosPasswordManagerEnabledKey,
+    defaultRemoteConfig.iosPasswordManagerEnabled,
+  );
+
   const inactivityFeeEnabled = readBoolean(
     InactivityFeeEnabledKey,
     defaultRemoteConfig.inactivityFeeEnabled,
@@ -902,6 +913,7 @@ const readRemoteConfig = (): RemoteConfig => {
     custodialTwoFactorThresholds,
     feeRatesConfig,
     inactivityFeeEnabled,
+    iosPasswordManagerEnabled,
     cloudBundleStaleAfterMs,
     incomingTransactionSplashMinSats,
   };

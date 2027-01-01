@@ -1,0 +1,16 @@
+hash: sha256:6b665f4159501d4891ce3a7cc871cf3621c9e33a32e2e19193e8b2f26265e157
+# The scanner draws no title, so nothing on the screen reads "Scan QR"
+# (app/navigation/root-navigator.tsx, headerShown: false). Its button for a photo shows where
+# one is.
+# And "Yes" leaves for the browser, so the person comes back to the app before looking.
+# To be corrected upstream in blink-stories; this file goes when it is.
+requires: [physical-device:camera]
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Scan } }
+  - { kind: tap, target: { kind: text, value: Scan } }
+  - { kind: expectVisible, target: { kind: text, value: Open Link } }
+  - { kind: tap, target: { kind: text, value: 'Yes' } }
+  - { kind: launch, clearState: false, stopApp: false }
+  - { kind: expectVisible, target: { kind: a11yLabel, value: Scan a QR code from your photos } }

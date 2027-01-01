@@ -163,26 +163,43 @@ tags:
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: Biometric
-        checked: false
-        rightOf:
-          text: Biometric
+        text: (?-i)Biometric
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Biometric
+- runFlow:
+    label: 'story-contract: case differs: "Biometric"'
+    when:
+      "true": ${!output.storyContractExactCase}
     commands:
       - tapOn:
           text: Biometric
-          checked: false
-          rightOf:
-            text: Biometric
 - extendedWaitUntil:
     visible:
-      text: Biometric
-      checked: true
-      rightOf:
-        text: Biometric
+      text: Use biometric to authenticate
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Use biometric to authenticate
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Use biometric to authenticate"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - back
 - extendedWaitUntil:
     visible: __story_contract_sleep__

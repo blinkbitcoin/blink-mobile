@@ -117,28 +117,35 @@ tags:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
-- waitForAnimationToEnd:
-    timeout: 5000
-- runFlow:
-    when:
-      visible:
-        text: Transaction alerts
-        checked: true
-        rightOf:
-          text: Transaction alerts
-    commands:
-      - tapOn:
-          text: Transaction alerts
-          checked: true
-          rightOf:
-            text: Transaction alerts
 - extendedWaitUntil:
     visible:
       text: Transaction alerts
-      checked: false
+      checked: true
       rightOf:
         text: Transaction alerts
     timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Transaction alerts
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Transaction alerts
+- runFlow:
+    label: 'story-contract: case differs: "Transaction alerts"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Transaction alerts
 - extendedWaitUntil:
     visible:
       text: (.*\. )?Failed to update notification settings[\s\S]*

@@ -55,7 +55,7 @@ describe('signLocalAppCheckToken', () => {
       aud: [`projects/${FIREBASE_PROJECT_NUMBER}`],
       provider: 'debug',
       iss: `https://firebaseappcheck.googleapis.com/${FIREBASE_PROJECT_NUMBER}`,
-      iat: 1_800_000_000,
+      iat: 1_799_999_970,
       exp: 1_800_003_600,
       jti: 'one',
     });

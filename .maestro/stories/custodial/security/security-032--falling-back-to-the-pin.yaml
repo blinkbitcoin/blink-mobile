@@ -396,6 +396,23 @@ tags:
 - launchApp:
     clearState: false
     stopApp: true
+- extendedWaitUntil:
+    visible:
+      text: Authenticate to continue
+    timeout: 180000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Authenticate to continue
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Authenticate to continue"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - back
 - extendedWaitUntil:
     visible:
@@ -472,21 +489,25 @@ tags:
           text: Use PIN
 - extendedWaitUntil:
     visible:
-      text: Enter your PIN code
+      text: "9"
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Enter your PIN code
+        text: (?-i)9
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Enter your PIN code"'
+    label: 'story-contract: case differs: "9"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible:
+    text: Use PIN
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:

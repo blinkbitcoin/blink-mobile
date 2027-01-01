@@ -41,6 +41,7 @@ export const PlaceMarker: React.FC<Props> = React.memo(({ place, onPress }) => {
   // pan re-renders it. That is deliberate: boosts run for days, every region
   // change re-renders the markers anyway, and a timer per pin to close a gap
   // nobody can see would undo the point of `useMarkerSettle`.
+  // oxlint-disable-next-line react/purity -- deliberate, as above
   const color = usePinColor(isBoosted(place.boostedUntil, new Date()));
   const glyphColor = usePinGlyphColor();
   const glyph = materialIconName(place.icon);

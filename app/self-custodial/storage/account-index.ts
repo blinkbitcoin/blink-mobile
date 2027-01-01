@@ -24,16 +24,13 @@ type StorageReadFailed = {
 };
 
 export type ReadIndexResult =
-  | { status: typeof StorageReadStatus.Ok; entries: SelfCustodialAccountEntry[] }
-  | StorageReadFailed;
+  { status: typeof StorageReadStatus.Ok; entries: SelfCustodialAccountEntry[] } | StorageReadFailed;
 
 export type FindMnemonicResult =
-  | { status: typeof StorageReadStatus.Ok; id: string | null }
-  | StorageReadFailed;
+  { status: typeof StorageReadStatus.Ok; id: string | null } | StorageReadFailed;
 
 export type AccountIdsRead =
-  | { status: typeof StorageReadStatus.Ok; ids: readonly string[] }
-  | StorageReadFailed;
+  { status: typeof StorageReadStatus.Ok; ids: readonly string[] } | StorageReadFailed;
 
 const isEntry = (value: unknown): value is SelfCustodialAccountEntry => {
   if (!value || typeof value !== 'object') return false;

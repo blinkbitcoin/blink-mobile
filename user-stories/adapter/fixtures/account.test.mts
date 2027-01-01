@@ -9,6 +9,8 @@ type Call = { readonly api: string; readonly query: string; readonly variables?:
 const fakeBackend = (answers: Record<string, unknown[]>) => {
   const calls: Call[] = [];
   const paid: string[] = [];
+  /** How many calls came before each time the login count was started over. */
+  const countedAfresh: number[] = [];
   const answer = (api: string, query: string, variables?: Variables) => {
     calls.push({ api, query, ...(variables === undefined ? {} : { variables }) });
     const key = /(?:mutation|query) (\w+)/.exec(query)?.[1] ?? 'wallets';
@@ -24,6 +26,9 @@ const fakeBackend = (answers: Record<string, unknown[]>) => {
     releaseUsername: async (accountId) => {
       calls.push({ api: 'release', query: accountId });
     },
+    startLoginCountOver: async () => {
+      countedAfresh.push(calls.length);
+    },
     createDeviceAccount: async () => {
       calls.push({ api: 'device', query: 'createDeviceAccount' });
       return 'device-token-1';
@@ -31,11 +36,15 @@ const fakeBackend = (answers: Record<string, unknown[]>) => {
     enableQuizRewards: async (phone) => {
       calls.push({ api: 'quizRewards', query: phone });
     },
+    completeQuizPayer: async () => {
+      calls.push({ api: 'quizPayer', query: 'completeQuizPayer' });
+      return 'quiz-payer-btc';
+    },
     completeAllQuizzes: async (phone) => {
       calls.push({ api: 'allQuizzes', query: phone });
     },
   };
-  return { backend, calls, paid };
+  return { backend, calls, paid, countedAfresh };
 };
 
 const wallets = (balance: number) => ({
@@ -66,7 +75,30 @@ const depsWith = (backend: Backend): AccountDeps => ({
   backend,
   newNationalNumber: () => '70001234',
   pause: async () => {},
+  now: () => 59_000,
 });
+
+// RFC 6238's own example key, whose code at 59 seconds is 287082 (internal/totp.test.mts).
+const SETUP_KEY = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'; // gitleaks:allow (RFC 6238's published example)
+const SETUP_STARTED = {
+  userTotpRegistrationInitiate: {
+    totpRegistrationId: 'registration-1',
+    totpSecret: SETUP_KEY,
+    errors: [],
+  },
+};
+const twoFactor = (enabled: boolean) => ({
+  userTotpRegistrationValidate: { me: { totpEnabled: enabled }, errors: [] },
+});
+/** What the backend answers while the account that pays the quiz rewards is given money. */
+const quizPayerFilled = () => ({
+  invoice: [{ lnInvoiceCreate: { invoice: { paymentRequest: 'lnbcrt9' }, errors: [] } }],
+  wallets: [wallets(0), wallets(100_000)],
+  pay: [{ intraLedgerPaymentSend: { status: 'SUCCESS', errors: [] } }],
+});
+
+const operations = (calls: readonly Call[]) =>
+  calls.map((call) => /(?:mutation|query) (\w+)/.exec(call.query)?.[1]);
 
 describe('account fixture', () => {
   it('logs a fresh number in for a custodial account, and answers it', async () => {
@@ -151,10 +183,9 @@ describe('account fixture', () => {
       login: [LOGGED_IN],
       invoice: [{ lnInvoiceCreate: { invoice: { paymentRequest: 'lnbcrt3' }, errors: [] } }],
       wallets: [wallets(0), wallets(1002)],
-      // maria is free; an earlier test's jose is deleted first. Each is then made afresh.
+      // maria is free and is made; jose exists from an earlier flow and is the same jose again.
       available: [{ usernameAvailable: true }, { usernameAvailable: false }],
       holder: [{ accountDetailsByUsername: { id: 'old-jose', status: 'ACTIVE' } }],
-      remove: [{ accountForceDelete: { success: true, errors: [] } }],
       username: [{ userUpdateUsername: { errors: [] } }],
       wallet: [
         { accountDefaultWallet: { id: 'maria-btc' } },
@@ -181,15 +212,16 @@ describe('account fixture', () => {
     const named = calls.filter((call) => call.query.includes('userUpdateUsername'));
     assert.deepEqual(
       named.map((call) => call.variables),
-      [{ input: { username: 'maria' } }, { input: { username: 'jose' } }],
+      [{ input: { username: 'maria' } }],
     );
-    const removed = calls.filter((call) => call.query.includes('accountForceDelete'));
-    assert.deepEqual(removed[0]?.variables, {
-      input: { accountId: 'old-jose', cancelIfPositiveBalance: false },
-    });
+    // Nobody is deleted for a contact: another flow may be using jose right now.
     assert.deepEqual(
-      calls.filter((call) => call.api === 'release').map((call) => call.query),
-      ['old-jose'],
+      calls.filter((call) => call.query.includes('accountForceDelete')),
+      [],
+    );
+    assert.deepEqual(
+      calls.filter((call) => call.api === 'release'),
+      [],
     );
   });
 
@@ -272,11 +304,70 @@ describe('account fixture', () => {
     assert.ok(calls.some((call) => call.api === 'device'));
   });
 
+  it('frees a username and an email address for a trial account too, before it makes the account', async () => {
+    const { backend, calls } = fakeBackend({
+      available: [{ usernameAvailable: false }],
+      holder: [{ accountDetailsByUsername: { id: 'old-satoshi', status: 'ACTIVE' } }],
+      emailHolder: [{ accountDetailsByEmail: { id: 'old-hal' } }],
+      remove: [{ accountForceDelete: { success: true, errors: [] } }],
+    });
+    await accountFixture(depsWith(backend))({
+      kind: 'custodial',
+      level: '0',
+      upgradeToLevel1: 'true',
+      freeUsername: 'satoshi',
+      freeEmail: 'hal@finney.org',
+    });
+    assert.deepEqual(
+      calls.map(
+        (call) => `${call.api} ${/(?:mutation|query) (\w+)/.exec(call.query)?.[1] ?? call.query}`,
+      ),
+      [
+        'graphql available',
+        'admin holder',
+        'admin remove',
+        'release old-satoshi',
+        'admin emailHolder',
+        'admin remove',
+        'device createDeviceAccount',
+      ],
+    );
+    assert.deepEqual(calls[5]?.variables, {
+      input: { accountId: 'old-hal', cancelIfPositiveBalance: false },
+    });
+  });
+
+  it('frees an email address for a phone account before it logs the number in', async () => {
+    const { backend, calls } = fakeBackend({
+      login: [LOGGED_IN],
+      emailHolder: [{ accountDetailsByEmail: { id: 'old-hal' } }],
+      remove: [{ accountForceDelete: { success: true, errors: [] } }],
+    });
+    await accountFixture(depsWith(backend))({ kind: 'custodial', freeEmail: 'hal@finney.org' });
+    assert.deepEqual(
+      calls.map((call) => /(?:mutation|query) (\w+)/.exec(call.query)?.[1]),
+      ['emailHolder', 'remove', 'login'],
+    );
+  });
+
+  it('starts the login count over before a custodial account logs in, a trial account too', async () => {
+    const made = fakeBackend({ login: [LOGGED_IN] });
+    await accountFixture(depsWith(made.backend))({ kind: 'custodial' });
+    assert.deepEqual(made.countedAfresh, [0]);
+    const trial = fakeBackend({});
+    await accountFixture(depsWith(trial.backend))({ kind: 'custodial', level: '0' });
+    assert.deepEqual(trial.countedAfresh, [0]);
+    const wallet = fakeBackend({});
+    await accountFixture(depsWith(wallet.backend))({ kind: 'non-custodial' });
+    assert.deepEqual(wallet.countedAfresh, []);
+  });
+
   it('enables quiz rewards on a custodial phone account when requested', async () => {
     const { backend, calls } = fakeBackend({
       login: [LOGGED_IN, LOGGED_IN],
       available: [{ usernameAvailable: true }],
       username: [{ userUpdateUsername: { errors: [] } }],
+      ...quizPayerFilled(),
     });
     await accountFixture(depsWith(backend))({
       kind: 'custodial',
@@ -286,6 +377,102 @@ describe('account fixture', () => {
     assert.ok(calls.some((call) => call.api === 'quizRewards' && call.query === '+50370001234'));
     await accountFixture(depsWith(backend))({ kind: 'custodial', allQuizzes: 'true' });
     assert.ok(calls.some((call) => call.api === 'allQuizzes' && call.query === '+50370001234'));
+  });
+
+  it('gives the account that pays the quiz rewards money first, once for all accounts', async () => {
+    const { backend, calls, paid } = fakeBackend({ login: [LOGGED_IN], ...quizPayerFilled() });
+    const account = accountFixture(depsWith(backend));
+    await account({ kind: 'custodial' });
+    assert.deepEqual(paid, []);
+    const asked = { kind: 'custodial', quizRewards: 'true' };
+    await Promise.all([account(asked), account(asked)]);
+    await account(asked);
+    assert.deepEqual(paid, ['lnbcrt9']);
+    const sent = calls.filter((call) => call.query.includes('intraLedgerPaymentSend'));
+    assert.deepEqual(
+      sent.map((call) => call.variables),
+      [{ input: { walletId: 'btc-1', recipientWalletId: 'quiz-payer-btc', amount: 100_000 } }],
+    );
+    const order = calls.map((call) => call.api);
+    assert.ok(order.lastIndexOf('quizPayer') < order.indexOf('quizRewards'));
+    assert.equal(order.filter((api) => api === 'quizRewards').length, 3);
+  });
+
+  it('tries again to give the quiz payer money after it failed', async () => {
+    const { backend } = fakeBackend({ login: [LOGGED_IN], ...quizPayerFilled() });
+    let failures = 1;
+    const account = accountFixture(
+      depsWith({
+        ...backend,
+        completeQuizPayer: async () => {
+          if (failures-- > 0) throw new Error('no database');
+          return 'quiz-payer-btc';
+        },
+      }),
+    );
+    await assert.rejects(account({ kind: 'custodial', quizRewards: 'true' }), /no database/);
+    await account({ kind: 'custodial', quizRewards: 'true' });
+  });
+
+  it('turns two-factor on as a person would: the setup key, then the code an authenticator shows', async () => {
+    const { backend, calls } = fakeBackend({
+      login: [LOGGED_IN],
+      level: [{ accountUpdateLevel: { errors: [] } }],
+      account: [{ accountDetailsByUserPhone: { id: 'account-1' } }],
+      totpStart: [SETUP_STARTED],
+      totpConfirm: [twoFactor(true)],
+    });
+    const result = await accountFixture(depsWith(backend))({
+      kind: 'custodial',
+      level: '2',
+      twoFactor: 'true',
+    });
+    // The login from before two-factor stays good, so the flow starts the app with it.
+    assert.equal(result.token, 'token-1');
+    assert.deepEqual(operations(calls), ['login', 'account', 'level', 'totpStart', 'totpConfirm']);
+    assert.deepEqual(calls.at(-1)?.variables, {
+      input: { totpCode: '287082', totpRegistrationId: 'registration-1', authToken: 'token-1' },
+    });
+  });
+
+  it('fails when two-factor does not come on, and refuses it for a trial account', async () => {
+    const refused = fakeBackend({
+      login: [LOGGED_IN],
+      totpStart: [{ userTotpRegistrationInitiate: { errors: [{ message: 'not now' }] } }],
+    });
+    await assert.rejects(
+      accountFixture(depsWith(refused.backend))({ kind: 'custodial', twoFactor: 'true' }),
+      /userTotpRegistrationInitiate: not now/,
+    );
+    const off = fakeBackend({
+      login: [LOGGED_IN],
+      totpStart: [SETUP_STARTED],
+      totpConfirm: [twoFactor(false)],
+    });
+    await assert.rejects(
+      accountFixture(depsWith(off.backend))({ kind: 'custodial', twoFactor: 'true' }),
+      /account: two-factor did not come on/,
+    );
+    const noAccount = fakeBackend({
+      login: [LOGGED_IN],
+      totpStart: [SETUP_STARTED],
+      totpConfirm: [{ userTotpRegistrationValidate: { me: null, errors: [] } }],
+    });
+    await assert.rejects(
+      accountFixture(depsWith(noAccount.backend))({ kind: 'custodial', twoFactor: 'true' }),
+      /account: two-factor did not come on/,
+    );
+    const trial = fakeBackend({});
+    await assert.rejects(
+      accountFixture(depsWith(trial.backend))({ kind: 'custodial', level: '0', twoFactor: 'true' }),
+      /account: no two-factor for a Level 0 trial account yet: it has no phone login/,
+    );
+    assert.deepEqual(trial.calls, []);
+    const wallet = fakeBackend({});
+    await assert.rejects(
+      accountFixture(depsWith(wallet.backend))({ kind: 'non-custodial', twoFactor: 'true' }),
+      /a non-custodial wallet cannot be given twoFactor yet/,
+    );
   });
 
   it('fails on the errors a mutation reports, or no answer', async () => {
@@ -349,6 +536,19 @@ describe('account fixture', () => {
         devScenario: 'sc:both:10000:500',
       },
     );
+    assert.deepEqual(
+      await fixture({ kind: 'non-custodial', restored: 'true', bitcoinSats: '10000' }),
+      {
+        kind: 'non-custodial',
+        mode: 'enhanced',
+        devScenario: 'sc:fund:10000',
+        restored: 'true',
+      },
+    );
+    assert.deepEqual(await fixture({ kind: 'non-custodial', restored: 'false' }), {
+      kind: 'non-custodial',
+      mode: 'enhanced',
+    });
     const withContacts = accountFixture(
       depsWith(
         fakeBackend({
@@ -380,6 +580,12 @@ describe('account fixture', () => {
       mode: 'enhanced',
       extraToken: 'extra-tok',
     });
+  });
+
+  it('starts the login counts over for a logged-out variant, whose flow logs in itself', async () => {
+    const { backend, countedAfresh } = fakeBackend({});
+    await accountFixture(depsWith(backend))({ kind: 'logged-out' });
+    assert.deepEqual(countedAfresh, [0]);
   });
 
   it('starts a logged-out variant with no account, and refuses the rest', async () => {

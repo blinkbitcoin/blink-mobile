@@ -1,0 +1,14 @@
+hash: sha256:abc635399f357a7f6d425fcd034581810a735ecbc47c7498a554a01bcdc22b5b
+# As written the map loads its places from the live btcmap.org, which a test run cannot count
+# on. Other map stories say "Given live BTCMap submission is available", which turns the
+# app's own places on (the dev switch btcmap-fixture); this story lacks that setup line, so
+# it is added here. The user's steps are as written. To be corrected upstream in
+# blink-stories; this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - { kind: runFixture, name: dev-switch, params: { name: btcmap-fixture, on: 'true' } }
+  - { kind: tap, target: { kind: text, value: Map } }
+  - { kind: expectVisible, target: { kind: text, value: Search } }
+  - { kind: tap, target: { kind: text, value: Search } }
+  - { kind: type, text: zzzz, target: { kind: text, value: Search } }
+  - { kind: expectVisible, target: { kind: text, value: Nothing to show } }

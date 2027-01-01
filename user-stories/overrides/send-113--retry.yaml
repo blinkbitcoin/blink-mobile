@@ -1,0 +1,21 @@
+hash: sha256:49036e79989c3d0fcb70c678e30a54795046be01dbfa4840ab90f72220fe5b40
+# The sheet opens as the screen does, when the limit cannot be read, and covers the keypad:
+# "Try again" is tapped first and the amount typed after it. The scenario has the two the
+# other way round.
+actions:
+  - { kind: runFixture, name: account, params: { bitcoinSats: '100000', contacts: maria } }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'send:limit-error-once' },
+    }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: scroll, until: { kind: text, value: Send } }
+  - { kind: tap, target: { kind: text, value: Send } }
+  - { kind: expectVisible, target: { kind: text, value: Send to } }
+  - { kind: type, text: maria, target: { kind: text, value: Invoice or Address } }
+  - { kind: hideKeyboard }
+  - { kind: tap, target: { kind: text, value: Next } }
+  - { kind: tap, target: { kind: text, value: Try again } }
+  - { kind: tap, target: { kind: dynamicText, value: '1' } }
+  - { kind: expectEnabled, target: { kind: text, value: Next }, enabled: true }

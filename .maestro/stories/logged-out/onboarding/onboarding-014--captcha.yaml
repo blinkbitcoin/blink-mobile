@@ -19,7 +19,7 @@ tags:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/run-fixture.js
     env:
       FIXTURE: account
-      FIXTURE_PARAMS: '{"kind":"logged-out"}'
+      FIXTURE_PARAMS: '{"kind":"logged-out","faults":"captcha-challenge,captcha-passed"}'
 - runFlow:
     file: ../../../../user-stories/adapter/fixtures/account.yaml
 - runScript:
@@ -183,6 +183,29 @@ tags:
           text: El Salvador \(\+503\)
 - waitForAnimationToEnd:
     timeout: 500
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Phone Number
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Phone Number
+- runFlow:
+    label: 'story-contract: case differs: "Phone Number"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Phone Number
+- inputText: "66667777"
 - hideKeyboard
 - waitForAnimationToEnd:
     timeout: 5000
@@ -208,17 +231,56 @@ tags:
           text: Send via SMS
 - extendedWaitUntil:
     visible:
-      text: Verify you are human
+      text: GeeTest captcha
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Verify you are human
+        text: (?-i)GeeTest captcha
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Verify you are human"'
+    label: 'story-contract: case differs: "GeeTest captcha"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
+- waitForAnimationToEnd:
+    timeout: 5000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Solve
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    when:
+      "true": ${output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: (?-i)Solve
+- runFlow:
+    label: 'story-contract: case differs: "Solve"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - tapOn:
+          text: Solve
+- extendedWaitUntil:
+    visible:
+      text: 6 Digit Code
+    timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)6 Digit Code
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "6 Digit Code"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:

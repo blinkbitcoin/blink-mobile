@@ -6,13 +6,32 @@
 @non-custodial
 Feature: As a non-custodial user, I want my phrase in my password manager, so that it syncs with my other secrets.
 
-  On Android, **Password manager** saves the phrase to the device's credential provider and confirms
-  with "Backup saved to password manager".
+  **Password manager** saves the phrase and confirms with "Backup saved to password manager": on
+  Android to the device's credential provider, and on an iPhone, if the password manager is enabled
+  on iOS, to the iCloud Keychain. If it is not enabled on iOS, an iPhone does not offer it.
 
-  Scenario: Saving to the password manager
-    Given my active account is non-custodial
+  Scenario: Saving to the password manager on Android
+    Given I am on Android
+    And my active account is non-custodial
     And saving to the password manager succeeds
     When I open Settings and tap "Your funds are at risk"
     And I tap "Password manager"
     Then the toast "Backup saved to password manager" appears
     And I see "Settings"
+
+  Scenario: Saving to the password manager, if it is enabled on iOS
+    Given I am on an iPhone
+    And the password manager is enabled on iOS
+    And my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    And I tap "Password manager"
+    Then the toast "Backup saved to password manager" appears
+    And I see "Settings"
+
+  Scenario: No password manager to choose, if it is not enabled on iOS
+    Given I am on an iPhone
+    And the password manager is not enabled on iOS
+    And my active account is non-custodial
+    When I open Settings and tap "Your funds are at risk"
+    Then I see "Choose your backup method" and "Manual backup"
+    And I do not see "Password manager"

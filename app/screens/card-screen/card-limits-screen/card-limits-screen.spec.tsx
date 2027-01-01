@@ -255,7 +255,7 @@ describe('CardLimitsScreen', () => {
           <CardLimitsScreen />
         </ContextForScreen>,
       );
-      const dailyField = getByLabelText('Daily spending');
+      const dailyField = getByLabelText('Daily limit');
       await fireEvent.changeText(dailyField, '2000');
       await fireEvent(dailyField, 'blur');
       expect(mockHandleUpdateDailyLimit).toHaveBeenCalledWith('2000');
@@ -267,14 +267,14 @@ describe('CardLimitsScreen', () => {
           <CardLimitsScreen />
         </ContextForScreen>,
       );
-      await fireEvent(getByLabelText('Daily spending'), 'blur');
+      await fireEvent(getByLabelText('Daily limit'), 'blur');
       expect(mockHandleUpdateDailyLimit).not.toHaveBeenCalled();
     });
 
     it('leaves an emptied spending field alone where no limit is set', async () => {
       setupMocks({ cardData: { card: { ...activeCard, dailyLimitCents: null } } });
       const { getByLabelText } = await renderScreen();
-      const dailyField = getByLabelText('Daily spending');
+      const dailyField = getByLabelText('Daily limit');
       await fireEvent.changeText(dailyField, '');
       await fireEvent(dailyField, 'blur');
       expect(mockHandleUpdateDailyLimit).not.toHaveBeenCalled();
@@ -325,7 +325,7 @@ describe('CardLimitsScreen', () => {
           <CardLimitsScreen />
         </ContextForScreen>,
       );
-      const dailyField = getByLabelText('Daily spending');
+      const dailyField = getByLabelText('Daily limit');
       const monthlyField = getByLabelText('Monthly spending limits');
 
       await fireEvent(dailyField, 'blur');
@@ -349,7 +349,7 @@ describe('CardLimitsScreen', () => {
       });
       const { getByLabelText } = await renderScreen();
 
-      const dailyField = getByLabelText('Daily spending');
+      const dailyField = getByLabelText('Daily limit');
       await fireEvent.changeText(dailyField, '150');
       await fireEvent(dailyField, 'blur');
       const monthlyField = getByLabelText('Monthly spending limits');
@@ -379,7 +379,7 @@ describe('CardLimitsScreen', () => {
 
       expect(getByTestId('atm-controls-loading')).toBeTruthy();
       expect(queryByLabelText('Daily ATM limits')).toBeNull();
-      expect(getByLabelText('Daily spending').props.editable).toBe(true);
+      expect(getByLabelText('Daily limit').props.editable).toBe(true);
     });
 
     it('shows the ATM limit inputs with their helper texts', async () => {

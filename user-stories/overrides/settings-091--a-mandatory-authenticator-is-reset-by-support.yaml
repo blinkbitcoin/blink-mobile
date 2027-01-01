@@ -1,0 +1,26 @@
+hash: sha256:81da85582af1a1aa15d30be115b34affecb0d1d372fffcea8bb5532a7ac662b0
+# The story is about an account whose authenticator is mandatory and set: "2FA: Enabled" opens
+# "2FA manual reset". Its setup line, "two-factor authentication is mandatory on my account",
+# is also the one security-018 and security-061 use for an account that has NOT set one and
+# has spent its closes, where the app replaces Home with the protection screen (the scenario
+# settings:totp-mandatory, app/custodial/providers/two-factor-enforcement.tsx). The app is in
+# the same state for all three, so that scenario cannot serve both: with it, this story never
+# reaches Home. The state this story names is the one its sibling security-021 turns on with
+# "removing two-factor authentication is blocked because it is mandatory"
+# (security:totp-delete-mandatory: the authenticator is on, and the app refuses to remove it),
+# so that setup is used here. The user's steps are as written. To be corrected upstream in
+# blink-stories; this file goes when it is.
+actions:
+  - { kind: runFixture, name: account, params: {} }
+  - {
+      kind: runFixture,
+      name: dev-switch,
+      params: { name: dev-scenario, on: 'security:totp-delete-mandatory' },
+    }
+  - { kind: tap, target: { kind: a11yLabel, value: Home } }
+  - { kind: tap, target: { kind: a11yLabel, value: Settings } }
+  - { kind: expectVisible, target: { kind: text, value: Account } }
+  - { kind: scroll, until: { kind: text, value: '2FA: Enabled' } }
+  - { kind: tap, target: { kind: text, value: '2FA: Enabled' } }
+  - { kind: expectVisible, target: { kind: text, value: 2FA manual reset } }
+  - { kind: expectVisible, target: { kind: text, value: Close } }

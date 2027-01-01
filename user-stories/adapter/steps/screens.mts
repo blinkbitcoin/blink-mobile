@@ -83,9 +83,14 @@ export default [
     expectVisible(text('Amount')),
     expectVisible(text('Recipient')),
   ]),
-  Then('the QR scanner opens', () => [expectVisible(text('Scan QR'))], {
-    requires: [device('camera')],
-  }),
+  // The screen draws no title: its button for a photo is what says where one is.
+  Then(
+    'the QR scanner opens',
+    () => [expectVisible(a11y(appString('ScanningQRCodeScreen.openGallery')))],
+    {
+      requires: [device('camera')],
+    },
+  ),
   Then('the login method screen opens in create-account mode', () => [
     expectVisible(text('Select preferred login method.')),
   ]),
