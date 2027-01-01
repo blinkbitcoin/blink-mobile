@@ -154,14 +154,20 @@ export const resolveLnurlDestination = async ({
         } as const;
       }
 
-      const maybeIntraledgerDestination = await tryGetIntraLedgerDestinationFromLnurl({
-        lnurlDomains,
-        lnurlPayParams,
-        myWalletIds,
-        accountDefaultWalletQuery,
-      });
-      if (maybeIntraledgerDestination?.valid) {
-        return maybeIntraledgerDestination;
+      // A fixed-amount LNURL must retain its amount constraint. Converting it to
+      // an intraledger handle would instead offer a free-form amount field. Do
+      // not treat a broken 0/0 response as a payable fixed amount.
+      const isFixedAmount = lnurlPayParams.min === lnurlPayParams.max && lnurlPayParams.max > 0;
+      if (!isFixedAmount) {
+        const maybeIntraledgerDestination = await tryGetIntraLedgerDestinationFromLnurl({
+          lnurlDomains,
+          lnurlPayParams,
+          myWalletIds,
+          accountDefaultWalletQuery,
+        });
+        if (maybeIntraledgerDestination?.valid) {
+          return maybeIntraledgerDestination;
+        }
       }
 
       return createLnurlPaymentDestination({
