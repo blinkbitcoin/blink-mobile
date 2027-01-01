@@ -11,6 +11,12 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { Alert, type AlertButton } from 'react-native';
 import { ContextForScreen } from '../../../__tests__/screens/helper';
 
+/** How long a test holds an answer back to see the screen before it: long enough that a
+ *  busy machine cannot render past it, as it did with 60 and 100 ms. */
+const HELD_BACK_MS = 1000;
+/** How long such a test then waits for the answer to show. */
+const ANSWERED_WITHIN_MS = 5000;
+
 let currentMocks: MockedResponse[] = [];
 
 jest.mock('@app/utils/helper', () => ({
@@ -553,7 +559,7 @@ describe('FullOnboardingFlowScreen', () => {
     it('should show a spinner while the status query is in flight', async () => {
       currentMocks = generateFullOnboardingMock({
         onboardingStatus: OnboardingStatus.NotStarted,
-        statusMock: { delay: 60 },
+        statusMock: { delay: HELD_BACK_MS },
       });
 
       const screen = await render(
@@ -569,9 +575,12 @@ describe('FullOnboardingFlowScreen', () => {
       ).toBeGreaterThan(0);
       expect(screen.queryByPlaceholderText('First name')).toBeNull();
 
-      await waitFor(() => {
-        expect(screen.getByPlaceholderText('First name')).toBeTruthy();
-      });
+      await waitFor(
+        () => {
+          expect(screen.getByPlaceholderText('First name')).toBeTruthy();
+        },
+        { timeout: ANSWERED_WITHIN_MS },
+      );
     });
   });
 
@@ -581,7 +590,7 @@ describe('FullOnboardingFlowScreen', () => {
       // the response back long enough for the pending state to be observed.
       currentMocks = generateFullOnboardingMock({
         onboardingStatus: OnboardingStatus.NotStarted,
-      }).map((mock) => ({ ...mock, delay: 100 }));
+      }).map((mock) => ({ ...mock, delay: HELD_BACK_MS }));
 
       await render(
         <ContextForScreen>
@@ -594,7 +603,9 @@ describe('FullOnboardingFlowScreen', () => {
       expect(screen.queryByPlaceholderText('First name')).toBeNull();
       expect(screen.queryByPlaceholderText('Last name')).toBeNull();
 
-      expect(await screen.findByPlaceholderText('First name')).toBeTruthy();
+      expect(
+        await screen.findByPlaceholderText('First name', {}, { timeout: ANSWERED_WITHIN_MS }),
+      ).toBeTruthy();
       expect(spinners()).toHaveLength(0);
     });
   });

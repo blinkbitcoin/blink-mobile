@@ -26,8 +26,10 @@ jest.mock('@app/utils/locale-detector', () => ({
 jest.mock('@app/utils/error-logging', () => ({ reportError: jest.fn() }));
 
 const USER_ID = 'user-1';
-/** Long enough for the other write to be asked for while this one is on its way. */
-const ON_ITS_WAY_MS = 40;
+/** Long enough for the other write to be asked for while this one is on its way, even when a
+ *  busy machine is slow to mount: with 40 ms core's read sometimes answered before the pick,
+ *  and the sync sent its language as well. */
+const ON_ITS_WAY_MS = 400;
 
 const custodialAccount = { ...createCustodialDescriptor('Blink'), selected: true };
 const registry: AccountRegistryResult = {
