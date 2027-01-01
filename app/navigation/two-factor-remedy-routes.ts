@@ -23,8 +23,7 @@ const TWO_FACTOR_REMEDY_ROUTE_PREFIXES = ['twoFactor', TOTP_REGISTRATION_PREFIX]
 type RemedyRoutePrefix = (typeof TWO_FACTOR_REMEDY_ROUTE_PREFIXES)[number];
 
 export type TwoFactorRemedyRouteName =
-  | Extract<keyof RootStackParamList, `${RemedyRoutePrefix}${string}`>
-  | MigrationRouteName;
+  Extract<keyof RootStackParamList, `${RemedyRoutePrefix}${string}`> | MigrationRouteName;
 
 export const isTwoFactorRemedyRoute = (name: string): name is TwoFactorRemedyRouteName =>
   TWO_FACTOR_REMEDY_ROUTE_PREFIXES.some((prefix) => name.startsWith(prefix)) ||

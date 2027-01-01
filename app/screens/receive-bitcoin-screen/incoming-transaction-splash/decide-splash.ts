@@ -21,10 +21,7 @@ export const ALLOWED_ROUTES: ReadonlySet<string> = new Set([
 ]);
 
 type SplashSkipReason =
-  | 'outgoing'
-  | 'already_seen'
-  | 'not_foreground'
-  | 'settled_before_foreground';
+  'outgoing' | 'already_seen' | 'not_foreground' | 'settled_before_foreground';
 
 export type SplashDecision =
   | { outcome: 'show'; amountSats: number }

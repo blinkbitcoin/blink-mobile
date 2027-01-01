@@ -24,8 +24,7 @@ export type CloudBackupSessionResult =
 /** `accessToken` returns a token refreshed mid-call so the next Drive call skips the refresh;
  *  optional because iCloud has none to hand back. */
 export type CloudBackupUploadResult =
-  | { success: true; accessToken?: string }
-  | { success: false; reason: CloudBackupErrorReason };
+  { success: true; accessToken?: string } | { success: false; reason: CloudBackupErrorReason };
 
 export type CloudBackupDownloadResult =
   | { success: true; content: string; accessToken?: string }

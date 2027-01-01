@@ -94,8 +94,7 @@ export const latestOnchainReceiptId = (
  * about whether an address is new. Never throws.
  */
 export type IssuedOnchainAddressRead =
-  | { ok: true; issued: IssuedOnchainAddress | null }
-  | { ok: false };
+  { ok: true; issued: IssuedOnchainAddress | null } | { ok: false };
 
 export const readIssuedOnchainAddress = async (
   accountId: string,

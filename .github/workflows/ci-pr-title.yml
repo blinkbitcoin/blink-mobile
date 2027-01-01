@@ -10,4 +10,4 @@ jobs:
     # `edited` also fires for a body-only edit; only re-lint when the title
     # changed (opened/synchronize are covered by ci.yml's Commits job).
     if: github.event.changes.title != null
-    uses: blinkbitcoin/shared-workflows/.github/workflows/pr-title.yml@6c51b606d5e2fc920d95fb52176d64a278699b12 # v0.34.0
+    uses: blinkbitcoin/shared-workflows/.github/workflows/pr-title.yml@a40cc6e2e0dfb2c4eac73c635b57d858ecc41aa5 # v0.36.1
