@@ -1281,6 +1281,7 @@ describe('PrimaryNavigator', () => {
       ],
       tabBarIconStyle: { width: 32, height: 32 },
       tabBarLabel: expect.any(Function),
+      tabBarButton: expect.any(Function),
       tabBarHideOnKeyboard: true,
     });
     expect(nav.screens.map((s) => s.name)).toEqual(['Home', 'People', 'Map', 'Earn']);

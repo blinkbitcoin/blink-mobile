@@ -204,6 +204,7 @@ import {
   type PrimaryStackParamList,
   type RootStackParamList,
 } from './stack-param-lists';
+import { renderTabBarButton } from './tab-bar-button';
 import { TAB_ICON_BOX, TabBarIcon } from './tab-bar-icon';
 import { renderTabBarLabel } from './tab-bar-label';
 import { LAUNCH_ROUTE } from './unlock-routes';
@@ -1383,6 +1384,7 @@ export const PrimaryNavigator = () => {
           tabBarStyle,
           tabBarIconStyle: tabBarIconStyles.box,
           tabBarLabel: renderTabBarLabel,
+          tabBarButton: renderTabBarButton,
           tabBarHideOnKeyboard: true,
         }}
       >
