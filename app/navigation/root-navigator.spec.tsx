@@ -705,7 +705,7 @@ describe('RootStack', () => {
       unclaimedDepositsScreen: { title: LL.UnclaimedDeposit.screenTitle() },
       transactionHistory: {
         title: LL.TransactionScreen.transactionHistoryTitle(),
-        presentation: 'modal',
+        presentation: 'fullScreenModal',
         animation: 'slide_from_bottom',
         gestureEnabled: false,
       },

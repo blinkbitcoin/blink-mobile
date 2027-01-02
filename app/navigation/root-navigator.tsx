@@ -750,7 +750,7 @@ export const RootStack = () => {
         component={TransactionHistoryScreen}
         options={{
           title: LL.TransactionScreen.transactionHistoryTitle(),
-          presentation: 'modal',
+          presentation: 'fullScreenModal',
           animation: 'slide_from_bottom',
           gestureEnabled: false,
         }}
