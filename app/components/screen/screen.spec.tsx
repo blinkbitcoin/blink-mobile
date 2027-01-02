@@ -1,5 +1,6 @@
 import { Screen } from '@app/components/screen';
-import { render, screen } from '@testing-library/react-native';
+import { NavigationContext } from '@react-navigation/native';
+import { act, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { Text } from 'react-native';
 import type { TestInstance } from 'test-renderer';
@@ -262,5 +263,129 @@ describe('Screen keyboard avoidance', () => {
     expect(
       (await keyboardAvoidingProps({ preset: 'scroll', avoidKeyboardEnabled: false })).enabled,
     ).toBe(false);
+  });
+});
+
+type FocusEvent = 'focus' | 'blur';
+
+const createNavigation = (initiallyFocused: boolean) => {
+  let focused = initiallyFocused;
+  const listeners: Record<FocusEvent, Set<() => void>> = {
+    focus: new Set(),
+    blur: new Set(),
+  };
+  const navigation = {
+    isFocused: () => focused,
+    addListener: (event: FocusEvent, listener: () => void) => {
+      listeners[event].add(listener);
+      return () => listeners[event].delete(listener);
+    },
+  };
+  const emit = (event: FocusEvent) => {
+    focused = event === 'focus';
+    return act(() => {
+      for (const listener of listeners[event]) listener();
+    });
+  };
+  return {
+    navigation: navigation as unknown as React.ContextType<typeof NavigationContext>,
+    focus: () => emit('focus'),
+    blur: () => emit('blur'),
+    listenerCount: () => listeners.focus.size + listeners.blur.size,
+  };
+};
+
+describe('Screen status bar', () => {
+  const statusBars = () => allOfType('StatusBar').map((bar) => bar.props.barStyle);
+
+  it("renders the theme's bar style outside a navigator", async () => {
+    await renderScreen();
+    expect(statusBars()).toEqual(['dark-content']);
+  });
+
+  it.each(['fixed', 'scroll'] as const)(
+    'renders its bar only while focused (%s preset)',
+    async (preset) => {
+      const { navigation, focus, blur } = createNavigation(true);
+      await render(
+        <NavigationContext.Provider value={navigation}>
+          <Screen preset={preset} statusBar="light-content" />
+        </NavigationContext.Provider>,
+      );
+      expect(statusBars()).toEqual(['light-content']);
+
+      await blur();
+      expect(statusBars()).toEqual([]);
+
+      await focus();
+      expect(statusBars()).toEqual(['light-content']);
+    },
+  );
+
+  it('renders no bar for a screen mounted in the background', async () => {
+    const { navigation } = createNavigation(false);
+    await render(
+      <NavigationContext.Provider value={navigation}>
+        <Screen />
+      </NavigationContext.Provider>,
+    );
+    expect(statusBars()).toEqual([]);
+  });
+
+  it('picks up a focus that lands before it starts listening', async () => {
+    const { navigation } = createNavigation(false);
+    let focused = false;
+    // Blurred on first render, focused by the time the listeners attach, with no event to hear.
+    const focusedLate = {
+      ...navigation,
+      isFocused: () => focused,
+      addListener: (...args: Parameters<NonNullable<typeof navigation>['addListener']>) => {
+        focused = true;
+        return navigation?.addListener(...args);
+      },
+    } as typeof navigation;
+    await render(
+      <NavigationContext.Provider value={focusedLate}>
+        <Screen />
+      </NavigationContext.Provider>,
+    );
+    expect(statusBars()).toEqual(['dark-content']);
+  });
+
+  it('stops listening for focus changes once unmounted', async () => {
+    const { navigation, listenerCount } = createNavigation(true);
+    const view = await render(
+      <NavigationContext.Provider value={navigation}>
+        <Screen />
+      </NavigationContext.Provider>,
+    );
+    expect(listenerCount()).toBe(2);
+
+    await view.unmount();
+    expect(listenerCount()).toBe(0);
+  });
+
+  /** Tabs stay mounted, and React Native applies the last mounted StatusBar entry. */
+  it('gives Home its own bar style back after leaving the Earn tab', async () => {
+    const home = createNavigation(true);
+    const earn = createNavigation(false);
+    await render(
+      <>
+        <NavigationContext.Provider value={home.navigation}>
+          <Screen />
+        </NavigationContext.Provider>
+        <NavigationContext.Provider value={earn.navigation}>
+          <Screen statusBar="light-content" />
+        </NavigationContext.Provider>
+      </>,
+    );
+
+    await home.blur();
+    await earn.focus();
+    expect(statusBars()).toEqual(['light-content']);
+
+    await earn.blur();
+    await home.focus();
+    expect(statusBars()).toEqual(['dark-content']);
   });
 });

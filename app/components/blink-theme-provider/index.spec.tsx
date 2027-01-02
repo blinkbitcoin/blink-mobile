@@ -1,7 +1,7 @@
 import { BlinkThemeProvider } from '@app/components/blink-theme-provider';
 import theme from '@app/rne-theme/theme';
 import { useTheme } from '@rn-vui/themed';
-import { render } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import type React from 'react';
 import { Appearance, Text } from 'react-native';
 
@@ -9,6 +9,15 @@ const mockThemePreference = jest.fn<string, []>();
 jest.mock('@app/hooks/use-effective-theme', () => ({
   useEffectiveTheme: () => ({ theme: mockThemePreference(), setTheme: jest.fn() }),
 }));
+
+/** A host element carrying the props the provider hands it, so the tree shows each entry. */
+jest.mock('react-native/Libraries/Components/StatusBar/StatusBar', () => {
+  const ReactActual = jest.requireActual<typeof React>('react');
+  return {
+    __esModule: true,
+    default: (props: object) => ReactActual.createElement('StatusBar', props),
+  };
+});
 
 const ModeProbe: React.FC = () => {
   const {
@@ -105,5 +114,34 @@ describe('BlinkThemeProvider', () => {
     );
 
     expect(getByTestId('primary').props.children).toBe(theme.darkColors?.accent);
+  });
+});
+
+describe('BlinkThemeProvider base status bar', () => {
+  const baseBarStyle = async () => {
+    await render(<BlinkThemeProvider>{null}</BlinkThemeProvider>);
+    return screen.container
+      .queryAll((node) => node.type === 'StatusBar')
+      .map((bar) => bar.props.barStyle);
+  };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('uses dark icons in the light theme', async () => {
+    mockThemePreference.mockReturnValue('light');
+    expect(await baseBarStyle()).toEqual(['dark-content']);
+  });
+
+  it('uses light icons in the dark theme', async () => {
+    mockThemePreference.mockReturnValue('dark');
+    expect(await baseBarStyle()).toEqual(['light-content']);
+  });
+
+  it('follows the system scheme when the theme is set by the system', async () => {
+    mockThemePreference.mockReturnValue('system');
+    jest.spyOn(Appearance, 'getColorScheme').mockReturnValue('dark');
+    expect(await baseBarStyle()).toEqual(['light-content']);
   });
 });

@@ -2,7 +2,7 @@ import { useEffectiveTheme } from '@app/hooks/use-effective-theme';
 import theme from '@app/rne-theme/theme';
 import { type ThemeMode, ThemeProvider } from '@rn-vui/themed';
 import type * as React from 'react';
-import { Appearance } from 'react-native';
+import { Appearance, StatusBar } from 'react-native';
 
 export const BlinkThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { theme: themePreference } = useEffectiveTheme();
@@ -24,6 +24,10 @@ export const BlinkThemeProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         mode,
       }}
     >
+      {/* The base status bar entry, under every screen's own: a screen that renders no
+          Screen, or the gap while one screen hands focus to the next, still gets icons
+          that contrast with the theme. */}
+      <StatusBar barStyle={mode === 'light' ? 'dark-content' : 'light-content'} />
       {children}
     </ThemeProvider>
   );
