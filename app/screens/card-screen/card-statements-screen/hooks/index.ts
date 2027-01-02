@@ -1,1 +1,1 @@
-export { useStatementsData } from "./use-statements-data"
+export { useStatementsData } from './use-statements-data';

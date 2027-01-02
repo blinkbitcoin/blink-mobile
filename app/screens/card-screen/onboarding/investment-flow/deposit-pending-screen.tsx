@@ -1,26 +1,25 @@
-import React from "react"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { CloseHeader } from "@app/components/close-header"
-import { Screen } from "@app/components/screen"
-import { StatusScreenLayout } from "@app/components/status-screen-layout"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { CloseHeader } from '@app/components/close-header';
+import { Screen } from '@app/components/screen';
+import { StatusScreenLayout } from '@app/components/status-screen-layout';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
 
 export const DepositPendingScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const handleOkay = () => {
-    navigation.goBack()
-  }
+    navigation.goBack();
+  };
 
   return (
     <Screen preset="fixed" headerShown={false}>
@@ -32,7 +31,7 @@ export const DepositPendingScreen: React.FC = () => {
         iconPadding={16}
         iconBackgroundColor={colors.surfaceInteractive}
         footer={
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={LL.CardFlow.Onboarding.DepositPending.buttonText()}
             onPress={handleOkay}
           />
@@ -43,12 +42,12 @@ export const DepositPendingScreen: React.FC = () => {
         </Text>
       </StatusScreenLayout>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   message: {
     color: colors.textOnBackground,
-    textAlign: "center",
+    textAlign: 'center',
   },
-}))
+}));

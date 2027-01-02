@@ -1,54 +1,47 @@
-import { type BreezSdkInterface } from "@breeztech/breez-sdk-spark-react-native"
-import { PaymentType } from "@blinkbitcoin/blink-client"
-import { LnUrlPayServiceResponse } from "lnurl-pay"
-
-import { WalletCurrency } from "@app/graphql/generated"
+import type { WalletCurrency } from '@app/graphql/generated';
 import {
   type CreatePaymentDetailParams,
   isSendDestination,
   type ParseDestinationResult,
-} from "@app/screens/send-bitcoin-screen/payment-destination/index.types"
-import { toBtcMoneyAmount } from "@app/types/amounts"
-import { FeeTierOption } from "@app/types/fee-tiers"
-import { PaymentType as SelfCustodialPaymentType } from "@app/types/transaction"
+} from '@app/screens/send-bitcoin-screen/payment-destination/index.types';
+import { toBtcMoneyAmount } from '@app/types/amounts';
+import type { FeeTierOption } from '@app/types/fee-tiers';
+import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
+import type { LnUrlPayServiceResponse } from 'lnurl-pay';
 
-import { createSelfCustodialLightningPaymentDetails } from "./lightning"
-import { createSelfCustodialLnurlPaymentDetails } from "./lnurl"
-import { createSelfCustodialOnchainPaymentDetails } from "./onchain"
-import { createSelfCustodialSparkPaymentDetails } from "./spark"
+import { createSelfCustodialLightningPaymentDetails } from './lightning';
+import { createSelfCustodialLnurlPaymentDetails } from './lnurl';
+import { createSelfCustodialOnchainPaymentDetails } from './onchain';
+import { createSelfCustodialSparkPaymentDetails } from './spark';
 
 type WrapOptions = {
-  feeTier?: FeeTierOption
-}
+  feeTier?: FeeTierOption;
+};
 
-type ValidDestination = Extract<
-  ParseDestinationResult,
-  { valid: true }
->["validDestination"]
+type ValidDestination = Extract<ParseDestinationResult, { valid: true }>['validDestination'];
 
 type LightningDestination = Extract<
   ValidDestination,
   { paymentType: typeof PaymentType.Lightning }
->
+>;
 type LnurlDestination = Extract<
   ValidDestination,
   { paymentType: typeof PaymentType.Lnurl; lnurlParams: LnUrlPayServiceResponse }
->
-type OnchainDestination = Extract<
-  ValidDestination,
-  { paymentType: typeof PaymentType.Onchain }
->
+>;
+type OnchainDestination = Extract<ValidDestination, { paymentType: typeof PaymentType.Onchain }>;
 type SparkDestination = Extract<
   ValidDestination,
   { paymentType: typeof SelfCustodialPaymentType.Spark }
->
+>;
 
 type BuildArgs<T extends WalletCurrency, D extends ValidDestination> = {
-  sdk: BreezSdkInterface
-  destination: D
-  params: CreatePaymentDetailParams<T>
-  options: WrapOptions
-}
+  sdk: BreezSdkInterface;
+  destination: D;
+  params: CreatePaymentDetailParams<T>;
+  options: WrapOptions;
+};
 
 const buildLightningDetail = <T extends WalletCurrency>({
   sdk,
@@ -61,8 +54,8 @@ const buildLightningDetail = <T extends WalletCurrency>({
    * round it to the nearest sat and show one less than leaves the wallet.
    */
   const invoiceAmount =
-    "amount" in destination && destination.amount ? Math.ceil(destination.amount) : 0
-  const invoiceMemo = "memo" in destination ? destination.memo : undefined
+    'amount' in destination && destination.amount ? Math.ceil(destination.amount) : 0;
+  const invoiceMemo = 'memo' in destination ? destination.memo : undefined;
 
   return createSelfCustodialLightningPaymentDetails({
     sdk,
@@ -71,8 +64,8 @@ const buildLightningDetail = <T extends WalletCurrency>({
     hasAmount: invoiceAmount > 0,
     ...params,
     destinationSpecifiedMemo: invoiceMemo,
-  })
-}
+  });
+};
 
 const buildLnurlDetail = <T extends WalletCurrency>({
   sdk,
@@ -87,7 +80,7 @@ const buildLnurlDetail = <T extends WalletCurrency>({
     isMerchant: destination.isMerchant,
     ...params,
     destinationSpecifiedMemo: destination.lnurlParams.description,
-  })
+  });
 
 const buildSparkDetail = <T extends WalletCurrency>({
   sdk,
@@ -99,7 +92,7 @@ const buildSparkDetail = <T extends WalletCurrency>({
     address: destination.address,
     unitOfAccountAmount: toBtcMoneyAmount(0),
     ...params,
-  })
+  });
 
 const buildOnchainDetail = <T extends WalletCurrency>({
   sdk,
@@ -113,22 +106,23 @@ const buildOnchainDetail = <T extends WalletCurrency>({
     unitOfAccountAmount: toBtcMoneyAmount(0),
     feeTier: options.feeTier,
     ...params,
-  })
+    destinationSpecifiedMemo:
+      /* istanbul ignore next -- optional BIP-21 memo */
+      'memo' in destination ? destination.memo : undefined,
+  });
 
 export const wrapDestination = (
   result: ParseDestinationResult,
   sdk: BreezSdkInterface,
   options: WrapOptions = {},
 ): ParseDestinationResult => {
-  if (!isSendDestination(result)) return result
+  if (!isSendDestination(result)) return result;
 
-  const original = result.validDestination
+  const original = result.validDestination;
 
   return {
     ...result,
-    createPaymentDetail: <T extends WalletCurrency>(
-      params: CreatePaymentDetailParams<T>,
-    ) => {
+    createPaymentDetail: <T extends WalletCurrency>(params: CreatePaymentDetailParams<T>) => {
       switch (original.paymentType) {
         case PaymentType.Lightning:
           return buildLightningDetail({
@@ -136,31 +130,31 @@ export const wrapDestination = (
             destination: original as LightningDestination,
             params,
             options,
-          })
+          });
         case PaymentType.Lnurl:
           return buildLnurlDetail({
             sdk,
             destination: original as LnurlDestination,
             params,
             options,
-          })
+          });
         case SelfCustodialPaymentType.Spark:
           return buildSparkDetail({
             sdk,
             destination: original as SparkDestination,
             params,
             options,
-          })
+          });
         case PaymentType.Onchain:
           return buildOnchainDetail({
             sdk,
             destination: original as OnchainDestination,
             params,
             options,
-          })
+          });
         default:
-          return result.createPaymentDetail(params)
+          return result.createPaymentDetail(params);
       }
     },
-  }
-}
+  };
+};
