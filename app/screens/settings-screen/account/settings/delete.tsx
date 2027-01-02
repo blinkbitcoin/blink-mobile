@@ -2,6 +2,7 @@ import { gql } from '@apollo/client';
 import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
+import { InfoCard } from '@app/components/card-screen';
 import { CONTACT_EMAIL_ADDRESS } from '@app/config';
 import { useAccountDeleteMutation, useSettingsScreenQuery } from '@app/graphql/generated';
 import { getBtcWallet, getUsdWallet } from '@app/graphql/wallets-utils';
@@ -243,22 +244,28 @@ export const Delete = () => {
   );
 
   return (
-    <>
+    <View style={styles.container}>
+      <InfoCard
+        title={LL.support.closeAccountAttentionTitle()}
+        description={LL.support.closeAccountWarning()}
+      />
       <SettingsButton
         loading={loading}
         title={LL.support.deleteAccount()}
         variant="critical"
         onPress={deleteAccountAction}
       />
-      <Text type="p2" bold style={styles.warningText}>
-        {LL.support.deleteAccountWarning()}
-      </Text>
       {AccountDeletionModal}
-    </>
+    </View>
   );
 };
 
 const useStyles = makeStyles(({ colors }) => ({
+  container: {
+    flexDirection: 'column',
+    rowGap: 20,
+    marginTop: 10,
+  },
   view: {
     marginHorizontal: 20,
     backgroundColor: colors.surfaceInteractive,
@@ -285,8 +292,5 @@ const useStyles = makeStyles(({ colors }) => ({
   modalButtons: {
     flexDirection: 'column',
     rowGap: 12,
-  },
-  warningText: {
-    color: colors.accent,
   },
 }));

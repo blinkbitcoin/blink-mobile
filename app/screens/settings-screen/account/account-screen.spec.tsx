@@ -1,7 +1,7 @@
 import { AccountScreen } from '@app/screens/settings-screen/account/account-screen';
 import { BackupStatus } from '@app/self-custodial/providers/backup-state';
 import { AccountType } from '@app/types/wallet';
-import { act, render } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import React from 'react';
 
 jest.mock('@rn-vui/themed', () => {
@@ -112,12 +112,13 @@ jest.mock('@app/hooks', () => ({
   }),
 }));
 
+const mockIsAtLeastLevelOne = jest.fn(() => false);
 jest.mock('@app/graphql/level-context', () => ({
   AccountLevel: { NonAuth: 'NON_AUTH', Zero: 'ZERO', One: 'ONE', Two: 'TWO' },
   useLevel: () => ({
     currentLevel: 'NON_AUTH',
     isAtLeastLevelZero: false,
-    isAtLeastLevelOne: false,
+    isAtLeastLevelOne: mockIsAtLeastLevelOne(),
   }),
 }));
 
@@ -160,6 +161,10 @@ jest.mock('@app/screens/settings-screen/account/account-delete-context', () => (
 
 jest.mock('@app/screens/settings-screen/account/settings/danger-zone', () => ({
   DangerZoneSettings: () => React.createElement('View', { testID: 'danger-zone' }),
+}));
+
+jest.mock('@app/screens/settings-screen/account/settings/logout', () => ({
+  LogOut: () => React.createElement('View', { testID: 'log-out' }),
 }));
 
 jest.mock('@app/screens/settings-screen/account/settings/upgrade-trial-account', () => ({
@@ -311,6 +316,26 @@ describe('AccountScreen', () => {
       const { getByTestId } = await render(<AccountScreen />);
 
       expect(getByTestId('danger-zone')).toBeTruthy();
+    });
+
+    it('puts Log out above the Danger zone from level One', async () => {
+      mockIsAtLeastLevelOne.mockReturnValue(true);
+
+      const { getByTestId } = await render(<AccountScreen />);
+
+      const ids = screen.container
+        .queryAll((node) => typeof node.props.testID === 'string')
+        .map((node) => node.props.testID);
+      expect(getByTestId('log-out')).toBeTruthy();
+      expect(ids.indexOf('log-out')).toBeLessThan(ids.indexOf('danger-zone'));
+    });
+
+    it('has no Log out below level One', async () => {
+      mockIsAtLeastLevelOne.mockReturnValue(false);
+
+      const { queryByTestId } = await render(<AccountScreen />);
+
+      expect(queryByTestId('log-out')).toBeNull();
     });
   });
 });

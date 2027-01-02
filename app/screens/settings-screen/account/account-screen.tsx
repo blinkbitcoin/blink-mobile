@@ -1,4 +1,5 @@
 import { Screen } from '@app/components/screen';
+import { useLevel } from '@app/graphql/level-context';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { useSaveSessionProfile } from '@app/hooks/use-save-session-profile';
 import { useI18nContext } from '@app/i18n/i18n-react';
@@ -17,6 +18,7 @@ import { AccountDeleteContextProvider } from './account-delete-context';
 import { AccountBannerVertical } from './banner-vertical';
 import { AccountId } from './id';
 import { DangerZoneSettings } from './settings/danger-zone';
+import { LogOut } from './settings/logout';
 import { UpgradeAccountLevelOne } from './settings/upgrade';
 import { UpgradeTrialAccount } from './settings/upgrade-trial-account';
 
@@ -24,6 +26,7 @@ export const AccountScreen: React.FC = () => {
   const styles = useStyles();
   const { LL } = useI18nContext();
   const { activeAccount } = useAccountRegistry();
+  const { isAtLeastLevelOne } = useLevel();
   const { updateCurrentProfile } = useSaveSessionProfile();
   const { refreshWallets: refreshSelfCustodialWallets, updateCurrentSelfCustodialAccount } =
     useSelfCustodialWallet();
@@ -64,6 +67,7 @@ export const AccountScreen: React.FC = () => {
               <UpgradeTrialAccount />
               <SettingsGroup items={[UpgradeAccountLevelOne]} name={LL.AccountScreen.upgrade()} />
               <AccountId />
+              {isAtLeastLevelOne && <LogOut />}
             </>
           )}
           <DangerZoneSettings />

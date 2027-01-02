@@ -107,12 +107,13 @@ describe('DangerZoneSettings', () => {
     expect(screen.queryByText('self-custodial delete')).toBeNull();
   });
 
-  it('shows log out and delete for a level one custodial user once expanded', async () => {
+  /** Log out moved out of the Danger zone: it sits on the account screen instead. */
+  it('holds only Close account for a level one custodial user once expanded', async () => {
     await renderDangerZone();
     await toggle();
 
     expect(screen.getByTestId('icon-caret-down')).toBeTruthy();
-    expect(screen.getByText('log out')).toBeTruthy();
+    expect(screen.queryByText('log out')).toBeNull();
     expect(screen.getByText('custodial delete')).toBeTruthy();
     expect(screen.queryByText('self-custodial delete')).toBeNull();
   });
