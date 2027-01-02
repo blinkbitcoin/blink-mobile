@@ -1,1 +1,1 @@
-export * from "./developer-screen"
+export * from './developer-screen';

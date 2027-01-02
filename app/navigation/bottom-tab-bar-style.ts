@@ -1,24 +1,23 @@
-import React from "react"
-import { StyleProp, ViewStyle } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-
-import { radius } from "@app/rne-theme/radius"
-import { makeStyles } from "@rn-vui/themed"
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles } from '@rn-vui/themed';
+import React from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** The bar's own height. The home indicator is cleared below it. */
-export const BAR_HEIGHT = 73
+export const BAR_HEIGHT = 73;
 
 /** The tab content: the 32dp icon circle, a 5dp gap and the 13dp label line. */
-const CONTENT_HEIGHT = 50
+const CONTENT_HEIGHT = 50;
 
 /**
  * Each tab's button already pads its content by 5 at the top, so the bar adds the rest of
  * the space that centres the content: 11.5 above it and 11.5 below. The border is drawn
  * inside that space, so it never moves the content.
  */
-const TAB_BUTTON_PADDING = 5
-const BORDER_WIDTH = 1
-const PADDING_TOP = (BAR_HEIGHT - CONTENT_HEIGHT) / 2 - TAB_BUTTON_PADDING - BORDER_WIDTH
+const TAB_BUTTON_PADDING = 5;
+const BORDER_WIDTH = 1;
+const PADDING_TOP = (BAR_HEIGHT - CONTENT_HEIGHT) / 2 - TAB_BUTTON_PADDING - BORDER_WIDTH;
 
 /**
  * The tab bar's style, as a hook rather than an expression written inline in
@@ -32,19 +31,16 @@ const PADDING_TOP = (BAR_HEIGHT - CONTENT_HEIGHT) / 2 - TAB_BUTTON_PADDING - BOR
  * @see `map-component`, which hides the bar while a place is being added.
  */
 export const useBottomTabBarStyle = (): StyleProp<ViewStyle> => {
-  const styles = useStyles()
-  const insets = useSafeAreaInsets()
+  const styles = useStyles();
+  const insets = useSafeAreaInsets();
 
   // Stable across renders: the map screen restores the bar from an effect, and
   // a fresh array every render would re-run it every render.
   return React.useMemo(
-    () => [
-      styles.bar,
-      { height: BAR_HEIGHT + insets.bottom, paddingBottom: insets.bottom },
-    ],
+    () => [styles.bar, { height: BAR_HEIGHT + insets.bottom, paddingBottom: insets.bottom }],
     [styles.bar, insets.bottom],
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   bar: {
@@ -65,4 +61,4 @@ const useStyles = makeStyles(({ colors }) => ({
     // No shadow: the navigator gives the bar an Android elevation of its own.
     elevation: 0,
   },
-}))
+}));
