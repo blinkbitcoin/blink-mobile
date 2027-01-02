@@ -37,7 +37,7 @@
     "discardSecretBody": "Đây là lần duy nhất khóa bí mật được hiển thị. Nếu bạn rời đi bây giờ, khóa sẽ không thể khôi phục và bạn sẽ cần tạo khóa mới.",
     "done": "Xong"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Receive payment by using:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "Địa chỉ Lightning của bạn",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Logo Blink",
     "logInCreateAccount": "Log in / create account",
     "createAccount": "Create new account",
     "exploreWallet": "Explore wallet",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "Redeem {amountToRedeem: string} from {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Quét mã QR từ ảnh của bạn",
     "invalidContent": "Chúng tôi đã tìm thấy:\n\n{found: string}\n\nĐây không phải là địa chỉ Bitcoin hoặc hóa đơn Lightning hợp lệ",
     "expiredContent": "We found:\n\n{found: string}\n\nThis invoice has expired",
     "unresolvedContent": "Chúng tôi tìm thấy:\n\n{found: string}\n\nChúng tôi không thể xử lý mã này. Mã có thể đã hết hạn hoặc dịch vụ tạm thời không khả dụng. Hãy yêu cầu mã mới hoặc thử lại sau.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "Đang tìm tài khoản cho khoản thanh toán này...",
     "txNotFoundInAccounts": "Không tìm thấy khoản thanh toán này trong bất kỳ tài khoản nào trên thiết bị này. Nó có thể thuộc về một tài khoản đã đăng xuất.",
     "txLoadFailed": "Không thể tải khoản thanh toán này. Kiểm tra kết nối của bạn và thử lại.",
-    "switchedForPayment": "Đã chuyển sang {identifier: string} để hiển thị khoản thanh toán này"
+    "switchedForPayment": "Đã chuyển sang {identifier: string} để hiển thị khoản thanh toán này",
+    "copy": "Sao chép {entry: string}",
+    "openInBrowser": "Mở {entry: string} trong trình duyệt"
   },
   "FeeRatesScreen": {
     "title": "Biểu phí",
@@ -3198,6 +3202,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "Số tiền theo {currency: string}",
+    "clear": "Xóa",
+    "copyInviteLink": "Sao chép liên kết mời",
+    "hideBalance": "Ẩn số dư",
+    "hidePassword": "Ẩn mật khẩu",
+    "loading": "Đang tải",
+    "mapPlace": "Nơi chấp nhận bitcoin",
+    "moreInfo": "Thêm thông tin",
+    "openInBrowser": "Mở trong trình duyệt",
+    "showBalance": "Hiện số dư",
+    "showPassword": "Hiện mật khẩu",
+    "swapAccounts": "Hoán đổi tài khoản",
     "deleteKey": "Xóa",
     "swapCurrencyHint": "Chuyển đơn vị tiền tệ bạn dùng để nhập số tiền",
     "switchToWallet": "Chuyển sang {wallet: string}",

@@ -1,1 +1,1 @@
-export * from "./segmented-progress-bar"
+export * from './segmented-progress-bar';

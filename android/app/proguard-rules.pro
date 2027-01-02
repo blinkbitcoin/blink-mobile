@@ -37,6 +37,15 @@
 -dontwarn com.samsung.** 
 -keep class com.samsung.** { *; }
 
+# compileSdk 37 (React Native 0.88) no longer declares the deprecated
+# android.hardware.fingerprint.FingerprintManager API. Only
+# react-native-fingerprint-scanner's legacy path (fingerprintidentify) references
+# it, and that path runs only below API 23; minSdkVersion is 26, so it never runs.
+# The supported path is androidx.biometric.BiometricPrompt.
+-dontwarn android.hardware.fingerprint.FingerprintManager
+-dontwarn android.hardware.fingerprint.FingerprintManager$AuthenticationCallback
+-dontwarn android.hardware.fingerprint.FingerprintManager$CryptoObject
+
 # Firebase Analytics references the ad libraries build.gradle excludes. Their classes are
 # missing on purpose, and without these R8 stops the release build on the references.
 -dontwarn androidx.privacysandbox.ads.**

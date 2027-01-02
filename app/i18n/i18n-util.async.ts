@@ -19,6 +19,7 @@ const localeTranslationLoaders = {
 	hr: () => import('./hr'),
 	hu: () => import('./hu'),
 	hy: () => import('./hy'),
+	id: () => import('./id'),
 	it: () => import('./it'),
 	ja: () => import('./ja'),
 	ko: () => import('./ko'),
@@ -34,6 +35,7 @@ const localeTranslationLoaders = {
 	th: () => import('./th'),
 	tr: () => import('./tr'),
 	vi: () => import('./vi'),
+	xh: () => import('./xh'),
 }
 
 const updateDictionary = (locale: Locales, dictionary: Partial<Translations>): Translations =>

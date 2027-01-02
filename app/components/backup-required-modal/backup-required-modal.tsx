@@ -1,36 +1,31 @@
-import React from "react"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { testProps } from "@app/utils/testProps"
-
-import { GaloyIcon } from "../atomic/galoy-icon"
-import CustomModal from "../custom-modal/custom-modal"
+import { BlinkIcon } from '../atomic/blink-icon';
+import CustomModal from '../custom-modal/custom-modal';
 
 type BackupRequiredModalProps = {
-  isVisible: boolean
-  onClose: () => void
-}
+  isVisible: boolean;
+  onClose: () => void;
+};
 
-export const BackupRequiredModal: React.FC<BackupRequiredModalProps> = ({
-  isVisible,
-  onClose,
-}) => {
-  const styles = useStyles()
+export const BackupRequiredModal: React.FC<BackupRequiredModalProps> = ({ isVisible, onClose }) => {
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const handleBackup = () => {
-    onClose()
-    navigation.navigate("selfCustodialBackupMethod")
-  }
+    onClose();
+    navigation.navigate('selfCustodialBackupMethod');
+  };
 
   return (
     <CustomModal
@@ -38,29 +33,28 @@ export const BackupRequiredModal: React.FC<BackupRequiredModalProps> = ({
       toggleModal={onClose}
       showCloseIconButton={true}
       image={
-        <GaloyIcon
+        <BlinkIcon
+          accessible={false}
           name="warning"
           size={52}
           color={colors.accent}
-          {...testProps("backup-required-warning-icon")}
+          {...testProps('backup-required-warning-icon')}
         />
       }
       title={LL.BackupRequired.modalTitle()}
-      body={
-        <Text style={styles.description}>{LL.BackupRequired.modalDescription()}</Text>
-      }
+      body={<Text style={styles.description}>{LL.BackupRequired.modalDescription()}</Text>}
       primaryButtonTitle={LL.BackupRequired.backupNow()}
       primaryButtonOnPress={handleBackup}
-      {...testProps("backup-required-modal")}
+      {...testProps('backup-required-modal')}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   description: {
-    textAlign: "center",
+    textAlign: 'center',
     fontSize: 16,
     lineHeight: 22,
     color: colors.textOnBackground,
   },
-}))
+}));
