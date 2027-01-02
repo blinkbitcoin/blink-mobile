@@ -6,6 +6,7 @@ import { useEffectiveDisplayCurrency } from '@app/hooks/use-effective-display-cu
 import { useI18nContext } from '@app/i18n/i18n-react';
 import type { DisplayCurrencyEntry } from '@app/types/currency';
 import { labelledTestProps } from '@app/utils/testProps';
+import { toastShow } from '@app/utils/toast';
 import { makeStyles, SearchBar, Text } from '@rn-vui/themed';
 import * as React from 'react';
 import { useCallback } from 'react';
@@ -102,8 +103,12 @@ export const DisplayCurrencyScreen: React.FC = () => {
   const handleCurrencyChange = async (currencyId: string) => {
     if (loading) return;
     Keyboard.dismiss();
-    await setDisplayCurrency(currencyId);
-    setNewCurrency(currencyId);
+    try {
+      await setDisplayCurrency(currencyId);
+      setNewCurrency(currencyId);
+    } catch {
+      toastShow({ message: LL.errors.generic(), LL });
+    }
   };
 
   return (

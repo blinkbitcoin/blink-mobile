@@ -13,9 +13,17 @@ jest.mock('@app/hooks/use-effective-language', () => ({
   useEffectiveLanguage: () => mockEffectiveLanguage(),
 }));
 
+const mockToastShow = jest.fn();
+jest.mock('@app/utils/toast', () => ({
+  toastShow: (...args: unknown[]) => mockToastShow(...args),
+}));
+
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
-    LL: { Languages: { DEFAULT: () => 'Default (OS)' } },
+    LL: {
+      Languages: { DEFAULT: () => 'Default (OS)' },
+      errors: { generic: () => 'Something went wrong' },
+    },
   }),
 }));
 
@@ -136,14 +144,17 @@ describe('LanguageScreen', () => {
     expect(selectedValues()).toEqual(['en']);
   });
 
-  it('keeps the previous selection when saving the language fails', async () => {
+  it('keeps the previous selection and shows an error when saving the language fails', async () => {
     mockSetLanguage.mockRejectedValue(new Error('network down'));
     await renderScreen();
 
     await act(async () => {
-      await expect(fireEvent.press(screen.getByText('Español'))).rejects.toThrow('network down');
+      await fireEvent.press(screen.getByText('Español'));
     });
 
     expect(selectedValues()).toEqual(['DEFAULT']);
+    expect(mockToastShow).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Something went wrong' }),
+    );
   });
 });
