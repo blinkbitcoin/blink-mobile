@@ -1,23 +1,21 @@
-import * as React from "react"
+import { MenuSelect, MenuSelectItem } from '@app/components/menu-select';
+import { Screen } from '@app/components/screen';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { type RouteProp, useRoute } from '@react-navigation/native';
+import * as React from 'react';
 
-import { RouteProp, useRoute } from "@react-navigation/native"
-
-import { MenuSelect, MenuSelectItem } from "@app/components/menu-select"
-import { Screen } from "@app/components/screen"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-
-type SelectionScreenRouteProp = RouteProp<RootStackParamList, "selectionScreen">
+type SelectionScreenRouteProp = RouteProp<RootStackParamList, 'selectionScreen'>;
 
 export const SelectionScreen: React.FC = () => {
-  const route = useRoute<SelectionScreenRouteProp>()
-  const { options, selectedValue, onSelect } = route.params
+  const route = useRoute<SelectionScreenRouteProp>();
+  const { options, selectedValue, onSelect } = route.params;
 
-  const [currentValue, setCurrentValue] = React.useState(selectedValue)
+  const [currentValue, setCurrentValue] = React.useState(selectedValue);
 
   const handleSelect = async (value: string) => {
-    setCurrentValue(value)
-    onSelect(value)
-  }
+    setCurrentValue(value);
+    onSelect(value);
+  };
 
   return (
     <Screen preset="scroll">
@@ -29,5 +27,5 @@ export const SelectionScreen: React.FC = () => {
         ))}
       </MenuSelect>
     </Screen>
-  )
-}
+  );
+};

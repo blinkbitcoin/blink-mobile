@@ -1,4 +1,4 @@
-import { RootStackParamList } from "./stack-param-lists"
+import type { RootStackParamList } from './stack-param-lists';
 
 /**
  * The prefix every screen in the migration flow is named with, and the single source of
@@ -9,14 +9,14 @@ import { RootStackParamList } from "./stack-param-lists"
  * navigates to a checkpoint step, or to contact support when there is nothing to resume,
  * and never to the entry.
  */
-const MIGRATION_ROUTE_PREFIX = "accountMigration"
+const MIGRATION_ROUTE_PREFIX = 'accountMigration';
 
 export type MigrationRouteName = Extract<
   keyof RootStackParamList,
   `${typeof MIGRATION_ROUTE_PREFIX}${string}`
->
+>;
 
 /** Whether the migration flow is what put this screen on the stack: either the one deeplink
  *  the armed gate lets through, or a screen the gate navigated to itself. */
 export const isMigrationRoute = (name: string): name is MigrationRouteName =>
-  name.startsWith(MIGRATION_ROUTE_PREFIX)
+  name.startsWith(MIGRATION_ROUTE_PREFIX);

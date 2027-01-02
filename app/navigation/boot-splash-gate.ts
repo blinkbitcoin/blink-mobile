@@ -11,38 +11,38 @@
  * leave the splash up forever.
  */
 type BootSplashGate = {
-  hold: (maxHoldMs: number) => void
-  release: () => void
-  whenReleased: () => Promise<void>
-}
+  hold: (maxHoldMs: number) => void;
+  release: () => void;
+  whenReleased: () => Promise<void>;
+};
 
 export const createBootSplashGate = (): BootSplashGate => {
-  let isHeld = false
-  let isReleased = false
-  let resolveRelease: () => void = () => {}
-  let releasePromise: Promise<void> | null = null
+  let isHeld = false;
+  let isReleased = false;
+  let resolveRelease: () => void = () => {};
+  let releasePromise: Promise<void> | null = null;
 
   const release = () => {
-    if (isReleased) return
-    isReleased = true
-    resolveRelease()
-  }
+    if (isReleased) return;
+    isReleased = true;
+    resolveRelease();
+  };
 
   const hold = (maxHoldMs: number) => {
-    if (isHeld || isReleased) return
-    isHeld = true
+    if (isHeld || isReleased) return;
+    isHeld = true;
     releasePromise = new Promise((resolve) => {
-      resolveRelease = resolve
-    })
-    setTimeout(release, maxHoldMs)
-  }
+      resolveRelease = resolve;
+    });
+    setTimeout(release, maxHoldMs);
+  };
 
   const whenReleased = () => {
-    if (!isHeld || isReleased) return Promise.resolve()
-    return releasePromise as Promise<void>
-  }
+    if (!isHeld || isReleased) return Promise.resolve();
+    return releasePromise as Promise<void>;
+  };
 
-  return { hold, release, whenReleased }
-}
+  return { hold, release, whenReleased };
+};
 
-export const bootSplashGate = createBootSplashGate()
+export const bootSplashGate = createBootSplashGate();

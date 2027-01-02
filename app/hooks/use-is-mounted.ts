@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from 'react';
 
 /**
  * Whether the component is still on screen, for work that outlives it: an async handler
@@ -6,14 +6,14 @@ import { useCallback, useEffect, useRef } from "react"
  * Re-armed on mount rather than only cleared on unmount, so a remount answers true again.
  */
 export const useIsMounted = (): (() => boolean) => {
-  const isMountedRef = useRef(true)
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
-    isMountedRef.current = true
+    isMountedRef.current = true;
     return () => {
-      isMountedRef.current = false
-    }
-  }, [])
+      isMountedRef.current = false;
+    };
+  }, []);
 
-  return useCallback(() => isMountedRef.current, [])
-}
+  return useCallback(() => isMountedRef.current, []);
+};
