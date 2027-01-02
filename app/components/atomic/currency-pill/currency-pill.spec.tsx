@@ -62,6 +62,14 @@ describe('CurrencyPill', () => {
     expect(getByText('Todos')).toBeTruthy();
   });
 
+  it('keeps a multi-word label on one line, with no space to wrap at', async () => {
+    const { getByText } = await render(<CurrencyPill currency={'ALL'} label="All accounts" />);
+
+    // The default normalizer collapses whitespace, and \s matches U+00A0, so match exactly.
+    const exact = { normalizer: (text: string) => text };
+    expect(getByText(`All${String.fromCharCode(0xa0)}accounts`, exact)).toBeTruthy();
+  });
+
   it('outlined variant renders with custom label', async () => {
     const { getByText } = await render(<CurrencyPill variant="outlined" label="USD" />);
 
