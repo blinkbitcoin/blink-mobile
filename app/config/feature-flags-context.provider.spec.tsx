@@ -1,4 +1,5 @@
 import {
+  defaultAppUpdateLinks,
   defaultFeeRatesConfig,
   defaultRemoteConfig,
   defaultTwoFactorConsoleThresholds,
@@ -135,6 +136,7 @@ describe('FeatureFlagContextProvider', () => {
         offboardOnlyCountries: JSON.stringify(defaultRemoteConfig.offboardOnlyCountries),
         custodialTwoFactorThresholds: JSON.stringify(defaultTwoFactorConsoleThresholds),
         feeRatesConfig: JSON.stringify(defaultFeeRatesConfig),
+        appUpdateLinks: JSON.stringify(defaultAppUpdateLinks),
       });
     });
 
@@ -305,6 +307,7 @@ describe('FeatureFlagContextProvider', () => {
           lightningSendBps: 10,
         },
         incomingTransactionSplashMinSats: 250,
+        appUpdateLinks: defaultAppUpdateLinks,
       });
       expect(flagsProbe.flags).toEqual({
         deviceAccountEnabled: true,

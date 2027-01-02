@@ -25,6 +25,7 @@ describe('useIncomingTransactionSplash', () => {
       showSplashes: jest.fn(),
       refresh: jest.fn(),
       isSplashShownForHash: jest.fn(() => true),
+      isSplashOnScreen: false,
     };
     const wrapper = ({ children }: { children: React.ReactNode }) => (
       <IncomingTransactionSplashContext.Provider value={value}>

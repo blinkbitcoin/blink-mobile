@@ -34,83 +34,74 @@ tags:
     env:
       STORY: custodial/home/home-032--update-available
       PHASE: steps
-- waitForAnimationToEnd:
-    timeout: 5000
-- evalScript: ${output.storyContractExactCase = false}
-- runFlow:
-    when:
-      visible:
-        text: (?-i)Home
-    commands:
-      - evalScript: ${output.storyContractExactCase = true}
-- runFlow:
-    when:
-      "true": ${output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: (?-i)Home
-- runFlow:
-    label: 'story-contract: case differs: "Home"'
-    when:
-      "true": ${!output.storyContractExactCase}
-    commands:
-      - tapOn:
-          text: Home
 - extendedWaitUntil:
     visible:
-      text: Send
+      text: New version available
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Send
+        text: (?-i)New version available
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Send"'
+    label: 'story-contract: case differs: "New version available"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
 - extendedWaitUntil:
     visible:
-      text: Send
+      text: We recommend you upgrade to the latest version\.
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Send
+        text: (?-i)We recommend you upgrade to the latest version\.
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Send"'
+    label: 'story-contract: case differs: "We recommend you upgrade to the latest version."'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
 - extendedWaitUntil:
     visible:
-      text: Receive
+      text: Update now
     timeout: 15000
 - evalScript: ${output.storyContractExactCase = false}
 - runFlow:
     when:
       visible:
-        text: (?-i)Receive
+        text: (?-i)Update now
     commands:
       - evalScript: ${output.storyContractExactCase = true}
 - runFlow:
-    label: 'story-contract: case differs: "Receive"'
+    label: 'story-contract: case differs: "Update now"'
     when:
       "true": ${!output.storyContractExactCase}
     commands:
       - evalScript: ${true}
 - extendedWaitUntil:
     visible:
-      text: An update is available\..*
+      text: Later
     timeout: 15000
+- evalScript: ${output.storyContractExactCase = false}
+- runFlow:
+    when:
+      visible:
+        text: (?-i)Later
+    commands:
+      - evalScript: ${output.storyContractExactCase = true}
+- runFlow:
+    label: 'story-contract: case differs: "Later"'
+    when:
+      "true": ${!output.storyContractExactCase}
+    commands:
+      - evalScript: ${true}
 - runScript:
     file: ../../../../node_modules/@blinkbitcoin/story-contract/maestro/story-start.js
     env:

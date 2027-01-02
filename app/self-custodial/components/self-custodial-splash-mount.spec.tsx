@@ -74,7 +74,13 @@ describe('SelfCustodialSplashMount', () => {
   const mount = async () => {
     const tree = () => (
       <IncomingTransactionSplashContext.Provider
-        value={{ showSplash, showSplashes, refresh, isSplashShownForHash: () => false }}
+        value={{
+          showSplash,
+          showSplashes,
+          refresh,
+          isSplashShownForHash: () => false,
+          isSplashOnScreen: false,
+        }}
       >
         <SelfCustodialSplashMount />
       </IncomingTransactionSplashContext.Provider>
