@@ -1,102 +1,89 @@
-import React, { useState } from "react"
-import { Alert, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import InAppBrowser from "react-native-inappbrowser-reborn"
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { ContactSupportRow, SettingItemRow, SwitchRow } from '@app/components/card-screen';
+import { Screen } from '@app/components/screen';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useCardData } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { groupTitleGap, spacing } from '@app/rne-theme/tokens';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { isIos } from '@app/utils/helper';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import InAppBrowser from 'react-native-inappbrowser-reborn';
+import { CloseCardModal } from './close-card-modal';
+import { NotificationCategory, useCloseCardAccount, useNotificationToggle } from './hooks';
 
-import { radius } from "@app/rne-theme/radius"
-import { Screen } from "@app/components/screen"
-import { ContactSupportRow, SettingItemRow, SwitchRow } from "@app/components/card-screen"
-import { SettingsGroup } from "@app/screens/settings-screen/group"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { isIos } from "@app/utils/helper"
-
-import { useCardData } from "@app/hooks"
-import { CloseCardModal } from "./close-card-modal"
-import { NotificationCategory, useCloseCardAccount, useNotificationToggle } from "./hooks"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+/** Lifts the 18pt Danger zone row to the 44pt minimum touch target without moving it. */
+const DANGER_ZONE_HIT_SLOP = 13;
 
 export const CardSettingsScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const { cardTermsAndConditionsUrl, cardPrivacyPolicyUrl } = useRemoteConfig()
-  const { card, hasPhysicalCard } = useCardData()
-  const { isCategoryEnabled, toggleCategory } = useNotificationToggle()
-  const {
-    closeCard,
-    loading,
-    hasPendingTransactions,
-    hasPositiveBalance,
-    balanceDisplay,
-  } = useCloseCardAccount()
+  const { cardTermsAndConditionsUrl, cardPrivacyPolicyUrl } = useRemoteConfig();
+  const { card, hasPhysicalCard } = useCardData();
+  const { isCategoryEnabled, toggleCategory } = useNotificationToggle();
+  const { closeCard, loading, closeBlock, showCloseBlock } = useCloseCardAccount();
 
-  const [closeModalVisible, setCloseModalVisible] = useState(false)
+  const [closeModalVisible, setCloseModalVisible] = useState(false);
+  const [isDangerZoneOpen, setIsDangerZoneOpen] = useState(false);
+  const dangerZoneCaret = isDangerZoneOpen ? 'caret-down' : 'caret-right';
+
+  const toggleDangerZone = () => setIsDangerZoneOpen((isOpen) => !isOpen);
 
   const handleCloseCardPress = () => {
-    if (hasPendingTransactions) {
-      Alert.alert(
-        LL.common.warning(),
-        LL.CardFlow.CardSettings.closeCardPendingTransactions(),
-      )
-      return
+    if (closeBlock) {
+      showCloseBlock(closeBlock);
+      return;
     }
 
-    if (hasPositiveBalance) {
-      Alert.alert(
-        LL.common.warning(),
-        LL.CardFlow.CardSettings.closeCardBalanceWarning({ balance: balanceDisplay }),
-        [
-          { text: LL.common.cancel() },
-          { text: LL.common.yes(), onPress: () => setCloseModalVisible(true) },
-        ],
-      )
-      return
-    }
-
-    setCloseModalVisible(true)
-  }
+    setCloseModalVisible(true);
+  };
 
   const handlePersonalDetails = () => {
-    navigation.navigate("cardPersonalDetailsScreen")
-  }
+    navigation.navigate('cardPersonalDetailsScreen');
+  };
 
   const handleChangePin = () => {
-    navigation.navigate("cardChangePinScreen")
+    navigation.navigate('cardChangePinScreen');
     // TODO: When PIN integration is complete, evaluate with real data whether to navigate
     // to cardCreatePinScreen (user has no PIN) or cardChangePinScreen (user has PIN)
-  }
+  };
 
   const handleOrderPhysicalCard = () => {
-    navigation.navigate("orderCardScreen")
-  }
+    navigation.navigate('orderCardScreen');
+  };
 
   const handleAddToMobileWallet = () => {
-    navigation.navigate("cardAddToMobileWalletScreen", {
-      lastFour: card?.lastFour ?? "",
-      cardId: card?.id ?? "",
-    })
-  }
+    navigation.navigate('cardAddToMobileWalletScreen', {
+      lastFour: card?.lastFour ?? '',
+      cardId: card?.id ?? '',
+    });
+  };
 
   const handleReplaceCard = () => {
-    if (!card) return
-    navigation.navigate("replaceCardScreen", { cardId: card.id })
-  }
+    if (!card) return;
+    navigation.navigate('replaceCardScreen', { cardId: card.id });
+  };
 
   const handleTermsAndConditions = () => {
-    InAppBrowser.open(cardTermsAndConditionsUrl)
-  }
+    InAppBrowser.open(cardTermsAndConditionsUrl);
+  };
 
   const handlePrivacyPolicy = () => {
-    InAppBrowser.open(cardPrivacyPolicyUrl)
-  }
+    InAppBrowser.open(cardPrivacyPolicyUrl);
+  };
 
   const cardManagementItems = [
     !hasPhysicalCard &&
@@ -125,7 +112,7 @@ export const CardSettingsScreen: React.FC = () => {
         onPress={handleReplaceCard}
       />
     ),
-  ].filter(Boolean) as (() => React.ReactElement)[]
+  ].filter(Boolean) as (() => React.ReactElement)[];
 
   return (
     <Screen preset="scroll">
@@ -163,9 +150,7 @@ export const CardSettingsScreen: React.FC = () => {
                   title={LL.CardFlow.CardSettings.transactionAlerts()}
                   description={LL.CardFlow.CardSettings.transactionAlertsDescription()}
                   value={isCategoryEnabled(NotificationCategory.Payments)}
-                  onValueChange={(value) =>
-                    toggleCategory(NotificationCategory.Payments, value)
-                  }
+                  onValueChange={(value) => toggleCategory(NotificationCategory.Payments, value)}
                 />
               ),
               // TODO: Temporarily commented out — the NotificationCategory scalar has no "Security" category.
@@ -182,9 +167,7 @@ export const CardSettingsScreen: React.FC = () => {
                   title={LL.CardFlow.CardSettings.marketingUpdates()}
                   description={LL.CardFlow.CardSettings.marketingUpdatesDescription()}
                   value={isCategoryEnabled(NotificationCategory.Marketing)}
-                  onValueChange={(value) =>
-                    toggleCategory(NotificationCategory.Marketing, value)
-                  }
+                  onValueChange={(value) => toggleCategory(NotificationCategory.Marketing, value)}
                 />
               ),
             ]}
@@ -225,18 +208,32 @@ export const CardSettingsScreen: React.FC = () => {
           ]}
         />
 
-        <View style={styles.dangerZoneSection}>
-          <Text style={styles.dangerZoneTitle}>{LL.AccountScreen.dangerZone()}</Text>
-          <SettingItemRow
-            title={LL.CardFlow.CardSettings.closeCardAccount()}
-            subtitle={LL.CardFlow.CardSettings.closeCardAccountDescription()}
-            leftIcon="trash"
-            leftIconColor={colors.error}
-            titleStyle={styles.dangerZoneRowTitle}
-            subtitleStyle={styles.dangerZoneRowSubtitle}
-            onPress={handleCloseCardPress}
-          />
-        </View>
+        <Pressable
+          style={styles.dangerZoneToggle}
+          onPress={toggleDangerZone}
+          hitSlop={DANGER_ZONE_HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityLabel={LL.AccountScreen.dangerZone()}
+          accessibilityState={{ expanded: isDangerZoneOpen }}
+        >
+          <BlinkIcon name={dangerZoneCaret} size={16} color={colors.textOnBackground} />
+          <Text style={styles.dangerZoneToggleText}>{LL.AccountScreen.dangerZone()}</Text>
+        </Pressable>
+
+        {isDangerZoneOpen && (
+          <View style={styles.dangerZoneSection}>
+            <Text style={styles.sectionTitle}>{LL.AccountScreen.dangerZone()}</Text>
+            <SettingItemRow
+              title={LL.CardFlow.CardSettings.closeCardAccount()}
+              subtitle={LL.CardFlow.CardSettings.closeCardAccountDescription()}
+              leftIcon="trash"
+              leftIconColor={colors.error}
+              titleStyle={styles.dangerZoneRowTitle}
+              subtitleStyle={styles.dangerZoneRowSubtitle}
+              onPress={handleCloseCardPress}
+            />
+          </View>
+        )}
       </View>
       <CloseCardModal
         isVisible={closeModalVisible}
@@ -245,8 +242,8 @@ export const CardSettingsScreen: React.FC = () => {
         loading={loading}
       />
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
@@ -262,9 +259,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   sectionTitle: {
     color: colors.textSecondary,
-    fontFamily: "Source Sans Pro",
+    fontFamily: fonts.regular,
     fontSize: 14,
-    fontWeight: "400",
     lineHeight: 20,
   },
   settingsGroupContainer: {
@@ -274,15 +270,20 @@ const useStyles = makeStyles(({ colors }) => ({
   dividerStyle: {
     marginHorizontal: 22,
   },
-  dangerZoneSection: {
-    gap: 3,
+  dangerZoneToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.sm,
   },
-  dangerZoneTitle: {
-    color: colors.error,
+  dangerZoneToggleText: {
+    color: colors.textOnBackground,
+    fontFamily: fonts.regular,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
-    lineHeight: 20,
+    lineHeight: 18,
+  },
+  dangerZoneSection: {
+    gap: groupTitleGap,
   },
   dangerZoneRowTitle: {
     color: colors.error,
@@ -291,4 +292,4 @@ const useStyles = makeStyles(({ colors }) => ({
     fontSize: 12,
     lineHeight: 18,
   },
-}))
+}));

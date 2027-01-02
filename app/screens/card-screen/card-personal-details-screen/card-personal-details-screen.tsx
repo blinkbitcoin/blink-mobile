@@ -1,30 +1,34 @@
-import React from "react"
-import { ActivityIndicator, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
+import { BlinkErrorBox } from '@app/components/atomic/blink-error-box';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import {
   AvatarInitial,
   ContactSupportRow,
   InfoCard,
   InputField,
+  MultiLineField,
   SettingItemRow,
-} from "@app/components/card-screen"
-import { IconTextButton } from "@app/components/icon-text-button"
-import { Screen } from "@app/components/screen"
-import { SettingsGroup } from "@app/screens/settings-screen/group"
-import { OnboardingStatus } from "@app/graphql/generated"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { getKycBannerConfig } from "./get-kyc-banner-config"
-import { usePersonalDetailsData } from "./hooks"
-import { groupTitleGap } from "@app/rne-theme/tokens"
+} from '@app/components/card-screen';
+import { IconTextButton } from '@app/components/icon-text-button';
+import { Screen } from '@app/components/screen';
+import { OnboardingStatus } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { groupTitleGap } from '@app/rne-theme/tokens';
+import { SettingsGroup } from '@app/screens/settings-screen/group';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { addressToLines } from '../utils/address';
+import { getKycBannerConfig } from './get-kyc-banner-config';
+import { useCardHolderKyc, usePersonalDetailsData } from './hooks';
 
 export const CardPersonalDetailsScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const LLPersonalDetails = LL.CardFlow.PersonalDetails
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const LLPersonalDetails = LL.CardFlow.PersonalDetails;
 
   const {
     firstName,
@@ -35,8 +39,16 @@ export const CardPersonalDetailsScreen: React.FC = () => {
     phone,
     // TODO: uncomment when shipping address section is enabled
     // shippingAddress,
+    cardId,
     loading,
-  } = usePersonalDetailsData()
+  } = usePersonalDetailsData();
+  const {
+    dateOfBirth,
+    address: kycAddress,
+    loading: isKycLoading,
+    hasFailed: hasKycFailed,
+    retry: retryKyc,
+  } = useCardHolderKyc(cardId);
 
   const kycBanner = getKycBannerConfig({
     status: onboardingStatus,
@@ -47,12 +59,13 @@ export const CardPersonalDetailsScreen: React.FC = () => {
       error: colors.error,
       info: colors.accent,
     },
-  })
+  });
 
   const handleChangeKycInformation = () => {
     // TODO: replace with real KYC action when is available
-    console.log("Change KYC information pressed")
-  }
+    // biome-ignore lint/suspicious/noConsole: placeholder handler until the feature ships; the spec pins this log as today's behaviour
+    console.log('Change KYC information pressed');
+  };
 
   /*
    * TODO: uncomment when shipping address section is enabled
@@ -68,7 +81,7 @@ export const CardPersonalDetailsScreen: React.FC = () => {
           <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </Screen>
-    )
+    );
   }
 
   return (
@@ -78,9 +91,7 @@ export const CardPersonalDetailsScreen: React.FC = () => {
           <AvatarInitial name={fullName} />
           <View style={styles.nameContainer}>
             <Text style={styles.fullName}>{fullName}</Text>
-            <Text style={styles.cardholderLabel}>
-              {LLPersonalDetails.blinkVisaCardholder()}
-            </Text>
+            <Text style={styles.cardholderLabel}>{LLPersonalDetails.blinkCardholder()}</Text>
           </View>
         </View>
 
@@ -104,13 +115,16 @@ export const CardPersonalDetailsScreen: React.FC = () => {
 
         <InputField label={LLPersonalDetails.lastName()} value={lastName} />
 
-        {/*
-         * TODO: uncomment when dateOfBirth is available via the API
-         * <InputField
-         *   label={LLPersonalDetails.dateOfBirth()}
-         *   value={...}
-         * />
-         */}
+        {/* The KYC details are left out only once the issuer answers that it keeps none. */}
+        {isKycLoading && <ActivityIndicator testID="kyc-details-loading" color={colors.accent} />}
+        {hasKycFailed && (
+          <View style={styles.kycFailure}>
+            <BlinkErrorBox errorMessage={LL.errors.unexpectedError()} />
+            <BlinkPrimaryButton title={LL.common.tryAgain()} onPress={retryKyc} />
+          </View>
+        )}
+
+        {dateOfBirth && <InputField label={LLPersonalDetails.dateOfBirth()} value={dateOfBirth} />}
 
         <SettingsGroup
           name={LLPersonalDetails.contactInformation()}
@@ -122,16 +136,12 @@ export const CardPersonalDetailsScreen: React.FC = () => {
           ]}
         />
 
-        {/*
-         * TODO: uncomment when registeredAddress is available via the API
-         * <View style={styles.section}>
-         *   <Text style={styles.sectionTitle}>{LLPersonalDetails.registeredAddress()}</Text>
-         *   <MultiLineField
-         *     lines={addressToLines(...)}
-         *     leftIcon="map-pin"
-         *   />
-         * </View>
-         */}
+        {kycAddress && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{LLPersonalDetails.registeredAddress()}</Text>
+            <MultiLineField lines={addressToLines(kycAddress, false)} leftIcon="map-pin" />
+          </View>
+        )}
 
         {/*
          * TODO: uncomment when shipping address section is enabled
@@ -154,14 +164,14 @@ export const CardPersonalDetailsScreen: React.FC = () => {
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   loadingContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   content: {
     paddingHorizontal: 24,
@@ -170,24 +180,22 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: 20,
   },
   headerSection: {
-    alignItems: "center",
+    alignItems: 'center',
     gap: 8,
   },
   nameContainer: {
-    alignItems: "center",
+    alignItems: 'center',
   },
   fullName: {
     color: colors.textOnBackground,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     lineHeight: 20,
   },
   cardholderLabel: {
     color: colors.textMuted,
     fontSize: 12,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 18,
   },
   section: {
@@ -196,11 +204,13 @@ const useStyles = makeStyles(({ colors }) => ({
   sectionTitle: {
     color: colors.textSecondary,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 20,
   },
   dividerStyle: {
     marginHorizontal: 18,
   },
-}))
+  kycFailure: {
+    gap: 10,
+  },
+}));

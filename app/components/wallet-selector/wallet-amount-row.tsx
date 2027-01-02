@@ -1,37 +1,38 @@
-import React from "react"
-import { IconNode } from "@rn-vui/base"
-import { Input, makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { CurrencyPill } from '@app/components/atomic/currency-pill';
+import { APPROXIMATE_PREFIX } from '@app/config';
+import type { WalletCurrency } from '@app/graphql/generated';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import type { InputRef } from '@app/types/themed-input.types';
+import type { IconNode } from '@rn-vui/base';
+import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
 import {
-  LayoutChangeEvent,
-  StyleProp,
+  type LayoutChangeEvent,
+  type StyleProp,
   TouchableOpacity,
   View,
-  ViewStyle,
-} from "react-native"
-
-import { CurrencyPill } from "@app/components/atomic/currency-pill"
-import { WalletCurrency } from "@app/graphql/generated"
-import { APPROXIMATE_PREFIX } from "@app/config"
-import type { InputRef } from "@app/types/themed-input"
+  type ViewStyle,
+} from 'react-native';
 
 export type WalletAmountRowProps = {
-  inputRef: React.RefObject<InputRef | null>
-  value: string
-  placeholder: string
-  rightIcon?: IconNode
-  selection: { start: number; end: number }
-  isLocked: boolean
-  onOverlayPress: () => void
-  onFocus: () => void
-  currency: WalletCurrency
-  balancePrimary: string
-  balanceSecondary?: string | null
-  pillContainerStyle?: StyleProp<ViewStyle>
-  pillOnLayout?: (event: LayoutChangeEvent) => void
-  pillWrapperStyle?: StyleProp<ViewStyle>
-  inputContainerStyle?: StyleProp<ViewStyle>
-  containerStyle?: StyleProp<ViewStyle>
-}
+  inputRef: React.RefObject<InputRef | null>;
+  value: string;
+  placeholder: string;
+  rightIcon?: IconNode;
+  selection: { start: number; end: number };
+  isLocked: boolean;
+  onOverlayPress: () => void;
+  onFocus: () => void;
+  currency: WalletCurrency;
+  balancePrimary: string;
+  balanceSecondary?: string | null;
+  pillContainerStyle?: StyleProp<ViewStyle>;
+  pillOnLayout?: (event: LayoutChangeEvent) => void;
+  pillWrapperStyle?: StyleProp<ViewStyle>;
+  inputContainerStyle?: StyleProp<ViewStyle>;
+  containerStyle?: StyleProp<ViewStyle>;
+};
 
 export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
   inputRef,
@@ -53,8 +54,9 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
+  const { LL } = useI18nContext();
   return (
     <View style={[styles.row, isLocked && styles.disabledOpacity, containerStyle]}>
       <Input
@@ -88,9 +90,20 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
         </View>
         <View style={styles.walletSelectorBalanceContainer}>
           <Text style={styles.primaryBalanceText}>{balancePrimary}</Text>
-          {balanceSecondary && (
+          {/** The secondary line is always laid out, invisible when there is nothing to show,
+           *  so both wallet rows are the same height from the first frame. */}
+          {balanceSecondary ? (
             <Text style={styles.secondaryBalanceText}>
               {APPROXIMATE_PREFIX} {balanceSecondary}
+            </Text>
+          ) : (
+            <Text
+              style={[styles.secondaryBalanceText, styles.hiddenLine]}
+              testID="wallet-amount-row-secondary-placeholder"
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+            >
+              {' '}
             </Text>
           )}
         </View>
@@ -99,28 +112,29 @@ export const WalletAmountRow: React.FC<WalletAmountRowProps> = ({
         style={styles.inputOverlay}
         activeOpacity={1}
         onPress={onOverlayPress}
+        accessibilityLabel={LL.Accessibility.amountIn({ currency })}
       />
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   row: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    flexDirection: 'row',
+    alignItems: 'flex-start',
     paddingTop: 6,
     paddingBottom: 6,
-    position: "relative",
+    position: 'relative',
     flexGrow: 1,
   },
   inputWithOverlay: {
-    position: "relative",
+    position: 'relative',
     flex: 1,
     paddingHorizontal: 0,
-    alignSelf: "center",
+    alignSelf: 'center',
   },
   inputOverlay: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
@@ -129,34 +143,35 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   rightColumn: {
     minWidth: 96,
-    alignItems: "flex-end",
-    justifyContent: "flex-start",
-    alignSelf: "flex-start",
+    alignItems: 'flex-end',
+    justifyContent: 'flex-start',
+    alignSelf: 'flex-start',
   },
   currencyBubbleText: {
-    display: "flex",
-    alignItems: "flex-end",
-    alignSelf: "flex-end",
+    display: 'flex',
+    alignItems: 'flex-end',
+    alignSelf: 'flex-end',
     marginTop: 2,
   },
   walletSelectorBalanceContainer: {
     marginTop: 5,
-    flexDirection: "column",
-    alignItems: "flex-end",
-    justifyContent: "flex-start",
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-start',
   },
   primaryBalanceText: {
-    textAlign: "right",
+    textAlign: 'right',
     fontSize: 12,
     lineHeight: 16,
     color: colors.textOnBackground,
   },
   secondaryBalanceText: {
-    textAlign: "right",
+    textAlign: 'right',
     fontSize: 10,
     lineHeight: 14,
     color: colors.textSecondary,
   },
+  hiddenLine: { opacity: 0 },
   primaryNumberContainer: { flex: 1 },
   primaryNumberText: {
     fontSize: 20,
@@ -165,8 +180,8 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: 0,
     margin: 0,
     color: colors.textOnBackground,
-    fontWeight: "bold",
+    fontFamily: fonts.bold,
   },
   primaryNumberInputContainer: { borderBottomWidth: 0, paddingBottom: 0 },
   disabledOpacity: { opacity: 0.5 },
-}))
+}));

@@ -1,36 +1,38 @@
-import React, { useCallback, useEffect, useRef } from "react"
-import { TextInput, View } from "react-native"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import {
+  MnemonicWordInput,
+  type MnemonicWordInputHandle,
+} from '@app/components/mnemonic-word-input';
+import { Screen } from '@app/components/screen';
+import { ScreenSecurityGate } from '@app/components/screen-security-gate';
+import { SuggestionBar } from '@app/components/suggestion-bar';
+import { getDevScenario } from '@app/config/dev-scenario';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { PhraseStep, type RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useMigrationCheckpoint } from '@app/screens/account-migration/hooks';
+import { logSelfCustodialBackupCompleted } from '@app/self-custodial/analytics';
+import { BackupMethod } from '@app/self-custodial/providers/backup-state';
+import { reportError } from '@app/utils/error-logging';
+import { testProps } from '@app/utils/testProps';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { View } from 'react-native';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import { useNavigation, useRoute, RouteProp } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
+import { useBackupConfirm, useCompleteBackup } from '../hooks';
+import { type Challenge, isValidChallenges } from '../utils';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { Screen } from "@app/components/screen"
-import { ScreenSecurityGate } from "@app/components/screen-security-gate"
-import { SuggestionBar } from "@app/components/suggestion-bar"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { PhraseStep, RootStackParamList } from "@app/navigation/stack-param-lists"
-import { useMigrationCheckpoint } from "@app/screens/account-migration/hooks"
-import { logSelfCustodialBackupCompleted } from "@app/self-custodial/analytics"
-import { BackupMethod } from "@app/self-custodial/providers/backup-state"
-import { reportError } from "@app/utils/error-logging"
-import { testProps } from "@app/utils/testProps"
-
-import { useBackupConfirm, useCompleteBackup } from "../hooks"
-import { type Challenge, isValidChallenges } from "../utils"
-
-type ConfirmRouteProp = RouteProp<RootStackParamList, "selfCustodialBackupPhraseConfirm">
+type ConfirmRouteProp = RouteProp<RootStackParamList, 'selfCustodialBackupPhraseConfirm'>;
 
 type BackupPhraseConfirmContentProps = {
-  challenges: Challenge[]
-  checkpointLoading: boolean
-  confirm: ReturnType<typeof useBackupConfirm>
-  onComplete: () => void
-}
+  challenges: Challenge[];
+  checkpointLoading: boolean;
+  confirm: ReturnType<typeof useBackupConfirm>;
+  onComplete: () => void;
+};
 
 /** The gate mounts this only once the screenshot guard is actually on — the typed
  *  words must not exist while registration is pending. The answers themselves are
@@ -42,11 +44,11 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
   confirm,
   onComplete,
 }) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   const {
     inputs,
@@ -61,81 +63,64 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
     isWordWrong,
     focusRequest,
     clearFocusRequest,
-  } = confirm
+  } = confirm;
 
-  const anyWrong = challenges.some((_, i) => isWordWrong(i))
-  const isConfirmDisabled = !allCorrect || checkpointLoading
+  const anyWrong = challenges.some((_, i) => isWordWrong(i));
+  const isConfirmDisabled = !allCorrect || checkpointLoading;
 
-  const inputRefs = useRef<Array<TextInput | null>>([])
+  const inputRefs = useRef<(MnemonicWordInputHandle | null)[]>([]);
 
   useEffect(() => {
-    if (focusRequest === null) return
-    inputRefs.current[focusRequest]?.focus()
-    clearFocusRequest()
-  }, [focusRequest, clearFocusRequest])
+    if (focusRequest === null) return;
+    inputRefs.current[focusRequest]?.focus();
+    clearFocusRequest();
+  }, [focusRequest, clearFocusRequest]);
+
+  useEffect(() => {
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (
+      __DEV__ &&
+      (getDevScenario() === 'account:manual-backup-ok' ||
+        getDevScenario() === 'account:manual-backup-first')
+    ) {
+      const timer = setTimeout(onComplete, 3500);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [onComplete]);
 
   return (
     <Screen preset="fixed" keyboardShouldPersistTaps="handled">
       <View style={styles.container}>
         <View style={styles.content}>
-          <Text style={styles.subtitle}>
-            {LL.BackupScreen.ManualBackup.Confirm.subtitle()}
-          </Text>
+          <Text style={styles.subtitle}>{LL.BackupScreen.ManualBackup.Confirm.subtitle()}</Text>
 
           <View style={styles.inputList}>
-            {challenges.map((challenge, i) => {
-              const correct = inputs[i].trim().length > 0 && isWordCorrect(i)
-              const wrong = isWordWrong(i)
-              return (
-                <View key={challenge.index}>
-                  <View
-                    style={[
-                      styles.inputContainer,
-                      correct && styles.inputCorrect,
-                      wrong && styles.inputError,
-                    ]}
-                  >
-                    {/* Always mounted, fixed width: the row's layout must not depend on
-                     *  the input's content, or the first keystroke reflows the field
-                     *  under the user's finger. */}
-                    <Text
-                      style={[
-                        styles.wordNumber,
-                        inputs[i].trim().length === 0 && styles.wordNumberHidden,
-                      ]}
-                    >
-                      {challenge.index + 1}.
-                    </Text>
-                    <TextInput
-                      maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-                      ref={(ref) => {
-                        inputRefs.current[i] = ref
-                      }}
-                      style={styles.input}
-                      placeholder={`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} ${challenge.index + 1}`}
-                      placeholderTextColor={colors.textMuted}
-                      value={inputs[i]}
-                      onChangeText={(text) => {
-                        updateInput(i, text)
-                        setActiveIndex(i)
-                      }}
-                      onFocus={() => setActiveIndex(i)}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      keyboardType="visible-password"
-                      {...testProps(`confirm-word-${challenge.index}`)}
-                    />
-                    <GaloyIcon name="pencil" size={16} color={colors.accent} />
-                  </View>
-                </View>
-              )
-            })}
+            {challenges.map((challenge, i) => (
+              <MnemonicWordInput
+                key={challenge.index}
+                ref={(handle) => {
+                  inputRefs.current[i] = handle;
+                }}
+                index={challenge.index}
+                value={inputs[i]}
+                placeholder={`${LL.BackupScreen.ManualBackup.Confirm.enterWord()} ${challenge.index + 1}`}
+                onChangeText={(text) => {
+                  updateInput(i, text);
+                  setActiveIndex(i);
+                }}
+                onFocus={() => setActiveIndex(i)}
+                correct={inputs[i].trim().length > 0 && isWordCorrect(i)}
+                wrong={isWordWrong(i)}
+                testID={`confirm-word-${challenge.index}`}
+              />
+            ))}
           </View>
 
           <View style={styles.errorContainer}>
             {anyWrong && (
               <>
-                <GaloyIcon name="warning" size={14} color={colors.error} />
+                <BlinkIcon accessible={false} name="warning" size={14} color={colors.error} />
                 <Text style={styles.errorText}>
                   {LL.BackupScreen.ManualBackup.Confirm.incorrectWord()}
                 </Text>
@@ -152,7 +137,7 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
         )}
 
         <View style={styles.buttonsContainer}>
-          <GaloyPrimaryButton
+          <BlinkPrimaryButton
             title={
               allFilled
                 ? LL.BackupScreen.ManualBackup.Confirm.confirm()
@@ -160,13 +145,13 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
             }
             disabled={isConfirmDisabled}
             onPress={onComplete}
-            {...testProps("backup-confirm-button")}
+            {...testProps('backup-confirm-button')}
           />
         </View>
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 /** Deep links and navigation-state rehydration can deliver missing or malformed params
  *  despite the route type; a bare destructure in the content threw into the app-wide
@@ -179,24 +164,24 @@ const BackupPhraseConfirmContent: React.FC<BackupPhraseConfirmContentProps> = ({
  *  the gate would leave the user stuck on the guard's Retry/Back view with no way
  *  back to the self-heal. */
 const RedirectToBackupStart: React.FC = () => {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   useEffect(() => {
     reportError(
-      "Backup confirm route params missing",
-      new Error("Route delivered no valid challenges"),
-      { dedupKey: "backup-confirm-params-missing", alwaysRecord: true },
-    )
-    navigation.replace("selfCustodialBackupPhrase", { step: PhraseStep.First })
-  }, [navigation])
+      'Backup confirm route params missing',
+      new Error('Route delivered no valid challenges'),
+      { dedupKey: 'backup-confirm-params-missing', alwaysRecord: true },
+    );
+    navigation.replace('selfCustodialBackupPhrase', { step: PhraseStep.First });
+  }, [navigation]);
 
-  return null
-}
+  return null;
+};
 
 type GatedConfirmProps = {
-  challenges: Challenge[]
-  successMessage?: string
-}
+  challenges: Challenge[];
+  successMessage?: string;
+};
 
 /** Sits between the redirect guard and the gate so the confirmation state can be
  *  held above the gate: its subtree is unmounted every time the gate re-activates
@@ -205,19 +190,19 @@ type GatedConfirmProps = {
  *  useBackupConfirm's only effect is the all-correct auto-advance, which cannot
  *  fire while the inputs are empty. */
 const GatedConfirm: React.FC<GatedConfirmProps> = ({ challenges, successMessage }) => {
-  const { loading: checkpointLoading } = useMigrationCheckpoint()
-  const completeBackup = useCompleteBackup()
+  const { loading: checkpointLoading } = useMigrationCheckpoint();
+  const completeBackup = useCompleteBackup();
 
   const onComplete = useCallback(() => {
-    logSelfCustodialBackupCompleted({ backupMethod: "manual" })
-    completeBackup({ method: BackupMethod.Manual, message: successMessage })
-  }, [completeBackup, successMessage])
+    logSelfCustodialBackupCompleted({ backupMethod: 'manual' });
+    completeBackup({ method: BackupMethod.Manual, message: successMessage });
+  }, [completeBackup, successMessage]);
 
   const confirm = useBackupConfirm({
     challenges,
     onComplete,
     disabled: checkpointLoading,
-  })
+  });
 
   return (
     <ScreenSecurityGate>
@@ -228,24 +213,24 @@ const GatedConfirm: React.FC<GatedConfirmProps> = ({ challenges, successMessage 
         onComplete={onComplete}
       />
     </ScreenSecurityGate>
-  )
-}
+  );
+};
 
 export const BackupPhraseConfirmScreen: React.FC = () => {
-  const { params } = useRoute<ConfirmRouteProp>()
-  const challenges = params?.challenges
+  const { params } = useRoute<ConfirmRouteProp>();
+  const challenges = params?.challenges;
 
   /** The one place the params are judged: the validated value is handed down, so
    *  nothing below re-derives it and the two checks cannot drift apart. */
-  if (!isValidChallenges(challenges)) return <RedirectToBackupStart />
+  if (!isValidChallenges(challenges)) return <RedirectToBackupStart />;
 
-  return <GatedConfirm challenges={challenges} successMessage={params?.successMessage} />
-}
+  return <GatedConfirm challenges={challenges} successMessage={params?.successMessage} />;
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     flex: 1,
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
   },
   content: {
     paddingHorizontal: 20,
@@ -259,43 +244,10 @@ const useStyles = makeStyles(({ colors }) => ({
   inputList: {
     gap: 10,
   },
-  inputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.surfaceInteractive,
-    borderRadius: radius.default,
-    borderWidth: 1,
-    borderColor: colors.transparent,
-    minHeight: 50,
-    paddingHorizontal: 14,
-    gap: 12,
-  },
-  /** Same typeface and no lineHeight override on number and input, so both center on
-   *  one baseline (see MnemonicWordInput). */
-  wordNumber: {
-    width: 24,
-    fontSize: 14,
-    color: colors.textMuted,
-  },
-  wordNumberHidden: {
-    opacity: 0,
-  },
-  inputCorrect: {
-    borderColor: colors.success,
-  },
-  inputError: {
-    borderColor: colors.error,
-  },
-  input: {
-    flex: 1,
-    fontSize: 14,
-    color: colors.textOnBackground,
-    fontFamily: "SourceSansPro-Regular",
-  },
   errorContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
     minHeight: 20,
   },
@@ -310,4 +262,4 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: 20,
     paddingTop: 10,
   },
-}))
+}));

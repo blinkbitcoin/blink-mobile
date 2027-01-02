@@ -1,175 +1,160 @@
-import React, { useCallback, useEffect, useRef, useState } from "react"
-import { AppState, View, ScrollView } from "react-native"
-import ViewShot, { type ViewShotRef } from "react-native-view-shot"
+import LogoDarkMode from '@app/assets/logo/app-logo-dark.svg';
+import LogoLightMode from '@app/assets/logo/blink-logo-light.svg';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
+import { Screen } from '@app/components/screen';
+import { SuccessActionComponent } from '@app/components/success-action';
+import { SuccessActionTag } from '@app/components/success-action/success-action';
+import { CompletedTextAnimation, SuccessIconAnimation } from '@app/components/success-animation';
+import { getDevScenario } from '@app/config/dev-scenario';
+import { useRemoteConfig } from '@app/config/feature-flags-context';
+import { useSettingsScreenQuery } from '@app/graphql/generated';
+import { useScreenshot } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { TranslationFunctions } from '@app/i18n/i18n-types';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { formatUnixTimestampYMDHM } from '@app/utils/date';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import { type RouteProp, useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import { type LNURLPaySuccessAction, utils } from 'lnurl-pay';
+import type React from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, ScrollView, View } from 'react-native';
+import ViewShot, { type ViewShotRef } from 'react-native-view-shot';
+import { testProps } from '../../utils/testProps';
+import { formatTimeToMempool, timeToMempool } from '../transaction-detail-screen/format-time';
+import type { PaymentDetailType } from './payment-details/index.types';
+import { receiptDestination } from './receipt-destination';
+import type { PaymentSendCompletedStatus } from './use-send-payment';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { Screen } from "@app/components/screen"
-import {
-  CompletedTextAnimation,
-  SuccessIconAnimation,
-} from "@app/components/success-animation"
-import { SuccessActionComponent } from "@app/components/success-action"
-import { useSettingsScreenQuery } from "@app/graphql/generated"
-import { useScreenshot } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { RouteProp, useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { testProps } from "../../utils/testProps"
-import { PaymentSendCompletedStatus } from "./use-send-payment"
-import LogoLightMode from "@app/assets/logo/blink-logo-light.svg"
-import LogoDarkMode from "@app/assets/logo/app-logo-dark.svg"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { SuccessActionTag } from "@app/components/success-action/success-action"
-import { LNURLPaySuccessAction, utils } from "lnurl-pay"
-import { formatUnixTimestampYMDHM } from "@app/utils/date"
-import {
-  formatTimeToMempool,
-  timeToMempool,
-} from "../transaction-detail-screen/format-time"
-import { GaloyIconButton } from "@app/components/atomic/galoy-icon-button"
-import { TranslationFunctions } from "@app/i18n/i18n-types"
-import { useRemoteConfig } from "@app/config/feature-flags-context"
-import { PaymentType } from "@blinkbitcoin/blink-client"
-
-type StatusProcessed = "SUCCESS" | "PENDING" | "QUEUED"
+type StatusProcessed = 'SUCCESS' | 'QUEUED';
 
 interface Props {
-  route: RouteProp<RootStackParamList, "sendBitcoinCompleted">
+  route: RouteProp<RootStackParamList, 'sendBitcoinCompleted'>;
 }
 
-const processStatus = ({
-  status,
-  arrivalAtMempoolEstimate,
-}: {
-  status: PaymentSendCompletedStatus
-  arrivalAtMempoolEstimate: number | undefined
-}): StatusProcessed => {
-  if (status === "SUCCESS") return "SUCCESS"
-  return arrivalAtMempoolEstimate ? "QUEUED" : "PENDING"
-}
+/** Only a send queued for the mempool arrives here pending: any other pending send goes
+ *  to the pending screen instead (blink-wip#2127). */
+const processStatus = (status: PaymentSendCompletedStatus): StatusProcessed =>
+  status === 'SUCCESS' ? 'SUCCESS' : 'QUEUED';
 
 const formatPaymentType = ({
   blinkToBlinkLabel,
   paymentType,
 }: {
-  blinkToBlinkLabel: string
-  paymentType?: PaymentType | string
+  blinkToBlinkLabel: string;
+  paymentType?: PaymentType | string;
 }): string => {
-  return paymentType === PaymentType.Intraledger ? blinkToBlinkLabel : paymentType ?? ""
-}
+  return paymentType === PaymentType.Intraledger ? blinkToBlinkLabel : (paymentType ?? '');
+};
 
-const useSuccessMessage = (
-  successAction?: LNURLPaySuccessAction,
-  preimage?: string,
-): string => {
+const useSuccessMessage = (successAction?: LNURLPaySuccessAction, preimage?: string): string => {
   return useCallback(() => {
-    if (!successAction) return ""
+    if (!successAction) return '';
 
-    const { tag, message, description, url } = successAction
+    const { tag, message, description, url } = successAction;
     const decryptedMessage =
       tag === SuccessActionTag.AES && preimage
         ? utils.decipherAES({ successAction, preimage })
-        : null
+        : null;
 
-    const textContent = [message, description, decryptedMessage].filter(Boolean).join(" ")
-    const includeUrl = url && !textContent.includes(url)
+    const textContent = [message, description, decryptedMessage].filter(Boolean).join(' ');
+    const includeUrl = url && !textContent.includes(url);
 
-    return includeUrl ? `${textContent} ${url}`.trim() : textContent
-  }, [successAction, preimage])()
-}
+    return includeUrl ? `${textContent} ${url}`.trim() : textContent;
+  }, [successAction, preimage])();
+};
 
-const STALE_BACKGROUND_MS = 30_000
+const STALE_BACKGROUND_MS = 30_000;
 
 /** Quick trips away (opening a link, locking the phone) keep the receipt on return. */
 const useOnStaleBackgroundReturn = (onStaleReturn: () => void) => {
-  const backgroundedAt = useRef<number | null>(null)
-  const onStaleReturnRef = useRef(onStaleReturn)
+  const backgroundedAt = useRef<number | null>(null);
+  const onStaleReturnRef = useRef(onStaleReturn);
 
   useEffect(() => {
-    onStaleReturnRef.current = onStaleReturn
-  }, [onStaleReturn])
+    onStaleReturnRef.current = onStaleReturn;
+  }, [onStaleReturn]);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener("change", (nextAppState) => {
-      if (nextAppState === "background") {
-        backgroundedAt.current = Date.now()
-        return
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'background') {
+        backgroundedAt.current = Date.now();
+        return;
       }
-      const tripStartedAt = backgroundedAt.current
-      const isReturningToForeground = nextAppState === "active" && tripStartedAt !== null
-      if (!isReturningToForeground) return
+      const tripStartedAt = backgroundedAt.current;
+      const isReturningToForeground = nextAppState === 'active' && tripStartedAt !== null;
+      if (!isReturningToForeground) return;
 
-      backgroundedAt.current = null
-      const isStale = Date.now() - tripStartedAt >= STALE_BACKGROUND_MS
+      backgroundedAt.current = null;
+      const isStale = Date.now() - tripStartedAt >= STALE_BACKGROUND_MS;
       if (isStale) {
-        onStaleReturnRef.current()
+        onStaleReturnRef.current();
       }
-    })
-    return () => subscription.remove()
-  }, [])
-}
+    });
+    return () => subscription.remove();
+  }, []);
+};
 
 const SuccessIconComponent: React.FC<{
-  status: StatusProcessed
-  arrivalAtMempoolEstimate: number | undefined
+  status: StatusProcessed;
+  arrivalAtMempoolEstimate: number | undefined;
 }> = ({ status, arrivalAtMempoolEstimate }) => {
-  const styles = useStyles()
-  const {
-    theme: { colors },
-  } = useTheme()
-  const { LL, locale } = useI18nContext()
+  const styles = useStyles();
+  const { LL, locale } = useI18nContext();
 
   const getStatusIcon = () => {
-    const iconMap = {
-      SUCCESS: () => <GaloyIcon name="payment-success" size={100} />,
-      QUEUED: () => <GaloyIcon name="payment-pending" size={100} />,
-      PENDING: () => <GaloyIcon name="warning" color={colors.warning} size={100} />,
+    switch (status) {
+      case 'SUCCESS':
+        return <BlinkIcon accessible={false} name="payment-success" size={100} />;
+      case 'QUEUED':
+        return <BlinkIcon accessible={false} name="payment-pending" size={100} />;
     }
-    return iconMap[status]()
-  }
+  };
 
   const getStatusText = () => {
-    const textMap = {
-      SUCCESS: () => LL.SendBitcoinScreen.success(),
-      QUEUED: () =>
-        LL.TransactionDetailScreen.txNotBroadcast({
+    switch (status) {
+      case 'SUCCESS':
+        return LL.SendBitcoinScreen.success();
+      case 'QUEUED':
+        return LL.TransactionDetailScreen.txNotBroadcast({
           countdown: formatTimeToMempool(
             timeToMempool(arrivalAtMempoolEstimate as number),
             LL,
             locale,
           ),
-        }),
-      PENDING: () => LL.SendBitcoinScreen.pendingPayment(),
+        });
     }
-    return textMap[status]()
-  }
+  };
 
   return (
-    <View style={styles.successViewContainer} {...testProps("Success Text")}>
+    <View style={styles.successViewContainer} {...testProps('Success Text')}>
       <SuccessIconAnimation>{getStatusIcon()}</SuccessIconAnimation>
       <CompletedTextAnimation>
-        <Text style={styles.completedText} {...testProps(status)} type={"p2"}>
+        <Text style={styles.completedText} {...testProps(status)} type={'p2'}>
           {getStatusText()}
         </Text>
       </CompletedTextAnimation>
     </View>
-  )
-}
+  );
+};
 
 const PaymentDetailsSection: React.FC<{
-  currencyAmount?: string
-  satAmount?: string
-  satFeeAmount?: string
-  currencyFeeAmount?: string
-  usernameTitle: string
-  destination?: string
-  createdAt?: number
-  paymentType?: PaymentType | string
-  LL: TranslationFunctions
+  currencyAmount?: string;
+  satAmount?: string;
+  satFeeAmount?: string;
+  currencyFeeAmount?: string;
+  usernameTitle: string;
+  destination?: string;
+  createdAt?: number;
+  paymentType?: PaymentDetailType;
+  LL: TranslationFunctions;
 }> = ({
   currencyAmount,
   satAmount,
@@ -181,11 +166,9 @@ const PaymentDetailsSection: React.FC<{
   paymentType,
   LL,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const formattedTime = createdAt
-    ? formatUnixTimestampYMDHM({ timestampSeconds: createdAt })
-    : ""
+  const formattedTime = createdAt ? formatUnixTimestampYMDHM({ timestampSeconds: createdAt }) : '';
 
   return (
     <>
@@ -212,7 +195,9 @@ const PaymentDetailsSection: React.FC<{
         />
         <SuccessActionComponent
           title={LL.SendBitcoinScreen.recipient()}
-          text={destination}
+          text={
+            destination && paymentType ? receiptDestination(paymentType, destination) : destination
+          }
           key="recipient"
           visible={Boolean(destination)}
         />
@@ -236,16 +221,16 @@ const PaymentDetailsSection: React.FC<{
         />
       </View>
     </>
-  )
-}
+  );
+};
 
 const NoteSection: React.FC<{
-  noteMessage: string
-  LL: TranslationFunctions
+  noteMessage: string;
+  LL: TranslationFunctions;
 }> = ({ noteMessage, LL }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  if (!noteMessage) return null
+  if (!noteMessage) return null;
 
   return (
     <View style={styles.successActionFieldContainer}>
@@ -256,27 +241,34 @@ const NoteSection: React.FC<{
         visible={Boolean(noteMessage)}
       />
     </View>
-  )
-}
+  );
+};
 
 const HeaderSection: React.FC<{
-  isTakingScreenshot: boolean
-  onClose: () => void
+  isTakingScreenshot: boolean;
+  onClose: () => void;
 }> = ({ isTakingScreenshot, onClose }) => {
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
 
-  if (isTakingScreenshot) return null
+  if (isTakingScreenshot) return null;
 
   return (
     <View style={styles.headerContainer}>
-      <GaloyIconButton iconOnly size="large" name="close" onPress={onClose} />
+      <BlinkIconButton
+        accessibilityLabel={LL.common.close()}
+        iconOnly
+        size="large"
+        name="close"
+        onPress={onClose}
+      />
     </View>
-  )
-}
+  );
+};
 
 const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
-  const [showSuccessIcon, setShowSuccessIcon] = useState(true)
-  const viewRef = useRef<ViewShotRef>(null)
+  const [showSuccessIcon, setShowSuccessIcon] = useState(!route.params.hasShownSuccess);
+  const viewRef = useRef<ViewShotRef>(null);
 
   const {
     arrivalAtMempoolEstimate,
@@ -291,39 +283,42 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
     destination,
     paymentType,
     createdAt,
-  } = route.params
+  } = route.params;
 
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { mode },
-  } = useTheme()
+  } = useTheme();
   const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList, "sendBitcoinCompleted">>()
-  const { LL } = useI18nContext()
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'sendBitcoinCompleted'>>();
+  const { LL } = useI18nContext();
 
-  const { data } = useSettingsScreenQuery({ fetchPolicy: "cache-first" })
-  const { successIconDuration } = useRemoteConfig()
+  const { data } = useSettingsScreenQuery({ fetchPolicy: 'cache-first' });
+  const { successIconDuration } = useRemoteConfig();
 
-  const status = processStatus({ arrivalAtMempoolEstimate, status: statusRaw })
-  const usernameTitle = data?.me?.username || LL.common.blinkUser()
-  const successActionMessage = useSuccessMessage(successAction, preimage)
+  const status = processStatus(statusRaw);
+  const usernameTitle = data?.me?.username || LL.common.blinkUser();
+  const successActionMessage = useSuccessMessage(successAction, preimage);
   /** The Note shows the LNURL success action if present, otherwise the payment memo. */
-  const noteMessage = successActionMessage || note?.trim() || ""
-  const Logo = mode === "dark" ? LogoDarkMode : LogoLightMode
+  const devNote =
+    __DEV__ && getDevScenario() === 'send:outcome:success-note' ? 'Thanks, order 42' : '';
+  const noteMessage = successActionMessage || note?.trim() || devNote;
+  const Logo = mode === 'dark' ? LogoDarkMode : LogoLightMode;
 
-  const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef)
+  const { isTakingScreenshot, captureAndShare } = useScreenshot(viewRef);
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowSuccessIcon(false), successIconDuration)
-    return () => clearTimeout(timer)
-  }, [successIconDuration])
+    if (!showSuccessIcon) return;
+    const timer = setTimeout(() => setShowSuccessIcon(false), successIconDuration);
+    return () => clearTimeout(timer);
+  }, [showSuccessIcon, successIconDuration]);
 
-  const handleNavigateHome = useCallback(() => navigation.popToTop(), [navigation])
+  const handleNavigateHome = useCallback(() => navigation.popToTop(), [navigation]);
 
   /** Carries a stale return that arrived while the receipt was covered, until the focus
    *  listener below can spend it. Dropping it instead would strand the receipt for the rest
    *  of the session, which is the very thing this screen dismisses itself to avoid. */
-  const isDismissalDeferred = useRef(false)
+  const isDismissalDeferred = useRef(false);
 
   /** A covered receipt must not steal navigation: on a second background trip taken from
    *  the app-lock screen, popping would tear the lock off the stack and expose Home while
@@ -334,43 +329,37 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
    *  right back on it. */
   const handleStaleReturn = useCallback(() => {
     if (!navigation.isFocused()) {
-      isDismissalDeferred.current = true
-      return
+      isDismissalDeferred.current = true;
+      return;
     }
-    handleNavigateHome()
-  }, [navigation, handleNavigateHome])
+    handleNavigateHome();
+  }, [navigation, handleNavigateHome]);
 
-  useOnStaleBackgroundReturn(handleStaleReturn)
+  useOnStaleBackgroundReturn(handleStaleReturn);
 
   /** Whatever covered the receipt is gone and the stale one is on screen again, so the
    *  dismissal held back above is safe to run now. */
   useEffect(
     () =>
-      navigation.addListener("focus", () => {
-        if (!isDismissalDeferred.current) return
-        isDismissalDeferred.current = false
-        handleNavigateHome()
+      navigation.addListener('focus', () => {
+        if (!isDismissalDeferred.current) return;
+        isDismissalDeferred.current = false;
+        handleNavigateHome();
       }),
     [navigation, handleNavigateHome],
-  )
+  );
 
   if (showSuccessIcon) {
     return (
       <Screen headerShown={false}>
-        <SuccessIconComponent
-          status={status}
-          arrivalAtMempoolEstimate={arrivalAtMempoolEstimate}
-        />
+        <SuccessIconComponent status={status} arrivalAtMempoolEstimate={arrivalAtMempoolEstimate} />
       </Screen>
-    )
+    );
   }
 
   return (
     <Screen headerShown={false}>
-      <HeaderSection
-        isTakingScreenshot={isTakingScreenshot}
-        onClose={handleNavigateHome}
-      />
+      <HeaderSection isTakingScreenshot={isTakingScreenshot} onClose={handleNavigateHome} />
 
       <ViewShot ref={viewRef} style={styles.viewShot}>
         <View style={styles.screenContainer}>
@@ -395,24 +384,26 @@ const SendBitcoinCompletedScreen: React.FC<Props> = ({ route }) => {
           </View>
 
           {!isTakingScreenshot && (
-            <GaloyPrimaryButton
-              style={styles.shareButton}
-              onPress={captureAndShare}
-              title={LL.common.share()}
-              underlayColor="transparent"
-            />
+            <View style={styles.actions}>
+              <BlinkPrimaryButton
+                onPress={captureAndShare}
+                title={LL.common.share()}
+                underlayColor="transparent"
+              />
+              <BlinkSecondaryButton title={LL.common.close()} onPress={handleNavigateHome} />
+            </View>
           )}
         </View>
       </ViewShot>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   headerContainer: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
     padding: 16,
     paddingBottom: 6,
   },
@@ -425,35 +416,36 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.backgroundDefault,
   },
   completedText: {
-    textAlign: "center",
+    textAlign: 'center',
     marginTop: 20,
     marginHorizontal: 28,
   },
   container: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     marginTop: 20,
   },
-  shareButton: {
+  actions: {
+    gap: 10,
     marginTop: 10,
     marginBottom: 20,
   },
   successActionFieldContainer: {
-    overflow: "hidden",
+    overflow: 'hidden',
     gap: 20,
-    backgroundColor: colors.surfaceInteractive,
+    ...staticSurface(colors),
     borderRadius: radius.default,
-    alignItems: "center",
+    alignItems: 'center',
     paddingHorizontal: 10,
     paddingVertical: 14,
     marginBottom: 12,
   },
   successViewContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-}))
+}));
 
-export default SendBitcoinCompletedScreen
+export default SendBitcoinCompletedScreen;

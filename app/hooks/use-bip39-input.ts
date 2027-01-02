@@ -1,30 +1,30 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { Keyboard } from "react-native"
-
-import {
-  BIP39_WORDLIST_EN,
-  getBip39Suggestions,
-  splitWords,
-} from "@app/utils/bip39-wordlist"
+import { BIP39_WORDLIST_EN, getBip39Suggestions, splitWords } from '@app/utils/bip39-wordlist';
+import { useCallback, useEffect, useState } from 'react';
+import { Keyboard } from 'react-native';
 
 /** Built on first use instead of at module evaluation: with inline requires this module
  *  evaluates at the phrase screen's first render, and eagerly materializing the 2048-word
  *  Set there put wordlist work (and any failure) on the render path (#4070). */
-let bip39WordSet: Set<string> | undefined
+let bip39WordSet: Set<string> | undefined;
 const getBip39WordSet = (): Set<string> => {
-  bip39WordSet ??= new Set(BIP39_WORDLIST_EN)
-  return bip39WordSet
-}
+  bip39WordSet ??= new Set(BIP39_WORDLIST_EN);
+  return bip39WordSet;
+};
 
-const MIN_CHARS = 3
-const MAX_SUGGESTIONS = 3
+const MAX_SUGGESTIONS = 3;
+
+const isBip39Word = (word: string): boolean => getBip39WordSet().has(word);
+
+/** Whether some backup word still starts with `text`, so typing on can make it valid. */
+const isBip39Prefix = (text: string): boolean =>
+  BIP39_WORDLIST_EN.some((word) => word.startsWith(text));
 
 type UseBip39InputParams = {
-  wordCount: number
-  wordsPerStep?: number
-  step?: number
-  initialWords?: string[]
-}
+  wordCount: number;
+  wordsPerStep?: number;
+  step?: number;
+  initialWords?: string[];
+};
 
 export const useBip39Input = ({
   wordCount,
@@ -32,81 +32,81 @@ export const useBip39Input = ({
   step = 1,
   initialWords,
 }: UseBip39InputParams) => {
-  const offset = (step - 1) * wordsPerStep
+  const offset = (step - 1) * wordsPerStep;
 
-  const [words, setWords] = useState<string[]>(initialWords ?? Array(wordCount).fill(""))
-  const [activeIndex, setActiveIndex] = useState(offset)
-  const [keyboardVisible, setKeyboardVisible] = useState(false)
-  const [focusRequest, setFocusRequest] = useState<number | null>(null)
+  const [words, setWords] = useState<string[]>(initialWords ?? Array(wordCount).fill(''));
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [focusRequest, setFocusRequest] = useState<number | null>(null);
 
+  /** Closing the keyboard leaves the field focused on Android, so no blur fires; this is
+   *  what marks the user as done with it, for the suggestions and the prefix check. */
   useEffect(() => {
-    const showSub = Keyboard.addListener("keyboardDidShow", () =>
-      setKeyboardVisible(true),
-    )
-    const hideSub = Keyboard.addListener("keyboardDidHide", () => {
-      setKeyboardVisible(false)
-      setActiveIndex(-1)
-    })
-    return () => {
-      showSub.remove()
-      hideSub.remove()
-    }
-  }, [])
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setActiveIndex(-1));
+    return () => hideSub.remove();
+  }, []);
 
   const updateWord = useCallback(
     (index: number, value: string) => {
-      const normalized = value.toLowerCase().trim()
+      const normalized = value.toLowerCase().trim();
       setWords((prev) => {
-        const next = [...prev]
-        next[index] = normalized
-        return next
-      })
-      const lastIndexInStep = offset + wordsPerStep - 1
-      if (!getBip39WordSet().has(normalized)) return
-      if (index >= lastIndexInStep) return
-      const matches = BIP39_WORDLIST_EN.filter((w) => w.startsWith(normalized))
-      if (matches.length !== 1) return
-      setFocusRequest(index + 1)
+        const next = [...prev];
+        next[index] = normalized;
+        return next;
+      });
+      const lastIndexInStep = offset + wordsPerStep - 1;
+      if (!isBip39Word(normalized)) return;
+      if (index >= lastIndexInStep) return;
+      const matches = BIP39_WORDLIST_EN.filter((w) => w.startsWith(normalized));
+      if (matches.length !== 1) return;
+      setFocusRequest(index + 1);
     },
     [offset, wordsPerStep],
-  )
+  );
 
-  const clearFocusRequest = useCallback(() => setFocusRequest(null), [])
+  const clearFocusRequest = useCallback(() => setFocusRequest(null), []);
 
   const handlePaste = useCallback(
     (text: string) => {
-      const parsed = splitWords(text)
-      if (parsed.length !== wordCount) return false
-      setWords(parsed)
-      setActiveIndex(-1)
-      return true
+      const parsed = splitWords(text);
+      if (parsed.length !== wordCount) return false;
+      setWords(parsed);
+      setActiveIndex(-1);
+      return true;
     },
     [wordCount],
-  )
+  );
 
-  const suggestions = useMemo(() => {
-    if (!keyboardVisible) return []
-    const current = words[activeIndex]
-    if (!current || current.length < MIN_CHARS) return []
-    const matches = getBip39Suggestions(current, { maxResults: MAX_SUGGESTIONS })
-    if (matches.length === 1 && matches[0] === current) return []
-    return matches
-  }, [words, activeIndex, keyboardVisible])
+  /** Same rule as the backup confirm screen: up to three matches for the focused word.
+   *  Only within this step: "Next" can be tapped with the keyboard up, and a word from
+   *  step 1 must not take suggestions (and picks) on step 2. */
+  const activeInStep = activeIndex >= offset && activeIndex < offset + wordsPerStep;
+  const suggestions = activeInStep
+    ? getBip39Suggestions(words[activeIndex], { maxResults: MAX_SUGGESTIONS })
+    : [];
 
+  /** A picked word is always a backup word, so focus moves on like a fully typed one. */
   const selectSuggestion = useCallback(
     (word: string) => {
-      updateWord(activeIndex, word)
-      const maxForStep = offset + wordsPerStep - 1
-      if (activeIndex < maxForStep) {
-        setActiveIndex(activeIndex + 1)
-      }
+      updateWord(activeIndex, word);
+      if (activeIndex < offset + wordsPerStep - 1) setFocusRequest(activeIndex + 1);
     },
     [activeIndex, updateWord, offset, wordsPerStep],
-  )
+  );
 
-  const stepWords = words.slice(offset, offset + wordsPerStep)
-  const stepFilled = stepWords.every((w) => w.length > 0)
-  const allFilled = words.every((w) => w.length > 0)
+  /** Flagged as soon as no backup word starts with it; a bare prefix only once the user
+   *  has left the field, so "hel" on its way to "hello" stays neutral while typed. */
+  const isWordInvalid = useCallback(
+    (index: number): boolean => {
+      const word = words[index];
+      if (!word || isBip39Word(word)) return false;
+      return index !== activeIndex || !isBip39Prefix(word);
+    },
+    [words, activeIndex],
+  );
+
+  const stepWords = words.slice(offset, offset + wordsPerStep);
+  const stepValid = stepWords.every(isBip39Word);
+  const allValid = words.every(isBip39Word);
 
   return {
     words,
@@ -118,9 +118,10 @@ export const useBip39Input = ({
     handlePaste,
     suggestions,
     selectSuggestion,
-    stepFilled,
-    allFilled,
+    isWordInvalid,
+    stepValid,
+    allValid,
     focusRequest,
     clearFocusRequest,
-  }
-}
+  };
+};

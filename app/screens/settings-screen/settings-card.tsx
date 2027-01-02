@@ -1,22 +1,21 @@
-import React from "react"
-import { Pressable, View } from "react-native"
+import { BlinkIcon, type IconNamesType } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { type Colors, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable, View } from 'react-native';
 
-import { Colors, makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon, IconNamesType } from "@app/components/atomic/galoy-icon"
-
-type ThemeColor = keyof Colors
+type ThemeColor = keyof Colors;
 
 type SettingsCardProps = {
-  icon?: IconNamesType
-  title: string
-  description: string
-  onPress: () => void
-  borderColor?: ThemeColor
-  iconColor?: ThemeColor
-  titleColor?: ThemeColor
-}
+  icon?: IconNamesType;
+  title: string;
+  description: string;
+  onPress: () => void;
+  borderColor?: ThemeColor;
+  iconColor?: ThemeColor;
+  titleColor?: ThemeColor;
+};
 
 export const SettingsCard: React.FC<SettingsCardProps> = ({
   icon,
@@ -29,29 +28,29 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const resolvedBorder = borderColor ? String(colors[borderColor]) : undefined
-  const resolvedIcon = iconColor ? String(colors[iconColor]) : String(colors.textMuted)
-  const resolvedTitle = titleColor ? String(colors[titleColor]) : undefined
+  const resolvedBorder = borderColor ? String(colors[borderColor]) : undefined;
+  const resolvedIcon = iconColor ? String(colors[iconColor]) : String(colors.textMuted);
+  const resolvedTitle = titleColor ? String(colors[titleColor]) : undefined;
 
-  const styles = useStyles({ borderColor: resolvedBorder })
+  const styles = useStyles({ borderColor: resolvedBorder });
 
   return (
     <Pressable style={styles.container} onPress={onPress}>
       <View style={styles.content}>
-        {icon && <GaloyIcon name={icon} size={20} color={resolvedIcon} />}
+        {icon && <BlinkIcon name={icon} size={20} color={resolvedIcon} />}
         <View style={styles.textContainer}>
           <Text style={[styles.title, resolvedTitle ? { color: resolvedTitle } : null]}>
             {title}
           </Text>
           <Text style={styles.description}>{description}</Text>
         </View>
-        <GaloyIcon name="caret-right" size={20} color={String(colors.accent)} />
+        <BlinkIcon name="caret-right" size={20} color={String(colors.accent)} />
       </View>
     </Pressable>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, { borderColor }: { borderColor?: string }) => ({
   container: {
@@ -59,11 +58,11 @@ const useStyles = makeStyles(({ colors }, { borderColor }: { borderColor?: strin
     backgroundColor: colors.surfaceInteractive,
     padding: 14,
     borderWidth: borderColor ? 1 : 0,
-    borderColor: borderColor ?? "transparent",
+    borderColor: borderColor ?? 'transparent',
   },
   content: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 16,
   },
   textContainer: {
@@ -72,14 +71,14 @@ const useStyles = makeStyles(({ colors }, { borderColor }: { borderColor?: strin
   },
   title: {
     fontSize: 14,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     lineHeight: 20,
     color: colors.textOnBackground,
   },
   description: {
     fontSize: 14,
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 20,
     color: colors.textOnBackground,
   },
-}))
+}));

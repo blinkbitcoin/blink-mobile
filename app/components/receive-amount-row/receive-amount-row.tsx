@@ -1,35 +1,36 @@
-import React, { useState } from "react"
-import { Pressable, View } from "react-native"
-import Animated from "react-native-reanimated"
-
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { radius } from "@app/rne-theme/radius"
-import { AmountInputModal } from "@app/components/amount-input/amount-input-modal"
-import { useAlternatingSpin } from "@app/components/animations"
-import { CurrencyPill, useEqualPillWidth } from "@app/components/atomic/currency-pill"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { WalletCurrency } from "@app/graphql/generated"
-import { useDisplayCurrency } from "@app/hooks/use-display-currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details"
+import { AmountInputModal } from '@app/components/amount-input/amount-input-modal';
+import { WalletSwitch } from '@app/components/wallet-switch';
+import { WalletCurrency } from '@app/graphql/generated';
+import { useDisplayCurrency } from '@app/hooks/use-display-currency';
+import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
 import {
   DisplayCurrency,
   isNonZeroMoneyAmount,
-  MoneyAmount,
-  WalletOrDisplayCurrency,
-} from "@app/types/amounts"
+  type MoneyAmount,
+  type WalletOrDisplayCurrency,
+} from '@app/types/amounts';
+import { haptics } from '@app/utils/haptics';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
-type FormattedAmounts = { formattedPrimary: string; formattedSecondary: string }
+export const RECEIVE_AMOUNT_ROW_TEST_ID = 'receive-amount-row';
+
+type FormattedAmounts = { formattedPrimary: string; formattedSecondary: string };
 
 type FormatAmountsParams = {
-  unitOfAccountAmount?: MoneyAmount<WalletOrDisplayCurrency>
-  convertMoneyAmount: ConvertMoneyAmount
-  formatMoneyAmount: ReturnType<typeof useDisplayCurrency>["formatMoneyAmount"]
+  unitOfAccountAmount?: MoneyAmount<WalletOrDisplayCurrency>;
+  convertMoneyAmount: ConvertMoneyAmount;
+  formatMoneyAmount: ReturnType<typeof useDisplayCurrency>['formatMoneyAmount'];
   getSecondaryAmountIfCurrencyIsDifferent: ReturnType<
     typeof useDisplayCurrency
-  >["getSecondaryAmountIfCurrencyIsDifferent"]
-}
+  >['getSecondaryAmountIfCurrencyIsDifferent'];
+};
 
 const formatAmounts = ({
   unitOfAccountAmount,
@@ -38,35 +39,33 @@ const formatAmounts = ({
   getSecondaryAmountIfCurrencyIsDifferent,
 }: FormatAmountsParams): FormattedAmounts => {
   if (!isNonZeroMoneyAmount(unitOfAccountAmount))
-    return { formattedPrimary: "", formattedSecondary: "" }
+    return { formattedPrimary: '', formattedSecondary: '' };
 
-  const displayAmount = convertMoneyAmount(unitOfAccountAmount, DisplayCurrency)
-  const btcAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc)
+  const displayAmount = convertMoneyAmount(unitOfAccountAmount, DisplayCurrency);
+  const btcAmount = convertMoneyAmount(unitOfAccountAmount, WalletCurrency.Btc);
 
   const secondaryAmount = getSecondaryAmountIfCurrencyIsDifferent({
     primaryAmount: displayAmount,
     walletAmount: btcAmount,
     displayAmount,
-  })
+  });
 
   return {
     formattedPrimary: formatMoneyAmount({ moneyAmount: displayAmount }),
-    formattedSecondary: secondaryAmount
-      ? formatMoneyAmount({ moneyAmount: secondaryAmount })
-      : "",
-  }
-}
+    formattedSecondary: secondaryAmount ? formatMoneyAmount({ moneyAmount: secondaryAmount }) : '',
+  };
+};
 
 type ReceiveAmountRowProps = {
-  unitOfAccountAmount?: MoneyAmount<WalletOrDisplayCurrency>
-  walletCurrency: WalletCurrency
-  convertMoneyAmount: ConvertMoneyAmount
-  setAmount: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void
-  canSetAmount: boolean
-  onToggleWallet: () => void
-  canToggleWallet: boolean
-  disabled?: boolean
-}
+  unitOfAccountAmount?: MoneyAmount<WalletOrDisplayCurrency>;
+  walletCurrency: WalletCurrency;
+  convertMoneyAmount: ConvertMoneyAmount;
+  setAmount: (amount: MoneyAmount<WalletOrDisplayCurrency>) => void;
+  canSetAmount: boolean;
+  onToggleWallet: () => void;
+  canToggleWallet: boolean;
+  disabled?: boolean;
+};
 
 export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
   unitOfAccountAmount,
@@ -78,43 +77,47 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
   canToggleWallet,
   disabled,
 }) => {
-  const styles = useStyles()
-  const {
-    theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const { formatMoneyAmount, getSecondaryAmountIfCurrencyIsDifferent } =
-    useDisplayCurrency()
-  const [isPressed, setIsPressed] = useState(false)
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const { widthStyle: pillWidthStyle, onPillLayout } = useEqualPillWidth({
-    labels: { BTC: LL.common.bitcoin(), USD: LL.common.dollar() },
-  })
-  const { triggerSpin, spinStyle } = useAlternatingSpin()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
+  const isSmallDevice = useIsSmallDevice();
+  const { formatMoneyAmount, getSecondaryAmountIfCurrencyIsDifferent } = useDisplayCurrency();
+  const [isPressed, setIsPressed] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { formattedPrimary, formattedSecondary } = formatAmounts({
     unitOfAccountAmount,
     convertMoneyAmount,
     formatMoneyAmount,
     getSecondaryAmountIfCurrencyIsDifferent,
-  })
+  });
 
   const onPressAmount = () => {
-    if (!canSetAmount) return
-    setIsModalOpen(true)
-  }
+    if (!canSetAmount) return;
+    setIsModalOpen(true);
+  };
 
   const onSetAmount = (amount: MoneyAmount<WalletOrDisplayCurrency>) => {
-    setAmount(amount)
-    setIsModalOpen(false)
-  }
+    setAmount(amount);
+    setIsModalOpen(false);
+  };
 
   return (
     <>
-      <View style={[styles.container, isPressed && styles.pressedBg]}>
+      <View
+        testID={RECEIVE_AMOUNT_ROW_TEST_ID}
+        style={[
+          styles.container,
+          isSmallDevice && styles.containerCompact,
+          isPressed && styles.pressedBg,
+        ]}
+      >
         {disabled && <View pointerEvents="none" style={styles.disabledOverlay} />}
         <Pressable
-          style={[styles.amountSection, disabled && styles.textDisabled]}
+          style={[
+            styles.amountSection,
+            isSmallDevice && styles.sectionCompact,
+            disabled && styles.textDisabled,
+          ]}
           onPress={onPressAmount}
           onPressIn={() => setIsPressed(true)}
           onPressOut={() => setIsPressed(false)}
@@ -130,10 +133,10 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
           ) : null}
         </Pressable>
         <Pressable
-          style={styles.walletSection}
+          style={[styles.walletSection, isSmallDevice && styles.sectionCompact]}
           onPress={() => {
-            triggerSpin()
-            onToggleWallet()
+            haptics.select();
+            onToggleWallet();
           }}
           onPressIn={() => setIsPressed(true)}
           onPressOut={() => setIsPressed(false)}
@@ -141,15 +144,7 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Toggle wallet"
         >
-          <Animated.View style={[spinStyle, !canToggleWallet && styles.iconHidden]}>
-            <GaloyIcon name="refresh" size={16} color={colors.textSecondary} />
-          </Animated.View>
-          <CurrencyPill
-            currency={walletCurrency}
-            containerSize="medium"
-            containerStyle={pillWidthStyle}
-            onLayout={onPillLayout(walletCurrency)}
-          />
+          <WalletSwitch currency={walletCurrency} canToggle={canToggleWallet} />
         </Pressable>
       </View>
       <AmountInputModal
@@ -161,19 +156,26 @@ export const ReceiveAmountRow: React.FC<ReceiveAmountRowProps> = ({
         close={() => setIsModalOpen(false)}
       />
     </>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
+    flexDirection: 'row',
     borderRadius: radius.default,
     minHeight: 67,
-    overflow: "hidden",
+    overflow: 'hidden',
     backgroundColor: colors.surfaceInteractive,
   },
+  /** A short phone's row, the same 60 as the send wallet card. */
+  containerCompact: {
+    minHeight: 60,
+  },
+  sectionCompact: {
+    paddingVertical: 10,
+  },
   disabledOverlay: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
@@ -184,41 +186,37 @@ const useStyles = makeStyles(({ colors }) => ({
   textDisabled: {
     opacity: 0.5,
   },
-  iconHidden: {
-    opacity: 0,
-  },
   amountSection: {
     flex: 1,
-    justifyContent: "center",
+    justifyContent: 'center',
     paddingLeft: 14,
     paddingVertical: 14,
   },
   amountText: {
     fontSize: 16,
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 22,
     color: colors.textOnBackground,
   },
   placeholderText: {
     fontSize: 16,
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 22,
     color: colors.textOnBackground,
   },
   secondaryText: {
     fontSize: 12,
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 18,
     color: colors.textOnBackground,
   },
   walletSection: {
-    flexDirection: "row",
-    alignItems: "center",
-    columnGap: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 14,
   },
   pressedBg: {
     backgroundColor: colors.surfacePressed,
   },
-}))
+}));

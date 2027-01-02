@@ -1,71 +1,66 @@
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react"
-
-import { gql } from "@apollo/client"
-
-import { WindDownQuery, useWindDownQuery } from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { WindDown } from "@app/types/wind-down"
+import { gql } from '@apollo/client';
+import { useDevScenario } from '@app/config/dev-scenario';
+import { useWindDownQuery, type WindDownQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import type { WindDown } from '@app/types/wind-down';
+import type React from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 gql`
   query windDown {
     windDown {
       status
+      reason
       receiveDisabledAt
       finalDeadline
       gateArmsAt
       timezone
     }
   }
-`
+`;
 
 /** Maps the GraphQL wind-down node to the domain shape, dropping transport-only fields. */
-const toWindDown = (node: WindDownQuery["windDown"]): WindDown | null => {
-  if (!node) return null
+const toWindDown = (node: WindDownQuery['windDown']): WindDown | null => {
+  if (!node) return null;
 
   return {
     status: node.status,
+    reason: node.reason,
     receiveDisabledAt: node.receiveDisabledAt,
     finalDeadline: node.finalDeadline,
     gateArmsAt: node.gateArmsAt,
     timezone: node.timezone,
-  }
-}
+  };
+};
 
 export type WindDownRead = {
-  windDown: WindDown | null
+  windDown: WindDown | null;
   /** The server has not answered yet, so a null wind-down is not yet an answer: a
    *  surface that must yield to the wind-down waits on this rather than on the null. */
-  isPending: boolean
-}
+  isPending: boolean;
+};
 
 /** How long the surfaces that yield to the wind-down wait for its answer. The read has
  *  no bound of its own, and a network that never answers would otherwise hold the
  *  two-factor prompt, and the links queued behind it, for the whole session: past the
  *  wait the wind-down counts as answered with nothing due, and a late answer still
  *  brings its push up once it lands. */
-const WIND_DOWN_ANSWER_WAIT_MS = 5_000
+const WIND_DOWN_ANSWER_WAIT_MS = 5_000;
 
 type WindDownStatusValue = WindDownRead & {
   /** Asks the server again. The status flips at the cutoff, and a session can straddle
    *  it: a surface that must decide from the status as it is now, rather than as it was
    *  at the session start, asks for it, and every reader sees the answer. */
-  refresh: () => void
-}
+  refresh: () => void;
+};
 
 const NO_WIND_DOWN: WindDownStatusValue = {
   windDown: null,
   isPending: false,
   refresh: () => {},
-}
+};
 
-const WindDownStatusContext = createContext<WindDownStatusValue>(NO_WIND_DOWN)
+const WindDownStatusContext = createContext<WindDownStatusValue>(NO_WIND_DOWN);
 
 /**
  * The account's server-authoritative wind-down state (top-level `Query.windDown`), read
@@ -76,10 +71,9 @@ const WindDownStatusContext = createContext<WindDownStatusValue>(NO_WIND_DOWN)
  * surface stays off; the status is server-derived and the client never computes a
  * phase from the dates.
  */
-export const WindDownStatusProvider: React.FC<React.PropsWithChildren> = ({
-  children,
-}) => {
-  const isAuthed = useIsAuthed()
+export const WindDownStatusProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const isAuthed = useIsAuthed();
+  const devScenario = useDevScenario();
 
   /**
    * no-cache, never cache-first: windDown is an argument-less top-level field that would be
@@ -90,40 +84,39 @@ export const WindDownStatusProvider: React.FC<React.PropsWithChildren> = ({
    */
   const { data, loading, refetch } = useWindDownQuery({
     skip: !isAuthed,
-    fetchPolicy: "no-cache",
-  })
+    fetchPolicy: 'no-cache',
+  });
 
   /** A read skipped for want of a session has nothing to ask again. The last answer
    *  stands while the new one is out, and stays if it never comes. */
   const refresh = useCallback(() => {
-    if (!isAuthed) return
-    refetch().catch(() => {})
-  }, [isAuthed, refetch])
+    if (!isAuthed) return;
+    refetch().catch(() => {});
+  }, [isAuthed, refetch]);
 
-  const [isAnswerWaitedOut, setIsAnswerWaitedOut] = useState(false)
   useEffect(() => {
-    if (!loading) {
-      setIsAnswerWaitedOut(false)
-      return
-    }
-    const timer = setTimeout(() => setIsAnswerWaitedOut(true), WIND_DOWN_ANSWER_WAIT_MS)
-    return () => clearTimeout(timer)
-  }, [loading])
+    if (!__DEV__ || !isAuthed || !devScenario?.startsWith('account:wind-down:')) return;
+    refetch().catch(() => {});
+  }, [devScenario, isAuthed, refetch]);
 
-  const node = data?.windDown
-  const isPending = loading && !isAnswerWaitedOut
+  const [isAnswerWaitedOut, setIsAnswerWaitedOut] = useState(false);
+  /** A read that is no longer out has nothing waited out: reset while rendering. */
+  if (!loading && isAnswerWaitedOut) setIsAnswerWaitedOut(false);
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => setIsAnswerWaitedOut(true), WIND_DOWN_ANSWER_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
+  const node = data?.windDown ?? null;
+  const isPending = loading && !isAnswerWaitedOut;
   const read = useMemo(
     () => ({ windDown: toWindDown(node), isPending, refresh }),
     [node, isPending, refresh],
-  )
+  );
 
-  return (
-    <WindDownStatusContext.Provider value={read}>
-      {children}
-    </WindDownStatusContext.Provider>
-  )
-}
+  return <WindDownStatusContext.Provider value={read}>{children}</WindDownStatusContext.Provider>;
+};
 
 /** The wind-down as the provider read it for this session; none outside the provider. */
-export const useWindDownStatus = (): WindDownStatusValue =>
-  useContext(WindDownStatusContext)
+export const useWindDownStatus = (): WindDownStatusValue => useContext(WindDownStatusContext);

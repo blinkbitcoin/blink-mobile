@@ -1,33 +1,37 @@
-import * as React from "react"
-import { Pressable, StyleSheet, TextInput, View } from "react-native"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
+import { useIsSmallDevice } from '@app/hooks/use-is-small-device';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
 
-import { radius } from "@app/rne-theme/radius"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { radius } from '@app/rne-theme/radius';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { haptics } from '@app/utils/haptics';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { BlinkIcon } from '../atomic/blink-icon/blink-icon';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
+import { CurrencyPill } from '../atomic/currency-pill/currency-pill';
+import { CurrencyKeyboard } from '../currency-keyboard';
+import type { Key } from './number-pad-reducer';
 
-import { GaloyIcon } from "../atomic/galoy-icon/galoy-icon"
-import { GaloyPrimaryButton } from "../atomic/galoy-primary-button"
-import { CurrencyPill } from "../atomic/currency-pill/currency-pill"
-import { CurrencyKeyboard } from "../currency-keyboard"
-import { Key } from "./number-pad-reducer"
+export const AMOUNT_INPUT_KEYPAD_TEST_ID = 'amount-input-keypad';
 
 export type AmountInputScreenUIProps = {
-  primaryCurrencySymbol?: string
-  primaryCurrencyFormattedAmount?: string
-  primaryCurrencyCode: string
-  secondaryCurrencySymbol?: string
-  secondaryCurrencyFormattedAmount?: string
-  secondaryCurrencyCode?: string
-  errorMessage?: string
-  setAmountDisabled?: boolean
-  onKeyPress: (key: Key) => void
-  onPaste: (keys: number) => void
-  onToggleCurrency?: () => void
-  onClearAmount: () => void
-  onSetAmountPress?: () => void
-  disabledKeys?: ReadonlySet<Key>
-}
+  primaryCurrencySymbol?: string;
+  primaryCurrencyFormattedAmount?: string;
+  primaryCurrencyCode: string;
+  secondaryCurrencySymbol?: string;
+  secondaryCurrencyFormattedAmount?: string;
+  secondaryCurrencyCode?: string;
+  errorMessage?: string;
+  setAmountDisabled?: boolean;
+  onKeyPress: (key: Key) => boolean;
+  onPaste: (keys: number) => void;
+  onToggleCurrency?: () => void;
+  onClearAmount: () => void;
+  onSetAmountPress?: () => void;
+  disabledKeys?: ReadonlySet<Key>;
+};
 
 export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
   primaryCurrencySymbol,
@@ -44,18 +48,23 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
   setAmountDisabled,
   disabledKeys,
 }) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
-  const { theme } = useTheme()
+  const { LL } = useI18nContext();
+  const styles = useStyles({ isSmallDevice: useIsSmallDevice() });
+  const { theme } = useTheme();
 
-  const hasSecondary = Boolean(secondaryCurrencyFormattedAmount)
-  const hasError = Boolean(errorMessage)
+  const hasSecondary = Boolean(secondaryCurrencyFormattedAmount);
+  const hasError = Boolean(errorMessage);
+  /** With nothing to swap to, the button keeps no handler, so it neither ticks nor acts. */
+  const handleToggleCurrency =
+    onToggleCurrency &&
+    (() => {
+      haptics.select();
+      onToggleCurrency();
+    });
 
   return (
     <View style={styles.sheet}>
-      <View
-        style={[styles.currencyInputGroup, hasError && styles.currencyInputGroupError]}
-      >
+      <View style={[styles.currencyInputGroup, hasError && styles.currencyInputGroupError]}>
         <View
           style={[
             styles.inputRow,
@@ -66,18 +75,18 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
           <CurrencyPill label={primaryCurrencyCode} variant="outlined" />
           <View style={styles.amountContainer}>
             <Text style={styles.amountText}>
-              {primaryCurrencySymbol || ""}
-              {primaryCurrencyFormattedAmount || "0"}
+              {primaryCurrencySymbol || ''}
+              {primaryCurrencyFormattedAmount || '0'}
             </Text>
             <TextInput
               maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
               value=""
               showSoftInputOnFocus={false}
               onChangeText={(e) => {
-                const val = e.replace(/[^0-9.,]/g, "").replaceAll(",", "")
+                const val = e.replace(/[^0-9.,]/g, '').replaceAll(',', '');
                 if (/^\d*\.?\d*$/.test(val.trim())) {
-                  const num = Number(val)
-                  onPaste(num)
+                  const num = Number(val);
+                  onPaste(num);
                 }
               }}
               style={styles.hiddenInput}
@@ -101,7 +110,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
             </View>
             <View style={styles.toggleOverlay} pointerEvents="box-none">
               <Pressable
-                onPress={onToggleCurrency}
+                onPress={handleToggleCurrency}
                 hitSlop={8}
                 accessibilityLabel="Switch currencies"
                 accessibilityRole="button"
@@ -110,7 +119,7 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
                   pressed && styles.toggleButtonPressed,
                 ]}
               >
-                <GaloyIcon name="transfer" size={34} color={theme.colors.accent} />
+                <BlinkIcon name="transfer" size={34} color={theme.colors.accent} />
               </Pressable>
             </View>
           </>
@@ -119,32 +128,35 @@ export const AmountInputScreenUI: React.FC<AmountInputScreenUIProps> = ({
 
       <View>
         <View style={styles.errorRow}>
-          <GaloyIcon
+          <BlinkIcon
+            accessible={false}
             name="warning"
             size={14}
-            color={hasError ? theme.colors.error : "transparent"}
+            color={hasError ? theme.colors.error : 'transparent'}
           />
-          <Text type="p3" color={hasError ? theme.colors.error : "transparent"}>
-            {errorMessage || " "}
+          <Text type="p3" color={hasError ? theme.colors.error : 'transparent'}>
+            {errorMessage || ' '}
           </Text>
         </View>
-        <View style={styles.keyboardContainer}>
+        <View testID={AMOUNT_INPUT_KEYPAD_TEST_ID} style={styles.keyboardContainer}>
           <CurrencyKeyboard onPress={onKeyPress} disabledKeys={disabledKeys} />
         </View>
       </View>
 
       <View style={styles.ctaSection}>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           disabled={!onSetAmountPress || setAmountDisabled}
           onPress={onSetAmountPress}
           title={LL.AmountInputScreen.setAmount()}
         />
       </View>
     </View>
-  )
-}
+  );
+};
 
-const useStyles = makeStyles(({ colors }) => ({
+type StyleProps = { isSmallDevice: boolean };
+
+const useStyles = makeStyles(({ colors }, { isSmallDevice }: StyleProps) => ({
   sheet: {
     paddingTop: 6,
     paddingHorizontal: 20,
@@ -154,7 +166,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
     borderWidth: 1,
-    borderColor: "transparent",
+    borderColor: 'transparent',
   },
   currencyInputGroupError: {
     borderColor: colors.error,
@@ -162,8 +174,8 @@ const useStyles = makeStyles(({ colors }) => ({
   inputRow: {
     minHeight: 50,
     paddingHorizontal: 14,
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
   },
   primaryRowBg: {
@@ -186,21 +198,21 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: 15,
   },
   toggleOverlay: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     bottom: 0,
     left: 0,
     right: 0,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   toggleButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
     backgroundColor: colors.neutral,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   toggleButtonPressed: {
     opacity: 0.7,
@@ -211,9 +223,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   amountText: {
     fontSize: 20,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     lineHeight: 24,
-    textAlign: "right",
+    textAlign: 'right',
     color: colors.textOnBackground,
   },
   hiddenInput: {
@@ -221,17 +233,18 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: 0,
   },
   errorRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
     paddingVertical: 3,
   },
+  /** Tighter on a short phone, matching the send amount step. */
   keyboardContainer: {
-    paddingTop: 14,
+    paddingTop: isSmallDevice ? 10 : 14,
     paddingBottom: 0,
   },
   ctaSection: {
     paddingTop: 10,
     paddingBottom: 20,
   },
-}))
+}));

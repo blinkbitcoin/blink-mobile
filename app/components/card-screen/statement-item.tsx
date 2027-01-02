@@ -1,19 +1,20 @@
-import React, { useCallback, useState } from "react"
-import { TouchableOpacity, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-
-const DOWNLOADED_OPACITY = 0.4
+const DOWNLOADED_OPACITY = 0.4;
 
 type StatementItemProps = {
-  title: string
-  subtitle1?: string
-  subtitle2?: string
-  onDownload?: () => void
-  isDownloaded?: boolean
-}
+  title: string;
+  subtitle1?: string;
+  subtitle2?: string;
+  onDownload?: () => void;
+  isDownloaded?: boolean;
+};
 
 export const StatementItem: React.FC<StatementItemProps> = ({
   title,
@@ -22,22 +23,27 @@ export const StatementItem: React.FC<StatementItemProps> = ({
   onDownload,
   isDownloaded: initialDownloaded = false,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const [isDownloaded, setIsDownloaded] = useState(initialDownloaded)
+  const [isDownloaded, setIsDownloaded] = useState(initialDownloaded);
 
   const handleDownload = useCallback(() => {
-    if (!onDownload) return
-    onDownload()
-    setIsDownloaded(true)
-  }, [onDownload])
+    if (!onDownload) return;
+    onDownload();
+    setIsDownloaded(true);
+  }, [onDownload]);
 
   return (
     <View style={styles.container}>
-      <GaloyIcon name="document-outline" size={18} color={colors.textOnBackground} />
+      <BlinkIcon
+        accessible={false}
+        name="document-outline"
+        size={18}
+        color={colors.textOnBackground}
+      />
       <View style={styles.content}>
         <Text style={styles.title}>{title}</Text>
         {subtitle1 && <Text style={styles.subtitle1}>{subtitle1}</Text>}
@@ -51,7 +57,7 @@ export const StatementItem: React.FC<StatementItemProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Download statement"
         >
-          <GaloyIcon
+          <BlinkIcon
             name="download"
             size={20}
             color={colors.accent}
@@ -60,13 +66,13 @@ export const StatementItem: React.FC<StatementItemProps> = ({
         </TouchableOpacity>
       )}
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
     paddingHorizontal: 10,
@@ -80,29 +86,26 @@ const useStyles = makeStyles(({ colors }) => ({
   title: {
     color: colors.textOnBackground,
     fontSize: 16,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     lineHeight: 22,
   },
   subtitle1: {
     color: colors.textMuted,
     fontSize: 12,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 18,
   },
   subtitle2: {
     color: colors.textMuted,
     fontSize: 10,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 13,
   },
   downloadButton: {
-    alignSelf: "stretch",
-    justifyContent: "center",
+    alignSelf: 'stretch',
+    justifyContent: 'center',
     paddingHorizontal: 10,
     marginVertical: -10,
     marginRight: -10,
   },
-}))
+}));

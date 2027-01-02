@@ -1,21 +1,21 @@
-import { Platform, StyleProp, TextStyle } from "react-native"
+import { createTheme } from '@rn-vui/themed';
+import { Platform, type StyleProp, type TextStyle } from 'react-native';
 
-import { createTheme } from "@rn-vui/themed"
-
-import { light, dark } from "./colors"
-import { fonts } from "./fonts"
-import { MAX_FONT_SIZE_MULTIPLIER } from "./text-scaling"
+import { dark, light } from './colors';
+import { fonts } from './fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from './text-scaling';
 
 const theme = createTheme({
   lightColors: light,
   darkColors: dark,
-  mode: "light",
+  mode: 'light',
+  /**
+   * The components below draw their text with React Native's own `Text` or `TextInput`, not
+   * the themed `Text`, so without a face they draw the platform font (the Button title even
+   * names Android's `sans-serif-medium`). The theme's style comes first, so a caller's own
+   * face still wins.
+   */
   components: {
-    /** rn-vui's Input forwards what it does not consume to the TextInput underneath, so
-     *  the ceiling reaches typed text and placeholders the same way it reaches labels. */
-    Input: {
-      maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER,
-    },
     Button: {
       /** A button draws its title with rn-vui's own Text, which the theme's Text entry
        *  never reaches, so the ceiling travels through the props that Text receives.
@@ -31,6 +31,35 @@ const theme = createTheme({
         paddingVertical: 8,
         borderRadius: 50,
       },
+      titleStyle: {
+        fontFamily: fonts.bold,
+      },
+    },
+    /** rn-vui's Input forwards what it does not consume to the TextInput underneath, so
+     *  the ceiling reaches typed text and placeholders the same way it reaches labels. */
+    Input: {
+      maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER,
+      inputStyle: {
+        fontFamily: fonts.regular,
+      },
+      errorStyle: {
+        fontFamily: fonts.regular,
+      },
+    },
+    SearchBar: {
+      inputStyle: {
+        fontFamily: fonts.regular,
+      },
+    },
+    ListItemTitle: {
+      style: {
+        fontFamily: fonts.regular,
+      },
+    },
+    ListItemSubtitle: {
+      style: {
+        fontFamily: fonts.regular,
+      },
     },
     Text: (props, { colors }) => {
       /**
@@ -45,8 +74,8 @@ const theme = createTheme({
       const universalStyle = {
         color: props.color || colors.textOnBackground,
         fontFamily: props.bold ? fonts.bold : fonts.regular,
-        ...(props.bold && Platform.OS === "ios" ? { fontWeight: "700" as const } : {}),
-      }
+        ...(props.bold && Platform.OS === 'ios' ? { fontWeight: '700' as const } : {}),
+      };
 
       const sizeStyle = props.type
         ? {
@@ -75,7 +104,7 @@ const theme = createTheme({
               lineHeight: 18,
             },
           }[props.type]
-        : {}
+        : {};
 
       return {
         maxFontSizeMultiplier: MAX_FONT_SIZE_MULTIPLIER,
@@ -83,9 +112,9 @@ const theme = createTheme({
           ...universalStyle,
           ...sizeStyle,
         } as StyleProp<TextStyle>,
-      }
+      };
     },
   },
-})
+});
 
-export default theme
+export default theme;

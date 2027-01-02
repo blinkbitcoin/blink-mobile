@@ -1,85 +1,61 @@
-import * as React from "react"
-import { ScrollView, View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { Confetti } from '@app/components/confetti';
+import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { haptics } from '@app/utils/haptics';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import * as React from 'react';
 
 export const CardPreapprovedScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
+  /** A small buzz along with the confetti, once per approval. */
+  React.useEffect(() => {
+    haptics.success();
+  }, []);
+
+  /** Back to the Home under it: navigating would stack a second one on top. */
   const handleNext = () => {
-    navigation.navigate("Primary")
-  }
+    navigation.popTo('Primary');
+  };
 
   return (
-    <Screen>
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        <View style={styles.contentContainer}>
-          <View style={styles.iconContainer}>
-            <View style={styles.iconCircle}>
-              <GaloyIcon name={"check-badge"} color={colors.success} size={45} />
-            </View>
-          </View>
-
-          <Text type="h1" style={styles.welcomeTitle}>
-            {LL.CardFlow.Onboarding.CardPreapproved.title()}
-          </Text>
-        </View>
-      </ScrollView>
-      <View style={styles.buttonsContainer}>
-        <GaloyPrimaryButton
+    <StepLayout
+      footer={
+        <BlinkPrimaryButton
           title={LL.CardFlow.Onboarding.CardPreapproved.buttonText()}
           onPress={handleNext}
         />
-      </View>
-    </Screen>
-  )
-}
+      }
+      overlay={<Confetti />}
+    >
+      <IconHero
+        icon="check-badge"
+        iconColor={colors.success}
+        title={LL.CardFlow.Onboarding.CardPreapproved.title()}
+        subtitle={
+          <Text type="p3" style={styles.subtitle}>
+            {LL.CardFlow.Onboarding.CardPreapproved.subtitle()}
+          </Text>
+        }
+      />
+    </StepLayout>
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
-  scrollView: {
-    flex: 1,
+  subtitle: {
+    color: colors.textSecondary,
+    textAlign: 'center',
   },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-    paddingTop: 60,
-  },
-  contentContainer: {
-    alignItems: "center",
-  },
-  iconContainer: {
-    marginBottom: 15,
-  },
-  iconCircle: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    backgroundColor: colors.surfaceInteractive,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  welcomeTitle: {
-    marginBottom: 16,
-    textAlign: "center",
-    fontWeight: "bold",
-  },
-  buttonsContainer: {
-    justifyContent: "flex-end",
-    marginBottom: 14,
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-}))
+}));

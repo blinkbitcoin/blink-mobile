@@ -1,27 +1,28 @@
-import React, { FC, PropsWithChildren } from "react"
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { labelledTestProps } from '@app/utils/testProps';
+import { TouchableHighlight } from '@app/utils/touchable-wrapper';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { testProps } from "@app/utils/testProps"
-import { TouchableHighlight } from "@app/utils/touchable-wrapper"
-
-import { Button, ButtonProps, makeStyles } from "@rn-vui/themed"
+import { Button, type ButtonProps, makeStyles } from '@rn-vui/themed';
+import type { FC, PropsWithChildren } from 'react';
 
 export const TelegramLoginButton: FC<PropsWithChildren<ButtonProps>> = (props) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
   const icon = (
-    <GaloyIcon
+    <BlinkIcon
+      accessible={false}
       name="telegram"
       size={26}
       color={styles.titleStyle.color}
       style={styles.iconStyle}
     />
-  )
+  );
 
   return (
     <Button
-      {...(typeof props.title === "string" ? testProps(props.title) : {})}
+      {...(typeof props.title === 'string' ? labelledTestProps(props.title) : {})}
       activeOpacity={0.85}
       TouchableComponent={TouchableHighlight}
       icon={icon}
@@ -33,20 +34,20 @@ export const TelegramLoginButton: FC<PropsWithChildren<ButtonProps>> = (props) =
       disabledTitleStyle={styles.disabledTitleStyle}
       {...props}
     />
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   buttonStyle: {
     minHeight: 50,
-    backgroundColor: "#229ED9",
+    backgroundColor: '#229ED9',
     borderRadius: radius.default,
     paddingHorizontal: 16,
   },
   titleStyle: {
     fontSize: 20,
     lineHeight: 24,
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     color: colors.backgroundDefault,
   },
   disabledTitleStyle: {
@@ -54,9 +55,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   disabledStyle: {
     opacity: 1,
-    backgroundColor: "#A1CFE6",
+    backgroundColor: '#A1CFE6',
   },
   iconStyle: {
     marginRight: 10,
   },
-}))
+}));

@@ -1,34 +1,35 @@
-import React, { useCallback, useRef, useState } from "react"
-import { ScrollView, TouchableOpacity, View } from "react-native"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-import ReactNativeModal from "react-native-modal"
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { ScrollView, type ScrollViewInstance, TouchableOpacity, View } from 'react-native';
+import Modal from 'react-native-modal';
 
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-
-const ITEM_HEIGHT = 56
-const MODAL_MAX_HEIGHT = 400
+const ITEM_HEIGHT = 56;
+const MODAL_MAX_HEIGHT = 400;
 
 export type YearOption = {
-  year: number
-  itemCount?: number
-  disabled?: boolean
-}
+  year: number;
+  itemCount?: number;
+  disabled?: boolean;
+};
 
 type YearSelectorProps = {
-  years: YearOption[]
-  selectedYear: number
-  onYearChange: (year: number) => void
-  itemLabel?: (count: number) => string
-}
+  years: YearOption[];
+  selectedYear: number;
+  onYearChange: (year: number) => void;
+  itemLabel?: (count: number) => string;
+};
 
 type YearOptionItemProps = {
-  yearOption: YearOption
-  isSelected: boolean
-  isDisabled: boolean
-  itemLabel?: (count: number) => string
-  onPress: () => void
-}
+  yearOption: YearOption;
+  isSelected: boolean;
+  isDisabled: boolean;
+  itemLabel?: (count: number) => string;
+  onPress: () => void;
+};
 
 const YearOptionItem: React.FC<YearOptionItemProps> = ({
   yearOption,
@@ -37,12 +38,12 @@ const YearOptionItem: React.FC<YearOptionItemProps> = ({
   itemLabel,
   onPress,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const hasItemCount = yearOption.itemCount !== undefined
+  const hasItemCount = yearOption.itemCount !== undefined;
 
   return (
     <TouchableOpacity
@@ -51,7 +52,7 @@ const YearOptionItem: React.FC<YearOptionItemProps> = ({
       disabled={isDisabled}
       activeOpacity={isDisabled ? 1 : 0.7}
     >
-      <GaloyIcon
+      <BlinkIcon
         name="calendar"
         size={20}
         color={isDisabled ? colors.textDisabled : colors.textOnBackground}
@@ -67,22 +68,15 @@ const YearOptionItem: React.FC<YearOptionItemProps> = ({
           {yearOption.year}
         </Text>
         {hasItemCount && itemLabel && (
-          <Text
-            style={[
-              styles.yearOptionSubtext,
-              isDisabled && styles.yearOptionTextDisabled,
-            ]}
-          >
+          <Text style={[styles.yearOptionSubtext, isDisabled && styles.yearOptionTextDisabled]}>
             {itemLabel(yearOption.itemCount ?? 0)}
           </Text>
         )}
       </View>
-      {isSelected && !isDisabled && (
-        <GaloyIcon name="check" size={20} color={colors.accent} />
-      )}
+      {isSelected && !isDisabled && <BlinkIcon name="check" size={20} color={colors.accent} />}
     </TouchableOpacity>
-  )
-}
+  );
+};
 
 export const YearSelector: React.FC<YearSelectorProps> = ({
   years,
@@ -90,37 +84,37 @@ export const YearSelector: React.FC<YearSelectorProps> = ({
   onYearChange,
   itemLabel,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const [isModalVisible, setModalVisible] = useState(false)
-  const scrollViewRef = useRef<ScrollView>(null)
+  const [isModalVisible, setModalVisible] = useState(false);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
 
-  const openModal = useCallback(() => setModalVisible(true), [])
-  const closeModal = useCallback(() => setModalVisible(false), [])
+  const openModal = useCallback(() => setModalVisible(true), []);
+  const closeModal = useCallback(() => setModalVisible(false), []);
 
   const scrollToSelected = useCallback(() => {
-    const index = years.findIndex((y) => y.year === selectedYear)
+    const index = years.findIndex((y) => y.year === selectedYear);
     if (index > 0) {
-      scrollViewRef.current?.scrollTo({ y: index * ITEM_HEIGHT, animated: false })
+      scrollViewRef.current?.scrollTo({ y: index * ITEM_HEIGHT, animated: false });
     }
-  }, [years, selectedYear])
+  }, [years, selectedYear]);
 
   const isYearDisabled = useCallback((yearOption: YearOption): boolean => {
-    const hasItemCount = yearOption.itemCount !== undefined
-    return yearOption.disabled === true || (hasItemCount && yearOption.itemCount === 0)
-  }, [])
+    const hasItemCount = yearOption.itemCount !== undefined;
+    return yearOption.disabled === true || (hasItemCount && yearOption.itemCount === 0);
+  }, []);
 
   const handleYearSelect = useCallback(
     (yearOption: YearOption) => {
-      if (isYearDisabled(yearOption)) return
-      onYearChange(yearOption.year)
-      closeModal()
+      if (isYearDisabled(yearOption)) return;
+      onYearChange(yearOption.year);
+      closeModal();
     },
     [onYearChange, closeModal, isYearDisabled],
-  )
+  );
 
   return (
     <>
@@ -130,12 +124,12 @@ export const YearSelector: React.FC<YearSelectorProps> = ({
         accessibilityRole="button"
         accessibilityLabel={`${selectedYear}`}
       >
-        <GaloyIcon name="calendar" size={20} color={colors.textOnBackground} />
+        <BlinkIcon name="calendar" size={20} color={colors.textOnBackground} />
         <Text style={styles.yearText}>{selectedYear}</Text>
-        <GaloyIcon name="caret-down" size={20} color={colors.accent} />
+        <BlinkIcon name="caret-down" size={20} color={colors.accent} />
       </TouchableOpacity>
 
-      <ReactNativeModal
+      <Modal
         isVisible={isModalVisible}
         onBackdropPress={closeModal}
         onBackButtonPress={closeModal}
@@ -147,8 +141,8 @@ export const YearSelector: React.FC<YearSelectorProps> = ({
         <View style={styles.modalContent}>
           <ScrollView ref={scrollViewRef} showsVerticalScrollIndicator={false}>
             {years.map((yearOption) => {
-              const isSelected = selectedYear === yearOption.year
-              const isDisabled = isYearDisabled(yearOption)
+              const isSelected = selectedYear === yearOption.year;
+              const isDisabled = isYearDisabled(yearOption);
 
               return (
                 <YearOptionItem
@@ -159,19 +153,19 @@ export const YearSelector: React.FC<YearSelectorProps> = ({
                   itemLabel={itemLabel}
                   onPress={() => handleYearSelect(yearOption)}
                 />
-              )
+              );
             })}
           </ScrollView>
         </View>
-      </ReactNativeModal>
+      </Modal>
     </>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   yearSelector: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
     paddingHorizontal: 10,
@@ -182,12 +176,11 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     color: colors.textOnBackground,
     fontSize: 18,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     lineHeight: 24,
   },
   modal: {
-    justifyContent: "flex-start",
+    justifyContent: 'flex-start',
     marginTop: 150,
   },
   modalContent: {
@@ -197,8 +190,8 @@ const useStyles = makeStyles(({ colors }) => ({
     maxHeight: MODAL_MAX_HEIGHT,
   },
   yearOption: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 10,
     paddingVertical: 12,
     gap: 10,
@@ -215,8 +208,7 @@ const useStyles = makeStyles(({ colors }) => ({
   yearOptionText: {
     color: colors.textOnBackground,
     fontSize: 18,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     lineHeight: 24,
   },
   yearOptionSelected: {
@@ -228,8 +220,7 @@ const useStyles = makeStyles(({ colors }) => ({
   yearOptionSubtext: {
     color: colors.textMuted,
     fontSize: 12,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "400",
+    fontFamily: fonts.regular,
     lineHeight: 16,
   },
-}))
+}));

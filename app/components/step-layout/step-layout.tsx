@@ -1,28 +1,30 @@
-import React, { useCallback, useRef } from "react"
+import { Screen } from '@app/components/screen';
+import { makeStyles } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useRef } from 'react';
 import {
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   ScrollView,
-  StyleProp,
+  type ScrollViewInstance,
+  type StyleProp,
   View,
-  ViewStyle,
-} from "react-native"
-
-import { makeStyles } from "@rn-vui/themed"
-
-import { Screen } from "@app/components/screen"
+  type ViewStyle,
+} from 'react-native';
 
 /** Rounding and bounce leave the offset a hair short of the exact bottom. */
-const AT_BOTTOM_SLACK = 8
+const AT_BOTTOM_SLACK = 8;
 
 type StepLayoutProps = {
-  children: React.ReactNode
-  footer: React.ReactNode
+  children: React.ReactNode;
+  footer: React.ReactNode;
   /** A row the screen draws itself, for a screen whose navigation header is hidden. */
-  header?: React.ReactNode
-  headerShown?: boolean
-  contentStyle?: StyleProp<ViewStyle>
-}
+  header?: React.ReactNode;
+  headerShown?: boolean;
+  contentStyle?: StyleProp<ViewStyle>;
+  /** Drawn over the whole step, footer included, such as a celebration effect. */
+  overlay?: React.ReactNode;
+};
 
 /**
  * The shared scaffold of a step a flow walks the user through, the migration's and the
@@ -44,31 +46,32 @@ export const StepLayout: React.FC<StepLayoutProps> = ({
   header,
   headerShown,
   contentStyle,
+  overlay,
 }) => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const scrollRef = useRef<ScrollView>(null)
-  const contentHeightRef = useRef(0)
-  const isAtBottomRef = useRef(true)
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const contentHeightRef = useRef(0);
+  const isAtBottomRef = useRef(true);
 
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent
+    const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
     isAtBottomRef.current =
-      contentOffset.y + layoutMeasurement.height >= contentSize.height - AT_BOTTOM_SLACK
-  }, [])
+      contentOffset.y + layoutMeasurement.height >= contentSize.height - AT_BOTTOM_SLACK;
+  }, []);
 
   const handleContentSizeChange = useCallback((_width: number, height: number) => {
-    const previousHeight = contentHeightRef.current
-    contentHeightRef.current = height
+    const previousHeight = contentHeightRef.current;
+    contentHeightRef.current = height;
 
     // The first measurement is the initial layout, not growth — following it
     // would drop the user at the bottom of a screen they have not read yet.
-    if (previousHeight === 0) return
+    if (previousHeight === 0) return;
 
     if (height > previousHeight && isAtBottomRef.current) {
-      scrollRef.current?.scrollToEnd({ animated: true })
+      scrollRef.current?.scrollToEnd({ animated: true });
     }
-  }, [])
+  }, []);
 
   return (
     <Screen preset="fixed" headerShown={headerShown}>
@@ -86,14 +89,15 @@ export const StepLayout: React.FC<StepLayoutProps> = ({
         </ScrollView>
         <View style={styles.buttonsContainer}>{footer}</View>
       </View>
+      {overlay}
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     flex: 1,
-    justifyContent: "space-between",
+    justifyContent: 'space-between',
   },
   scroll: {
     flex: 1,
@@ -114,4 +118,4 @@ const useStyles = makeStyles(({ colors }) => ({
     // visible behind the band would be visible through the button.
     backgroundColor: colors.backgroundDefault,
   },
-}))
+}));

@@ -1,19 +1,18 @@
-import React from "react"
-import { TouchableOpacity } from "react-native"
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon, IconNamesType } from "../atomic/galoy-icon"
-
-import { radius } from "@app/rne-theme/radius"
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { TouchableOpacity } from 'react-native';
+import { BlinkIcon, type IconNamesType } from '../atomic/blink-icon';
 
 type IconTextButtonProps = {
-  icon: IconNamesType
-  label: string
-  onPress: () => void
-  iconColor?: string
-  textColor?: string
-}
+  icon: IconNamesType;
+  label: string;
+  onPress: () => void;
+  iconColor?: string;
+  textColor?: string;
+};
 
 export const IconTextButton: React.FC<IconTextButtonProps> = ({
   icon,
@@ -24,11 +23,11 @@ export const IconTextButton: React.FC<IconTextButtonProps> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const resolvedIconColor = iconColor ?? colors.accent
-  const resolvedTextColor = textColor ?? colors.accent
-  const styles = useStyles({ textColor: resolvedTextColor })
+  const resolvedIconColor = iconColor ?? colors.accent;
+  const resolvedTextColor = textColor ?? colors.accent;
+  const styles = useStyles({ textColor: resolvedTextColor });
 
   return (
     <TouchableOpacity
@@ -38,20 +37,20 @@ export const IconTextButton: React.FC<IconTextButtonProps> = ({
       accessibilityLabel={label}
     >
       <Text style={styles.label}>{label}</Text>
-      <GaloyIcon name={icon} size={16} color={resolvedIconColor} />
+      <BlinkIcon name={icon} size={16} color={resolvedIconColor} />
     </TouchableOpacity>
-  )
-}
+  );
+};
 
 type StyleProps = {
-  textColor: string
-}
+  textColor: string;
+};
 
 const useStyles = makeStyles(({ colors }, { textColor }: StyleProps) => ({
   container: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
     paddingHorizontal: 11,
@@ -61,8 +60,7 @@ const useStyles = makeStyles(({ colors }, { textColor }: StyleProps) => ({
   label: {
     color: textColor,
     fontSize: 14,
-    fontFamily: "Source Sans Pro",
-    fontWeight: "700",
+    fontFamily: fonts.bold,
     lineHeight: 20,
   },
-}))
+}));

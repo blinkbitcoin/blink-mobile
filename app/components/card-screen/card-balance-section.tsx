@@ -1,37 +1,43 @@
-import React from "react"
-import { TouchableOpacity, View } from "react-native"
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { Text, makeStyles } from "@rn-vui/themed"
-
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { radius } from '@app/rne-theme/radius';
+import { makeStyles, Text } from '@rn-vui/themed';
+import type React from 'react';
+import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
 
 type CardBalanceSectionProps = {
-  balanceUsd: string
-  balanceSecondary: string
-  isDisabled: boolean
-  onAddFunds: () => void
-}
+  /** Undefined while the balance is not known, which shows a loader rather than a zero. */
+  balancePrimary: string | undefined;
+  balanceSecondary: string | undefined;
+  isDisabled: boolean;
+  onAddFunds: () => void;
+};
 
 export const CardBalanceSection: React.FC<CardBalanceSectionProps> = ({
-  balanceUsd,
+  balancePrimary,
   balanceSecondary,
   isDisabled,
   onAddFunds,
 }) => {
-  const styles = useStyles()
-  const { LL } = useI18nContext()
+  const styles = useStyles();
+  const { LL } = useI18nContext();
+
+  const isBalanceUnknown = balancePrimary === undefined;
 
   return (
     <View style={styles.container}>
-      <View style={styles.balanceColumn}>
-        <Text type="p1" bold style={styles.balanceUsd}>
-          {balanceUsd}
-        </Text>
-        <Text type="p4" style={styles.balanceSecondary}>
-          {balanceSecondary}
-        </Text>
-      </View>
+      {isBalanceUnknown ? (
+        <ActivityIndicator testID="card-balance-loading" color={styles.primaryColor.color} />
+      ) : (
+        <View style={styles.balanceColumn}>
+          <Text type="p1" bold style={styles.balancePrimary}>
+            {balancePrimary}
+          </Text>
+          <Text type="p4" style={styles.balanceSecondary}>
+            {balanceSecondary}
+          </Text>
+        </View>
+      )}
       <TouchableOpacity
         style={[styles.addFundsButton, isDisabled && styles.addFundsDisabled]}
         onPress={onAddFunds}
@@ -41,32 +47,32 @@ export const CardBalanceSection: React.FC<CardBalanceSectionProps> = ({
         <Text type="p3" style={styles.addFundsText}>
           {LL.CardFlow.CardDashboard.addFunds()}
         </Text>
-        <GaloyIcon name="plus" size={18} color={styles.primaryColor.color} />
+        <BlinkIcon name="plus" size={18} color={styles.primaryColor.color} />
       </TouchableOpacity>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 20,
     marginTop: 14,
   },
   balanceColumn: {
-    flexDirection: "column",
+    flexDirection: 'column',
   },
-  balanceUsd: {
+  balancePrimary: {
     color: colors.textOnBackground,
   },
   balanceSecondary: {
     color: colors.textSecondary,
   },
   addFundsButton: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.default,
     paddingHorizontal: 14,
@@ -82,4 +88,4 @@ const useStyles = makeStyles(({ colors }) => ({
   primaryColor: {
     color: colors.accent,
   },
-}))
+}));
