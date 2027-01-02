@@ -37,7 +37,7 @@
     "discardSecretBody": "Ini satu-satunya kali rahasia ditampilkan. Jika Anda pergi sekarang, kunci tidak dapat dipulihkan dan Anda harus membuat yang baru.",
     "done": "Selesai"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Terima pembayaran dengan menggunakan:",
     "buttonTitle": "Tetapkan alamat anda",
     "yourLightningAddress": "Alamat Lightning anda",
@@ -100,7 +100,7 @@
     "frequentContacts": "Kontak yang sering dihubungi"
   },
   "ContactDetailsScreen": {
-    "title": "Transaksi dengan {nama pengguna: string}"
+    "title": "Transaksi dengan {username: string}"
   },
   "ConversionDetailsScreen": {
     "title": "Konversi",
@@ -125,7 +125,7 @@
   "EarnScreen": {
     "satoshi": "sat",
     "satoshis": "sats",
-    "earnSats": "mendapatkan {formatNumber | sats: string}",
+    "earnSats": "mendapatkan {formattedNumber | sats}",
     "earnSections": {
       "bitcoinWhatIsIt": {
         "title": "Bitcoin: Apa itu?",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Logo Blink",
     "logInCreateAccount": "Masuk / buat akun",
     "createAccount": "Buat akun baru",
     "exploreWallet": "Jelajahi dompet",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "Tukarkan {amountToRedeem: string} dari {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Pindai kode QR dari foto Anda",
     "invalidContent": "Kami menemukan:\n\n{found: string}\n\nIni bukan alamat Bitcoin atau faktur Lightning yang valid",
     "expiredContent": "Kami menemukan:\n\n{found: string}\n\nFaktur ini telah kedaluwarsa",
     "unresolvedContent": "Kami menemukan:\n\n{found: string}\n\nKami tidak dapat memproses kode ini. Kode mungkin sudah kedaluwarsa, atau layanan sedang tidak tersedia untuk sementara. Mintalah kode baru atau coba lagi nanti.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "Mencari akun untuk pembayaran ini...",
     "txNotFoundInAccounts": "Pembayaran ini tidak ditemukan di akun mana pun di perangkat ini. Mungkin milik akun yang telah keluar.",
     "txLoadFailed": "Tidak dapat memuat pembayaran ini. Periksa koneksi Anda dan coba lagi.",
-    "switchedForPayment": "Beralih ke {identifier: string} untuk menampilkan pembayaran ini"
+    "switchedForPayment": "Beralih ke {identifier: string} untuk menampilkan pembayaran ini",
+    "copy": "Salin {entry: string}",
+    "openInBrowser": "Buka {entry: string} di peramban"
   },
   "FeeRatesScreen": {
     "title": "Tarif biaya",
@@ -3198,6 +3202,18 @@
     "tapToSetAmount": "Tetapkan jumlah"
   },
   "Accessibility": {
+    "amountIn": "Jumlah dalam {currency: string}",
+    "clear": "Hapus",
+    "copyInviteLink": "Salin tautan undangan",
+    "hideBalance": "Sembunyikan saldo",
+    "hidePassword": "Sembunyikan kata sandi",
+    "loading": "Memuat",
+    "mapPlace": "Tempat yang menerima bitcoin",
+    "moreInfo": "Informasi lebih lanjut",
+    "openInBrowser": "Buka di browser",
+    "showBalance": "Tampilkan saldo",
+    "showPassword": "Tampilkan kata sandi",
+    "swapAccounts": "Tukar akun",
     "deleteKey": "Hapus",
     "swapCurrencyHint": "Mengganti mata uang untuk mengetik jumlah",
     "switchToWallet": "Beralih ke {wallet: string}",

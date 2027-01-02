@@ -1,37 +1,40 @@
+import { getDevScenario } from '@app/config/dev-scenario';
+import { getSimulatedOutage, OutageMode } from '@app/config/simulated-outage';
+import { SparkToken } from '@app/self-custodial/config';
+import { reportError } from '@app/utils/error-logging';
 import {
-  GetPaymentRequest,
-  PaymentType,
-  RegisterLightningAddressRequest,
-  SdkError_Tags as SdkErrorTags,
-  SyncWalletRequest,
-  defaultExternalSigners,
   type BreezSdkInterface,
+  defaultExternalSigners,
+  GetPaymentRequest,
   type Network,
   type Payment,
+  PaymentType,
+  RegisterLightningAddressRequest,
+  SdkError,
+  SdkError_Tags as SdkErrorTags,
+  SyncWalletRequest,
   type SyncWalletResponse,
-} from "@breeztech/breez-sdk-spark-react-native"
-
-import { reportError } from "@app/utils/error-logging"
+} from '@breeztech/breez-sdk-spark-react-native';
+import { getDevStableBalanceActive } from './stable-balance';
 
 /** defaultExternalSigners is typed with the bare signer interfaces, which omit the
  *  uniffi lifecycle method, though the concrete objects always carry it. */
-type DisposableSigner = { uniffiDestroy: () => void }
+type DisposableSigner = { uniffiDestroy: () => void };
 
 /** Both destroys run from a finally, where a throw would strand the signer that has not
  *  been freed yet and replace the pubkey (or the original error) on the way out. */
 const destroySigner = (signer: object) => {
   try {
-    ;(signer as DisposableSigner).uniffiDestroy()
+    (signer as DisposableSigner).uniffiDestroy();
   } catch (err) {
     /** Already freed, or a binding that no longer carries the uniffi lifecycle method.
      *  Reported rather than swallowed: the second case leaves the seed-derived key material
      *  resident in native memory until GC, which is what this call exists to prevent. */
-    reportError("destroySigner", err)
+    reportError('destroySigner', err);
   }
-}
+};
 
-export const getWalletInfo = (sdk: BreezSdkInterface) =>
-  sdk.getInfo({ ensureSynced: false })
+export const getWalletInfo = (sdk: BreezSdkInterface) => sdk.getInfo({ ensureSynced: false });
 
 /**
  * Derives the wallet identity pubkey from the mnemonic without a connected SDK, matching
@@ -46,22 +49,22 @@ export const deriveWalletIdentityPubkey = async (
     undefined,
     network,
     undefined,
-  )
+  );
   /** The signers hold key material derived from the seed in native memory; free both as
    *  soon as the pubkey is read instead of waiting for GC to run the destructor guards. */
   try {
-    const { bytes } = await sparkSigner.getIdentityPublicKey()
-    return Buffer.from(new Uint8Array(bytes)).toString("hex")
+    const { bytes } = await sparkSigner.getIdentityPublicKey();
+    return Buffer.from(new Uint8Array(bytes)).toString('hex');
   } finally {
-    destroySigner(breezSigner)
-    destroySigner(sparkSigner)
+    destroySigner(breezSigner);
+    destroySigner(sparkSigner);
   }
-}
+};
 
 /** The sync each wallet has in flight, so callers share it rather than each starting one.
  *  Keyed by the SDK itself, so a wallet that is replaced — another account, a reconnect —
  *  starts clean and the entry for the old one goes with it. */
-const inFlightSync = new WeakMap<BreezSdkInterface, Promise<SyncWalletResponse>>()
+const inFlightSync = new WeakMap<BreezSdkInterface, Promise<SyncWalletResponse>>();
 
 /**
  * Never cancelled, deliberately. The SDK's async option would carry an `AbortSignal`
@@ -70,7 +73,9 @@ const inFlightSync = new WeakMap<BreezSdkInterface, Promise<SyncWalletResponse>>
  * `run_sync_loop` inline, and that flag is cleared only where the loop drains its waiters
  * (`sdk/sync_coordinator.rs` @0.23.1, unchanged at 0.27.1). Cancelling drops the loop
  * with the flag still set, so every later sync queues behind a runner that no longer
- * exists and waits forever, for as long as the wallet is connected.
+ * exists and waits forever, for as long as the wallet is connected. From 0.28 the loop
+ * runs on a task of its own, so cancelling would only end the caller's wait; the call is
+ * still never cancelled, so callers keep sharing it as before.
  *
  * Which means a caller that gives up still leaves the call running, so a second caller
  * arriving meanwhile is handed the first one instead of starting another. Nothing is lost
@@ -84,14 +89,12 @@ const inFlightSync = new WeakMap<BreezSdkInterface, Promise<SyncWalletResponse>>
  * Sharing lasts only as long as the call does: once it settles the entry is dropped, so
  * the next caller gets a sync of its own.
  */
-export const syncSelfCustodialWallet = (
-  sdk: BreezSdkInterface,
-): Promise<SyncWalletResponse> => {
-  const running = inFlightSync.get(sdk)
-  if (running) return running
+export const syncSelfCustodialWallet = (sdk: BreezSdkInterface): Promise<SyncWalletResponse> => {
+  const running = inFlightSync.get(sdk);
+  if (running) return running;
 
-  const started = sdk.syncWallet(SyncWalletRequest.create({}))
-  inFlightSync.set(sdk, started)
+  const started = sdk.syncWallet(SyncWalletRequest.create({}));
+  inFlightSync.set(sdk, started);
   /**
    * Dropped on either ending, since a sync that failed is as finished as one that did
    * not, and the next caller is owed a new one rather than this one's error.
@@ -102,10 +105,10 @@ export const syncSelfCustodialWallet = (
    * a branch of their own, which leaves what callers await untouched — both its timing
    * and its rejection, which stays theirs to handle.
    */
-  const clear = () => inFlightSync.delete(sdk)
-  started.then(clear, clear)
-  return started
-}
+  const clear = () => inFlightSync.delete(sdk);
+  started.then(clear, clear);
+  return started;
+};
 
 export const listPayments = (sdk: BreezSdkInterface, offset: number, limit: number) =>
   sdk.listPayments({
@@ -118,10 +121,10 @@ export const listPayments = (sdk: BreezSdkInterface, offset: number, limit: numb
     offset,
     limit,
     sortAscending: false,
-  })
+  });
 
 const isTaggedError = (err: unknown): err is { tag: unknown; inner: unknown } =>
-  typeof err === "object" && err !== null && "tag" in err && "inner" in err
+  typeof err === 'object' && err !== null && 'tag' in err && 'inner' in err;
 
 /**
  * How the SDK answers an id it holds no payment for. The SQLite storage the app runs on
@@ -131,13 +134,12 @@ const isTaggedError = (err: unknown): err is { tag: unknown; inner: unknown } =>
  * Anything else is a wallet that could not be read, never a payment that is absent.
  */
 const isPaymentNotFound = (err: unknown): boolean => {
-  if (!isTaggedError(err)) return false
-  const message = Array.isArray(err.inner) ? err.inner[0] : undefined
-  if (typeof message !== "string") return false
-  if (err.tag === SdkErrorTags.StorageError)
-    return /query returned no rows/i.test(message)
-  return err.tag === SdkErrorTags.InvalidInput && message === "Not found"
-}
+  if (!isTaggedError(err)) return false;
+  const message = Array.isArray(err.inner) ? err.inner[0] : undefined;
+  if (typeof message !== 'string') return false;
+  if (err.tag === SdkErrorTags.StorageError) return /query returned no rows/i.test(message);
+  return err.tag === SdkErrorTags.InvalidInput && message === 'Not found';
+};
 
 /**
  * The payment the wallet records under `paymentId`, or undefined when it holds none.
@@ -148,13 +150,13 @@ export const getPaymentById = async (
   paymentId: string,
 ): Promise<Payment | undefined> => {
   try {
-    const { payment } = await sdk.getPayment(GetPaymentRequest.create({ paymentId }))
-    return payment
+    const { payment } = await sdk.getPayment(GetPaymentRequest.create({ paymentId }));
+    return payment;
   } catch (err) {
-    if (isPaymentNotFound(err)) return undefined
-    throw err
+    if (isPaymentNotFound(err)) return undefined;
+    throw err;
   }
-}
+};
 
 /** When the newest outgoing payment the wallet holds was made (unix seconds), by the
  *  server's clock, or undefined when it holds none. */
@@ -171,15 +173,15 @@ export const newestSentPaymentTimestamp = async (
     offset: 0,
     limit: 1,
     sortAscending: false,
-  })
-  return payments[0]?.timestamp
-}
+  });
+  return payments[0]?.timestamp;
+};
 
 /** One page of the payments created at or after `fromTimestamp` (unix seconds). */
-export type PaymentsPage = { fromTimestamp: bigint; limit: number; offset: number }
+export type PaymentsPage = { fromTimestamp: bigint; limit: number; offset: number };
 
 /** Which payments a page lists, and in what order. */
-type PaymentsListed = { paymentType: PaymentType; sortAscending: boolean }
+type PaymentsListed = { paymentType: PaymentType; sortAscending: boolean };
 
 const listPaymentsOfTypeSince = (
   sdk: BreezSdkInterface,
@@ -196,44 +198,35 @@ const listPaymentsOfTypeSince = (
     offset,
     limit,
     sortAscending,
-  })
+  });
 
 /** One page of the outgoing payments created at or after `fromTimestamp` (unix seconds),
  *  newest first, in any status: what a send whose outcome the SDK lost is looked up
  *  against. */
 export const listSentPaymentsSince = (sdk: BreezSdkInterface, page: PaymentsPage) =>
-  listPaymentsOfTypeSince(
-    sdk,
-    { paymentType: PaymentType.Send, sortAscending: false },
-    page,
-  )
+  listPaymentsOfTypeSince(sdk, { paymentType: PaymentType.Send, sortAscending: false }, page);
 
 /** The same page of the incoming payments: where the wallet's received payments stand as
  *  a conversion goes out. */
 export const listReceivedPaymentsSince = (sdk: BreezSdkInterface, page: PaymentsPage) =>
-  listPaymentsOfTypeSince(
-    sdk,
-    { paymentType: PaymentType.Receive, sortAscending: false },
-    page,
-  )
+  listPaymentsOfTypeSince(sdk, { paymentType: PaymentType.Receive, sortAscending: false }, page);
 
 /** The same page of the incoming payments, oldest first: what a conversion whose outcome
  *  the SDK lost is looked up against, since the payment its swap delivered is all it
  *  leaves, and it comes in soon after the conversion went out. */
-export const listReceivedPaymentsOldestFirst = (
-  sdk: BreezSdkInterface,
-  page: PaymentsPage,
-) =>
-  listPaymentsOfTypeSince(
-    sdk,
-    { paymentType: PaymentType.Receive, sortAscending: true },
-    page,
-  )
+export const listReceivedPaymentsOldestFirst = (sdk: BreezSdkInterface, page: PaymentsPage) =>
+  listPaymentsOfTypeSince(sdk, { paymentType: PaymentType.Receive, sortAscending: true }, page);
 
-const EXPORT_PAGE_SIZE = 100
+/** The same page of the outgoing payments, oldest first: what a transfer of the user's own
+ *  still settling is looked up against, from where the received payments stood as an
+ *  earlier conversion went out. */
+export const listSentPaymentsOldestFirst = (sdk: BreezSdkInterface, page: PaymentsPage) =>
+  listPaymentsOfTypeSince(sdk, { paymentType: PaymentType.Send, sortAscending: true }, page);
+
+const EXPORT_PAGE_SIZE = 100;
 /** 500 pages × 100 payments: far beyond any real wallet, so hitting it means the SDK
  *  stopped shortening pages and the loop would otherwise never terminate. */
-const EXPORT_MAX_PAGES = 500
+const EXPORT_MAX_PAGES = 500;
 
 /**
  * Pages through the complete payment history for export use cases. The UI's paged
@@ -245,25 +238,103 @@ export const listAllPayments = async (
   sdk: BreezSdkInterface,
   pageSize: number = EXPORT_PAGE_SIZE,
 ): Promise<Payment[]> => {
-  const byId = new Map<string, Payment>()
+  const byId = new Map<string, Payment>();
   for (let page = 0; page < EXPORT_MAX_PAGES; page += 1) {
-    const { payments } = await listPayments(sdk, page * pageSize, pageSize)
-    for (const payment of payments) byId.set(payment.id, payment)
-    if (payments.length < pageSize) return [...byId.values()]
+    const { payments } = await listPayments(sdk, page * pageSize, pageSize);
+    for (const payment of payments) byId.set(payment.id, payment);
+    if (payments.length < pageSize) return [...byId.values()];
   }
   throw new Error(
     `listAllPayments aborted after ${EXPORT_MAX_PAGES} pages of ${pageSize} payments`,
-  )
-}
+  );
+};
 
-export const getUserSettings = (sdk: BreezSdkInterface) => sdk.getUserSettings()
+export const getUserSettings = async (sdk: BreezSdkInterface) => {
+  const settings = await sdk.getUserSettings();
+  const devActive = getDevStableBalanceActive();
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (devActive !== null) {
+    return {
+      ...settings,
+      stableBalanceActiveLabel: devActive ? SparkToken.Label : undefined,
+    };
+  }
+  return settings;
+};
 
-export const getLightningAddress = (sdk: BreezSdkInterface) => sdk.getLightningAddress()
+let devRegisteredLnAddress: {
+  lightningAddress: string;
+  username: string;
+  description: string;
+  lnurl: string;
+} | null = null;
 
-export const checkLightningAddressAvailable = (
+export const getLightningAddress = (sdk: BreezSdkInterface) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__ && getDevScenario() === 'account:backed-up' && devRegisteredLnAddress) {
+    return Promise.resolve(devRegisteredLnAddress);
+  }
+  return sdk.getLightningAddress();
+};
+
+export const checkLightningAddressAvailable = (sdk: BreezSdkInterface, username: string) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__ && getSimulatedOutage().lnurlServer !== OutageMode.Off) {
+    return Promise.reject(new SdkError.NetworkError('LNURL server unreachable'));
+  }
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__ && getDevScenario() === 'account:backed-up') {
+    return Promise.resolve(true);
+  }
+  return sdk.checkLightningAddressAvailable({ username });
+};
+
+/**
+ * The domain a signed LNURL request names, as the SDK derives it from the configured
+ * LNURL domain: its host, with the port when one is given, and the configured text as it
+ * stands when it does not parse.
+ */
+const signedLnurlDomain = (lnurlDomain: string): string => {
+  const absolute = lnurlDomain.includes('://') ? lnurlDomain : `https://${lnurlDomain}`;
+  try {
+    const { host } = new URL(absolute);
+    /* istanbul ignore next -- defensive fallback for URLs without a host or unparseable lnurlDomain */
+    return host || lnurlDomain.toLowerCase();
+  } catch {
+    /* istanbul ignore next -- defensive fallback when lnurlDomain is not a valid URL */
+    return lnurlDomain;
+  }
+};
+
+/**
+ * The description an address is registered with: the text the SDK itself sent up to 0.27,
+ * `Pay to <username>@<domain>`, with the username as the SDK sends it (trimmed and
+ * lowercased). From 0.28 the SDK sends no description when given none, and our LNURL
+ * server requires one, so the app sends the same text to keep the request and its
+ * signature as they were.
+ */
+export const lightningAddressDescription = (username: string, lnurlDomain: string) =>
+  `Pay to ${username.trim().toLowerCase()}@${signedLnurlDomain(lnurlDomain)}`;
+
+export const registerLightningAddress = (
   sdk: BreezSdkInterface,
   username: string,
-) => sdk.checkLightningAddressAvailable({ username })
-
-export const registerLightningAddress = (sdk: BreezSdkInterface, username: string) =>
-  sdk.registerLightningAddress(RegisterLightningAddressRequest.create({ username }))
+  lnurlDomain: string,
+) => {
+  /* istanbul ignore next -- __DEV__ E2E scenario hook */
+  if (__DEV__ && getDevScenario() === 'account:backed-up') {
+    devRegisteredLnAddress = {
+      lightningAddress: `${username}@blink.sv`,
+      username,
+      description: '',
+      lnurl: '',
+    };
+    return Promise.resolve(devRegisteredLnAddress);
+  }
+  return sdk.registerLightningAddress(
+    RegisterLightningAddressRequest.create({
+      username,
+      description: lightningAddressDescription(username, lnurlDomain),
+    }),
+  );
+};

@@ -1,1 +1,1 @@
-export * from "./unsupported-region-screen"
+export * from './unsupported-region-screen';

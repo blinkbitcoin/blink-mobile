@@ -1,1 +1,1 @@
-export { RevealedCheckboxList } from "./revealed-checkbox-list"
+export { RevealedCheckboxList } from './revealed-checkbox-list';

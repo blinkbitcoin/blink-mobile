@@ -1,21 +1,20 @@
-import React from "react"
-import { Pressable, View } from "react-native"
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { Pressable, View } from 'react-native';
 
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { Text, makeStyles, useTheme } from "@rn-vui/themed"
-
-import { MAP_CONTROL_INSET, SEARCH_BAR_HEIGHT } from "./map-layout"
+import { MAP_CONTROL_INSET, SEARCH_BAR_HEIGHT } from './map-layout';
 
 type Props = {
   // The screen hands the whole top edge to the map, so this bar reserves its own.
-  topInset: number
-  onSearchPress: () => void
-  onFilterPress: () => void
+  topInset: number;
+  onSearchPress: () => void;
+  onFilterPress: () => void;
   /** Whether any category is switched on, i.e. whether the map is showing less
    * than everything. */
-  isFiltered: boolean
-}
+  isFiltered: boolean;
+};
 
 /**
  * The two controls that sit over the map: a field that opens the search, and the
@@ -33,9 +32,9 @@ export const MapSearchBar: React.FC<Props> = ({
 }) => {
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const styles = useStyles({ topInset })
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const styles = useStyles({ topInset });
 
   return (
     <View testID="map-search-bar" style={styles.bar} pointerEvents="box-none">
@@ -47,7 +46,7 @@ export const MapSearchBar: React.FC<Props> = ({
         accessibilityLabel={LL.common.search()}
       >
         <Text style={styles.placeholder}>{LL.common.search()}</Text>
-        <GaloyIcon name="magnifying-glass" size={20} color={colors.accent} />
+        <BlinkIcon name="magnifying-glass" size={20} color={colors.accent} />
       </Pressable>
 
       <Pressable
@@ -63,7 +62,7 @@ export const MapSearchBar: React.FC<Props> = ({
         {/* Bold, because the design's dots are chunkier than a regular-weight
             Phosphor set draws them, and three small dots are easy to lose
             against a map. */}
-        <GaloyIcon
+        <BlinkIcon
           name="ellipsis"
           size={22}
           weight="bold"
@@ -71,31 +70,31 @@ export const MapSearchBar: React.FC<Props> = ({
         />
       </Pressable>
     </View>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, { topInset }: { topInset: number }) => ({
   bar: {
-    position: "absolute",
+    position: 'absolute',
     top: topInset + MAP_CONTROL_INSET,
     left: MAP_CONTROL_INSET,
     right: MAP_CONTROL_INSET,
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 10,
   },
   // Both controls float over the map, so both carry the same lift. shadow* is
   // iOS-only and elevation is Android-only; the map needs them on both.
   field: {
     flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     columnGap: 10,
     minHeight: SEARCH_BAR_HEIGHT,
     paddingHorizontal: 16,
     borderRadius: SEARCH_BAR_HEIGHT / 2,
     backgroundColor: colors.backgroundDefault,
-    // eslint-disable-next-line no-restricted-properties -- a shadow is black in both modes
+    // oxlint-disable-next-line color-tokens/no-static -- a shadow is black in both modes
     shadowColor: colors.staticBlack,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
@@ -113,10 +112,10 @@ const useStyles = makeStyles(({ colors }, { topInset }: { topInset: number }) =>
     // A circle, on the same radius rule as the field beside it, so the pair
     // reads as two controls of one family rather than a pill and a tile.
     borderRadius: SEARCH_BAR_HEIGHT / 2,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.backgroundDefault,
-    // eslint-disable-next-line no-restricted-properties -- a shadow is black in both modes
+    // oxlint-disable-next-line color-tokens/no-static -- a shadow is black in both modes
     shadowColor: colors.staticBlack,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
@@ -126,4 +125,4 @@ const useStyles = makeStyles(({ colors }, { topInset }: { topInset: number }) =>
   filterActive: {
     backgroundColor: colors.accent,
   },
-}))
+}));

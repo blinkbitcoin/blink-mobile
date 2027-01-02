@@ -1,1 +1,1 @@
-export { OffboardOnlyBulletin } from "./offboard-only-bulletin"
+export { OffboardOnlyBulletin } from './offboard-only-bulletin';

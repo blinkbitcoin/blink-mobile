@@ -6,8 +6,8 @@ present in the build but **stripped from the release APK by R8/ProGuard**, and
 how to reproduce and verify both the problem and the fix locally — without a
 device and without real secrets.
 
-It was written after the self-custodial wallet showed *"Wallet is offline — your
-non-custodial wallet can't reach the network right now"* on Google Play internal
+It was written after the self-custodial wallet showed _"Wallet is offline — your
+non-custodial wallet can't reach the network right now"_ on Google Play internal
 testing while iOS TestFlight worked.
 
 ## Root cause
@@ -49,16 +49,18 @@ Two contributing factors made it silent:
    `"BREEZ_API_KEY is not configured for this build"` at SDK init instead of
    silently using `""`.
 
-3. **CI gate** — `ci/tasks/build.sh` asserts, after the Android release build,
-   that every key from the consumed `.env.ci` survived into the release
-   `BuildConfig` (see below). It derives the key list from `.env.ci` itself, so
-   any key added there is covered automatically.
+3. **CI gate** — **TODO: re-add in blinkbitcoin/shared-workflows.** The legacy
+   Concourse `ci/tasks/build.sh` asserted, after the Android release build, that
+   every key from the consumed `.env.ci` survived into the release `BuildConfig`
+   (see below). It was removed together with the legacy pipeline; the snippet
+   below is the reference implementation to port. It derives the key list from
+   `.env.ci` itself, so any key added there is covered automatically.
 
 ## Verifying locally (reproduce the bug + confirm the fix)
 
 This builds a real **minified release** APK — the same build type Play internal
 testing ships — and inspects the compiled `BuildConfig`. A placeholder API key
-is sufficient: we are verifying that the value *survives the build*, not that it
+is sufficient: we are verifying that the value _survives the build_, not that it
 authenticates against Breez (a functional "wallet comes online" test would
 require the real `BREEZ_API_KEY`).
 
@@ -133,6 +135,18 @@ then step 3. The keys — and the whole `BuildConfig` class — are gone:
 
 Restore the keep rule afterwards.
 
+### 3b. Launch it
+
+A `BuildConfig` check does not catch a release build that crashes at startup. With
+AGP 9, R8's keep rules became strict: `-keep class X` no longer keeps X's default
+constructor, so Room 2.5's library rule stopped keeping `WorkDatabase_Impl()` and
+every release build died in `androidx.startup.InitializationProvider` before any
+JavaScript ran. `android.r8.strictFullModeForKeepRules=false` in
+`android/gradle.properties` restores AGP 8's reading. After an AGP, R8 or dependency
+upgrade, install the release APK on an emulator and confirm it reaches the get-started
+screen (`adb logcat | grep 'FATAL EXCEPTION'` stays empty; an App Check "Play Store
+needs to be updated" line is expected on an emulator).
+
 ### 4. Clean up
 
 ```bash
@@ -142,8 +156,12 @@ git checkout -- ios/Podfile.lock   # if a dependency install touched it
 
 ## CI assertion (no device)
 
-`ci/tasks/build.sh` runs this immediately after `fastlane android build`, before
-the `EXIT` trap deletes `.env.ci`:
+> **TODO: re-add in blinkbitcoin/shared-workflows.** This gate lived in the
+> legacy Concourse `ci/tasks/build.sh` and was removed with it. Port it to run
+> right after the Android release build, while the consumed env file still exists.
+
+The legacy task ran this immediately after the Android release build, before
+the `EXIT` trap deleted `.env.ci`:
 
 ```bash
 APK=$(ls android/app/build/outputs/apk/release/app-*-release.apk | head -1)
@@ -161,8 +179,8 @@ with no emulator, by reading the key list from the exact file the build consumed
 
 ## Unit coverage
 
-`__tests__/self-custodial/config.spec.ts` covers `requireBreezApiKey()`
-(returns the key / throws when missing). `__tests__/self-custodial/bridge/lifecycle.spec.ts`
+`app/self-custodial/config.spec.ts` covers `requireBreezApiKey()`
+(returns the key / throws when missing). `app/self-custodial/bridge/lifecycle.spec.ts`
 asserts the key flows into `config.apiKey` at `initSdk`. Note these mock
 `react-native-config`, so they verify the JS contract only — they cannot catch
 R8 stripping. The release-APK inspection above is the test for that.

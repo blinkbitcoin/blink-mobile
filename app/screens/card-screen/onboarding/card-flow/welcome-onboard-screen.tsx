@@ -1,32 +1,31 @@
-import * as React from "react"
-import { View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { IconHero } from "@app/components/icon-hero"
-import { StepLayout } from "@app/components/step-layout"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { View } from 'react-native';
 
 export const WelcomeOnboardScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
-  const { LL } = useI18nContext()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  const { LL } = useI18nContext();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const handleNext = () => {
-    navigation.navigate("cardOnboardingIntroducingScreen")
-  }
+    navigation.navigate('cardOnboardingIntroducingScreen');
+  };
 
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.CardFlow.Onboarding.WelcomeOnboard.buttonText()}
           onPress={handleNext}
         />
@@ -54,18 +53,18 @@ export const WelcomeOnboardScreen: React.FC = () => {
         </View>
       </View>
     </StepLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   content: {
     paddingHorizontal: 20,
   },
   subtitle: {
-    textAlign: "center",
+    textAlign: 'center',
   },
   paragraphs: {
     marginTop: 30,
     gap: 24,
   },
-}))
+}));
