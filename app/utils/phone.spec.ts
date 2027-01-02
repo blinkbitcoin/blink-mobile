@@ -1,4 +1,9 @@
-import { isPhoneNumber, parseValidPhoneNumber, sanitizePhoneNumber } from '@app/utils/phone';
+import {
+  isPhoneNumber,
+  isSalvadoranPhoneNumber,
+  parseValidPhoneNumber,
+  sanitizePhoneNumber,
+} from '@app/utils/phone';
 
 describe('parseValidPhoneNumber', () => {
   it('returns parsed phone for valid international number', () => {
@@ -140,5 +145,24 @@ describe('non-string input', () => {
   it('isPhoneNumber returns false when the parser throws', () => {
     expect(isPhoneNumber(undefined as unknown as string)).toBe(false);
     expect(isPhoneNumber(null as unknown as string)).toBe(false);
+  });
+});
+
+describe('isSalvadoranPhoneNumber', () => {
+  it('recognises a +503 number, with or without spacing', () => {
+    expect(isSalvadoranPhoneNumber('+50378662557')).toBe(true);
+    expect(isSalvadoranPhoneNumber('+503 7866 2557')).toBe(true);
+  });
+
+  it('rejects numbers from other countries', () => {
+    expect(isSalvadoranPhoneNumber('+14155552671')).toBe(false);
+    expect(isSalvadoranPhoneNumber('+447400123456')).toBe(false);
+  });
+
+  it('rejects a missing or unparseable number without throwing', () => {
+    expect(isSalvadoranPhoneNumber(null)).toBe(false);
+    expect(isSalvadoranPhoneNumber(undefined)).toBe(false);
+    expect(isSalvadoranPhoneNumber('')).toBe(false);
+    expect(isSalvadoranPhoneNumber('not a number')).toBe(false);
   });
 });

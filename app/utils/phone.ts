@@ -2,6 +2,7 @@ import {
   type CountryCode,
   isValidPhoneNumber,
   type PhoneNumber,
+  parsePhoneNumber,
   parsePhoneNumberFromString,
 } from 'libphonenumber-js/mobile';
 
@@ -39,6 +40,20 @@ export const isPhoneNumber = (phoneNumber: string): boolean => {
     if (isValidPhoneNumber(phoneNumber)) return true;
     const parsed = parsePhoneNumberFromString(phoneNumber, { extract: false });
     return parsed?.isValid() ?? false;
+  } catch {
+    return false;
+  }
+};
+
+const EL_SALVADOR_CALLING_CODE = '503';
+
+/** Reads the calling code rather than the country, which libphonenumber leaves unset for a
+ *  number it cannot place; +503 belongs to El Salvador alone. */
+export const isSalvadoranPhoneNumber = (phoneNumber: string | null | undefined): boolean => {
+  if (!phoneNumber) return false;
+  try {
+    const parsed = parsePhoneNumber(phoneNumber, { extract: false });
+    return parsed?.countryCallingCode === EL_SALVADOR_CALLING_CODE;
   } catch {
     return false;
   }

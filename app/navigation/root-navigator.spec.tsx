@@ -485,6 +485,7 @@ jest.mock('@app/screens/account-migration', () =>
   mockStubModule([
     'MigrationBalancesOverviewScreen',
     'MigrationContactSupportScreen',
+    'MigrationDollarBalanceAlertScreen',
     'MigrationDownloadHistoryScreen',
     'MigrationEntryScreen',
     'MigrationExplainerScreen',
@@ -660,7 +661,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialOperatorUnreachable');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(127);
+    expect(names).toHaveLength(128);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -769,6 +770,7 @@ describe('RootStack', () => {
       accountMigrationStart: { headerShown: false },
       accountMigrationEntry: { headerShown: false },
       accountMigrationExplainer: { title: '' },
+      accountMigrationDollarBalanceAlert: { title: '' },
       accountMigrationKeepReceiving: { title: '' },
       accountMigrationMerchantTools: { title: '' },
       accountMigrationDownloadHistory: { title: '' },
@@ -1604,6 +1606,11 @@ describe('route wiring', () => {
     ['accountMigrationStart', '@app/screens/account-migration', 'MigrationGate'],
     ['accountMigrationEntry', '@app/screens/account-migration', 'MigrationEntryScreen'],
     ['accountMigrationExplainer', '@app/screens/account-migration', 'MigrationExplainerScreen'],
+    [
+      'accountMigrationDollarBalanceAlert',
+      '@app/screens/account-migration',
+      'MigrationDollarBalanceAlertScreen',
+    ],
     [
       'accountMigrationKeepReceiving',
       '@app/screens/account-migration',
