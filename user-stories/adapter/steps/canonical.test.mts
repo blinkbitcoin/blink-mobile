@@ -60,10 +60,10 @@ describe('canonical step matchers', () => {
       ['When I tap the "Home" icon', [tap(a11y('Home'))], null],
       [
         'When I tap the "Set Lightning address" button',
-        [hideKeyboard(), tap(a11y('Set Lightning address button'))],
+        [hideKeyboard(), tap(a11y('Set Lightning address, Confirm'))],
         null,
       ],
-      ['When I tap the "Confirm" action button', [tap(a11y('Confirm button'))], null],
+      ['When I tap the "Confirm" action button', [tap(a11y('Confirm, PIN code'))], null],
       ['When I scroll to "Send"', [scroll(text('Send'))], null],
       [
         'When I scroll to text "Blink Internal Id"',
@@ -79,7 +79,7 @@ describe('canonical step matchers', () => {
       ['When I open the quiz question', [tap(text('Continue'))], 'non-custodial'],
       ['When I swipe left', [swipe('left')], null],
       ['When I swipe up on "pubKey"', [swipe('up', text('pubKey'))], null],
-      ['When I swipe the QR code left', [swipe('left', a11y('QR-Code'))], null],
+      ['When I swipe the QR code left', [swipe('left', a11y('QR code'))], null],
       [
         'When I tap the unclaimed deposits banner',
         [scroll(textStartsWith('You have ')), tap(textStartsWith('You have '))],

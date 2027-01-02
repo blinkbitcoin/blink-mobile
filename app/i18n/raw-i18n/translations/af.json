@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Stel bedrag "
   },
   "Accessibility": {
+    "downloadStatement": "Laai staat af",
+    "qrCode": "QR-kode",
+    "switchCurrencies": "Wissel geldeenhede",
     "amountIn": "Bedrag in {currency: string}",
     "clear": "Vee uit",
     "copyInviteLink": "Kopieer uitnodigingskakel",

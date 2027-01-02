@@ -10795,6 +10795,10 @@ type RootTranslation = {
 		 */
 		deleteKey: string
 		/**
+		 * D​o​w​n​l​o​a​d​ ​s​t​a​t​e​m​e​n​t
+		 */
+		downloadStatement: string
+		/**
 		 * H​i​d​e​ ​b​a​l​a​n​c​e
 		 */
 		hideBalance: string
@@ -10819,6 +10823,10 @@ type RootTranslation = {
 		 */
 		openInBrowser: string
 		/**
+		 * Q​R​ ​c​o​d​e
+		 */
+		qrCode: string
+		/**
 		 * S​h​o​w​s​ ​y​o​u​r​ ​b​a​l​a​n​c​e​ ​o​n​ ​t​h​i​s​ ​s​c​r​e​e​n
 		 */
 		revealBalanceHint: string
@@ -10838,6 +10846,10 @@ type RootTranslation = {
 		 * S​w​i​t​c​h​e​s​ ​t​h​e​ ​c​u​r​r​e​n​c​y​ ​y​o​u​ ​t​y​p​e​ ​t​h​e​ ​a​m​o​u​n​t​ ​i​n
 		 */
 		swapCurrencyHint: string
+		/**
+		 * S​w​i​t​c​h​ ​c​u​r​r​e​n​c​i​e​s
+		 */
+		switchCurrencies: string
 		/**
 		 * S​w​i​t​c​h​ ​t​o​ ​{​w​a​l​l​e​t​}
 		 * @param {string} wallet
@@ -25476,6 +25488,10 @@ export type TranslationFunctions = {
 		 */
 		deleteKey: () => LocalizedString
 		/**
+		 * Download statement
+		 */
+		downloadStatement: () => LocalizedString
+		/**
 		 * Hide balance
 		 */
 		hideBalance: () => LocalizedString
@@ -25500,6 +25516,10 @@ export type TranslationFunctions = {
 		 */
 		openInBrowser: () => LocalizedString
 		/**
+		 * QR code
+		 */
+		qrCode: () => LocalizedString
+		/**
 		 * Shows your balance on this screen
 		 */
 		revealBalanceHint: () => LocalizedString
@@ -25519,6 +25539,10 @@ export type TranslationFunctions = {
 		 * Switches the currency you type the amount in
 		 */
 		swapCurrencyHint: () => LocalizedString
+		/**
+		 * Switch currencies
+		 */
+		switchCurrencies: () => LocalizedString
 		/**
 		 * Switch to {wallet}
 		 */

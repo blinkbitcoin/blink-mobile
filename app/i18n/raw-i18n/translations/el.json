@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Ορίστε ποσό"
   },
   "Accessibility": {
+    "downloadStatement": "Λήψη αντιγράφου κίνησης",
+    "qrCode": "Κωδικός QR",
+    "switchCurrencies": "Εναλλαγή νομισμάτων",
     "amountIn": "Ποσό σε {currency: string}",
     "clear": "Εκκαθάριση",
     "copyInviteLink": "Αντιγραφή συνδέσμου πρόσκλησης",

@@ -169,7 +169,7 @@ const QRViewBase: React.FC<Props> = ({
       return (
         <View
           accessible
-          accessibilityLabel="QR-Code"
+          accessibilityLabel={LL.Accessibility.qrCode()}
           style={[styles.container, style]}
           {...testProps('QR-Code')}
         >

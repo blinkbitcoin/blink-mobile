@@ -3,6 +3,7 @@ import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button'
 import { NumericKey, NumericKeypad } from '@app/components/numeric-keypad';
 import { Screen } from '@app/components/screen';
 import { StepsProgressBar } from '@app/components/steps-progress-bar';
+import { useI18nContext } from '@app/i18n/i18n-react';
 import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
@@ -42,6 +43,7 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
   onConfirm,
 }) => {
   const styles = useStyles();
+  const { LL } = useI18nContext();
   const {
     theme: { colors },
   } = useTheme();
@@ -124,7 +126,8 @@ export const CardPinLayout: React.FC<CardPinLayoutProps> = ({
         <View style={styles.buttonWrapper}>
           <BlinkPrimaryButton
             title={confirmButtonLabel}
-            accessibilityLabel={`${confirmButtonLabel} button`}
+            // The steps above name one of them "Confirm" too, so the button's name says what.
+            accessibilityLabel={`${confirmButtonLabel}, ${LL.SecurityScreen.pinTitle()}`}
             onPress={onConfirm}
             loading={loading}
             disabled={loading}

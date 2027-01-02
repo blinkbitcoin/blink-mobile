@@ -11,8 +11,8 @@ story("receive-053: Wallet locked while generating", async (app) => {
   await app.scroll({ text: "Receive" });
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.tap({ text: "New" });
   await app.expectVisible({ text: "Bitcoin onchain" });
-  await app.expectEnabled({ text: "Toggle wallet" }, false);
+  await app.expectEnabled({ text: "Bitcoin" }, false);
 });

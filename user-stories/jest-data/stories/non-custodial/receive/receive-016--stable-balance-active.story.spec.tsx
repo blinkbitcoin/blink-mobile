@@ -10,5 +10,5 @@ story("receive-016: Stable Balance active", async (app) => {
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
   await app.expectVisible({ text: "Dollar" });
-  await app.expectEnabled({ text: "Toggle wallet" }, false);
+  await app.expectEnabled({ text: "Dollar" }, false);
 });

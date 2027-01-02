@@ -10,7 +10,7 @@ story("receive-038: Amount fixed on the on-chain Dollar page", async (app) => {
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
   await app.tap({ text: "Bitcoin" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.expectVisible({ text: "Bitcoin onchain" });
   await app.expectEnabled({ text: "Set amount" }, false);
 });

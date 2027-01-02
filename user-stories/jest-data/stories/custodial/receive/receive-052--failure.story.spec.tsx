@@ -10,7 +10,7 @@ story("receive-052: Failure", async (app) => {
   await app.scroll({ text: "Receive" });
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.tap({ text: "New" });
   await app.expectVisible({ pattern: "(.*\\. )?Couldn't generate a new address\\. Please try again\\.[\\s\\S]*" });
 });

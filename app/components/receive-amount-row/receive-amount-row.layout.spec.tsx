@@ -24,6 +24,9 @@ jest.mock('@app/hooks/use-display-currency', () => ({
 jest.mock('@app/i18n/i18n-react', () => ({
   useI18nContext: () => ({
     LL: {
+      Accessibility: {
+        switchToWallet: ({ wallet }: { wallet: string }) => `Switch to ${wallet}`,
+      },
       AmountInputButton: { tapToSetAmount: () => 'Tap to set amount' },
       common: { bitcoin: () => 'Bitcoin', dollar: () => 'Dollar' },
     },
@@ -71,7 +74,7 @@ describe('ReceiveAmountRow layout', () => {
 
     expect(style(RECEIVE_AMOUNT_ROW_TEST_ID).minHeight).toBe(67);
     expect(sectionStyle('Tap to set amount').paddingVertical).toBe(14);
-    expect(sectionStyle('Toggle wallet').paddingVertical).toBe(14);
+    expect(sectionStyle('Switch to Dollar').paddingVertical).toBe(14);
   });
 
   it('pads both sections 10 and lets the row go down to 60 on a small device', async () => {
@@ -81,6 +84,6 @@ describe('ReceiveAmountRow layout', () => {
     expect(style(RECEIVE_AMOUNT_ROW_TEST_ID).minHeight).toBe(60);
     expect(style(RECEIVE_AMOUNT_ROW_TEST_ID).borderWidth).toBeUndefined();
     expect(sectionStyle('Tap to set amount').paddingVertical).toBe(10);
-    expect(sectionStyle('Toggle wallet').paddingVertical).toBe(10);
+    expect(sectionStyle('Switch to Dollar').paddingVertical).toBe(10);
   });
 });

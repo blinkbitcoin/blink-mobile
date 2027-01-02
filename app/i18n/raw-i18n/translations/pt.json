@@ -3202,6 +3202,9 @@
         "tapToSetAmount": "Defina a quantidade"
     },
     "Accessibility": {
+        "downloadStatement": "Baixar extrato",
+        "qrCode": "Código QR",
+        "switchCurrencies": "Trocar moedas",
         "amountIn": "Montante em {currency: string}",
         "clear": "Limpar",
         "copyInviteLink": "Copiar ligação de convite",

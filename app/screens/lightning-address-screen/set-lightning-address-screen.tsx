@@ -198,6 +198,7 @@ export const SetLightningAddressScreen: React.FC<{
             onFocus={() => setIsFieldFocused(true)}
             onBlur={() => setIsFieldFocused(false)}
             value={username}
+            accessibilityLabel={LL.ReceiveScreen.lightningAddress()}
             placeholder={'SatoshiNakamoto'}
             placeholderTextColor={colors.textDisabled}
           />
@@ -210,7 +211,7 @@ export const SetLightningAddressScreen: React.FC<{
       <View style={styles.bottom}>
         <BlinkPrimaryButton
           title={LL.SetAddressModal.setLightningAddress()}
-          accessibilityLabel={`${LL.SetAddressModal.setLightningAddress()} button`}
+          accessibilityLabel={`${LL.SetAddressModal.setLightningAddress()}, ${LL.common.confirm()}`}
           loading={loading}
           disabled={!username}
           onPress={onSetLightningAddress}

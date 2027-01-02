@@ -198,7 +198,8 @@ export const SetLightningAddressModalUI = ({
       toggleModal={toggleModal}
       isVisible={isVisible}
       primaryButtonTitle={LL.SetAddressModal.setLightningAddress()}
-      primaryButtonAccessibilityLabel={`${LL.SetAddressModal.setLightningAddress()} button`}
+      // The title above has the same text, so the button's name says that it confirms.
+      primaryButtonAccessibilityLabel={`${LL.SetAddressModal.setLightningAddress()}, ${LL.common.confirm()}`}
       primaryButtonLoading={loading}
       primaryButtonOnPress={setLightningAddress}
       primaryButtonDisabled={!lnAddress}
@@ -212,6 +213,7 @@ export const SetLightningAddressModalUI = ({
               style={styles.textInputStyle}
               onChangeText={setLnAddress}
               value={lnAddress}
+              accessibilityLabel={LL.ReceiveScreen.lightningAddress()}
               placeholder={'SatoshiNakamoto'}
               placeholderTextColor={colors.textDisabled}
             />

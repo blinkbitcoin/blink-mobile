@@ -134,7 +134,7 @@ const CASES: readonly (readonly [string, readonly Action[], string?])[] = [
   ['Then "Balance" reads "Send"', SEEN(SEND)],
   ['Then the "Send" row reads "Receive"', [...SEEN(SEND), ...SEEN(RECEIVE)]],
   ['Then "Send" is disabled', [expectDisabled(text(SEND))]],
-  ['Then "Bitcoin" is disabled', [expectDisabled(dynamicText('Toggle wallet'))]],
+  ['Then "Bitcoin" is disabled', [expectDisabled(text('Bitcoin'))]],
   ['Then the "Send" button is disabled', [expectDisabled(text(SEND))]],
   ['Then the button reads "Send" and is disabled', [expectDisabled(text(SEND))]],
   ['Then "Send" is enabled', [expectEnabled(text(SEND))]],
@@ -444,7 +444,7 @@ describe("Blink's step library", () => {
         runFixture('user', { username: 'maria' }),
         type('maria'),
         hideKeyboard(),
-        tap(a11y('Set Lightning address button')),
+        tap(a11y('Set Lightning address, Confirm')),
       ],
     );
     assert.deepEqual(

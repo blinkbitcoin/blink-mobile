@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Tap to set amount"
   },
   "Accessibility": {
+    "downloadStatement": "Khuphela istatimenti",
+    "qrCode": "Ikhowudi yeQR",
+    "switchCurrencies": "Tshintsha iimali",
     "amountIn": "Isixa nge-{currency: string}",
     "clear": "Sula",
     "copyInviteLink": "Khuphela ikhonkco lesimemo",

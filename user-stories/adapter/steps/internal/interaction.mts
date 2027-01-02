@@ -14,6 +14,7 @@ import {
   When,
 } from '@blinkbitcoin/story-contract/dsl';
 import { appString } from '../../app-strings.mts';
+import { buttonName } from './buttons.mts';
 
 const tapText = (label: string) => [tap(text(label))];
 const typeThenTap = (value: string, label: string) => [type(value), tap(text(label))];
@@ -33,7 +34,7 @@ export default [
     runFixture('user', { username: 'maria' }),
     type('maria'),
     hideKeyboard(),
-    tap(label === 'Set Lightning address' ? a11y('Set Lightning address button') : text(label)),
+    tap(label === 'Set Lightning address' ? a11y(buttonName(label)) : text(label)),
   ]),
   Given('I type {string} in the phone field', (value, { navigateTo }) => {
     const send = navigateTo('Send');

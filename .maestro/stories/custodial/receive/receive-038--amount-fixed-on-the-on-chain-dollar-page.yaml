@@ -140,7 +140,7 @@ tags:
           text: Bitcoin
 - swipe:
     from:
-      text: QR-Code
+      text: QR code
     direction: LEFT
 - extendedWaitUntil:
     visible:

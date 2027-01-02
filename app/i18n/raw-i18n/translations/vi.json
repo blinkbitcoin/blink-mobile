@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "downloadStatement": "Tải sao kê xuống",
+    "qrCode": "Mã QR",
+    "switchCurrencies": "Đổi loại tiền",
     "amountIn": "Số tiền theo {currency: string}",
     "clear": "Xóa",
     "copyInviteLink": "Sao chép liên kết mời",

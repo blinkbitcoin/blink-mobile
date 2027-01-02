@@ -13,6 +13,6 @@ story("account-088: An invalid phrase", async (app) => {
   await app.tap({ text: "Manual backup" });
   await app.tap({ text: "Paste" });
   await app.tap({ text: "Next 6 words" });
-  await app.expectEnabled({ text: "Restore wallet button" }, false);
+  await app.expectEnabled({ text: "Restore wallet, Backup phrase" }, false);
   await app.expectVisible({ pattern: "Invalid backup phrase\\. Please check if the word order is correct\\..*" });
 });

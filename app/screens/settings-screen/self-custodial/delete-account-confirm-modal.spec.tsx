@@ -99,6 +99,16 @@ describe('DeleteAccountConfirmModal', () => {
     expect(lastModalProps.title).toBe('Confirm account removal');
   });
 
+  it('names the field by what to type in it', async () => {
+    const { getByTestId } = await render(
+      <DeleteAccountConfirmModal isVisible={true} onClose={() => {}} onConfirm={() => {}} />,
+    );
+
+    expect(getByTestId('self-custodial-danger-zone-delete-input').props.accessibilityLabel).toBe(
+      'Type "delete" to confirm',
+    );
+  });
+
   it("starts with the confirm button disabled until 'delete' is typed", async () => {
     const { getByTestId } = await render(
       <DeleteAccountConfirmModal isVisible={true} onClose={() => {}} onConfirm={() => {}} />,

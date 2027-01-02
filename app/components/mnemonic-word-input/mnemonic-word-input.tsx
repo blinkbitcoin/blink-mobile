@@ -45,6 +45,8 @@ export const MnemonicWordInput = forwardRef<MnemonicWordInputHandle, MnemonicWor
             maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
             ref={inputRef}
             style={styles.input}
+            // Which word the field takes, still said once there is a word in it.
+            accessibilityLabel={placeholder}
             placeholder={placeholder}
             placeholderTextColor={colors.textMuted}
             value={value}

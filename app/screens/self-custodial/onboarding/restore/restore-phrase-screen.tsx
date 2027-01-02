@@ -163,6 +163,10 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
   };
 
   const { subtitle, button: buttonTitle } = stepContent[step];
+  // The screen's title is "Restore wallet" as well, so the button's name says from what.
+  const buttonName = isStep1
+    ? buttonTitle
+    : `${buttonTitle}, ${LL.BackupScreen.ManualBackup.Phrase.headerTitle()}`;
   const buttonDisabled = isStep1 ? !stepValid : !isValid;
 
   return (
@@ -175,7 +179,7 @@ const RestorePhraseContent: React.FC<RestorePhraseContentProps> = ({ step, resto
           <SuggestionBar suggestions={suggestions} onSelect={selectSuggestion} />
           <BlinkPrimaryButton
             title={buttonTitle}
-            accessibilityLabel={`${buttonTitle} button`}
+            accessibilityLabel={buttonName}
             disabled={buttonDisabled}
             onPress={isStep1 ? handleContinue : handleRestore}
             {...testProps('restore-button')}

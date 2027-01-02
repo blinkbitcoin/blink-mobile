@@ -10,7 +10,7 @@ story("receive-024: Load fails", async (app) => {
   await app.scroll({ text: "Receive" });
   await app.tap({ text: "Receive" });
   await app.expectVisible({ text: "Set amount" });
-  await app.swipe({ text: "QR-Code" }, "left");
+  await app.swipe({ text: "QR code" }, "left");
   await app.expectVisible({ text: "Couldn't load your Bitcoin address. Tap New to try again." });
   await app.expectEnabled({ text: "Copy" }, false);
   await app.expectEnabled({ text: "Share" }, false);

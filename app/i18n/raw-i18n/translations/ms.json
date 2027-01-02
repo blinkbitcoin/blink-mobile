@@ -3202,6 +3202,9 @@
     "tapToSetAmount": "Tetapkan amaun"
   },
   "Accessibility": {
+    "downloadStatement": "Muat turun penyata",
+    "qrCode": "Kod QR",
+    "switchCurrencies": "Tukar mata wang",
     "amountIn": "Jumlah dalam {currency: string}",
     "clear": "Kosongkan",
     "copyInviteLink": "Salin pautan jemputan",

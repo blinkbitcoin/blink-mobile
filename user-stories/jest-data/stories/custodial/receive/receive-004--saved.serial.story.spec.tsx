@@ -13,7 +13,7 @@ story("receive-004: Saved", async (app) => {
   await app.tap({ text: "SatoshiNakamoto" });
   await app.type("maria", null);
   await app.hideKeyboard();
-  await app.tap({ text: "Set Lightning address button" });
+  await app.tap({ text: "Set Lightning address, Confirm" });
   await app.expectVisible({ text: "maria@10.0.2.2:3000" });
   await app.expectNotVisible({ text: "Choose well – it cannot be changed later!" });
 });
