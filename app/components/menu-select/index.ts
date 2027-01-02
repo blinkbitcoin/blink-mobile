@@ -1,2 +1,2 @@
-export * from "./menu-select"
-export * from "./menu-select-item"
+export * from './menu-select';
+export * from './menu-select-item';

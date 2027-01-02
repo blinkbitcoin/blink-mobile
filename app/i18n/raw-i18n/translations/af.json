@@ -37,7 +37,7 @@
     "discardSecretBody": "Dit is die enigste keer wat die geheim gewys word. As jy nou weggaan, kan die sleutel nie herwin word nie en sal jy 'n nuwe een moet skep.",
     "done": "Klaar"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Ontvang betalings deur gebruik van jou:",
     "buttonTitle": "Stel jou adres",
     "yourLightningAddress": "Jou Lightning-adres",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink-logo",
     "logInCreateAccount": "Teken in / Skep rekening",
     "createAccount": "Skep 'n nuwe rekening",
     "exploreWallet": "Verken beursie",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "Verkry {amountToRedeem: string} van {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Skandeer 'n QR-kode uit jou fotos",
     "invalidContent": "Ons kry:\n\n{found: string}\n\nHierdie is nie 'n geldige Bitcoin-adres of Lightningfaktuur nie",
     "expiredContent": "Ons het gevind: \n\n{found: string}\n\nHierdie faktuur het reeds verval",
     "unresolvedContent": "Ons het gevind:\n\n{found: string}\n\nOns kon nie hierdie kode verwerk nie. Dit het dalk verval, of die diens is tydelik onbeskikbaar. Vra vir 'n nuwe kode of probeer later weer.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "Soek tans die rekening vir hierdie betaling...",
     "txNotFoundInAccounts": "Hierdie betaling kon in geen rekening op hierdie toestel gevind word nie. Dit behoort dalk aan 'n rekening wat uitgeteken is.",
     "txLoadFailed": "Kon nie hierdie betaling laai nie. Kontroleer jou verbinding en probeer weer.",
-    "switchedForPayment": "Oorgeskakel na {identifier: string} om hierdie betaling te wys"
+    "switchedForPayment": "Oorgeskakel na {identifier: string} om hierdie betaling te wys",
+    "copy": "Kopieer {entry: string}",
+    "openInBrowser": "Maak {entry: string} in die blaaier oop"
   },
   "FeeRatesScreen": {
     "title": "Fooitariewe",
@@ -3199,6 +3203,18 @@
     "tapToSetAmount": "Stel bedrag "
   },
   "Accessibility": {
+    "amountIn": "Bedrag in {currency: string}",
+    "clear": "Vee uit",
+    "copyInviteLink": "Kopieer uitnodigingskakel",
+    "hideBalance": "Versteek saldo",
+    "hidePassword": "Versteek wagwoord",
+    "loading": "Laai tans",
+    "mapPlace": "Plek wat bitcoin aanvaar",
+    "moreInfo": "Meer inligting",
+    "openInBrowser": "Maak oop in blaaier",
+    "showBalance": "Wys saldo",
+    "showPassword": "Wys wagwoord",
+    "swapAccounts": "Ruil rekeninge om",
     "deleteKey": "Vee uit",
     "swapCurrencyHint": "Wissel die geldeenheid waarin jy die bedrag tik",
     "switchToWallet": "Skakel oor na {wallet: string}",

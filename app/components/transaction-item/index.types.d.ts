@@ -1,7 +1,7 @@
 // FIXME: remove when @apollo/client expose DeepPartial
-import type { Primitive } from "@apollo/client/utilities/types/Primitive.js"
+import type { Primitive } from '@apollo/client/utilities/types/Primitive.js';
 
-type DeepPartialPrimitive = Primitive | Date | RegExp
+type DeepPartialPrimitive = Primitive | Date | RegExp;
 export type DeepPartial<T> = T extends DeepPartialPrimitive
   ? T
   : T extends Map<infer TKey, infer TValue>
@@ -15,14 +15,14 @@ export type DeepPartial<T> = T extends DeepPartialPrimitive
           : T extends (...args: unknown[]) => unknown
             ? T | undefined
             : T extends object
-              ? T extends ReadonlyArray<infer TItem>
+              ? T extends readonly (infer TItem)[]
                 ? TItem[] extends T
                   ? readonly TItem[] extends T
-                    ? ReadonlyArray<DeepPartial<TItem | undefined>>
-                    : Array<DeepPartial<TItem | undefined>>
+                    ? readonly DeepPartial<TItem | undefined>[]
+                    : DeepPartial<TItem | undefined>[]
                   : DeepPartialObject<T>
                 : DeepPartialObject<T>
-              : unknown
+              : unknown;
 export type DeepPartialObject<T extends object> = {
-  [K in keyof T]?: DeepPartial<T[K]>
-}
+  [K in keyof T]?: DeepPartial<T[K]>;
+};

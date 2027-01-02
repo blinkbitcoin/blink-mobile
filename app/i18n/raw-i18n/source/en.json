@@ -1,5 +1,5 @@
 {
-    "GaloyAddressScreen": {
+    "BlinkAddressScreen": {
         "title": "Receive payment by using:",
         "buttonTitle": "Set your address",
         "yourLightningAddress": "Your Lightning address",
@@ -2050,6 +2050,7 @@
         }
     },
     "GetStartedScreen": {
+        "logoLabel": "Blink logo",
         "logInCreateAccount": "Log in / create account",
         "createAccount": "Create new account",
         "exploreWallet": "Explore wallet",
@@ -2260,6 +2261,7 @@
         "redeemAmountFrom": "Redeem {amountToRedeem: string} from {domain: string}"
     },
     "ScanningQRCodeScreen": {
+        "openGallery": "Scan a QR code from your photos",
         "invalidContent": "We found:\n\n{found: string}\n\nThis is not a valid Bitcoin address or Lightning invoice",
         "expiredContent": "We found:\n\n{found: string}\n\nThis invoice has expired",
         "unresolvedContent": "We found:\n\n{found: string}\n\nWe could not process this code. It may have expired, or the service may be temporarily unavailable. Ask for a new code or try again later.",
@@ -2785,7 +2787,9 @@
         "findingAccount": "Finding the account for this payment...",
         "txNotFoundInAccounts": "This payment couldn't be found in any account on this device. It may belong to an account that was logged out.",
         "txLoadFailed": "Couldn't load this payment. Check your connection and try again.",
-        "switchedForPayment": "Switched to {identifier: string} to show this payment"
+        "switchedForPayment": "Switched to {identifier: string} to show this payment",
+        "copy": "Copy {entry: string}",
+        "openInBrowser": "Open {entry: string} in browser"
     },
     "FeeRatesScreen": {
         "title": "Fee rates",
@@ -3212,10 +3216,22 @@
         "tapToSetAmount": "Set amount"
     },
     "Accessibility": {
+        "amountIn": "Amount in {currency: string}",
         "balanceHidden": "Balance hidden",
+        "clear": "Clear",
         "copy": "Copy",
+        "copyInviteLink": "Copy invite link",
         "deleteKey": "Delete",
+        "hideBalance": "Hide balance",
+        "hidePassword": "Hide password",
+        "loading": "Loading",
+        "mapPlace": "Place that accepts bitcoin",
+        "moreInfo": "More information",
+        "openInBrowser": "Open in browser",
         "revealBalanceHint": "Shows your balance on this screen",
+        "showBalance": "Show balance",
+        "showPassword": "Show password",
+        "swapAccounts": "Swap accounts",
         "swapCurrencyHint": "Switches the currency you type the amount in",
         "switchToWallet": "Switch to {wallet: string}"
     },

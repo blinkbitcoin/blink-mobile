@@ -1,1 +1,1 @@
-export { StatusScreenLayout } from "./status-screen-layout"
+export { StatusScreenLayout } from './status-screen-layout';

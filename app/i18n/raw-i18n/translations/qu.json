@@ -37,7 +37,7 @@
     "discardSecretBody": "Kayllam secreto rikuchisqa kanqa. Kunan ripuspaqa llave-ta manam kutichiy atinki, chaymi musuq-ta ruwanayki kanqa.",
     "done": "Tukusqa"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Allinmi kaypi kawsanakuy:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "Lightning tinkunayki",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink unanchan",
     "logInCreateAccount": "Log in / create account",
     "createAccount": "Create new account",
     "exploreWallet": "Explore wallet",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "{amountToRedeem: string} kawsayniyta qillqata sutichinaqinmi, {domain: string}pi kaniyta rikuyta munanpi rikuchiyta sutichaq"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "QR kaniyta fotoykikunamanta",
     "invalidContent": "Ñuqaqa kaniyta rikuyta munanpi,\n\n{found: string}\n\nBitcoin kaniyta ch'usaq kayniyta rikuy munanpi, Lightning invoice kaniyta ch'usaq kayniyta rikuy munanpi chhikan",
     "expiredContent": "Ñuqaqa kaniyta rikuyta munanpi,\n\n{found: string}\n\nKaniyta rikuyta munanpi chhikan",
     "unresolvedContent": "Tarirqaniku:\n\n{found: string}\n\nKay kodigota mana llamk'apuyta atirqanikuchu. Ichapas pacharqun, otaq servicio pisi pachalla mana kanchu. Musuq kodigota mañakuy otaq qhipaman yapamanta ruway.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "Kay pagopaq cuentata maskachkan...",
     "txNotFoundInAccounts": "Kay pagoqa mana tarikurqachu kay aparatopi ima cuentapipas. Huk lluqsisqa cuentapa kanman.",
     "txLoadFailed": "Kay pagota mana cargayta atikurqachu. Conexionniykita qhaway, hukmanta ruwaykuy.",
-    "switchedForPayment": "{identifier: string}man tikrarqayku kay pagota rikuchinapaq"
+    "switchedForPayment": "{identifier: string}man tikrarqayku kay pagota rikuchinapaq",
+    "copy": "{entry: string} copiay",
+    "openInBrowser": "{entry: string} navegadorpi kichay"
   },
   "FeeRatesScreen": {
     "title": "Chaninkuna",
@@ -3199,6 +3203,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "Chanin {currency: string}-pi",
+    "clear": "Ch'uyanchay",
+    "copyInviteLink": "Minkakuy t'inkita kopiay",
+    "hideBalance": "Puchuq qullqita pakay",
+    "hidePassword": "Yaykuna simita pakay",
+    "loading": "Cargakuchkan",
+    "mapPlace": "Bitcoin chaskiq cheqas",
+    "moreInfo": "Astawan willakuy",
+    "openInBrowser": "Navegadorpi kichay",
+    "showBalance": "Puchuq qullqita rikuchiy",
+    "showPassword": "Yaykuna simita rikuchiy",
+    "swapAccounts": "Cuentakunata tikray",
     "deleteKey": "Pichay",
     "swapCurrencyHint": "Chaninta qillqanaykipaq qullqita tikran",
     "switchToWallet": "{wallet: string}-man tikray",

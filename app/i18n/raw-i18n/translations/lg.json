@@ -37,7 +37,7 @@
     "discardSecretBody": "Kino kye kiseera kyokka ekyama we kirabikira. Bw'ovaawo kati, ekisumuluzo tekija kuddizibwamu era ojakwetaaga okukola ekirala.",
     "done": "Kimaze"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Funa okusasula nga okozesa:",
     "buttonTitle": "Teeketeeka endagiriro yo",
     "yourLightningAddress": "Endagiriro yo eya Lightning",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Akabonero ka Blink",
     "logInCreateAccount": "Log in / kola akawunti",
     "createAccount": "Gulawo akawunti empya",
     "exploreWallet": "Lambuula waleti",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "Nnunula {amountToRedeem: string} okuva ku {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Sikaaninga QR okuva mu bifaananyi byo",
     "invalidContent": "Twazudde:\n\n{found: string}\n\nEno si ndagiriro ya Bitcoin entuufu oba yinivoyisi ya Lightning",
     "expiredContent": "Twazudde:\n\n{found: string}\n\nEno yinivoyisi eweddekko",
     "unresolvedContent": "Twazudde:\n\n{found: string}\n\nTetusobodde kukola ku koodi eno. Oboolyawo ebbanga lyayo liweddeko, oba obuweereza tebuliiwo kaseera. Saba koodi empya oba ogezaako oluvannyuma.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "Tunoonya akawunti y'okusasula kuno...",
     "txNotFoundInAccounts": "Okusasula kuno tekuzuuliddwa mu kawunti yonna ku kyuma kino. Kuyinza okuba nga kwa kawunti eyaggibwamu.",
     "txLoadFailed": "Tetusobodde kutikka kusasula kuno. Kebera omutimbagano gwo oddemu ogezeeko.",
-    "switchedForPayment": "Tukyusizza ku {identifier: string} okulaga okusasula kuno"
+    "switchedForPayment": "Tukyusizza ku {identifier: string} okulaga okusasula kuno",
+    "copy": "Koppa {entry: string}",
+    "openInBrowser": "Ggulawo {entry: string} mu browser"
   },
   "FeeRatesScreen": {
     "title": "Emiwendo gy'ebisale",
@@ -3199,6 +3203,18 @@
     "tapToSetAmount": "Teekawo omuwendo"
   },
   "Accessibility": {
+    "amountIn": "Omuwendo mu {currency: string}",
+    "clear": "Ggyawo",
+    "copyInviteLink": "Koppa link y'okuyita",
+    "hideBalance": "Kweka ssente ezisigaddewo",
+    "hidePassword": "Kweka ekigambo ky'okuyingira",
+    "loading": "Kitikka",
+    "mapPlace": "Ekifo ekikkiriza bitcoin",
+    "moreInfo": "Ebisingawo",
+    "openInBrowser": "Ggulawo mu browser",
+    "showBalance": "Laga ssente ezisigaddewo",
+    "showPassword": "Laga ekigambo ky'okuyingira",
+    "swapAccounts": "Kyusa akawunti",
     "deleteKey": "Sazaamu",
     "swapCurrencyHint": "Kyusa ensimbi z'owandiikamu omuwendo",
     "switchToWallet": "Kyusa ku {wallet: string}",

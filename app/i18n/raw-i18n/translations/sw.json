@@ -37,7 +37,7 @@
     "discardSecretBody": "Hii ndiyo mara pekee siri inayoonyeshwa. Ukiacha sasa, ufunguo hauwezi kupatikana tena na utalazimika kuunda mpya.",
     "done": "Imekamilika"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Pokea malipo kwa kutumia:",
     "buttonTitle": "Weka anwani yako",
     "yourLightningAddress": "anwani yako ya umeme",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Nembo ya Blink",
     "logInCreateAccount": "Ingia / Unda akaunti",
     "createAccount": "Unda akaunti mpya",
     "exploreWallet": "Tafuta mkoba",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "Komboa {amountToRedeem: string} kutoka kwa {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Piga msimbo wa QR kutoka kwenye picha zako",
     "invalidContent": "Tulipata:\n\n{found: string} \n\nHii sio anwani halisi ya Bitcoin wala ankara ya Lightning.",
     "expiredContent": "Tulipata:{found: string} Ankara hii imeisha muda wake",
     "unresolvedContent": "Tumepata:\n\n{found: string}\n\nHatukuweza kuchakata msimbo huu. Huenda umeisha muda wake, au huduma haipatikani kwa muda. Omba msimbo mpya au ujaribu tena baadaye.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "Inatafuta akaunti ya malipo haya...",
     "txNotFoundInAccounts": "Malipo haya hayakupatikana katika akaunti yoyote kwenye kifaa hiki. Huenda ni ya akaunti iliyotoka.",
     "txLoadFailed": "Imeshindwa kupakia malipo haya. Angalia muunganisho wako kisha ujaribu tena.",
-    "switchedForPayment": "Imebadilisha hadi {identifier: string} ili kuonyesha malipo haya"
+    "switchedForPayment": "Imebadilisha hadi {identifier: string} ili kuonyesha malipo haya",
+    "copy": "Nakili {entry: string}",
+    "openInBrowser": "Fungua {entry: string} kwenye kivinjari"
   },
   "FeeRatesScreen": {
     "title": "Viwango vya ada",
@@ -3199,6 +3203,18 @@
     "tapToSetAmount": "Weka kiasi"
   },
   "Accessibility": {
+    "amountIn": "Kiasi kwa {currency: string}",
+    "clear": "Futa",
+    "copyInviteLink": "Nakili kiungo cha mwaliko",
+    "hideBalance": "Ficha salio",
+    "hidePassword": "Ficha nenosiri",
+    "loading": "Inapakia",
+    "mapPlace": "Mahali panapokubali bitcoin",
+    "moreInfo": "Maelezo zaidi",
+    "openInBrowser": "Fungua kwenye kivinjari",
+    "showBalance": "Onyesha salio",
+    "showPassword": "Onyesha nenosiri",
+    "swapAccounts": "Badilisha akaunti",
     "deleteKey": "Futa",
     "swapCurrencyHint": "Hubadilisha sarafu unayoandikia kiasi",
     "switchToWallet": "Badilisha kwenda {wallet: string}",

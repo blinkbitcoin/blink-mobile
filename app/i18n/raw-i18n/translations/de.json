@@ -37,7 +37,7 @@
         "discardSecretBody": "Das Geheimnis wird nur dieses eine Mal angezeigt. Wenn du jetzt gehst, kann der Schlüssel nicht wiederhergestellt werden und du musst einen neuen erstellen.",
         "done": "Fertig"
     },
-    "GaloyAddressScreen": {
+    "BlinkAddressScreen": {
         "title": "Erhalte Zahlungen durch:",
         "buttonTitle": "Wähle deine Adresse",
         "yourLightningAddress": "Deine Lightning Adresse",
@@ -2088,6 +2088,7 @@
         }
     },
     "GetStartedScreen": {
+        "logoLabel": "Blink-Logo",
         "logInCreateAccount": "Einloggen / Account erstellen",
         "createAccount": "Neues Konto anlegen",
         "exploreWallet": "Wallet erkunden",
@@ -2298,6 +2299,7 @@
         "redeemAmountFrom": "Einlösen {amountToRedeem: string} von {domain: string}"
     },
     "ScanningQRCodeScreen": {
+        "openGallery": "QR-Code aus deinen Fotos scannen",
         "invalidContent": "Gefunden:\n\n{found: string}\n\nDies ist keine gültige Bitcoin Adresse oder Lightning Invoice",
         "expiredContent": "Wir haben gefunden:\n\n{found: string}\n\nDiese Invoice ist abgelaufen",
         "unresolvedContent": "Wir haben gefunden:\n\n{found: string}\n\nWir konnten diesen Code nicht verarbeiten. Möglicherweise ist er abgelaufen oder der Dienst ist vorübergehend nicht erreichbar. Frage nach einem neuen Code oder versuche es später erneut.",
@@ -2772,7 +2774,9 @@
         "findingAccount": "Konto für diese Zahlung wird gesucht...",
         "txNotFoundInAccounts": "Diese Zahlung wurde in keinem Konto auf diesem Gerät gefunden. Möglicherweise gehört sie zu einem abgemeldeten Konto.",
         "txLoadFailed": "Diese Zahlung konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
-        "switchedForPayment": "Zu {identifier: string} gewechselt, um diese Zahlung anzuzeigen"
+        "switchedForPayment": "Zu {identifier: string} gewechselt, um diese Zahlung anzuzeigen",
+        "copy": "{entry: string} kopieren",
+        "openInBrowser": "{entry: string} im Browser öffnen"
     },
     "FeeRatesScreen": {
         "title": "Gebührensätze",
@@ -3199,6 +3203,18 @@
         "tapToSetAmount": "Setze Betrag"
     },
     "Accessibility": {
+        "amountIn": "Betrag in {currency: string}",
+        "clear": "Leeren",
+        "copyInviteLink": "Einladungslink kopieren",
+        "hideBalance": "Guthaben ausblenden",
+        "hidePassword": "Passwort ausblenden",
+        "loading": "Wird geladen",
+        "mapPlace": "Ort, der Bitcoin akzeptiert",
+        "moreInfo": "Weitere Informationen",
+        "openInBrowser": "Im Browser öffnen",
+        "showBalance": "Guthaben anzeigen",
+        "showPassword": "Passwort anzeigen",
+        "swapAccounts": "Konten tauschen",
         "deleteKey": "Löschen",
         "swapCurrencyHint": "Wechselt die Währung für die Betragseingabe",
         "switchToWallet": "Zu {wallet: string} wechseln",
