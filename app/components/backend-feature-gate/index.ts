@@ -1,1 +1,1 @@
-export { BackendFeatureGate } from "./backend-feature-gate"
+export { BackendFeatureGate } from './backend-feature-gate';

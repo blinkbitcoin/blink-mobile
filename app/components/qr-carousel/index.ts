@@ -1,1 +1,1 @@
-export * from "./qr-carousel"
+export * from './qr-carousel';

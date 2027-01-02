@@ -1,37 +1,29 @@
-import * as React from "react"
-import {
-  Alert,
-  Platform,
-  Share,
-  TouchableOpacity,
-  View,
-  useWindowDimensions,
-} from "react-native"
-import Modal from "react-native-modal"
-import QRCode from "react-native-qrcode-svg"
-import { radius } from "@app/rne-theme/radius"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
+import { gql } from '@apollo/client';
+import Logo from '@app/assets/logo/blink-logo-icon.png';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { getInviteLink } from '@app/config/appinfo';
+import { useInviteQuery } from '@app/graphql/generated';
+import { useClipboard } from '@app/hooks';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { PeopleStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { reportError } from '@app/utils/error-logging';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type * as React from 'react';
+import { Alert, Platform, Share, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import Modal from 'react-native-modal';
+import QRCode from 'react-native-qrcode-svg';
 
-import { gql } from "@apollo/client"
-import Logo from "@app/assets/logo/blink-logo-icon.png"
-import { getInviteLink } from "@app/config/appinfo"
-import { useInviteQuery } from "@app/graphql/generated"
-import { useClipboard } from "@app/hooks"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { PeopleStackParamList } from "@app/navigation/stack-param-lists"
-import { reportError } from "@app/utils/error-logging"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { makeStyles, useTheme, Text } from "@rn-vui/themed"
-
-import { GaloyIconButton } from "../atomic/galoy-icon-button"
-import { GaloyToast } from "../galoy-toast"
-import { PressableCard } from "../pressable-card"
+import { BlinkIconButton } from '../atomic/blink-icon-button';
+import { BlinkToast } from '../blink-toast';
+import { PressableCard } from '../pressable-card';
 
 type Props = {
-  isVisible: boolean
-  setIsVisible: (isVisible: boolean) => void
-}
+  isVisible: boolean;
+  setIsVisible: (isVisible: boolean) => void;
+};
 
 gql`
   query invite {
@@ -40,47 +32,47 @@ gql`
       username
     }
   }
-`
+`;
 
 export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
-  const { LL } = useI18nContext()
-  const { copyToClipboard } = useClipboard()
+  const { LL } = useI18nContext();
+  const { copyToClipboard } = useClipboard();
 
-  const { data } = useInviteQuery()
+  const { data } = useInviteQuery();
 
   const {
     theme: { colors },
-  } = useTheme()
-  const styles = useStyles()
+  } = useTheme();
+  const styles = useStyles();
 
-  const navigation = useNavigation<NativeStackNavigationProp<PeopleStackParamList>>()
+  const navigation = useNavigation<NativeStackNavigationProp<PeopleStackParamList>>();
 
   const acknowledgeModal = () => {
-    setIsVisible(false)
-  }
+    setIsVisible(false);
+  };
 
-  const { scale } = useWindowDimensions()
+  const { scale } = useWindowDimensions();
   const getQrSize = () => {
-    if (Platform.OS === "android") {
+    if (Platform.OS === 'android') {
       if (scale > 3) {
-        return 195
+        return 195;
       }
     }
-    return 280
-  }
+    return 280;
+  };
 
-  const inviteLink = getInviteLink(data?.me?.username)
+  const inviteLink = getInviteLink(data?.me?.username);
 
   const handleCopyToClipboard = () => {
     copyToClipboard({
       content: inviteLink,
       message: LL.Circles.copiedInviteLink(),
-    })
-  }
+    });
+  };
 
   const share = async () => {
     try {
-      const result = await Share.share({ message: inviteLink })
+      const result = await Share.share({ message: inviteLink });
 
       if (result.action === Share.sharedAction) {
         if (result.activityType) {
@@ -93,11 +85,11 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
       }
     } catch (err) {
       if (err instanceof Error) {
-        reportError("invite-modal", err)
-        Alert.alert(err.message)
+        reportError('invite-modal', err);
+        Alert.alert(err.message);
       }
     }
-  }
+  };
 
   return (
     <Modal
@@ -114,16 +106,24 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
               {LL.Circles.inviteFriendToBlink()}
             </Text>
             <View style={styles.cross}>
-              <GaloyIconButton name="close" size="medium" onPress={acknowledgeModal} />
+              <BlinkIconButton
+                accessibilityLabel={LL.common.close()}
+                name="close"
+                size="medium"
+                onPress={acknowledgeModal}
+              />
             </View>
           </View>
-          <PressableCard onPress={handleCopyToClipboard}>
+          <PressableCard
+            onPress={handleCopyToClipboard}
+            accessibilityLabel={LL.Accessibility.copyInviteLink()}
+          >
             <View style={styles.qrCard}>
               <QRCode
                 size={getQrSize()}
                 value={inviteLink}
                 logoBackgroundColor="white"
-                ecl={"M"}
+                ecl={'M'}
                 logo={Logo}
                 logoSize={60}
                 logoBorderRadius={10}
@@ -139,7 +139,7 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
             <View style={styles.copyContainer}>
               <TouchableOpacity onPress={handleCopyToClipboard}>
                 <Text color={colors.textMuted}>
-                  <GaloyIcon name="copy-paste" size={16} color={colors.textMuted} />
+                  <BlinkIcon name="copy-paste" size={16} color={colors.textMuted} />
                   <Text> </Text>
                   {LL.PeopleScreen.copy()}
                 </Text>
@@ -148,7 +148,7 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
             <View style={styles.shareContainer}>
               <TouchableOpacity onPress={share}>
                 <Text color={colors.textMuted}>
-                  <GaloyIcon name="share" size={16} color={colors.textMuted} />
+                  <BlinkIcon name="share" size={16} color={colors.textMuted} />
                   <Text> </Text>
                   {LL.Circles.share()}
                 </Text>
@@ -158,34 +158,34 @@ export const InviteModal: React.FC<Props> = ({ isVisible, setIsVisible }) => {
 
           <View style={styles.cardBodyContainer}>
             <Text type="p2" style={styles.textCenter}>
-              {LL.Circles.circlesGrowingSatsExplainer.your()}{" "}
+              {LL.Circles.circlesGrowingSatsExplainer.your()}{' '}
               <Text
                 style={styles.underline}
                 onPress={() => {
-                  setIsVisible(false)
-                  navigation.navigate("circlesDashboard")
+                  setIsVisible(false);
+                  navigation.navigate('circlesDashboard');
                 }}
               >
                 {LL.Circles.titleBlinkCircles()}
-              </Text>{" "}
+              </Text>{' '}
               {LL.Circles.circlesGrowingSatsExplainer.grow()}
             </Text>
           </View>
         </View>
       </View>
-      <GaloyToast inModal />
+      <BlinkToast inModal />
     </Modal>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     paddingHorizontal: 12,
-    display: "flex",
-    flexDirection: "column",
+    display: 'flex',
+    flexDirection: 'column',
     rowGap: 20,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   cross: {},
   qrCard: {
@@ -196,16 +196,16 @@ const useStyles = makeStyles(({ colors }) => ({
   modalCard: {
     backgroundColor: colors.surfaceInteractive,
     borderRadius: radius.popup,
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingTop: 30,
   },
   cardTitleContainer: {
-    flexDirection: "row",
-    justifyContent: "space-evenly",
-    width: "100%",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    width: '100%',
+    alignItems: 'center',
     columnGap: 20,
   },
   cardBodyContainer: {
@@ -213,15 +213,15 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: 20,
   },
   textCenter: {
-    textAlign: "center",
+    textAlign: 'center',
   },
   qrMetadata: {
     marginTop: -10,
   },
   actions: {
     marginTop: -10,
-    flexDirection: "row",
-    justifyContent: "center",
+    flexDirection: 'row',
+    justifyContent: 'center',
     minHeight: 20,
   },
   copyContainer: {
@@ -230,10 +230,10 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   shareContainer: {
     flex: 2,
-    alignItems: "flex-end",
+    alignItems: 'flex-end',
     marginRight: 10,
   },
   underline: {
-    textDecorationLine: "underline",
+    textDecorationLine: 'underline',
   },
-}))
+}));
