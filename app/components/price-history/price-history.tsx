@@ -93,13 +93,12 @@ export const PriceHistory = () => {
   const delta =
     currentPriceData && startPriceData ? (currentPriceData - startPriceData) / startPriceData : 0;
   const color = delta > 0 ? { color: colors.success } : { color: colors.error };
+  const latestPrice = prices[prices.length - 1]?.formattedAmount ?? '';
 
   const activePrice = useDerivedValue(() => {
-    const price = isActive
-      ? prices.find((price) => price.y === state.y.y.value.value)
-      : prices[prices.length - 1];
+    if (!isActive) return latestPrice;
 
-    return price?.formattedAmount ?? '';
+    return prices.find((price) => price.y === state.y.y.value.value)?.formattedAmount ?? '';
   });
 
   const activeTimestamp = useDerivedValue(() => {
@@ -138,6 +137,7 @@ export const PriceHistory = () => {
       <View {...testProps(LL.PriceHistoryScreen.satPrice())} style={styles.textView}>
         <AnimatedText
           text={activePrice}
+          restingText={latestPrice}
           style={[styles.priceText, { color: colors.textOnBackground }]}
         />
         <View style={styles.subtextContainer}>
@@ -151,6 +151,7 @@ export const PriceHistory = () => {
           ) : (
             <AnimatedText
               text={activeTimestamp}
+              restingText=""
               style={[styles.subtext, { color: colors.textOnBackground }]}
             />
           )}
@@ -240,10 +241,15 @@ function ToolTip({ x, y, color }: ToolTipProps) {
 
 type AnimatedTextProps = Omit<TextInputProps, 'editable' | 'value'> & {
   text: SharedValue<string>;
+  // What React renders while the chart is not being scrubbed. A derived value
+  // only updates on the UI thread after the commit, so reading `text.value`
+  // during render returns the previous string and Android re-applies that
+  // stale value when the screen is reattached.
+  restingText: string;
   style?: React.ComponentProps<typeof AnimText>['style'];
 };
 
-function AnimatedText({ text, ...rest }: AnimatedTextProps) {
+function AnimatedText({ text, restingText, ...rest }: AnimatedTextProps) {
   const animProps = useAnimatedProps(() => {
     return {
       text: text.value,
@@ -254,7 +260,7 @@ function AnimatedText({ text, ...rest }: AnimatedTextProps) {
     <AnimText
       {...rest}
       maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-      value={text.value}
+      value={restingText}
       // @ts-expect-error
       animatedProps={animProps}
       editable={false}

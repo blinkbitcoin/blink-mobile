@@ -1,6 +1,6 @@
 import { PriceHistory } from '@app/components/price-history/price-history';
 import { fonts } from '@app/rne-theme/fonts';
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import type React from 'react';
 
 const mockUseBtcPriceListQuery = jest.fn();
@@ -94,7 +94,13 @@ jest.mock('react-native-reanimated', () => {
   const { TextInput } = jest.requireActual('react-native');
 
   type Factory<T> = () => T;
-  const useDerivedValue = <T,>(factory: Factory<T>) => ({ value: factory() });
+  // Like Reanimated, later updates land on the UI thread after the commit, so a
+  // read during render keeps returning the value from the first render.
+  const useDerivedValue = <T,>(factory: Factory<T>) => {
+    const ref: { current: { value: T } | null } = ReactActual.useRef(null);
+    if (ref.current === null) ref.current = { value: factory() };
+    return ref.current;
+  };
   const useAnimatedProps = <T,>(factory: Factory<T>) => factory();
 
   type AnimatedComponentProps = {
@@ -227,6 +233,25 @@ describe('PriceHistory', () => {
     const { getAllByDisplayValue } = await render(<PriceHistory />);
 
     expect(getAllByDisplayValue('').length).toBeGreaterThan(0);
+  });
+
+  it('keeps the latest price in the rendered text after the prices load on a mounted screen', async () => {
+    mockUseBtcPriceListQuery.mockReturnValue({ loading: true, data: undefined });
+
+    const { rerender, getAllByDisplayValue } = await render(<PriceHistory />);
+
+    mockUseBtcPriceListQuery.mockReturnValue({
+      loading: false,
+      data: {
+        btcPriceList: [
+          makePricePoint(1700000000, 800_000_000),
+          makePricePoint(1700100000, 1_000_000_000),
+        ],
+      },
+    });
+    await rerender(<PriceHistory />);
+
+    expect(getAllByDisplayValue('$100000.00').length).toBeGreaterThan(0);
   });
 
   it('still surfaces the latest price even when intermediate prices are null', async () => {
@@ -369,6 +394,13 @@ describe('PriceHistory', () => {
   });
 
   describe('while the chart is pressed', () => {
+    /** The finger's price and time reach the inputs through animated props, on the UI
+     *  thread; the rendered value stays the resting text. */
+    const scrubbedTexts = () =>
+      screen.container
+        .queryAll((node) => node.type === 'TextInput')
+        .map((node) => (node.props.animatedProps as { text: string }).text);
+
     beforeEach(() => {
       mockChartPress.isActive = true;
     });
@@ -377,7 +409,7 @@ describe('PriceHistory', () => {
       mockChartPress.y = 80_000;
       mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-      const { getAllByDisplayValue, queryByTestId } = await render(<PriceHistory />);
+      const { queryByTestId } = await render(<PriceHistory />);
 
       const expectedTime = new Date(1700000000 * 1000).toLocaleString(undefined, {
         year: 'numeric',
@@ -386,8 +418,7 @@ describe('PriceHistory', () => {
         hour: '2-digit',
         minute: '2-digit',
       });
-      expect(getAllByDisplayValue('$80000.00').length).toBeGreaterThan(0);
-      expect(getAllByDisplayValue(expectedTime).length).toBeGreaterThan(0);
+      expect(scrubbedTexts()).toEqual(['$80000.00', expectedTime]);
       expect(queryByTestId('range')).toBeNull();
     });
 
@@ -410,10 +441,9 @@ describe('PriceHistory', () => {
       mockChartPress.y = 12345;
       mockUseBtcPriceListQuery.mockReturnValue(twoPoints(800_000_000, 1_000_000_000));
 
-      const { getAllByDisplayValue, queryByDisplayValue } = await render(<PriceHistory />);
+      await render(<PriceHistory />);
 
-      expect(getAllByDisplayValue('')).toHaveLength(2);
-      expect(queryByDisplayValue('$100000.00')).toBeNull();
+      expect(scrubbedTexts()).toEqual(['', '']);
     });
   });
 });
