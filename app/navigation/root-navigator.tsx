@@ -166,7 +166,7 @@ import {
 } from '@react-navigation/native-stack';
 import { makeStyles, useTheme } from '@rn-vui/themed';
 import type * as React from 'react';
-import { Text as RNText, StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity } from 'react-native';
 import { AccountTypeSelectionScreen } from '../screens/account-type-selection';
 import {
   AuthenticationCheckScreen,
@@ -204,6 +204,8 @@ import {
   type PrimaryStackParamList,
   type RootStackParamList,
 } from './stack-param-lists';
+import { TAB_ICON_BOX, TabBarIcon } from './tab-bar-icon';
+import { renderTabBarLabel } from './tab-bar-label';
 import { LAUNCH_ROUTE } from './unlock-routes';
 
 // Required lazily (not statically imported) so the developer screen module —
@@ -215,15 +217,12 @@ const DeveloperScreen: React.ComponentType | null = __DEV__
     require('../screens/developer-screen').DeveloperScreen
   : null;
 
-const tabBarLabelStyles = StyleSheet.create({
-  label: {
-    paddingBottom: 6,
-    fontSize: 12,
-    fontFamily: fonts.bold,
-    width: '100%',
-    textAlign: 'center',
-  },
+// The navigator's icon box is 31x28; the selected circle needs 32x32.
+const tabBarIconStyles = StyleSheet.create({
+  box: { width: TAB_ICON_BOX, height: TAB_ICON_BOX },
 });
+
+type TabBarIconArgs = { color: string; focused: boolean };
 
 // Heading 2/Bold, as `styles.title`. A `headerTitle` function gets no `headerTitleStyle`, and
 // the library's `HeaderTitle` otherwise draws the platform font at 17 on iOS.
@@ -234,16 +233,6 @@ const headerTitleStyles = StyleSheet.create({
   },
 });
 
-/**
- * The tab labels are drawn by the navigator's own Text, which the theme's ceiling never
- * reaches, and they sit in a bar of fixed height: at the largest OS text sizes they grow
- * out of it and clip mid-word ("Peop.."). Rendering the label here is what lets them carry
- * the same ceiling as the rest of the app, and it replaces `tabBarLabelStyle`, which the
- * navigator only applies to the label it renders itself.
- *
- * Built once, like the header controls above, so the option keeps one identity across
- * renders rather than remounting every label.
- */
 /**
  * The header title is drawn by the navigator too, and it is the widest single line in the
  * app: at the largest OS text sizes it grows until a screen name clips mid-word
@@ -258,16 +247,6 @@ const renderHeaderTitle = (props: { children: string; tintColor?: string }) => (
     maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
     style={headerTitleStyles.title}
   />
-);
-
-const renderTabBarLabel = ({ color, children }: { color: string; children: string }) => (
-  <RNText
-    style={[tabBarLabelStyles.label, { color }]}
-    maxFontSizeMultiplier={MAX_FONT_SIZE_MULTIPLIER}
-    numberOfLines={1}
-  >
-    {children}
-  </RNText>
 );
 
 /** `headerBackVisible: false` hides only the native button, while the navigators here
@@ -532,6 +511,9 @@ export const RootStack = () => {
         options={{
           headerShown: false,
           title: LL.PrimaryScreen.title(),
+          // Shows in the tab bar's rounded top corners. The navigator's own light
+          // background is grey, while the tab screens and the bar are backgroundDefault.
+          contentStyle: { backgroundColor: colors.backgroundDefault },
         }}
       />
       <RootNavigator.Screen
@@ -1399,6 +1381,7 @@ export const PrimaryNavigator = () => {
           tabBarActiveTintColor: colors.accent,
           tabBarInactiveTintColor: colors.textMuted,
           tabBarStyle,
+          tabBarIconStyle: tabBarIconStyles.box,
           tabBarLabel: renderTabBarLabel,
           tabBarHideOnKeyboard: true,
         }}
@@ -1410,8 +1393,10 @@ export const PrimaryNavigator = () => {
             title: LL.HomeScreen.title(),
             tabBarAccessibilityLabel: LL.HomeScreen.title(),
             tabBarButtonTestID: LL.HomeScreen.title(),
-            tabBarIcon: ({ color }: { color: string }) => (
-              <HomeIcon accessible={false} {...testProps('Home')} fill={color} color={color} />
+            tabBarIcon: ({ color, focused }: TabBarIconArgs) => (
+              <TabBarIcon focused={focused}>
+                <HomeIcon accessible={false} {...testProps('Home')} fill={color} color={color} />
+              </TabBarIcon>
             ),
             headerShown: false,
           }}
@@ -1424,8 +1409,10 @@ export const PrimaryNavigator = () => {
             title: LL.PeopleScreen.title(),
             tabBarAccessibilityLabel: LL.PeopleScreen.title(),
             tabBarButtonTestID: LL.PeopleScreen.title(),
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <PeopleTabIcon color={color} focused={focused} />
+            tabBarIcon: ({ color, focused }: TabBarIconArgs) => (
+              <TabBarIcon focused={focused}>
+                <PeopleTabIcon color={color} focused={focused} />
+              </TabBarIcon>
             ),
           }}
         />
@@ -1437,8 +1424,10 @@ export const PrimaryNavigator = () => {
             headerShown: false,
             tabBarAccessibilityLabel: LL.MapScreen.title(),
             tabBarButtonTestID: LL.MapScreen.title(),
-            tabBarIcon: ({ color }: { color: string }) => (
-              <MapIcon accessible={false} color={color} />
+            tabBarIcon: ({ color, focused }: TabBarIconArgs) => (
+              <TabBarIcon focused={focused}>
+                <MapIcon accessible={false} color={color} />
+              </TabBarIcon>
             ),
           }}
         />
@@ -1450,8 +1439,10 @@ export const PrimaryNavigator = () => {
             headerShown: false,
             tabBarAccessibilityLabel: LL.EarnScreen.title(),
             tabBarButtonTestID: LL.EarnScreen.title(),
-            tabBarIcon: ({ color }: { color: string }) => (
-              <LearnIcon accessible={false} {...testProps('Earn')} color={color} />
+            tabBarIcon: ({ color, focused }: TabBarIconArgs) => (
+              <TabBarIcon focused={focused}>
+                <LearnIcon accessible={false} {...testProps('Earn')} color={color} />
+              </TabBarIcon>
             ),
           }}
         />

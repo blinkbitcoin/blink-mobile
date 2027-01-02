@@ -1,7 +1,6 @@
-import { useBottomTabBarStyle } from '@app/navigation/bottom-tab-bar-style';
-import { light } from '@app/rne-theme/colors';
-import theme from '@app/rne-theme/theme';
-import { ThemeProvider } from '@rn-vui/themed';
+import { BAR_HEIGHT, useBottomTabBarStyle } from '@app/navigation/bottom-tab-bar-style';
+import { dark, light } from '@app/rne-theme/colors';
+import { createTheme, ThemeProvider } from '@rn-vui/themed';
 import { renderHook } from '@testing-library/react-native';
 import { createElement, type ReactNode } from 'react';
 import { StyleSheet, type ViewStyle } from 'react-native';
@@ -12,34 +11,76 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: mockBottomInset, left: 0, right: 0 }),
 }));
 
-const wrapper = ({ children }: { children: ReactNode }) =>
-  createElement(ThemeProvider, { theme }, children);
+/** Built once per mode: a new theme on every render would rebuild the style too. */
+const themes = {
+  light: createTheme({ lightColors: light, darkColors: dark, mode: 'light' }),
+  dark: createTheme({ lightColors: light, darkColors: dark, mode: 'dark' }),
+};
 
-const renderStyle = async () => renderHook(() => useBottomTabBarStyle(), { wrapper });
+const renderStyle = async (mode: 'light' | 'dark' = 'dark') =>
+  renderHook(() => useBottomTabBarStyle(), {
+    wrapper: ({ children }: { children: ReactNode }) =>
+      createElement(ThemeProvider, { theme: themes[mode] }, children),
+  });
+
+const renderBarStyle = async (mode: 'light' | 'dark' = 'dark') =>
+  StyleSheet.flatten((await renderStyle(mode)).result.current) as ViewStyle;
 
 describe('useBottomTabBarStyle', () => {
   beforeEach(() => {
     mockBottomInset = 0;
   });
 
-  it('is a 60 tall bar on the background colour without a home indicator', async () => {
-    const { result } = await renderStyle();
+  it.each([0, 24, 34])(
+    'is 73 tall plus the %ddp bottom inset, which goes below the content',
+    async (inset) => {
+      mockBottomInset = inset;
 
-    expect(StyleSheet.flatten(result.current) as ViewStyle).toEqual({
-      paddingTop: 4,
-      backgroundColor: light.backgroundDefault,
-      borderTopColor: light.neutral,
-      height: 60,
-      paddingBottom: 0,
-    });
+      const style = await renderBarStyle();
+
+      expect(BAR_HEIGHT).toBe(73);
+      expect(style.height).toBe(73 + inset);
+      expect(style.paddingBottom).toBe(inset);
+    },
+  );
+
+  // 1 border + 5.5 bar padding + the tab button's own 5 = 11.5 above the 50dp content,
+  // and 73 - 11.5 - 50 = 11.5 below it.
+  it('centres the 50dp tab content in the bar, with the border inside the padding', async () => {
+    const style = await renderBarStyle();
+
+    expect(style.borderTopWidth).toBe(1);
+    expect(Number(style.borderTopWidth) + Number(style.paddingTop) + 5).toBe(11.5);
+    expect(style.paddingHorizontal).toBe(10);
   });
 
-  it('clears the home indicator on top of its own height', async () => {
-    mockBottomInset = 34;
+  it.each([
+    ['dark', dark],
+    ['light', light],
+  ] as const)('has a neutral top border and 12px top corners in %s mode', async (mode, colors) => {
+    const style = await renderBarStyle(mode);
 
-    const { result } = await renderStyle();
+    expect(style.borderColor).toBe(colors.neutral);
+    expect(style.backgroundColor).toBe(colors.backgroundDefault);
+    expect(style.borderTopLeftRadius).toBe(12);
+    expect(style.borderTopRightRadius).toBe(12);
+    expect(style.borderBottomLeftRadius).toBeUndefined();
+    expect(style.borderBottomRightRadius).toBeUndefined();
+  });
 
-    expect(StyleSheet.flatten(result.current)).toMatchObject({ height: 94, paddingBottom: 34 });
+  // Without side borders, Android thins the top border to nothing around the corners.
+  it('draws the border round the corners, with the side borders just off screen', async () => {
+    const style = await renderBarStyle();
+
+    expect(style.borderLeftWidth).toBe(1);
+    expect(style.borderRightWidth).toBe(1);
+    expect(style.borderBottomWidth).toBeUndefined();
+    expect(style.marginHorizontal).toBe(-1);
+    expect(Number(style.marginHorizontal) + Number(style.borderLeftWidth)).toBe(0);
+  });
+
+  it("draws no shadow, overriding the navigator's Android elevation", async () => {
+    expect((await renderBarStyle()).elevation).toBe(0);
   });
 
   /** The map screen restores the bar from an effect keyed on this style. */

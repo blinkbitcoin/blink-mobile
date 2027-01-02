@@ -516,7 +516,11 @@ import { HeaderTitle } from '@react-navigation/elements';
 loadLocale('en');
 const LL = i18nObject('en');
 
-type TabBarLabel = (props: { color: string; children: string }) => React.ReactElement;
+type TabBarLabel = (props: {
+  color: string;
+  focused: boolean;
+  children: string;
+}) => React.ReactElement;
 type HeaderTitleRenderer = (props: { children: string; tintColor?: string }) => React.ReactElement;
 
 type HeaderLeft = (() => null) & { config?: { canGoBack?: boolean } };
@@ -670,7 +674,11 @@ describe('RootStack', () => {
       getStarted: { headerShown: false, title: '' },
       accountTypeSelection: { title: '' },
       unsupportedRegion: { title: '' },
-      Primary: { headerShown: false, title: LL.PrimaryScreen.title() },
+      Primary: {
+        headerShown: false,
+        title: LL.PrimaryScreen.title(),
+        contentStyle: { backgroundColor: mockColors.backgroundDefault },
+      },
       scanningQRCode: { title: LL.ScanningQRCodeScreen.title(), headerShown: false },
       // The screen leads with its own send icon and destination, so the bar stays bare.
       sendBitcoinDetails: { headerShown: false },
@@ -1257,12 +1265,21 @@ describe('PrimaryNavigator', () => {
       tabBarInactiveTintColor: mockColors.textMuted,
       tabBarStyle: [
         {
-          paddingTop: 4,
+          paddingTop: 5.5,
+          paddingHorizontal: 10,
           backgroundColor: mockColors.backgroundDefault,
-          borderTopColor: mockColors.neutral,
+          borderTopWidth: 1,
+          borderLeftWidth: 1,
+          borderRightWidth: 1,
+          borderColor: mockColors.neutral,
+          marginHorizontal: -1,
+          borderTopLeftRadius: 12,
+          borderTopRightRadius: 12,
+          elevation: 0,
         },
-        { height: 94, paddingBottom: 34 },
+        { height: 107, paddingBottom: 34 },
       ],
+      tabBarIconStyle: { width: 32, height: 32 },
       tabBarLabel: expect.any(Function),
       tabBarHideOnKeyboard: true,
     });
@@ -1274,15 +1291,16 @@ describe('PrimaryNavigator', () => {
     const nav = await navigatorFor(<PrimaryNavigator />);
     const label = (nav.props.screenOptions as { tabBarLabel: TabBarLabel }).tabBarLabel;
 
-    await render(label({ color: '#123456', children: 'People' }));
+    await render(label({ color: '#123456', focused: true, children: 'People' }));
 
     const text = screen.getByText('People');
     expect(text.props.maxFontSizeMultiplier).toBe(MAX_FONT_SIZE_MULTIPLIER);
     expect(text.props.numberOfLines).toBe(1);
     expect(StyleSheet.flatten(text.props.style)).toEqual({
-      paddingBottom: 6,
-      fontSize: 12,
-      fontFamily: fonts.bold,
+      marginTop: 5,
+      fontSize: 10,
+      lineHeight: 13,
+      fontFamily: fonts.regular,
       width: '100%',
       textAlign: 'center',
       color: '#123456',
