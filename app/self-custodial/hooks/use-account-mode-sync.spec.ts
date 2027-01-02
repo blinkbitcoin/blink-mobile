@@ -338,7 +338,7 @@ describe('useAccountModeSync', () => {
       expect(mockSetLnurlServerMode).not.toHaveBeenCalled();
 
       mockConnectedAccountId = 'sc-2';
-      rerender(undefined);
+      await rerender(undefined);
 
       await waitFor(() =>
         expect(mockSetLnurlServerMode).toHaveBeenCalledWith({
@@ -364,7 +364,7 @@ describe('useAccountModeSync', () => {
     const { rerender } = await renderHook(() => useAccountModeSync());
 
     await waitFor(() => expect(mockSetLnurlServerMode).toHaveBeenCalledTimes(1));
-    rerender(undefined);
+    await rerender(undefined);
 
     expect(mockSetLnurlServerMode).toHaveBeenCalledTimes(1);
   });

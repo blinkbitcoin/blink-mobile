@@ -4,6 +4,7 @@ import { usePayments } from '@app/hooks/use-payments';
 import { getDevScenarioDeposits } from '@app/self-custodial/adapters/deposit';
 import { useSelfCustodialWallet } from '@app/self-custodial/providers/wallet';
 import type { PendingDeposit } from '@app/types/payment';
+import { AccountType } from '@app/types/wallet';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -32,8 +33,14 @@ export const usePendingDeposits = (): {
   const activeAccountId = activeAccount?.id;
   // Wallet refreshes proxy the SDK's deposit events (ClaimedDeposits /
   // NewDeposits land as wallet refreshes), so they drive the re-fetch below.
-  const { wallets } = useSelfCustodialWallet();
+  const { wallets, connectedAccountId } = useSelfCustodialWallet();
   const devScenario = useDevScenario();
+  // On the commit that switches between self-custodial accounts the adapter
+  // still lists the previous account's wallet, and its deposits would land on
+  // the new one after the reset below. A custodial adapter has no connection
+  // to disagree with.
+  const isAdapterOnActiveAccount =
+    activeAccount?.type !== AccountType.SelfCustodial || connectedAccountId === activeAccountId;
   const [deposits, setDeposits] = useState<PendingDeposit[]>([]);
   // Coordinates concurrent fetches (focus + wallet-refresh + pull-to-refresh)
   // so only the latest in-flight resolution commits state.
@@ -61,7 +68,7 @@ export const usePendingDeposits = (): {
       // change, reconnect): keep the last known deposits — clearing here made
       // the pill and banner flash on every reconnect. The account-switch
       // effect below owns the reset.
-      if (!listPendingDeposits) return;
+      if (!listPendingDeposits || !isAdapterOnActiveAccount) return;
 
       const generation = fetchGenerationRef.current;
       const { deposits: fetched, errors } = await listPendingDeposits();
@@ -77,7 +84,7 @@ export const usePendingDeposits = (): {
     })();
     latestFetchRef.current = fetch;
     return fetch;
-  }, [devScenario, listPendingDeposits]);
+  }, [devScenario, listPendingDeposits, isAdapterOnActiveAccount]);
 
   const refetch = useCallback(async (): Promise<void> => {
     await fetchDeposits();

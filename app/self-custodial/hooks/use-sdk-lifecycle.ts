@@ -255,6 +255,9 @@ export const useSdkLifecycle = (
     // oxlint-disable-next-line react/set-state-in-effect -- the reset is part of the SDK connection lifecycle and must commit together with the teardown/connect below; resetting during render would change the first committed status (Unavailable before Loading) and the frames consumers observe on an account switch
     setWallets([]);
     setAllTransactions([]);
+    /** Read again once the next connection answers; until then the previous account's
+     *  setting would stand in for this one's. */
+    setSdkStableBalanceActive(undefined);
     setHasMoreTransactions(false);
     setLoadingMore(false);
     rawTxOffsetRef.current = 0;

@@ -93,7 +93,7 @@ export const useRecoveryBundleRefresh = (): void => {
   const { activeAccount } = useAccountRegistry();
   const accountId = activeAccount?.type === AccountType.SelfCustodial ? activeAccount.id : null;
   const network = useSparkNetwork();
-  const { status, lastPaymentEventKey } = useSelfCustodialWallet();
+  const { status, lastPaymentEventKey, connectedAccountId } = useSelfCustodialWallet();
   const { backupState } = useBackupState();
   // The same condition the upload itself checks, so the effect below fires
   // the moment a cloud seed backup completes.
@@ -113,7 +113,13 @@ export const useRecoveryBundleRefresh = (): void => {
     if (cancelled.paymentEventKey) lastHandledEventKeyRef.current = null;
   }, []);
 
-  const walletReady = status === ActiveWalletStatus.Ready || status === ActiveWalletStatus.Degraded;
+  // The status and the payment key belong to the connected SDK. On the commit
+  // that switches accounts that is still the previous account's, so its
+  // payment would schedule a refresh for the new one.
+  const walletReady =
+    accountId !== null &&
+    connectedAccountId === accountId &&
+    (status === ActiveWalletStatus.Ready || status === ActiveWalletStatus.Degraded);
 
   // A pending timer closes over the previous account's id, network, and
   // mnemonic lookup, so it must not survive an account or network switch -

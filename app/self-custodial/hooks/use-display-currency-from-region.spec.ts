@@ -173,7 +173,7 @@ describe('useDisplayCurrencyFromRegion', () => {
       ...mockPersistentState,
       selfCustodialDisplayCurrencyByAccountId: { [SELF_CUSTODIAL_ID]: 'CRC' },
     };
-    rerender(undefined);
+    await rerender(undefined);
 
     // Still only the one write: the answered preference is what stops the second, not
     // the absence of a list.

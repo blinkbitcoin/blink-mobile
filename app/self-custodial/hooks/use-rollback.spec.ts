@@ -226,7 +226,7 @@ describe('useSelfCustodialRollback', () => {
   describe('shouldShowUnavailable matrix', () => {
     type AnyAccount = typeof selfCustodialAccount | typeof custodialAccount;
     const renderWith = async (overrides: { activeAccount?: AnyAccount; accounts?: AnyAccount[] }) =>
-      renderHook(() =>
+      await renderHook(() =>
         useSelfCustodialRollback({
           activeAccount: overrides.activeAccount ?? selfCustodialAccount,
           accounts: overrides.accounts ?? [selfCustodialAccount],

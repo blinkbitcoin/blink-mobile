@@ -1116,7 +1116,7 @@ describe('useSdkLifecycle: connectivity and retries', () => {
       mockInitSdk.mockResolvedValue(sdk);
       const listener = captureListener();
 
-      renderHook(() => useSdkLifecycle('acct-1', 0));
+      await renderHook(() => useSdkLifecycle('acct-1', 0));
       await waitFor(() => {
         expect(listener.current).not.toBeNull();
       });
@@ -1253,7 +1253,7 @@ describe('useSdkLifecycle edge paths', () => {
     };
 
     const renderAccount = async () =>
-      renderHook(({ accountId }: { accountId: string }) => useSdkLifecycle(accountId, 0), {
+      await renderHook(({ accountId }: { accountId: string }) => useSdkLifecycle(accountId, 0), {
         initialProps: { accountId: 'acct-A' },
       });
 
@@ -2160,5 +2160,40 @@ describe('useSdkLifecycle: payment observers', () => {
     unsubscribe();
 
     expect(live).toEqual([false]);
+  });
+});
+
+describe('useSdkLifecycle: the stable balance setting across an account switch', () => {
+  beforeEach(resetMocks);
+
+  /** The next connection reads its own setting, and until it answers the previous
+   *  account's must not stand in for it: Anon Mode would act on it for the new account. */
+  it("forgets the previous account's stable balance setting until the next one answers", async () => {
+    let answerForB: (settings: { stableBalanceActiveLabel?: string }) => void = () => {};
+    mockGetUserSettings
+      .mockResolvedValueOnce({ stableBalanceActiveLabel: 'USD' })
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            answerForB = resolve;
+          }),
+      );
+    mockInitSdk.mockResolvedValueOnce(buildSdk('sdk-A')).mockResolvedValueOnce(buildSdk('sdk-B'));
+    captureListener();
+
+    const { result, rerender } = await renderHook(
+      ({ accountId }: { accountId: string }) => useSdkLifecycle(accountId, 0),
+      { initialProps: { accountId: 'acct-A' } },
+    );
+    await waitFor(() => expect(result.current.sdkStableBalanceActive).toBe(true));
+
+    await rerender({ accountId: 'acct-B' });
+    await waitFor(() => expect(result.current.connectedAccountId).toBe('acct-B'));
+    expect(result.current.sdkStableBalanceActive).toBeUndefined();
+
+    await act(async () => {
+      answerForB({ stableBalanceActiveLabel: undefined });
+    });
+    expect(result.current.sdkStableBalanceActive).toBe(false);
   });
 });
