@@ -1,13 +1,12 @@
-import * as React from "react"
+import { useI18nContext } from '@app/i18n/i18n-react';
 
-import { Text, TextProps } from "@rn-vui/themed"
-
-import { useI18nContext } from "@app/i18n/i18n-react"
+import { Text, type TextProps } from '@rn-vui/themed';
+import type * as React from 'react';
 
 type Props = {
-  type?: TextProps["type"]
-  style?: TextProps["style"]
-}
+  type?: TextProps['type'];
+  style?: TextProps['style'];
+};
 
 /**
  * The sanctions copy is one message split across two keys. The banner, the modal
@@ -16,13 +15,13 @@ type Props = {
  * style.
  */
 export const RestrictedRegionBody: React.FC<Props> = ({ type, style }) => {
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
   return (
     <Text type={type} style={style}>
       {LL.RestrictedRegion.body()}
-      {"\n\n"}
+      {'\n\n'}
       {LL.RestrictedRegion.bodyReturn()}
     </Text>
-  )
-}
+  );
+};

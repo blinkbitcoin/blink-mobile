@@ -1,9 +1,9 @@
 type CustodialEligibilityInputs = {
   /** Undefined when the location never resolved, which is itself a refusal. */
-  country: string | undefined
-  accountCount: number
-  custodialFirstSignupBlockedCountries: string[]
-}
+  country: string | undefined;
+  accountCount: number;
+  custodialFirstSignupBlockedCountries: string[];
+};
 
 /**
  * Pure compliance decision. Fails closed on an unresolved country, since an untrusted
@@ -15,10 +15,10 @@ export const decideCustodialEligibility = ({
   accountCount,
   custodialFirstSignupBlockedCountries,
 }: CustodialEligibilityInputs): boolean => {
-  if (country === undefined) return false
+  if (country === undefined) return false;
 
-  const isFirstSignup = accountCount === 0
-  const isFirstSignupBlocked = custodialFirstSignupBlockedCountries.includes(country)
+  const isFirstSignup = accountCount === 0;
+  const isFirstSignupBlocked = custodialFirstSignupBlockedCountries.includes(country);
 
-  return !(isFirstSignup && isFirstSignupBlocked)
-}
+  return !(isFirstSignup && isFirstSignupBlocked);
+};

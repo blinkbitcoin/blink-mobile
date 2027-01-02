@@ -1,7 +1,8 @@
-import React, { useEffect } from "react"
+import type React from 'react';
+import { useEffect } from 'react';
 
-import { finishPendingSdkLogReset } from "../diagnostics/sdk-log-files"
-import { finishPendingStorageRemovals } from "../storage/storage-removal"
+import { finishPendingSdkLogReset } from '../diagnostics/sdk-log-files';
+import { finishPendingStorageRemovals } from '../storage/storage-removal';
 
 /**
  * Root-level host: what a deleted wallet left pending, a log reset and its storage
@@ -10,8 +11,8 @@ import { finishPendingStorageRemovals } from "../storage/storage-removal"
  */
 export const LaunchCleanupMount: React.FC = () => {
   useEffect(() => {
-    finishPendingSdkLogReset()
-    finishPendingStorageRemovals()
-  }, [])
-  return null
-}
+    finishPendingSdkLogReset();
+    finishPendingStorageRemovals();
+  }, []);
+  return null;
+};

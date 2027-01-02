@@ -1,0 +1,1421 @@
+{
+  "decisions": [],
+  "design": [
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "color",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "color",
+        "code": "DS001",
+        "count": 1,
+        "detail": "1 place writes #e4e9ee where light._lighterGrey (#e6ebef) is the token; 1 of them is a near-twin that reads as the same hue and drifts on its own. A palette change would miss every one.",
+        "hash": "d50f92868bceb7bd2b4b0cda6d3fc1ae724b218d",
+        "key": "DS001:light._lighterGrey",
+        "options": [
+          "Use light._lighterGrey in their place (recommended)",
+          "Add the near-twins as tokens of their own",
+          "Keep as-is"
+        ],
+        "title": "1 literal within reach of light._lighterGrey",
+        "viz": {
+          "items": [
+            {
+              "label": "light._lighterGrey",
+              "token": true,
+              "value": "#e6ebef"
+            },
+            {
+              "count": 1,
+              "label": "#e4e9ee (3 off)",
+              "value": "#e4e9ee"
+            }
+          ],
+          "kind": "swatches"
+        },
+        "where": [
+          {
+            "file": "app/components/atomic/galoy-slider-button/galoy-slider-button.tsx",
+            "line": 172
+          }
+        ]
+      },
+      "hash": "d50f92868bceb7bd2b4b0cda6d3fc1ae724b218d",
+      "id": "dd-mu82q79l-plpfz4",
+      "key": "DS001:light._lighterGrey",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "color",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "color",
+        "code": "DS001",
+        "count": 1,
+        "detail": "1 place writes #f7931a where light.primary4 (#fe990d) is the token; 1 of them is a near-twin that reads as the same hue and drifts on its own. A palette change would miss every one.",
+        "hash": "39373e8100276a475c541d0a7504d61a6661530c",
+        "key": "DS001:light.primary4",
+        "options": [
+          "Use light.primary4 in their place (recommended)",
+          "Add the near-twins as tokens of their own",
+          "Keep as-is"
+        ],
+        "title": "1 literal within reach of light.primary4",
+        "viz": {
+          "items": [
+            {
+              "label": "light.primary4",
+              "token": true,
+              "value": "#fe990d"
+            },
+            {
+              "count": 1,
+              "label": "#f7931a (16 off)",
+              "value": "#f7931a"
+            }
+          ],
+          "kind": "swatches"
+        },
+        "where": [
+          {
+            "file": "app/components/map-component/pin-shape.tsx",
+            "line": 27
+          }
+        ]
+      },
+      "hash": "39373e8100276a475c541d0a7504d61a6661530c",
+      "id": "dd-mu82q79l-grcj8c",
+      "key": "DS001:light.primary4",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "color",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "color",
+        "code": "DS002",
+        "count": 9,
+        "detail": "6 tokens and 3 literals paint blue: variants that arrived with copied palettes and hand-darkened states. One hue per semantic, with its tints derived, keeps them together.",
+        "hash": "0e390a69b831a02c639604bce0ddef9ed8668761",
+        "key": "DS002:blue",
+        "options": [
+          "One hue per semantic; every tint and state derived from it (recommended)",
+          "Two per semantic: a base and a text variant; retire the rest",
+          "Keep the variety"
+        ],
+        "title": "9 blues for one semantic",
+        "viz": {
+          "items": [
+            {
+              "label": "light._lightBlue",
+              "token": true,
+              "value": "#3553ff"
+            },
+            {
+              "label": "light._blue",
+              "token": true,
+              "value": "#3050c4"
+            },
+            {
+              "label": "light._sky",
+              "token": true,
+              "value": "#c3ccff"
+            },
+            {
+              "label": "light.blue5",
+              "token": true,
+              "value": "#4453e2"
+            },
+            {
+              "label": "light.grey0",
+              "token": true,
+              "value": "#3a3c51"
+            },
+            {
+              "label": "dark.blue5",
+              "token": true,
+              "value": "#f0f0f7"
+            },
+            {
+              "count": 1,
+              "label": "#453aa4",
+              "token": false,
+              "value": "#453aa4"
+            },
+            {
+              "count": 1,
+              "label": "#8d9edd",
+              "token": false,
+              "value": "#8d9edd"
+            },
+            {
+              "count": 1,
+              "label": "#a1cfe6",
+              "token": false,
+              "value": "#a1cfe6"
+            }
+          ],
+          "kind": "swatches"
+        },
+        "where": [
+          {
+            "file": "app/components/map-component/pin-shape.tsx",
+            "line": 26
+          },
+          {
+            "file": "app/components/telegram-login/telegram-button.tsx",
+            "line": 56
+          },
+          {
+            "file": "app/screens/developer-screen/developer-screen.tsx",
+            "line": 146
+          }
+        ]
+      },
+      "hash": "0e390a69b831a02c639604bce0ddef9ed8668761",
+      "id": "dd-mu82q79l-b1paye",
+      "key": "DS002:blue",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "text",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "text",
+        "code": "DS003",
+        "count": 43,
+        "detail": "The scale names 12 / 14 / 16 / 18 / 20 / 24; 43 places write 13, 10, 15, 32, 11, 26, 17, 50, 28, 48 instead. Sweep each onto the nearest step, or admit the step.",
+        "hash": "c26a0806d738eebd4e6ad2d9e6dc7559999e150e",
+        "key": "DS003:off-scale",
+        "options": [
+          "Sweep every off-scale size onto the nearest step (recommended)",
+          "Admit the most used ones as new steps",
+          "Keep as-is"
+        ],
+        "title": "10 type sizes off the scale",
+        "viz": {
+          "items": [
+            {
+              "label": "12px",
+              "token": true,
+              "value": 12
+            },
+            {
+              "label": "14px",
+              "token": true,
+              "value": 14
+            },
+            {
+              "label": "16px",
+              "token": true,
+              "value": 16
+            },
+            {
+              "label": "18px",
+              "token": true,
+              "value": 18
+            },
+            {
+              "label": "20px",
+              "token": true,
+              "value": 20
+            },
+            {
+              "label": "24px",
+              "token": true,
+              "value": 24
+            },
+            {
+              "count": 14,
+              "label": "13px",
+              "value": 13
+            },
+            {
+              "count": 7,
+              "label": "10px",
+              "value": 10
+            },
+            {
+              "count": 6,
+              "label": "15px",
+              "value": 15
+            },
+            {
+              "count": 4,
+              "label": "32px",
+              "value": 32
+            },
+            {
+              "count": 3,
+              "label": "11px",
+              "value": 11
+            },
+            {
+              "count": 3,
+              "label": "26px",
+              "value": 26
+            },
+            {
+              "count": 2,
+              "label": "17px",
+              "value": 17
+            },
+            {
+              "count": 2,
+              "label": "50px",
+              "value": 50
+            },
+            {
+              "count": 1,
+              "label": "28px",
+              "value": 28
+            },
+            {
+              "count": 1,
+              "label": "48px",
+              "value": 48
+            }
+          ],
+          "kind": "sizes"
+        },
+        "where": [
+          {
+            "file": "app/components/atomic/galoy-icon-button/galoy-icon-button.tsx",
+            "line": 216
+          },
+          {
+            "file": "app/components/balance-header/balance-header.tsx",
+            "line": 115
+          },
+          {
+            "file": "app/components/balance-header/balance-header.tsx",
+            "line": 131
+          },
+          {
+            "file": "app/components/blink-card/blink-card.tsx",
+            "line": 149
+          },
+          {
+            "file": "app/components/card-screen/input-field.tsx",
+            "line": 261
+          },
+          {
+            "file": "app/components/card-screen/statement-item.tsx",
+            "line": 95
+          },
+          {
+            "file": "app/components/card-screen/status-badge.tsx",
+            "line": 60
+          },
+          {
+            "file": "app/components/circle/circle.tsx",
+            "line": 144
+          },
+          {
+            "file": "app/components/currency-keyboard/currency-keyboard.tsx",
+            "line": 146
+          },
+          {
+            "file": "app/components/map-component/add-place-sheet.tsx",
+            "line": 293
+          },
+          {
+            "file": "app/components/map-component/add-place-sheet.tsx",
+            "line": 316
+          },
+          {
+            "file": "app/components/map-component/category-filter-sheet.tsx",
+            "line": 170
+          }
+        ]
+      },
+      "hash": "c26a0806d738eebd4e6ad2d9e6dc7559999e150e",
+      "id": "dd-mu82q79l-c5pdjn",
+      "key": "DS003:off-scale",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "radius",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "radius",
+        "code": "DS004",
+        "count": 23,
+        "detail": "0 / 2 / 3 / 4 / 5 / 6 / 8 / 9 / 10 / 12 / 13 / 14 / 16 / 20 / 22 / 23 / 24 / 26 / 28 / 30 / 32 / 35 / 40px, chosen per component. The value used most, 8px (×80), is not a token: the tokens contradict the de-facto default. A three-step scale (small controls, the default, cards) plus the pill covers an app.",
+        "hash": "5a01f23649f2fbb21c76068b770937b2ba91c903",
+        "key": "DS004:radii",
+        "options": [
+          "A three-step scale plus the pill; sweep every radius onto it (recommended)",
+          "One radius everywhere",
+          "Keep the zoo"
+        ],
+        "title": "23 corner radii",
+        "viz": {
+          "items": [
+            {
+              "label": "theme.components.Button.containerStyle.borderRadius",
+              "token": true,
+              "value": 50
+            },
+            {
+              "label": "theme.components.Button.buttonStyle.borderRadius",
+              "token": true,
+              "value": 50
+            },
+            {
+              "count": 80,
+              "label": "8px",
+              "value": 8
+            },
+            {
+              "count": 35,
+              "label": "12px",
+              "value": 12
+            },
+            {
+              "count": 28,
+              "label": "10px",
+              "value": 10
+            },
+            {
+              "count": 19,
+              "label": "20px",
+              "value": 20
+            },
+            {
+              "count": 17,
+              "label": "16px",
+              "value": 16
+            },
+            {
+              "count": 8,
+              "label": "24px",
+              "value": 24
+            },
+            {
+              "count": 5,
+              "label": "2px",
+              "value": 2
+            },
+            {
+              "count": 5,
+              "label": "22px",
+              "value": 22
+            },
+            {
+              "count": 5,
+              "label": "30px",
+              "value": 30
+            },
+            {
+              "count": 5,
+              "label": "40px",
+              "value": 40
+            },
+            {
+              "count": 4,
+              "label": "13px",
+              "value": 13
+            },
+            {
+              "count": 3,
+              "label": "4px",
+              "value": 4
+            },
+            {
+              "count": 2,
+              "label": "14px",
+              "value": 14
+            },
+            {
+              "count": 2,
+              "label": "23px",
+              "value": 23
+            },
+            {
+              "count": 2,
+              "label": "3px",
+              "value": 3
+            },
+            {
+              "count": 2,
+              "label": "32px",
+              "value": 32
+            },
+            {
+              "count": 2,
+              "label": "6px",
+              "value": 6
+            },
+            {
+              "count": 1,
+              "label": "0px",
+              "value": 0
+            },
+            {
+              "count": 1,
+              "label": "26px",
+              "value": 26
+            },
+            {
+              "count": 1,
+              "label": "28px",
+              "value": 28
+            },
+            {
+              "count": 1,
+              "label": "35px",
+              "value": 35
+            },
+            {
+              "count": 1,
+              "label": "5px",
+              "value": 5
+            },
+            {
+              "count": 1,
+              "label": "9px",
+              "value": 9
+            }
+          ],
+          "kind": "radii"
+        },
+        "where": [
+          {
+            "file": "app/components/action-button/action-button.tsx",
+            "line": 49
+          },
+          {
+            "file": "app/components/action-field/action-field.tsx",
+            "line": 66
+          },
+          {
+            "file": "app/components/amount-badge/amount-badge.tsx",
+            "line": 128
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 152
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 170
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 174
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 175
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 180
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 181
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 197
+          },
+          {
+            "file": "app/components/amount-input/amount-input-button.tsx",
+            "line": 66
+          },
+          {
+            "file": "app/components/amount-input/amount-input-modal.tsx",
+            "line": 113
+          }
+        ]
+      },
+      "hash": "5a01f23649f2fbb21c76068b770937b2ba91c903",
+      "id": "dd-mu82q79l-e2lbi4",
+      "key": "DS004:radii",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "text",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "text",
+        "code": "DS006",
+        "count": 3,
+        "detail": "300, 800 beside the standard 400 / 500 / 600 / 700; 700 spelled 700 and bold. One ramp, one spelling: a weight the font does not carry falls back silently.",
+        "hash": "b33f7935512d7dbd8cc4239e8c5517d15a7068de",
+        "key": "DS006:weights",
+        "options": [
+          "Standardise on 400 / 500 / 600 / 700, one spelling (recommended)",
+          "Bless the intermediates as named steps",
+          "Keep the mix"
+        ],
+        "title": "Weights outside the ramp",
+        "viz": {
+          "items": [
+            {
+              "count": 108,
+              "label": "700",
+              "value": 700
+            },
+            {
+              "count": 70,
+              "label": "400",
+              "value": 400
+            },
+            {
+              "count": 28,
+              "label": "600",
+              "value": 600
+            },
+            {
+              "count": 4,
+              "label": "500",
+              "value": 500
+            },
+            {
+              "count": 1,
+              "label": "300",
+              "value": 300
+            },
+            {
+              "count": 1,
+              "label": "800",
+              "value": 800
+            }
+          ],
+          "kind": "weights"
+        },
+        "where": [
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 211
+          },
+          {
+            "file": "app/components/atomic/currency-pill/currency-pill.tsx",
+            "line": 13
+          },
+          {
+            "file": "app/components/atomic/currency-pill/currency-pill.tsx",
+            "line": 161
+          },
+          {
+            "file": "app/components/atomic/galoy-currency-bubble-text/galoy-currency-bubble-text.tsx",
+            "line": 100
+          },
+          {
+            "file": "app/components/balance-header/balance-header.tsx",
+            "line": 116
+          },
+          {
+            "file": "app/components/blink-card/blink-card.tsx",
+            "line": 134
+          },
+          {
+            "file": "app/components/card-screen/add-to-wallet-button.tsx",
+            "line": 71
+          },
+          {
+            "file": "app/components/card-screen/card-status-layout.tsx",
+            "line": 124
+          },
+          {
+            "file": "app/components/card-screen/info-card.tsx",
+            "line": 119
+          },
+          {
+            "file": "app/components/card-screen/info-card.tsx",
+            "line": 126
+          },
+          {
+            "file": "app/components/card-screen/info-row.tsx",
+            "line": 67
+          },
+          {
+            "file": "app/components/card-screen/statement-item.tsx",
+            "line": 83
+          }
+        ]
+      },
+      "hash": "b33f7935512d7dbd8cc4239e8c5517d15a7068de",
+      "id": "dd-mu82q79l-vscj1k",
+      "key": "DS006:weights",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "component",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "component",
+        "code": "DS007",
+        "count": 2,
+        "detail": "app/components/amount-input-screen/amount-input-screen.tsx and app/components/transfer-amount-input/amount-input-screen.tsx each declare it (AmountInputScreen, AmountInputScreen); two recipes for one thing drift apart, and the later one may silently win.",
+        "hash": "fce91519327f8da143afba1ceeb69d995221879c",
+        "key": "DS007:amountinputscreen",
+        "options": [
+          "Keep one and point the other's uses at it (recommended)",
+          "Rename them so both survive as different things",
+          "Keep as-is"
+        ],
+        "title": "2 definitions of one amountinputscreen",
+        "viz": {
+          "items": [
+            {
+              "count": 2,
+              "label": "AmountInputScreen",
+              "value": "app/components/amount-input-screen/amount-input-screen.tsx"
+            },
+            {
+              "count": 2,
+              "label": "AmountInputScreen",
+              "value": "app/components/transfer-amount-input/amount-input-screen.tsx"
+            }
+          ],
+          "kind": "names"
+        },
+        "where": [
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen.tsx",
+            "line": 120
+          },
+          {
+            "file": "app/components/transfer-amount-input/amount-input-screen.tsx",
+            "line": 133
+          }
+        ]
+      },
+      "hash": "fce91519327f8da143afba1ceeb69d995221879c",
+      "id": "dd-mu82q79l-i6ntl9",
+      "key": "DS007:amountinputscreen",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "component",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "component",
+        "code": "DS007",
+        "count": 2,
+        "detail": "app/components/amount-input-screen/amount-input-screen-ui.tsx and app/components/transfer-amount-input/amount-input-screen-ui.tsx each declare it (AmountInputScreenUI, AmountInputScreenUI); two recipes for one thing drift apart, and the later one may silently win.",
+        "hash": "b068c0f3667424820c4350dc710b6c1d0dfb25c9",
+        "key": "DS007:amountinputscreenui",
+        "options": [
+          "Keep one and point the other's uses at it (recommended)",
+          "Rename them so both survive as different things",
+          "Keep as-is"
+        ],
+        "title": "2 definitions of one amountinputscreenui",
+        "viz": {
+          "items": [
+            {
+              "count": 2,
+              "label": "AmountInputScreenUI",
+              "value": "app/components/amount-input-screen/amount-input-screen-ui.tsx"
+            },
+            {
+              "count": 2,
+              "label": "AmountInputScreenUI",
+              "value": "app/components/transfer-amount-input/amount-input-screen-ui.tsx"
+            }
+          ],
+          "kind": "names"
+        },
+        "where": [
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 30
+          },
+          {
+            "file": "app/components/transfer-amount-input/amount-input-screen-ui.tsx",
+            "line": 16
+          }
+        ]
+      },
+      "hash": "b068c0f3667424820c4350dc710b6c1d0dfb25c9",
+      "id": "dd-mu82q79l-2z8ut9",
+      "key": "DS007:amountinputscreenui",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "component",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "component",
+        "code": "DS007",
+        "count": 2,
+        "detail": "app/components/card-screen/checkbox-row.tsx and app/components/checkbox-row/checkbox-row.tsx each declare it (CheckboxRow, CheckboxRow); two recipes for one thing drift apart, and the later one may silently win.",
+        "hash": "5b581e3d92fb737909884b4e471ac70157d29da4",
+        "key": "DS007:checkboxrow",
+        "options": [
+          "Keep one and point the other's uses at it (recommended)",
+          "Rename them so both survive as different things",
+          "Keep as-is"
+        ],
+        "title": "2 definitions of one checkboxrow",
+        "viz": {
+          "items": [
+            {
+              "count": 12,
+              "label": "CheckboxRow",
+              "value": "app/components/card-screen/checkbox-row.tsx"
+            },
+            {
+              "count": 12,
+              "label": "CheckboxRow",
+              "value": "app/components/checkbox-row/checkbox-row.tsx"
+            }
+          ],
+          "kind": "names"
+        },
+        "where": [
+          {
+            "file": "app/components/card-screen/checkbox-row.tsx",
+            "line": 12
+          },
+          {
+            "file": "app/components/checkbox-row/checkbox-row.tsx",
+            "line": 16
+          }
+        ]
+      },
+      "hash": "5b581e3d92fb737909884b4e471ac70157d29da4",
+      "id": "dd-mu82q79l-t703hr",
+      "key": "DS007:checkboxrow",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "spacing",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "spacing",
+        "code": "DS008",
+        "count": 33,
+        "detail": "4 / 5 / 8 / 10 / 12 / 14 / 16 / 20 carry 77% of the padding and gaps; 316 places use the other 33 values (6, 15, 24, 40, 3, 18, 30, 32, 2, 28, …). The tail is what nobody chose.",
+        "hash": "9857b8ca90ef9d660667ac48086777d2118f9036",
+        "key": "DS008:spacing",
+        "options": [
+          "Name the ladder as a spacing scale and snap the tail onto it (recommended)",
+          "Keep the ladder unnamed; snap only the values used once or twice",
+          "Keep as-is"
+        ],
+        "title": "41 spacing values, 8 of them a ladder",
+        "viz": {
+          "items": [
+            {
+              "count": 39,
+              "label": "4",
+              "token": true,
+              "value": 4
+            },
+            {
+              "count": 46,
+              "label": "5",
+              "token": true,
+              "value": 5
+            },
+            {
+              "count": 100,
+              "label": "8",
+              "token": true,
+              "value": 8
+            },
+            {
+              "count": 191,
+              "label": "10",
+              "token": true,
+              "value": 10
+            },
+            {
+              "count": 119,
+              "label": "12",
+              "token": true,
+              "value": 12
+            },
+            {
+              "count": 131,
+              "label": "14",
+              "token": true,
+              "value": 14
+            },
+            {
+              "count": 85,
+              "label": "16",
+              "token": true,
+              "value": 16
+            },
+            {
+              "count": 353,
+              "label": "20",
+              "token": true,
+              "value": 20
+            },
+            {
+              "count": 38,
+              "label": "6",
+              "value": 6
+            },
+            {
+              "count": 36,
+              "label": "15",
+              "value": 15
+            },
+            {
+              "count": 33,
+              "label": "24",
+              "value": 24
+            },
+            {
+              "count": 29,
+              "label": "40",
+              "value": 40
+            },
+            {
+              "count": 27,
+              "label": "3",
+              "value": 3
+            },
+            {
+              "count": 22,
+              "label": "18",
+              "value": 18
+            },
+            {
+              "count": 21,
+              "label": "30",
+              "value": 30
+            },
+            {
+              "count": 20,
+              "label": "32",
+              "value": 32
+            },
+            {
+              "count": 18,
+              "label": "2",
+              "value": 2
+            },
+            {
+              "count": 7,
+              "label": "28",
+              "value": 28
+            },
+            {
+              "count": 7,
+              "label": "7",
+              "value": 7
+            },
+            {
+              "count": 6,
+              "label": "11",
+              "value": 11
+            }
+          ],
+          "kind": "sizes"
+        },
+        "where": [
+          {
+            "file": "app/components/action-field/action-field.tsx",
+            "line": 52
+          },
+          {
+            "file": "app/components/amount-badge/amount-badge.tsx",
+            "line": 127
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 146
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 171
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 176
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 177
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 182
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 183
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 224
+          },
+          {
+            "file": "app/components/app-update/app-update.tsx",
+            "line": 38
+          },
+          {
+            "file": "app/components/atomic/currency-pill/currency-pill.tsx",
+            "line": 140
+          },
+          {
+            "file": "app/components/atomic/currency-pill/currency-pill.tsx",
+            "line": 153
+          }
+        ]
+      },
+      "hash": "9857b8ca90ef9d660667ac48086777d2118f9036",
+      "id": "dd-mu82q79l-hh289m",
+      "key": "DS008:spacing",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "font",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "font",
+        "code": "DS009",
+        "count": 2,
+        "detail": "\"SourceSansPro-Regular\", \"Source Sans Pro\" name the same face; a renderer that matches by string loads a different file or none.",
+        "hash": "596e0fb0e0559483d7e29d8dc73a1e5507e25491",
+        "key": "DS009:sourcesanspro",
+        "options": [
+          "Define the family once as a token and reference it (recommended)",
+          "Keep as-is"
+        ],
+        "title": "One family spelled 2 ways",
+        "viz": {
+          "items": [
+            {
+              "count": 3,
+              "label": "SourceSansPro-Regular",
+              "token": true,
+              "value": "SourceSansPro-Regular"
+            },
+            {
+              "count": 64,
+              "label": "Source Sans Pro",
+              "token": false,
+              "value": "Source Sans Pro"
+            }
+          ],
+          "kind": "families"
+        },
+        "where": [
+          {
+            "file": "app/components/action-field/action-field.tsx",
+            "line": 57
+          },
+          {
+            "file": "app/components/action-field/action-field.tsx",
+            "line": 73
+          },
+          {
+            "file": "app/components/blink-card/blink-card.tsx",
+            "line": 117
+          },
+          {
+            "file": "app/components/blink-card/blink-card.tsx",
+            "line": 135
+          },
+          {
+            "file": "app/components/blink-card/blink-card.tsx",
+            "line": 150
+          },
+          {
+            "file": "app/components/blink-card/blink-card.tsx",
+            "line": 161
+          },
+          {
+            "file": "app/components/blink-card/blink-card.tsx",
+            "line": 205
+          },
+          {
+            "file": "app/components/blink-card/blink-card.tsx",
+            "line": 213
+          },
+          {
+            "file": "app/components/card-screen/add-to-wallet-button.tsx",
+            "line": 70
+          },
+          {
+            "file": "app/components/card-screen/avatar-initial.tsx",
+            "line": 49
+          },
+          {
+            "file": "app/components/card-screen/card-status-layout.tsx",
+            "line": 123
+          },
+          {
+            "file": "app/components/card-screen/card-status-layout.tsx",
+            "line": 132
+          }
+        ]
+      },
+      "hash": "596e0fb0e0559483d7e29d8dc73a1e5507e25491",
+      "id": "dd-mu82q79l-m2p83t",
+      "key": "DS009:sourcesanspro",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "shadow",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "shadow",
+        "code": "DS010",
+        "count": 5,
+        "detail": "Elevation is drawn 5 ways; each is a decision nobody made twice on purpose. Two or three named levels cover tooltips, menus, and dialogs.",
+        "hash": "cf33134d0c1e5fb93f33836316ca42e970059f2b",
+        "key": "DS010:shadows",
+        "options": [
+          "Two or three named elevation levels; every shadow reads one (recommended)",
+          "Keep the recipes but name each survivor",
+          "Keep as-is"
+        ],
+        "title": "5 shadow recipes and no shadow token",
+        "viz": {
+          "items": [
+            {
+              "count": 3,
+              "label": "4",
+              "value": "4"
+            },
+            {
+              "count": 2,
+              "label": "3.84",
+              "value": "3.84"
+            },
+            {
+              "count": 1,
+              "label": "2.5",
+              "value": "2.5"
+            },
+            {
+              "count": 1,
+              "label": "3",
+              "value": "3"
+            },
+            {
+              "count": 1,
+              "label": "8",
+              "value": "8"
+            }
+          ],
+          "kind": "shadows"
+        },
+        "where": [
+          {
+            "file": "app/components/atomic/switch/switch.tsx",
+            "line": 122
+          },
+          {
+            "file": "app/components/atomic/switch/switch.tsx",
+            "line": 123
+          },
+          {
+            "file": "app/components/map-component/map-search-bar.tsx",
+            "line": 106
+          },
+          {
+            "file": "app/components/map-component/map-search-bar.tsx",
+            "line": 107
+          },
+          {
+            "file": "app/components/map-component/map-search-bar.tsx",
+            "line": 126
+          },
+          {
+            "file": "app/components/map-component/map-search-bar.tsx",
+            "line": 127
+          },
+          {
+            "file": "app/components/wallet-selector/wallet-toggle-button.tsx",
+            "line": 52
+          },
+          {
+            "file": "app/screens/earns-screen/earns-quiz.tsx",
+            "line": 63
+          }
+        ]
+      },
+      "hash": "cf33134d0c1e5fb93f33836316ca42e970059f2b",
+      "id": "dd-mu82q79l-dwtucj",
+      "key": "DS010:shadows",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "icon",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "icon",
+        "code": "DS011",
+        "count": 3,
+        "detail": "The registry is app/components/atomic/galoy-icon/galoy-icon.tsx; 2 from Icon, 1 from phosphor are named straight in 2 other files. Icons outside the registry miss its sizes and weights.",
+        "hash": "36be592f3ed39ae4ba5d18f687322dad57254c37",
+        "key": "DS011:outside-registry",
+        "options": [
+          "Add them to the registry and render through it (recommended)",
+          "Keep as-is"
+        ],
+        "title": "3 icons drawn outside the registry",
+        "viz": {
+          "items": [
+            {
+              "count": 1,
+              "label": "chevron-down",
+              "value": "Icon"
+            },
+            {
+              "count": 1,
+              "label": "checkmark",
+              "value": "Icon"
+            },
+            {
+              "count": 1,
+              "label": "QrCode",
+              "value": "phosphor"
+            }
+          ],
+          "kind": "names"
+        },
+        "where": [
+          {
+            "file": "app/components/card-screen/dropdown.tsx",
+            "line": 90
+          },
+          {
+            "file": "app/components/card-screen/dropdown.tsx",
+            "line": 128
+          },
+          {
+            "file": "app/screens/settings-screen/settings/account-static-qr.tsx",
+            "line": 6
+          }
+        ]
+      },
+      "hash": "36be592f3ed39ae4ba5d18f687322dad57254c37",
+      "id": "dd-mu82q79l-6ik1gt",
+      "key": "DS011:outside-registry",
+      "note": null
+    },
+    {
+      "at": "2026-09-19T07:36:31.305Z",
+      "by": "ihaveadifferentname",
+      "category": "text",
+      "code": null,
+      "conflict": "drift",
+      "decision": "open",
+      "figma": null,
+      "finding": {
+        "category": "text",
+        "code": "DS012",
+        "count": 312,
+        "detail": "The tokens declare a type scale, yet 312 places in 149 files set a size by hand (app/components/map-component/place-sheet.tsx ×12, app/screens/card-screen/card-fee-schedule-screen.tsx ×11, app/screens/earns-screen/earns-quiz.tsx ×10, …). Text set outside the scale drifts with every edit.",
+        "hash": "e5eae28d34c0d49aaa1c2fd17bf1129fc799801d",
+        "key": "DS012:inline-type",
+        "options": [
+          "Set text through the scale's component or styles; sweep the inline sizes (recommended)",
+          "Allow inline sizes only for display text, and name those steps",
+          "Keep as-is"
+        ],
+        "title": "312 inline type sizes beside a 6-step scale",
+        "viz": {
+          "items": [
+            {
+              "count": 90,
+              "label": "14px",
+              "token": true,
+              "value": 14
+            },
+            {
+              "count": 80,
+              "label": "16px",
+              "token": true,
+              "value": 16
+            },
+            {
+              "count": 33,
+              "label": "12px",
+              "token": true,
+              "value": 12
+            },
+            {
+              "count": 27,
+              "label": "18px",
+              "token": true,
+              "value": 18
+            },
+            {
+              "count": 26,
+              "label": "20px",
+              "token": true,
+              "value": 20
+            },
+            {
+              "count": 14,
+              "label": "13px",
+              "token": false,
+              "value": 13
+            },
+            {
+              "count": 13,
+              "label": "24px",
+              "token": true,
+              "value": 24
+            },
+            {
+              "count": 7,
+              "label": "10px",
+              "token": false,
+              "value": 10
+            },
+            {
+              "count": 6,
+              "label": "15px",
+              "token": false,
+              "value": 15
+            },
+            {
+              "count": 4,
+              "label": "32px",
+              "token": false,
+              "value": 32
+            },
+            {
+              "count": 3,
+              "label": "11px",
+              "token": false,
+              "value": 11
+            },
+            {
+              "count": 3,
+              "label": "26px",
+              "token": false,
+              "value": 26
+            }
+          ],
+          "kind": "sizes"
+        },
+        "where": [
+          {
+            "file": "app/components/action-button/action-button.tsx",
+            "line": 55
+          },
+          {
+            "file": "app/components/action-field/action-field.tsx",
+            "line": 56
+          },
+          {
+            "file": "app/components/action-field/action-field.tsx",
+            "line": 72
+          },
+          {
+            "file": "app/components/amount-badge/amount-badge.tsx",
+            "line": 133
+          },
+          {
+            "file": "app/components/amount-input-screen/amount-input-screen-ui.tsx",
+            "line": 210
+          },
+          {
+            "file": "app/components/app-update/app-update.tsx",
+            "line": 33
+          },
+          {
+            "file": "app/components/atomic/currency-pill/currency-pill.tsx",
+            "line": 12
+          },
+          {
+            "file": "app/components/atomic/currency-pill/currency-pill.tsx",
+            "line": 160
+          },
+          {
+            "file": "app/components/atomic/galoy-icon-button/galoy-icon-button.tsx",
+            "line": 216
+          },
+          {
+            "file": "app/components/atomic/galoy-primary-button/galoy-primary-button.tsx",
+            "line": 33
+          },
+          {
+            "file": "app/components/atomic/galoy-secondary-button/galoy-secondary-button.tsx",
+            "line": 67
+          },
+          {
+            "file": "app/components/atomic/galoy-slider-button/galoy-slider-button.tsx",
+            "line": 176
+          }
+        ]
+      },
+      "hash": "e5eae28d34c0d49aaa1c2fd17bf1129fc799801d",
+      "id": "dd-mu82q79l-nlstik",
+      "key": "DS012:inline-type",
+      "note": null
+    }
+  ],
+  "formatVersion": 1
+}

@@ -1,58 +1,60 @@
-import React, { useEffect, useRef } from "react"
+import { Text, useTheme } from '@rn-vui/themed';
+import {
+  getCountryCallingCode,
+  type CountryCode as PhoneNumberCountryCode,
+} from 'libphonenumber-js/mobile';
+import type React from 'react';
+import { useEffect, useRef } from 'react';
 import {
   Platform,
-  StyleProp,
-  TextInput,
-  TextInputProps,
+  type StyleProp,
+  type TextInputInstance,
+  type TextInputProps,
   TouchableOpacity,
-  ViewStyle,
-} from "react-native"
-import {
-  CountryCode as PhoneNumberCountryCode,
-  getCountryCallingCode,
-} from "libphonenumber-js/mobile"
-import CountryPicker, {
-  CountryCode,
+  type ViewStyle,
+} from 'react-native';
+import CountryPickerModal, {
+  type CountryCode,
   DARK_THEME,
   DEFAULT_THEME,
   Flag,
-} from "react-native-country-picker-modal"
-import { Text, useTheme } from "@rn-vui/themed"
+} from 'react-native-country-picker-modal';
 
-const FLAG_SIZE = 24
+const FLAG_SIZE = 24;
 
 /**
  * The modal window slides in over `config_shortAnimTime` (200 ms), and it only gains
  * window focus some time after `onShow`. Focusing after the slide clears both.
  */
-const ANDROID_FILTER_FOCUS_DELAY_MS = 300
+const ANDROID_FILTER_FOCUS_DELAY_MS = 300;
 
 /**
- * Props the library declares through `Component.defaultProps`, which React 19 no longer
- * applies to function components. Every one of them arrives undefined instead, and the
- * flags vanish without a single error: `Flag` returns null when `withFlagButton` is unset,
- * the country list drops its flag column without `withFlag`, and an unset `withEmoji`
- * sends the picker to fetch flag images from a remote host rather than reading the emoji
- * data it already ships. Declaring them here keeps the answer in one place, so a fourth
- * caller cannot be born flagless the way the three before it were.
+ * The flag props, passed explicitly rather than left to the library's defaults. Version 2
+ * declared them through `Component.defaultProps`, which React 19 no longer applies to
+ * function components, so every one arrived undefined and the flags vanished without an
+ * error: `Flag` returned null without `withFlagButton`, the country list dropped its flag
+ * column without `withFlag`, and an unset `withEmoji` fetched flag images from a remote
+ * host instead of using the emoji data the picker ships. Version 3 defaults them in its
+ * parameters, but this component states what it needs, so a library default changing
+ * again cannot take the flags away silently.
  */
 const LIBRARY_FLAG_DEFAULTS = {
   withEmoji: true,
   withFlag: true,
-} as const
+} as const;
 
 const FLAG_BUTTON_DEFAULTS = {
   withEmoji: true,
   withFlagButton: true,
-} as const
+} as const;
 
 export type CountryCodePickerProps = {
-  countryCode?: CountryCode
-  countryCodes: CountryCode[]
-  onSelect: (country: { cca2: string }) => void
-  onClose?: () => void
-  buttonStyle?: StyleProp<ViewStyle>
-}
+  countryCode?: CountryCode;
+  countryCodes: CountryCode[];
+  onSelect: (country: { cca2: string }) => void;
+  onClose?: () => void;
+  buttonStyle?: StyleProp<ViewStyle>;
+};
 
 /**
  * The country code button and its picker, shared by every phone field. Callers supply
@@ -68,9 +70,9 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
 }) => {
   const {
     theme: { mode: themeMode },
-  } = useTheme()
+  } = useTheme();
 
-  const isDarkMode = themeMode === "dark"
+  const isDarkMode = themeMode === 'dark';
 
   /**
    * The library reads the country list once, in an effect keyed on neither the list nor
@@ -78,7 +80,7 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
    * have arrived would therefore leave the modal offering all of them for good, so the
    * list itself decides the identity of the subtree that reads it.
    */
-  const countryListKey = countryCodes.join()
+  const countryListKey = countryCodes.join();
 
   /**
    * Android's Modal shows its window before it lets that window take focus, and
@@ -90,32 +92,32 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
    * opens the keyboard on `autoFocus` as it is. The ref reaches the field because the
    * library spreads these props onto its input.
    */
-  const filterRef = useRef<TextInput>(null)
-  const focusTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const cancelFilterFocus = () => clearTimeout(focusTimer.current)
-  useEffect(() => cancelFilterFocus, [])
+  const filterRef = useRef<TextInputInstance>(null);
+  const focusTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const cancelFilterFocus = () => clearTimeout(focusTimer.current);
+  useEffect(() => cancelFilterFocus, []);
 
-  const filterProps: TextInputProps & { ref: React.Ref<TextInput> } = {
+  const filterProps: TextInputProps & { ref: React.Ref<TextInputInstance> } = {
     ref: filterRef,
-    autoFocus: Platform.OS !== "android",
-  }
+    autoFocus: Platform.OS !== 'android',
+  };
   const modalProps = {
     onShow: () => {
-      if (Platform.OS !== "android") return
-      cancelFilterFocus()
+      if (Platform.OS !== 'android') return;
+      cancelFilterFocus();
       focusTimer.current = setTimeout(
         () => filterRef.current?.focus(),
         ANDROID_FILTER_FOCUS_DELAY_MS,
-      )
+      );
     },
-  }
+  };
   const handleClose = () => {
-    cancelFilterFocus()
-    onClose?.()
-  }
+    cancelFilterFocus();
+    onClose?.();
+  };
 
   return (
-    <CountryPicker
+    <CountryPickerModal
       key={countryListKey}
       {...LIBRARY_FLAG_DEFAULTS}
       theme={isDarkMode ? DARK_THEME : DEFAULT_THEME}
@@ -126,11 +128,7 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
       renderFlagButton={({ countryCode: buttonCountryCode, onOpen }) =>
         buttonCountryCode ? (
           <TouchableOpacity style={buttonStyle} onPress={onOpen}>
-            <Flag
-              {...FLAG_BUTTON_DEFAULTS}
-              countryCode={buttonCountryCode}
-              flagSize={FLAG_SIZE}
-            />
+            <Flag {...FLAG_BUTTON_DEFAULTS} countryCode={buttonCountryCode} flagSize={FLAG_SIZE} />
             <Text type="p1">
               +{getCountryCallingCode(buttonCountryCode as PhoneNumberCountryCode)}
             </Text>
@@ -143,5 +141,5 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
       modalProps={modalProps}
       withCallingCode={true}
     />
-  )
-}
+  );
+};
