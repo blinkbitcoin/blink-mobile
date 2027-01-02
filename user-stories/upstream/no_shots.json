@@ -1339,7 +1339,7 @@
     },
     "home-105": {
       "kind": "none",
-      "reason": "same screen as home-032, whose frame shows it; not photographed on its own"
+      "reason": "the same popup as home-032 with the mandatory copy; the Update required screen takes two app restarts, not photographed on its own"
     },
     "home-106": {
       "kind": "none",
@@ -3244,6 +3244,10 @@
     "settings-119": {
       "kind": "none",
       "reason": "a screen reader is heard, not seen: the row looks the same with and without one"
+    },
+    "settings-120": {
+      "kind": "none",
+      "reason": "the Settings card shows only under a dev scenario; not photographed on its own"
     },
     "transactions-015": {
       "kind": "failed",

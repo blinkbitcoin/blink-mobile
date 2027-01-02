@@ -4,13 +4,46 @@
 # home-105: A build below the minimum must update
 @id:home-105 @area:home @group:banners-and-bulletins @no-shot:none
 @custodial
-Feature: As a Blink operator, I want unsupported builds stopped, so that no one uses a version that is no longer safe.
+Feature: As a Blink user on an unsupported build, I want two chances to postpone, so that I can finish what I'm doing before updating.
 
-  When the build is older than the minimum supported build, a modal "This mobile version is no longer
-  supported" with "Update is mandatory" and "Tap here to update now" covers the screen.
+  When the build is older than the **minimum supported** build, the "New version available" popup
+  shows at every app start and can be dismissed twice, once per session. Once both dismissals are
+  spent, the next app start shows the full-screen "Update required" screen in place of Home, with
+  no X and no "Later".
 
-  Scenario: Update required
+  Scenario: Mandatory update at the first app start
     Given a mandatory app update is required
     And my account is custodial
-    Then I see "This mobile version is no longer supported" and "Update is mandatory"
-    And I see "Tap here to update now"
+    Then I see "New version available"
+    And I see text containing "You can dismiss this modal 2 more times"
+    And I see "Update now" and "Later"
+
+  Scenario: The last dismissal
+    Given a mandatory app update is required
+    And my account is custodial
+    When I tap "Later"
+    And I restart the app
+    Then I see "New version available"
+    And I see text containing "This is the last time you can dismiss this."
+
+  Scenario: Update required once both dismissals are spent
+    Given a mandatory app update is required
+    And my account is custodial
+    When I tap "Later"
+    And I restart the app
+    And I tap "Later"
+    And I restart the app
+    Then I see "Update required" and "We keep everyone on the latest version so that:"
+    And I see "Faster security fixes", "No outdated versions" and "Better support"
+    And I see "Tap Update to get the latest version." and "Update"
+    And I do not see "Later"
+
+  Scenario: Android back keeps the Update required screen
+    Given a mandatory app update is required
+    And my account is custodial
+    When I tap "Later"
+    And I restart the app
+    And I tap "Later"
+    And I restart the app
+    And I press back
+    Then I see "Update required" and "Update"

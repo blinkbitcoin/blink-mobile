@@ -11955,7 +11955,11 @@
       "scenarios": [
         {
           "name": "Update available",
-          "hash": "sha256:1936eaae8bcf4363f138a77e02ab748f9a79c258044b6754668e7312398647ab"
+          "hash": "sha256:5f24ce0110123a548bb7755f0cc72a6d5e6e9502a8dcbda1cf41d6402e58d03b"
+        },
+        {
+          "name": "Later stops the app-start popup",
+          "hash": "sha256:ae5a5b6f605f1b8e3bed908fd6f37f16df03323b9e8af854c36e21d0b0a66347"
         }
       ],
       "hash": "sha256:dbd0aaa1c45ae92b8078a3d310cdbb3f7b5b54c3fce50ea00f67dd6a6518419d",
@@ -11980,15 +11984,27 @@
       ],
       "scenarios": [
         {
-          "name": "Update required",
-          "hash": "sha256:29d9eb8a826ae4ef736c1f44b9c1f7e2840810d9c5ad2682b71ebea6d1943da7"
+          "name": "Mandatory update at the first app start",
+          "hash": "sha256:2dc6c9a99aa259811e65b505b922c7e4f53bd7bb2ae08b4931dc2eb4697a129a"
+        },
+        {
+          "name": "The last dismissal",
+          "hash": "sha256:438b4670b9f77672e72bcbf0d36665d24502693c216ac2f7e28736e8160ecf80"
+        },
+        {
+          "name": "Update required once both dismissals are spent",
+          "hash": "sha256:4fe16b439a3b36e9bbe32c9ef8c2c78051e016b1214a89421c94048b6b5eeae9"
+        },
+        {
+          "name": "Android back keeps the Update required screen",
+          "hash": "sha256:30ba607a012bf0a97e4768f72352625173349534195edb662d9ab204b3bf24c1"
         }
       ],
       "hash": "sha256:5b77ce60febe7214ad47c103d4a05a1eba3e99b2fb0a2d91b5e42d6ef69e5bf9",
       "shots": [],
       "noShot": {
         "kind": "none",
-        "reason": "same screen as home-032, whose frame shows it; not photographed on its own"
+        "reason": "the same popup as home-032 with the mandatory copy; the Update required screen takes two app restarts, not photographed on its own"
       },
       "design": null
     },
@@ -11999,7 +12015,7 @@
         "name": "Banners and bulletins",
         "slug": "banners-and-bulletins"
       },
-      "title": "Non-custodial accounts are never asked to update",
+      "title": "Non-custodial accounts are asked to update too",
       "file": "home/home-106.feature",
       "metadata": {},
       "tags": [
@@ -12008,7 +12024,7 @@
       "scenarios": [
         {
           "name": "Non-custodial account",
-          "hash": "sha256:938e17c610c5c0b4d863a753ca18602d9ee7095c0afb4329dca29a899ae5858d"
+          "hash": "sha256:400c6d9d8276b913ed27790caf5e184835a56ea419eee935eda001d40f34be2c"
         }
       ],
       "hash": "sha256:4d1f986a8ba1dc10bb743c9db2038d56d9d3841373ceef97c607b75c3960bbae",
@@ -28432,6 +28448,37 @@
       "noShot": {
         "kind": "none",
         "reason": "a screen reader is heard, not seen: the row looks the same with and without one"
+      },
+      "design": null
+    },
+    {
+      "id": "settings-120",
+      "area": "settings",
+      "group": {
+        "name": "Settings home",
+        "slug": "settings-home"
+      },
+      "title": "Settings warns of a mandatory update",
+      "file": "settings/settings-120.feature",
+      "metadata": {},
+      "tags": [
+        "@custodial"
+      ],
+      "scenarios": [
+        {
+          "name": "Mandatory update card",
+          "hash": "sha256:19c0c3ad216a7a2af208e8b1fd221ad4f510169409c83e87b05d671e16da729d"
+        },
+        {
+          "name": "No card for an optional update",
+          "hash": "sha256:cb4bc954bf36b000de989fedfb1eec3a8e3bb6f0b4090c1512b0b0cf78548113"
+        }
+      ],
+      "hash": null,
+      "shots": [],
+      "noShot": {
+        "kind": "none",
+        "reason": "the Settings card shows only under a dev scenario; not photographed on its own"
       },
       "design": null
     },

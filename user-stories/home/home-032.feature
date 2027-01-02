@@ -4,14 +4,23 @@
 # home-032: An older build is offered an update
 @id:home-032 @area:home @group:banners-and-bulletins @shot:home-032
 @custodial
-Feature: As a Blink user, I want to know when my app is out of date, so that I keep working features and security fixes.
+Feature: As a Blink user on an older build, I want to hear about a new release once, so that I can update without being nagged.
 
-  When the build is older than the **current supported** build, "An update is available. Tap to update
-  now" at the bottom links to the store.
+  When the build is older than the **current supported** build but not below the minimum, a
+  popup "New version available" offers "Update now" and "Later" at app start. Once it is answered
+  for that release, it no longer shows at app start, only after a send or receive.
 
   Scenario: Update available
     Given an optional app update is available
     And my account is custodial
-    And I am on Home
-    When Home loads
-    Then I see text starting with "An update is available."
+    Then I see "New version available" and "We recommend you upgrade to the latest version."
+    And I see "Update now" and "Later"
+
+  Scenario: Later stops the app-start popup
+    Given an optional app update is available
+    And my account is custodial
+    When I tap "Later"
+    And I restart the app
+    And I wait 3 seconds
+    Then I see "Send" and "Receive"
+    And I do not see "New version available"
