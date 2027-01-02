@@ -94,9 +94,27 @@ describe('amountBucketForPayment', () => {
     ['a zero price', { usdPerBtc: 0, usdTokenIdentifier: USDB }],
     ['a negative price', { usdPerBtc: -1, usdTokenIdentifier: USDB }],
     ['a non-finite price', { usdPerBtc: Number.NaN, usdTokenIdentifier: USDB }],
+    /** Rounds to zero millionths of a dollar, which would divide by zero. */
+    ['a price under a millionth of a dollar', { usdPerBtc: 1e-7, usdTokenIdentifier: USDB }],
     ['no dollar token on this network', { usdPerBtc: 100_000, usdTokenIdentifier: null }],
   ])('leaves a USDB payment unbanded with %s', (_label, price) => {
     expect(amountBucketForPayment(usdbPayment(5), price)).toBeNull();
+  });
+
+  it.each([-1, 1.5, Number.NaN])('leaves a USDB payment unbanded with %p decimals', (decimals) => {
+    expect(
+      amountBucketForPayment(
+        {
+          amount: 5_000_000n,
+          method: PaymentMethod.Token,
+          details: {
+            tag: 'Token',
+            inner: { metadata: { identifier: USDB, decimals } },
+          } as never,
+        },
+        PRICE,
+      ),
+    ).toBeNull();
   });
 
   it('leaves a token other than the dollar token unbanded', () => {
