@@ -32,6 +32,7 @@ import {
   ReceivePaymentRequest,
   SendPaymentRequest,
 } from '@breeztech/breez-sdk-spark-react-native';
+import { amountBucketForSats } from '../amount-bucket';
 import { hasDevSparkTokenScenario, MAX_SLIPPAGE_BPS, requireSparkTokenIdentifier } from '../config';
 import {
   measureIn,
@@ -92,7 +93,8 @@ class ConvertError extends Error {
 }
 
 /** The SDK refused the quote as the price moved, before anything went out: counted,
- *  not reported as an error. */
+ *  not reported as an error. It carries no size band: a refused quote is not a payment,
+ *  and the band is only for payments and swaps that settled or failed (R26). */
 const reportPriceMoved = (
   startedIn: number,
   telemetry: ScEventParams,
@@ -871,9 +873,24 @@ const convertAfterEarlierConversions = async (
       return failed(ALREADY_CONVERTED_MESSAGE, ConvertErrorCode.AlreadyConverted);
     }
   }
-  const swapTelemetry = {
+  /** A swap is banded by its bitcoin side, in sats, from the quote it goes out on: what
+   *  goes in on a conversion to dollars, what comes out on one to bitcoin (Telemetry
+   *  PRD 2, R26, D26). Every report of this swap carries the same band, completed or
+   *  failed, whichever way its outcome is learnt. */
+  const bitcoinSide =
+    params.direction === ConvertDirection.BtcToUsd ? estimate.amountIn : estimate.amountOut;
+  /** A quote without the amount sends the swap unbanded, never as the smallest band. */
+  const bitcoinSideSats =
+    bitcoinSide === undefined || bitcoinSide === null ? NaN : toNumber(bitcoinSide);
+  const swapContext = {
     direction: params.direction,
     source: params.source ?? 'manual',
+  };
+  const swapTelemetry = {
+    ...swapContext,
+    ...(Number.isFinite(bitcoinSideSats) && bitcoinSideSats >= 0
+      ? { amount_bucket: amountBucketForSats(BigInt(Math.floor(bitcoinSideSats))) }
+      : {}),
   };
 
   /** Read before the conversion goes out, so what it delivers is told apart from every
@@ -918,7 +935,7 @@ const convertAfterEarlierConversions = async (
 
   try {
     const response = await sendConversion(sdk, prepared, () =>
-      reportPriceMoved(startedIn, swapTelemetry, '1'),
+      reportPriceMoved(startedIn, swapContext, '1'),
     );
     /** Answered, it leaves nothing to look for: taken back before anything else is
      *  stored. */
@@ -950,7 +967,7 @@ const convertAfterEarlierConversions = async (
     /** When its outcome was lost: a swap that ran late in a long call delivers from then. */
     const lostAtLaunchMs = performance.now();
     /** Refused again after the retry: counted, not reported as an error. */
-    if (isPriceMovedRefusal(err)) reportPriceMoved(startedIn, swapTelemetry, '2');
+    if (isPriceMovedRefusal(err)) reportPriceMoved(startedIn, swapContext, '2');
     else recordConvertError(err, params, 'executePrepared');
     const errorCode = classifySdkError(err);
     const reportSwapFailed = () =>

@@ -57,6 +57,7 @@ import {
 } from './dollar-quote';
 import { htlcDetailsOf } from './lost-send';
 import {
+  amountBucketOfPreparedLnurl,
   assertSendAllQuoteHolds,
   feeFailure,
   recordSendAllQuote,
@@ -399,6 +400,7 @@ export const createSelfCustodialLnurlPaymentDetails = <T extends WalletCurrency>
             identify: (prepared) => ({
               paymentHash: prepared.invoiceDetails.paymentHash,
             }),
+            amountBucketOf: amountBucketOfPreparedLnurl,
             execute: (prepared, idempotencyKey) => {
               attempt = {
                 paymentRequest: prepared.invoiceDetails.invoice.bolt11,

@@ -1530,6 +1530,44 @@ describe('send telemetry', () => {
     );
   });
 
+  it('bands a send refused on the way in on the sats it tried to pay (D24)', async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      paymentMethod: {
+        tag: 'Bolt11Invoice',
+        inner: { invoiceDetails: { paymentHash: 'hash-1' } },
+      },
+      amount: BigInt(150_000),
+    });
+    mockSendPayment.mockRejectedValue(sdkError('InsufficientFunds'));
+
+    await sendBolt11();
+
+    expect(mockLogEvent).toHaveBeenLastCalledWith(
+      'sc_payment_send_failed',
+      // eslint-disable-next-line camelcase
+      expect.objectContaining({ amount_bucket: '100k_1m' }),
+    );
+  });
+
+  it('leaves a refused token send unbanded: its amount is not in sats', async () => {
+    mockPrepareSendPayment.mockResolvedValue({
+      paymentMethod: {
+        tag: 'Bolt11Invoice',
+        inner: { invoiceDetails: { paymentHash: 'hash-1' } },
+      },
+      amount: BigInt(150_000),
+      tokenIdentifier: 'usdb-token-id',
+    });
+    mockSendPayment.mockRejectedValue(sdkError('InsufficientFunds'));
+
+    await sendBolt11();
+
+    expect(mockLogEvent).toHaveBeenLastCalledWith(
+      'sc_payment_send_failed',
+      expect.not.objectContaining({ amount_bucket: expect.anything() }),
+    );
+  });
+
   /** 0.32: the SDK refuses a conversion quote the price moved under before anything goes
    *  out, so the send ends as refused on the way in, with nothing to look for. */
   it('reports a send whose conversion quote the SDK refused as the price moved as failed', async () => {
