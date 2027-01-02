@@ -17,14 +17,16 @@ const themes = {
   dark: createTheme({ lightColors: light, darkColors: dark, mode: 'dark' }),
 };
 
-const renderStyle = async (mode: 'light' | 'dark' = 'dark') =>
-  renderHook(() => useBottomTabBarStyle(), {
+const renderStyle = async (mode: 'light' | 'dark' = 'dark', options?: { overContent?: boolean }) =>
+  renderHook(() => useBottomTabBarStyle(options), {
     wrapper: ({ children }: { children: ReactNode }) =>
       createElement(ThemeProvider, { theme: themes[mode] }, children),
   });
 
-const renderBarStyle = async (mode: 'light' | 'dark' = 'dark') =>
-  StyleSheet.flatten((await renderStyle(mode)).result.current) as ViewStyle;
+const renderBarStyle = async (
+  mode: 'light' | 'dark' = 'dark',
+  options?: { overContent?: boolean },
+) => StyleSheet.flatten((await renderStyle(mode, options)).result.current) as ViewStyle;
 
 describe('useBottomTabBarStyle', () => {
   beforeEach(() => {
@@ -81,6 +83,19 @@ describe('useBottomTabBarStyle', () => {
 
   it("draws no shadow, overriding the navigator's Android elevation", async () => {
     expect((await renderBarStyle()).elevation).toBe(0);
+  });
+
+  it('stays in the layout below the screen by default', async () => {
+    expect((await renderBarStyle()).position).toBeUndefined();
+  });
+
+  it('lies over the screen with overContent, keeping the rest of its style', async () => {
+    const below = await renderBarStyle();
+
+    expect(await renderBarStyle('dark', { overContent: true })).toEqual({
+      ...below,
+      position: 'absolute',
+    });
   });
 
   /** The map screen restores the bar from an effect keyed on this style. */

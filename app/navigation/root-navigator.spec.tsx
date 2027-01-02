@@ -1278,6 +1278,7 @@ describe('PrimaryNavigator', () => {
           elevation: 0,
         },
         { height: 107, paddingBottom: 34 },
+        false,
       ],
       tabBarIconStyle: { width: 32, height: 32 },
       tabBarLabel: expect.any(Function),

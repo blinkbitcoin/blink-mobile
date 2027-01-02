@@ -168,6 +168,8 @@ RootStack (Stack Navigator)
 └── [other screens]
 ```
 
+The tab bar's style comes from `useBottomTabBarStyle` (`app/navigation/bottom-tab-bar-style.ts`), so a screen that hides the bar can put it back exactly as it was. Every tab keeps the bar in normal layout except Map, where `overContent` lays it over the screen: the map runs to the bottom edge and shows in the bar's rounded top corners. The map lifts its controls and the basemap attribution (`mapPadding`) by the bar's height, and hides the bar while a place is being added.
+
 ## Data Flow
 
 ### GraphQL Operations
