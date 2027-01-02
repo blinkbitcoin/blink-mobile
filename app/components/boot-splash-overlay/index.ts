@@ -1,1 +1,1 @@
-export * from "./boot-splash-overlay"
+export * from './boot-splash-overlay';

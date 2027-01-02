@@ -1,34 +1,32 @@
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle } from "react"
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import type { InputRef } from '@app/types/themed-input.types';
+import { testProps } from '@app/utils/testProps';
+import { Input, makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle } from 'react';
 import {
   Animated,
-  NativeSyntheticEvent,
-  StyleProp,
-  TargetedEvent,
-  TextInputFocusEventData,
+  type StyleProp,
+  type TextInputFocusEvent,
   TouchableOpacity,
   View,
-  ViewStyle,
-} from "react-native"
-import { Input, makeStyles, Text, useTheme } from "@rn-vui/themed"
+  type ViewStyle,
+} from 'react-native';
 
-import { testProps } from "@app/utils/testProps"
-import type { InputRef } from "@app/types/themed-input"
-import { fonts } from "@app/rne-theme/fonts"
-
-type AnimatedViewStyle = Animated.WithAnimatedValue<StyleProp<ViewStyle>>
+type AnimatedViewStyle = Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
 
 type CurrencyInputProps = {
-  placeholder?: string
-  currency: string
-  value?: string
-  inputRef?: React.RefObject<InputRef | null>
-  onChangeText: (text: string) => void
-  onFocus?: ((e: NativeSyntheticEvent<TextInputFocusEventData>) => void) &
-    ((event: NativeSyntheticEvent<TargetedEvent>) => void)
-  isFocused?: boolean
-  testId?: string
-  AnimatedViewStyle?: AnimatedViewStyle
-}
+  placeholder?: string;
+  currency: string;
+  value?: string;
+  inputRef?: React.RefObject<InputRef | null>;
+  onChangeText: (text: string) => void;
+  onFocus?: (e: TextInputFocusEvent) => void;
+  isFocused?: boolean;
+  testId?: string;
+  AnimatedViewStyle?: AnimatedViewStyle;
+};
 
 export const CurrencyInput = forwardRef<InputRef, CurrencyInputProps>(
   (
@@ -47,22 +45,23 @@ export const CurrencyInput = forwardRef<InputRef, CurrencyInputProps>(
   ) => {
     const {
       theme: { colors },
-    } = useTheme()
-    const styles = useStyles(isFocused)
+    } = useTheme();
+    const styles = useStyles(isFocused);
+    const { LL } = useI18nContext();
 
-    useImperativeHandle(ref, () => inputRef?.current as InputRef)
+    useImperativeHandle(ref, () => inputRef?.current as InputRef);
 
     const getEndSelection = useCallback(() => {
-      const text = value ?? ""
-      const pos = text.length
-      return { start: pos, end: pos } as const
-    }, [value])
+      const text = value ?? '';
+      const pos = text.length;
+      return { start: pos, end: pos } as const;
+    }, [value]);
 
-    const handleFocus = useCallback(() => inputRef?.current?.focus(), [inputRef])
+    const handleFocus = useCallback(() => inputRef?.current?.focus(), [inputRef]);
 
     useEffect(() => {
-      if (isFocused) handleFocus()
-    }, [handleFocus, isFocused])
+      if (isFocused) handleFocus();
+    }, [handleFocus, isFocused]);
 
     return (
       <Animated.View style={[styles.containerBase, AnimatedViewStyle]}>
@@ -87,28 +86,24 @@ export const CurrencyInput = forwardRef<InputRef, CurrencyInputProps>(
               style={styles.inputOverlay}
               activeOpacity={1}
               onPress={handleFocus}
+              accessibilityLabel={LL.Accessibility.amountIn({ currency })}
             />
           </View>
 
           <View style={styles.currencyBadge}>
-            <Text
-              type="p2"
-              numberOfLines={1}
-              ellipsizeMode="middle"
-              style={styles.currencyText}
-            >
+            <Text type="p2" numberOfLines={1} ellipsizeMode="middle" style={styles.currencyText}>
               {currency}
             </Text>
           </View>
         </View>
       </Animated.View>
-    )
+    );
   },
-)
+);
 
-const COMPONENT_DISPLAY_NAME = "CurrencyInput"
+const COMPONENT_DISPLAY_NAME = 'CurrencyInput';
 
-CurrencyInput.displayName = COMPONENT_DISPLAY_NAME
+CurrencyInput.displayName = COMPONENT_DISPLAY_NAME;
 
 const useStyles = makeStyles(({ colors }) => ({
   containerBase: {
@@ -117,21 +112,21 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingLeft: 5,
     borderRadius: 13,
     backgroundColor: colors.surfaceInteractive,
-    justifyContent: "center",
+    justifyContent: 'center',
   },
   contentContainer: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   inputSection: {
-    flexDirection: "row",
+    flexDirection: 'row',
     flex: 1,
-    alignItems: "center",
-    position: "relative",
+    alignItems: 'center',
+    position: 'relative',
   },
   inputOverlay: {
-    position: "absolute",
+    position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
@@ -153,8 +148,8 @@ const useStyles = makeStyles(({ colors }) => ({
   rightIconBox: {
     width: 30,
     height: 30,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   rightIconSpacer: {
     width: 30,
@@ -170,4 +165,4 @@ const useStyles = makeStyles(({ colors }) => ({
   currencyText: {
     color: colors.textSecondary,
   },
-}))
+}));

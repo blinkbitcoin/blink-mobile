@@ -1,1 +1,1 @@
-export * from "./close-cross"
+export * from './close-cross';

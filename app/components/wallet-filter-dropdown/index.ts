@@ -1,1 +1,1 @@
-export * from "./wallet-filter-dropdown"
+export * from './wallet-filter-dropdown';

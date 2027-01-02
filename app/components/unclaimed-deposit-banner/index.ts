@@ -1,1 +1,1 @@
-export { UnclaimedDepositBanner } from "./unclaimed-deposit-banner"
+export { UnclaimedDepositBanner } from './unclaimed-deposit-banner';

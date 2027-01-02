@@ -1,1 +1,1 @@
-export * from "./animated-blink-logo"
+export * from './animated-blink-logo';

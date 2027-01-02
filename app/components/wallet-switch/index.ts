@@ -1,1 +1,1 @@
-export * from "./wallet-switch"
+export * from './wallet-switch';
