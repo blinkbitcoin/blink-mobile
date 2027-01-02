@@ -1,0 +1,17 @@
+appId: ${APP_ID}
+tags: [smoke]
+---
+# The runner has already installed and launched the debug build, which loads its
+# bundle from Metro; `stopApp: false` keeps that launch instead of restarting it.
+- launchApp:
+    stopApp: false
+# React Native's LogBox (debug builds only) can cover the screen with a warning.
+- tapOn:
+    text: 'Dismiss'
+    optional: true
+# The first bundle comes from Metro on a cold emulator, so the wait is generous.
+# The boot splash (react-native-bootsplash) must have hidden for this to pass.
+- extendedWaitUntil:
+    visible: 'Create new account'
+    timeout: 180000
+- assertVisible: 'Log in / Restore'

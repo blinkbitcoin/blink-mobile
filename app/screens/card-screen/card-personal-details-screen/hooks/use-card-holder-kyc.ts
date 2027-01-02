@@ -1,7 +1,6 @@
-import { useCallback } from "react"
-import { gql } from "@apollo/client"
-
-import { useCardHolderKycQuery } from "@app/graphql/generated"
+import { gql } from '@apollo/client';
+import { useCardHolderKycQuery } from '@app/graphql/generated';
+import { useCallback } from 'react';
 
 gql`
   query cardHolderKyc($cardId: ID!) {
@@ -17,7 +16,7 @@ gql`
       }
     }
   }
-`
+`;
 
 /**
  * The date of birth and address the issuer verified at KYC. Asked for apart from the
@@ -26,23 +25,23 @@ gql`
  */
 export const useCardHolderKyc = (cardId: string | undefined) => {
   const { data, loading, error, refetch } = useCardHolderKycQuery({
-    variables: { cardId: cardId ?? "" },
+    variables: { cardId: cardId ?? '' },
     skip: !cardId,
-    fetchPolicy: "no-cache",
+    fetchPolicy: 'no-cache',
     notifyOnNetworkStatusChange: true,
-  })
+  });
 
   /** Apollo clears the error while a retry loads, so the loader replaces the failure. */
-  const hasFailed = Boolean(error)
+  const hasFailed = Boolean(error);
 
   const retry = useCallback(() => {
     // A failed retry lands in `error`, which the screen shows.
-    refetch().catch(() => undefined)
-  }, [refetch])
+    refetch().catch(() => undefined);
+  }, [refetch]);
 
   /** Null for each the issuer keeps none of; unknown until the answer arrives. */
-  const dateOfBirth = data?.cardHolder.dateOfBirth ?? null
-  const address = data?.cardHolder.address ?? null
+  const dateOfBirth = data?.cardHolder.dateOfBirth ?? null;
+  const address = data?.cardHolder.address ?? null;
 
-  return { dateOfBirth, address, loading, hasFailed, retry }
-}
+  return { dateOfBirth, address, loading, hasFailed, retry };
+};
