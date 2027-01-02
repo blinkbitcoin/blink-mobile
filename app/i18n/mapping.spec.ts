@@ -19,6 +19,7 @@ describe('LocaleToTranslateLanguageSelector', () => {
       hy: 'Հայերեն',
       id: 'Bahasa Indonesia',
       it: 'Italiano',
+      ko: '한국어',
       lg: 'Luganda',
       nl: 'Nederlands',
       ms: 'Bahasa Melayu',

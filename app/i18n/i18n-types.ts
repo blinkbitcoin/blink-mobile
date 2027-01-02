@@ -22,6 +22,7 @@ export type Locales =
 	| 'id'
 	| 'it'
 	| 'ja'
+	| 'ko'
 	| 'lg'
 	| 'ms'
 	| 'nl'

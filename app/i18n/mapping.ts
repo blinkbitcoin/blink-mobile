@@ -19,6 +19,7 @@ import '@formatjs/intl-numberformat/locale-data/hu.js';
 import '@formatjs/intl-numberformat/locale-data/hy.js';
 import '@formatjs/intl-numberformat/locale-data/id.js';
 import '@formatjs/intl-numberformat/locale-data/it.js';
+import '@formatjs/intl-numberformat/locale-data/ko.js';
 import '@formatjs/intl-numberformat/locale-data/lg.js';
 import '@formatjs/intl-numberformat/locale-data/nl.js';
 import '@formatjs/intl-numberformat/locale-data/ms.js';
@@ -49,6 +50,7 @@ import '@formatjs/intl-relativetimeformat/locale-data/hu.js';
 import '@formatjs/intl-relativetimeformat/locale-data/hy.js';
 import '@formatjs/intl-relativetimeformat/locale-data/id.js';
 import '@formatjs/intl-relativetimeformat/locale-data/it.js';
+import '@formatjs/intl-relativetimeformat/locale-data/ko.js';
 import '@formatjs/intl-relativetimeformat/locale-data/lg.js';
 import '@formatjs/intl-relativetimeformat/locale-data/nl.js';
 import '@formatjs/intl-relativetimeformat/locale-data/ms.js';
@@ -82,6 +84,7 @@ export const LocaleToTranslateLanguageSelector = {
   hy: 'Հայերեն',
   id: 'Bahasa Indonesia',
   it: 'Italiano',
+  ko: '한국어',
   lg: 'Luganda', // "Ganda
   nl: 'Nederlands',
   ms: 'Bahasa Melayu',

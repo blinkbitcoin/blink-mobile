@@ -27,6 +27,7 @@ export const locales: Locales[] = [
 	'id',
 	'it',
 	'ja',
+	'ko',
 	'lg',
 	'ms',
 	'nl',

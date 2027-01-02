@@ -22,6 +22,7 @@ const localeTranslationLoaders = {
 	id: () => import('./id'),
 	it: () => import('./it'),
 	ja: () => import('./ja'),
+	ko: () => import('./ko'),
 	lg: () => import('./lg'),
 	ms: () => import('./ms'),
 	nl: () => import('./nl'),
