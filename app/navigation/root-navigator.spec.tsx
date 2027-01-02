@@ -190,12 +190,20 @@ jest.mock('@app/components/header-no-glass', () => ({
   }),
 }));
 
-jest.mock('@app/assets/icons/home.svg', () => {
+jest.mock('@app/assets/icons/wallet.svg', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { View: RNView } = require('react-native');
   return {
     __esModule: true,
-    default: (props: object) => <RNView testID="home-icon" {...props} />,
+    default: (props: object) => <RNView testID="wallet-icon" {...props} />,
+  };
+});
+jest.mock('@app/assets/icons/contacts.svg', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { View: RNView } = require('react-native');
+  return {
+    __esModule: true,
+    default: (props: object) => <RNView testID="contacts-icon" {...props} />,
   };
 });
 jest.mock('@app/assets/icons/learn.svg', () => {
@@ -248,7 +256,6 @@ jest.mock('@app/screens/people-screen/circles/circles-dashboard-screen', () =>
 jest.mock('@app/screens/people-screen/contacts/all-contacts', () =>
   mockStubModule(['AllContactsScreen']),
 );
-jest.mock('@app/screens/people-screen/tab-icon', () => mockStubModule(['PeopleTabIcon']));
 jest.mock('@app/screens/phone-auth-screen', () => ({
   ...mockStubModule(['PhoneLoginInitiateScreen', 'PhoneLoginValidationScreen']),
   ...jest.requireActual('@app/screens/phone-auth-screen/phone-login-initiate-type'),
@@ -1312,20 +1319,20 @@ describe('PrimaryNavigator', () => {
     await render(icon({ color: '#123456', focused: true }));
 
     const home = screen.getByTestId('Home');
-    expect(home.props.fill).toBe('#123456');
     expect(home.props.color).toBe('#123456');
     // The tab button reads its own label; the icon adds no second one.
     expect(home.props.accessibilityLabel).toBeUndefined();
   });
 
-  it('hands the People icon both the colour and the focus state', async () => {
+  it('draws the Contacts icon in the tab colour', async () => {
     const nav = await navigatorFor(<PrimaryNavigator />);
     const icon = optionsFor(nav, 'People').tabBarIcon as (p: object) => React.ReactElement;
 
     await render(icon({ color: '#abcdef', focused: true }));
 
-    expect(screen.getByText('PeopleTabIcon')).toBeTruthy();
-    expect(mockScreenProps.PeopleTabIcon).toEqual({ color: '#abcdef', focused: true });
+    const contacts = screen.getByTestId(LL.PeopleScreen.title());
+    expect(contacts.props.color).toBe('#abcdef');
+    expect(contacts.props.accessibilityLabel).toBeUndefined();
   });
 
   it('draws the Map and Earn icons in the tab colour', async () => {

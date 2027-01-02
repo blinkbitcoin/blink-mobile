@@ -1,7 +1,8 @@
-import HomeIcon from '@app/assets/icons/home.svg';
+import ContactsIcon from '@app/assets/icons/contacts.svg';
 import LearnIcon from '@app/assets/icons/learn.svg';
 import MapIcon from '@app/assets/icons/map.svg';
 import ScanIcon from '@app/assets/icons/scan.svg';
+import WalletIcon from '@app/assets/icons/wallet.svg';
 import {
   defaultHeaderBack,
   HeaderBackOverlay,
@@ -90,7 +91,6 @@ import {
 } from '@app/screens/onboarding-screen';
 import { CirclesDashboardScreen } from '@app/screens/people-screen/circles/circles-dashboard-screen';
 import { AllContactsScreen } from '@app/screens/people-screen/contacts/all-contacts';
-import { PeopleTabIcon } from '@app/screens/people-screen/tab-icon';
 import {
   PhoneLoginInitiateScreen,
   PhoneLoginInitiateType,
@@ -1411,7 +1411,7 @@ export const PrimaryNavigator = () => {
             tabBarAccessibilityLabel: LL.HomeScreen.title(),
             tabBarButtonTestID: LL.HomeScreen.title(),
             tabBarIcon: ({ color }: { color: string }) => (
-              <HomeIcon accessible={false} {...testProps('Home')} fill={color} color={color} />
+              <WalletIcon accessible={false} {...testProps('Home')} color={color} />
             ),
             headerShown: false,
           }}
@@ -1424,8 +1424,12 @@ export const PrimaryNavigator = () => {
             title: LL.PeopleScreen.title(),
             tabBarAccessibilityLabel: LL.PeopleScreen.title(),
             tabBarButtonTestID: LL.PeopleScreen.title(),
-            tabBarIcon: ({ color, focused }: { color: string; focused: boolean }) => (
-              <PeopleTabIcon color={color} focused={focused} />
+            tabBarIcon: ({ color }: { color: string }) => (
+              <ContactsIcon
+                accessible={false}
+                {...testProps(LL.PeopleScreen.title())}
+                color={color}
+              />
             ),
           }}
         />

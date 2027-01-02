@@ -61,7 +61,7 @@ const en: BaseTranslation = {
     removeWalletsFailed: 'Some wallets could not be removed. Please try again.',
   },
   PeopleScreen: {
-    title: 'People',
+    title: 'Contacts',
     copy: 'Copy',
     noContactsTitle: 'No Contacts Found',
     noContactsYet:
@@ -2152,7 +2152,7 @@ const en: BaseTranslation = {
     pendingReceiveBadge: '+{amount: string} pending',
     receive: 'Receive',
     send: 'Send',
-    title: 'Home',
+    title: 'Wallet',
     scan: 'Scan',
     updateAvailable: 'An update is available.\nTap to update now',
     useLightning: 'We use the Lightning Network.',
