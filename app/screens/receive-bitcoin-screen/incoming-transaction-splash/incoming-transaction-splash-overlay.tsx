@@ -2,6 +2,7 @@ import { BlinkIconButton } from '@app/components/atomic/blink-icon-button';
 import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
 import { BlinkSecondaryButton } from '@app/components/atomic/blink-secondary-button';
 import { CheckboxRow } from '@app/components/checkbox-row';
+import { Confetti } from '@app/components/confetti';
 import { HiddenBalancePlaceholder } from '@app/components/hidden-balance-placeholder/hidden-balance-placeholder';
 import { SuccessBadge } from '@app/components/success-badge';
 import { SuccessGlow } from '@app/components/success-glow';
@@ -11,6 +12,7 @@ import { fonts } from '@app/rne-theme/fonts';
 import { radius } from '@app/rne-theme/radius';
 import { toBtcMoneyAmount } from '@app/types/amounts';
 import { haptics } from '@app/utils/haptics';
+import { isLowEndDevice } from '@app/utils/low-end-device';
 import { makeStyles, Text, useTheme } from '@rn-vui/themed';
 import type React from 'react';
 import {
@@ -75,6 +77,9 @@ const HOURGLASS_SIZE = 56;
 
 const REPLACE_FADE_MS = 140;
 const REPLACE_RING_MS = 380;
+
+/** Figma `35021:80983`: the light green pieces, the one colour with no theme token. */
+const CONFETTI_LIGHT_GREEN = '#8CF08C';
 
 const GLOW = 'rgba(255, 255, 255, 0.35)';
 const RING = 'rgba(255, 255, 255, 0.25)';
@@ -177,6 +182,8 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
   const [interactive, setInteractive] = useState(false);
   /** Bumped on every impact: remounts the badge so it draws itself in again. */
   const [impactKey, setImpactKey] = useState(0);
+  /** Bumped as each entrance starts closing in: the confetti leads the impact. */
+  const [burstKey, setBurstKey] = useState(0);
   /** Once the first iris lands the canvas is unmounted for good. */
   const [irisDone, setIrisDone] = useState(false);
   const [anchor, setAnchor] = useState({ x: width / 2, y: height / 2 });
@@ -287,6 +294,7 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
   const startIris = useCallback(() => {
     if (hasEntered.current) return;
     hasEntered.current = true;
+    setBurstKey((key) => key + 1);
     radius.set(
       withTiming(MIN_RADIUS, { duration: IRIS_MS, easing: IRIS_EASING }, (finished) => {
         if (!finished) return;
@@ -363,6 +371,7 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
       phase.current = 'ring';
       setRevealed(false);
       setDisplayed(latest.current);
+      setBurstKey((key) => key + 1);
     };
 
     content.set(
@@ -439,6 +448,14 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
   const pendingOnchain = isPendingOnchain(displayed);
   /** Unpriced, the hero already is the sats: the line under it would repeat it. */
   const showSatsLine = masked || !displayed.unpriced;
+  /** The theme's own celebration greens vanish on the green ground. */
+  const confettiColors = [
+    colors.staticBrandOrange,
+    colors.staticBrandYellow,
+    colors.error,
+    colors.staticBrightBlue,
+    CONFETTI_LIGHT_GREEN,
+  ];
 
   return (
     <SplashWindow onBack={close} onShown={showWindow}>
@@ -617,6 +634,16 @@ export const IncomingTransactionSplashOverlay: React.FC<Props> = ({
             />
           </Animated.View>
         </Animated.View>
+
+        {/* One burst per entrance, fired as the iris or ring starts closing so it is
+            already up when the impact lands. Over the controls but never in their way:
+            it takes no touch. Pending on-chain money hasn't arrived: no burst. A low-end
+            phone gets none either: dropped frames would spoil the entrance itself. */}
+        {burstKey > 0 && !pendingOnchain && !isLowEndDevice() && (
+          <View style={StyleSheet.absoluteFill} pointerEvents="none" {...decorative}>
+            <Confetti key={burstKey} colors={confettiColors} />
+          </View>
+        )}
       </View>
     </SplashWindow>
   );
