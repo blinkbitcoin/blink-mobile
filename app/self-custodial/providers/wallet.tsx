@@ -9,7 +9,12 @@ import {
 import { buildFixtureNormalizedTransactions } from '@app/graphql/dev-scenario-transactions';
 import { useAccountRegistry } from '@app/hooks/use-account-registry';
 import { NO_TRANSACTIONS, type NormalizedTransaction } from '@app/types/transaction';
-import { AccountType, type ActiveWalletState, ActiveWalletStatus } from '@app/types/wallet';
+import {
+  AccountType,
+  type ActiveWalletState,
+  ActiveWalletStatus,
+  type WalletState,
+} from '@app/types/wallet';
 import { recordAppError } from '@app/utils/error-reporting';
 import type { BreezSdkInterface } from '@breeztech/breez-sdk-spark-react-native';
 import type React from 'react';
@@ -48,6 +53,10 @@ const FOREGROUND_RETRYABLE_STATUSES: readonly ActiveWalletStatus[] = [
   ActiveWalletStatus.Offline,
   ActiveWalletStatus.Error,
 ];
+
+/** Shared empty list, so the published value keeps its identity across renders while
+ *  the connection belongs to another account. */
+const NO_WALLETS: WalletState[] = [];
 
 const LightningAddressOperation = {
   Resolve: 'resolve',
@@ -320,11 +329,30 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
   const devLightningAddressOverride = useNonCustodialLightningAddressOverride();
   const effectiveLightningAddress = devLightningAddressOverride ?? lightningAddress;
 
+  /**
+   * The balances, like the transactions above, are the active account's only. Until the
+   * lifecycle clears the list, it still holds the account being left, and home totals any
+   * non-empty list as the balance: the previous account's balance would show under the
+   * new one instead of the skeleton.
+   */
+  const activeAccountWallets = isSdkOnActiveAccount ? effectiveWallets : NO_WALLETS;
+
+  /**
+   * Ready, like the transactions above, only describes the account the connection is on.
+   * Between a switch and the new connection, a balance still empty for the account now
+   * selected must read as loading: ready with no wallets shows a confirmed 0. Every other
+   * status passes through, so a wallet that never connects still shows its error.
+   */
+  const isReadyStatus =
+    effectiveStatus === ActiveWalletStatus.Ready || effectiveStatus === ActiveWalletStatus.Degraded;
+  const activeAccountStatus =
+    isReadyStatus && !isSdkOnActiveAccount ? ActiveWalletStatus.Loading : effectiveStatus;
+
   const value = useMemo(
     (): SelfCustodialWalletContextValue => ({
-      wallets: effectiveWallets,
+      wallets: activeAccountWallets,
       allTransactions: activeAccountTransactions,
-      status: effectiveStatus,
+      status: activeAccountStatus,
       accountType: AccountType.SelfCustodial,
       retry,
       sdk,
@@ -341,9 +369,9 @@ export const SelfCustodialWalletProvider: React.FC<React.PropsWithChildren> = ({
       updateCurrentSelfCustodialAccount,
     }),
     [
-      effectiveWallets,
+      activeAccountWallets,
       activeAccountTransactions,
-      effectiveStatus,
+      activeAccountStatus,
       retry,
       sdk,
       connectedAccountId,
