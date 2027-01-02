@@ -1,0 +1,28 @@
+{
+  // Type checking of Blink's side of the story contract (the step library, its tests and
+  // the config): `pnpm exec tsc -p user-stories` (make check-stories-steps).
+  // The app's own tsconfig leaves this directory out.
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": ["esnext"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    // The app map (adapter/app-map.json) is imported as JSON.
+    "resolveJsonModule": true
+  },
+  "include": ["adapter/**/*.mts", "story-contract.config.mts"],
+  // Proposals awaiting review (story-contract propose): local, and not the library yet.
+  "exclude": ["adapter/steps/proposed"]
+}

@@ -1,7 +1,7 @@
-import type { PinFailureState } from "@app/utils/storage/secureStorage"
+import type { PinFailureState } from '@app/utils/storage/secureStorage';
 
-const SECOND_MS = 1000
-const MINUTE_MS = 60 * SECOND_MS
+const SECOND_MS = 1000;
+const MINUTE_MS = 60 * SECOND_MS;
 
 /**
  * How long the keypad stays shut after each consecutive failure, the first
@@ -20,17 +20,17 @@ const LOCKOUT_MS_BY_FAILURE = [
   5 * MINUTE_MS,
   15 * MINUTE_MS,
   60 * MINUTE_MS,
-] as const
+] as const;
 
 /** Whole failures only: a count that is fractional or not a number would index
  *  past the table and come back as no wait at all, so it is truncated here, and
  *  anything short of one failure asks for none. */
 export const lockoutMsForFailures = (failures: number): number => {
-  const hasFailed = failures >= 1
-  if (!hasFailed) return 0
-  const lastTier = LOCKOUT_MS_BY_FAILURE.length - 1
-  return LOCKOUT_MS_BY_FAILURE[Math.min(Math.trunc(failures) - 1, lastTier)]
-}
+  const hasFailed = failures >= 1;
+  if (!hasFailed) return 0;
+  const lastTier = LOCKOUT_MS_BY_FAILURE.length - 1;
+  return LOCKOUT_MS_BY_FAILURE[Math.min(Math.trunc(failures) - 1, lastTier)];
+};
 
 /**
  * Bounds a lock by the wait its own failure count warrants.
@@ -40,10 +40,8 @@ export const lockoutMsForFailures = (failures: number): number => {
  * not one this schedule wrote. It is cut to a full wait from now, so it still
  * expires on schedule instead of standing for as long as the clock was off.
  */
-export const clampLockedUntil = (
-  { attempts, lockedUntil }: PinFailureState,
-  now: number,
-): number => Math.min(Math.max(lockedUntil, 0), now + lockoutMsForFailures(attempts))
+export const clampLockedUntil = ({ attempts, lockedUntil }: PinFailureState, now: number): number =>
+  Math.min(Math.max(lockedUntil, 0), now + lockoutMsForFailures(attempts));
 
 /**
  * Milliseconds of lockout left at `now`, floored at zero and bounded as above.
@@ -57,4 +55,4 @@ export const clampLockedUntil = (
  * of what a wall clock can enforce.
  */
 export const remainingLockoutMs = (state: PinFailureState, now: number): number =>
-  Math.max(0, clampLockedUntil(state, now) - now)
+  Math.max(0, clampLockedUntil(state, now) - now);

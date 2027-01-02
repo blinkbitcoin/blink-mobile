@@ -1,0 +1,19 @@
+diff --git a/android/src/main/java/com/screenguard/ScreenGuardModule.java b/android/src/main/java/com/screenguard/ScreenGuardModule.java
+index 287dc261e5b766943bd78189360a5a5e70e77085..4996b8f592c0af98e74e2f02dd9adbabe121258b 100644
+--- a/android/src/main/java/com/screenguard/ScreenGuardModule.java
++++ b/android/src/main/java/com/screenguard/ScreenGuardModule.java
+@@ -303,7 +303,13 @@ public class ScreenGuardModule implements LifecycleEventListener {
+         Activity currentActivity = currentReactContext.getCurrentActivity();
+ 
+         if (currentActivity == null) {
+-            return;
++            /*
++             * Patched (blink-mobile): upstream returned here, so register() resolved
++             * without FLAG_SECURE ever being set. Rejecting lets the caller retry or
++             * keep its content hidden.
++             * Upstream: https://github.com/gbumps/react-native-screenguard/issues/133
++             */
++            throw new IllegalStateException("No current activity, FLAG_SECURE was not applied");
+         }
+         mainActivityRef = new WeakReference<>(currentActivity);
+ 

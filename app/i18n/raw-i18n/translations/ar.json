@@ -37,7 +37,7 @@
     "discardSecretBody": "هذه هي المرة الوحيدة التي يُعرض فيها السر. إذا غادرت الآن، فلن تتمكن من استرداد المفتاح وستحتاج إلى إنشاء مفتاح جديد.",
     "done": "تم"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Receive payment by using:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "عنوان Lightning الخاص بك",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "شعار Blink",
     "logInCreateAccount": "Log in / create account",
     "createAccount": "Create new account",
     "exploreWallet": "Explore wallet",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "تحرير {amountToRedeem: string} من {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "امسح رمز QR من صورك",
     "invalidContent": "وجدنا:\n\n{found: string}\nليس هذا عنوان بيتكوين صالحًا ولا فاتورة برق.",
     "expiredContent": "وجدنا:\n\n{found: string}\n\nهذه الفاتورة منتهية الصلاحية",
     "unresolvedContent": "وجدنا:\n\n{found: string}\n\nلم نتمكن من معالجة هذا الرمز. ربما انتهت صلاحيته، أو أن الخدمة غير متاحة مؤقتًا. اطلب رمزًا جديدًا أو حاول مرة أخرى لاحقًا.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "جارٍ البحث عن حساب هذه الدفعة...",
     "txNotFoundInAccounts": "لم يتم العثور على هذه الدفعة في أي حساب على هذا الجهاز. قد تكون تابعة لحساب تم تسجيل خروجه.",
     "txLoadFailed": "تعذر تحميل هذه الدفعة. تحقق من اتصالك وحاول مرة أخرى.",
-    "switchedForPayment": "تم التبديل إلى {identifier: string} لعرض هذه الدفعة"
+    "switchedForPayment": "تم التبديل إلى {identifier: string} لعرض هذه الدفعة",
+    "copy": "نسخ {entry: string}",
+    "openInBrowser": "فتح {entry: string} في المتصفح"
   },
   "FeeRatesScreen": {
     "title": "معدلات الرسوم",
@@ -3198,6 +3202,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "المبلغ بعملة {currency: string}",
+    "clear": "مسح",
+    "copyInviteLink": "نسخ رابط الدعوة",
+    "hideBalance": "إخفاء الرصيد",
+    "hidePassword": "إخفاء كلمة المرور",
+    "loading": "جارٍ التحميل",
+    "mapPlace": "مكان يقبل البيتكوين",
+    "moreInfo": "مزيد من المعلومات",
+    "openInBrowser": "فتح في المتصفح",
+    "showBalance": "إظهار الرصيد",
+    "showPassword": "إظهار كلمة المرور",
+    "swapAccounts": "تبديل الحسابين",
     "deleteKey": "حذف",
     "swapCurrencyHint": "يبدّل العملة التي تكتب بها المبلغ",
     "switchToWallet": "التبديل إلى {wallet: string}",

@@ -1,0 +1,11 @@
+mutation migrationCommit($input: MigrationCommitInput!) {
+  migrationCommit(input: $input) {
+    errors {
+      message
+      code
+    }
+    migration {
+      status
+    }
+  }
+}
