@@ -1,0 +1,11 @@
+# Maestro suite, run by shared-workflows' test-e2e.yml (Android) and locally with
+# `make e2e-android` (docs/e2e-testing.md).
+flows:
+  - flows/*.yaml
+# Maestro does not order a glob, and each flow starts where the one before it
+# left the app, so the order is pinned. A new flow must be added here.
+executionOrder:
+  flowsOrder:
+    - 00-launch
+    - phone-login-country
+    - local-phone-login

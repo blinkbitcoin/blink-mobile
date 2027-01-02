@@ -1,26 +1,25 @@
-import * as React from "react"
-import { useCallback, useRef } from "react"
-import { Modal, Pressable, View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { makeStyles } from "@rn-vui/themed"
+import type { WalletCurrency } from '@app/graphql/generated';
+import type { ConvertMoneyAmount } from '@app/screens/send-bitcoin-screen/payment-details';
+import type { MoneyAmount, WalletOrDisplayCurrency } from '@app/types/amounts';
+import { makeStyles } from '@rn-vui/themed';
+import type * as React from 'react';
+import { useCallback, useRef } from 'react';
+import { Modal, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { WalletCurrency } from "@app/graphql/generated"
-import { ConvertMoneyAmount } from "@app/screens/send-bitcoin-screen/payment-details"
-import { MoneyAmount, WalletOrDisplayCurrency } from "@app/types/amounts"
-
-import { AmountInputScreen } from "../amount-input-screen"
+import { AmountInputScreen } from '../amount-input-screen';
 
 export type AmountInputModalProps = {
-  moneyAmount?: MoneyAmount<WalletOrDisplayCurrency>
-  walletCurrency: WalletCurrency
-  convertMoneyAmount: ConvertMoneyAmount
-  onSetAmount?: (moneyAmount: MoneyAmount<WalletOrDisplayCurrency>) => void
-  maxAmount?: MoneyAmount<WalletOrDisplayCurrency>
-  maxAmountIsBalance?: boolean
-  minAmount?: MoneyAmount<WalletOrDisplayCurrency>
-  isOpen: boolean
-  close: () => void
-}
+  moneyAmount?: MoneyAmount<WalletOrDisplayCurrency>;
+  walletCurrency: WalletCurrency;
+  convertMoneyAmount: ConvertMoneyAmount;
+  onSetAmount?: (moneyAmount: MoneyAmount<WalletOrDisplayCurrency>) => void;
+  maxAmount?: MoneyAmount<WalletOrDisplayCurrency>;
+  maxAmountIsBalance?: boolean;
+  minAmount?: MoneyAmount<WalletOrDisplayCurrency>;
+  isOpen: boolean;
+  close: () => void;
+};
 
 /**
  * TODO: switch back to `@gorhom/bottom-sheet` when v6 is released.
@@ -53,31 +52,30 @@ export const AmountInputModal: React.FC<AmountInputModalProps> = ({
   isOpen,
   close,
 }) => {
-  const { bottom } = useSafeAreaInsets()
-  const styles = useStyles({ bottom })
-  const pendingSetAmountRef = useRef<MoneyAmount<WalletOrDisplayCurrency> | undefined>(
-    undefined,
-  )
+  const { bottom } = useSafeAreaInsets();
+  const styles = useStyles({ bottom });
+  const pendingSetAmountRef = useRef<MoneyAmount<WalletOrDisplayCurrency> | undefined>(undefined);
 
   const handleDismiss = useCallback(() => {
-    close()
+    close();
 
-    const pendingAmount = pendingSetAmountRef.current
-    if (!pendingAmount || !onSetAmount) return
+    const pendingAmount = pendingSetAmountRef.current;
+    if (!pendingAmount || !onSetAmount) return;
 
-    pendingSetAmountRef.current = undefined
-    onSetAmount(pendingAmount)
-  }, [close, onSetAmount])
+    pendingSetAmountRef.current = undefined;
+    onSetAmount(pendingAmount);
+  }, [close, onSetAmount]);
 
   return (
-    <Modal
-      visible={isOpen}
-      animationType="slide"
-      transparent
-      onRequestClose={handleDismiss}
-    >
-      <Pressable style={styles.overlay} onPress={handleDismiss}>
-        <Pressable style={styles.sheetContent} onPress={(e) => e.stopPropagation()}>
+    <Modal visible={isOpen} animationType="slide" transparent onRequestClose={handleDismiss}>
+      {/* The backdrop and the sheet's wrapper only catch touches. Left accessible, each
+          would group what it holds into one element and hide the sheet's controls. */}
+      <Pressable style={styles.overlay} onPress={handleDismiss} accessible={false}>
+        <Pressable
+          style={styles.sheetContent}
+          onPress={(e) => e.stopPropagation()}
+          accessible={false}
+        >
           <View style={styles.handleIndicator} />
           <AmountInputScreen
             initialAmount={moneyAmount}
@@ -86,8 +84,8 @@ export const AmountInputModal: React.FC<AmountInputModalProps> = ({
             setAmount={
               onSetAmount &&
               ((amount) => {
-                pendingSetAmountRef.current = amount
-                handleDismiss()
+                pendingSetAmountRef.current = amount;
+                handleDismiss();
               })
             }
             maxAmount={maxAmount}
@@ -97,14 +95,14 @@ export const AmountInputModal: React.FC<AmountInputModalProps> = ({
         </Pressable>
       </Pressable>
     </Modal>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }, { bottom }: { bottom: number }) => ({
   overlay: {
     flex: 1,
     backgroundColor: colors.scrim,
-    justifyContent: "flex-end",
+    justifyContent: 'flex-end',
   },
   sheetContent: {
     paddingBottom: bottom,
@@ -117,11 +115,11 @@ const useStyles = makeStyles(({ colors }, { bottom }: { bottom: number }) => ({
     borderBottomWidth: 0,
   },
   handleIndicator: {
-    alignSelf: "center",
+    alignSelf: 'center',
     width: 40,
     height: 4,
     borderRadius: 2,
     backgroundColor: colors.textDisabled,
     marginBottom: 8,
   },
-}))
+}));

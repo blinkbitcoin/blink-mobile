@@ -1,28 +1,26 @@
-import { type ParsedSparkAddress } from "@app/self-custodial/bridge"
-import { PaymentType as SelfCustodialPaymentType } from "@app/types/transaction"
+import type { ParsedSparkAddress } from '@app/self-custodial/bridge';
+import { PaymentType as SelfCustodialPaymentType } from '@app/types/transaction';
 
 import {
   DestinationDirection,
   InvalidDestinationReason,
   type ParseDestinationResult,
-} from "./index.types"
+} from './index.types';
 
 export type SparkPaymentDestination = {
-  paymentType: typeof SelfCustodialPaymentType.Spark
-  valid: true
-  address: string
-  identityPublicKey: string
-}
+  paymentType: typeof SelfCustodialPaymentType.Spark;
+  valid: true;
+  address: string;
+  identityPublicKey: string;
+};
 
-export const resolveSparkDestination = (
-  parsed: ParsedSparkAddress,
-): ParseDestinationResult => {
+export const resolveSparkDestination = (parsed: ParsedSparkAddress): ParseDestinationResult => {
   if (!parsed.networkMatch) {
     return {
       valid: false,
       invalidReason: InvalidDestinationReason.WrongNetwork,
-      invalidPaymentDestination: { paymentType: "unknown" as never },
-    }
+      invalidPaymentDestination: { paymentType: 'unknown' as never },
+    };
   }
 
   const destination: SparkPaymentDestination = {
@@ -30,14 +28,14 @@ export const resolveSparkDestination = (
     valid: true,
     address: parsed.address,
     identityPublicKey: parsed.identityPublicKey,
-  }
+  };
 
   return {
     valid: true,
     validDestination: destination,
     destinationDirection: DestinationDirection.Send,
     createPaymentDetail: () => {
-      throw new Error("Spark destinations must be wrapped via wrapDestination")
+      throw new Error('Spark destinations must be wrapped via wrapDestination');
     },
-  }
-}
+  };
+};

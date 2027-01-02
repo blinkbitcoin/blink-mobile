@@ -1,52 +1,52 @@
-import { CommitPointRoute, ServerMigrationFlow } from "@app/types/migration"
-import { loadJsonOrThrow, removeOrThrow, saveJson } from "@app/utils/storage"
+import { CommitPointRoute, ServerMigrationFlow } from '@app/types/migration';
+import { loadJsonOrThrow, removeOrThrow, saveJson } from '@app/utils/storage';
 
-import { clearReceiveDelayedSince } from "./migration-receive-delay-storage"
+import { clearReceiveDelayedSince } from './migration-receive-delay-storage';
 
 /** Values are persisted to AsyncStorage: do not rename them. */
 export enum MigrationCheckpoint {
-  TermsAndConditions = "termsAndConditions",
-  BackupMethod = "backupMethod",
-  CloudBackup = "cloudBackup",
-  BackupAlerts = "backupAlerts",
-  ChooseExperience = "chooseExperience",
-  BalancesOverview = "balancesOverview",
+  TermsAndConditions = 'termsAndConditions',
+  BackupMethod = 'backupMethod',
+  CloudBackup = 'cloudBackup',
+  BackupAlerts = 'backupAlerts',
+  ChooseExperience = 'chooseExperience',
+  BalancesOverview = 'balancesOverview',
 }
 
 export type StoredCheckpoint = {
-  step: MigrationCheckpoint
+  step: MigrationCheckpoint;
   /** Diagnostic only: no decision reads it since the record stopped expiring, the server's
    *  lock deciding instead. Still required by validation, which is what every record this
    *  app writes satisfies, so a record without it is malformed rather than half-trusted. */
-  savedAt: number
-  accountId?: string
-  custodialAccountId?: string
+  savedAt: number;
+  accountId?: string;
+  custodialAccountId?: string;
   /** What the server's preview said the new wallet will receive, captured at the commit
    *  point — the only moment it is knowable (after the drain the preview reads an already
    *  emptied balance). Absent on records saved by app versions before the field existed. */
-  expectedReceiveSats?: number
+  expectedReceiveSats?: number;
   /** Set once the server accepted this run's start, which the commit screen can reach
    *  after it records its step (the start waits on an emptied dollar balance, and can fail
    *  or be cut off). It is what tells a flow support cleared from one that never started:
    *  the server reads not started for both. Absent means not confirmed, never false. */
-  isStartConfirmed?: true
-}
+  isStartConfirmed?: true;
+};
 
 /**
  * Where a checkpoint resumes. Every destination is a param-less route.
  */
 type CheckpointDestination = {
-  name: "accountMigrationExplainer" | "accountMigrationBalancesOverview"
-}
+  name: 'accountMigrationExplainer' | 'accountMigrationBalancesOverview';
+};
 
-const STORAGE_KEY_PREFIX = "migrationCheckpoint"
+const STORAGE_KEY_PREFIX = 'migrationCheckpoint';
 
 /** Where a flow with nothing to resume starts, and so where a restart lands. Narrowed to
  *  this one route so a restart can never be pointed at the commit screen by a change to
  *  the table below. */
-export const RESTART_ROUTE = "accountMigrationExplainer" as const
+export const RESTART_ROUTE = 'accountMigrationExplainer' as const;
 
-const DEFAULT_DESTINATION: CheckpointDestination = { name: RESTART_ROUTE }
+const DEFAULT_DESTINATION: CheckpointDestination = { name: RESTART_ROUTE };
 
 /** Exhaustive on purpose: a step added to the enum has no entry here and fails to compile,
  *  so a checkpoint past the commit point can never inherit the restart by omission. */
@@ -57,41 +57,34 @@ const IS_COMMIT_POINT_BY_CHECKPOINT: Record<MigrationCheckpoint, boolean> = {
   [MigrationCheckpoint.BackupAlerts]: false,
   [MigrationCheckpoint.ChooseExperience]: false,
   [MigrationCheckpoint.BalancesOverview]: true,
-}
+};
 
 /** The commit point is the only step a reopened flow jumps forward to: the balances screen
  *  already claimed the account server-side, so re-walking backup ahead of it would offer a
  *  transfer the user cannot decline. The route resolver and the entry screen both read this
  *  one predicate, so the destination and the decision to resume can never disagree. */
-export const isCommitPointCheckpoint = (
-  checkpoint: MigrationCheckpoint | null,
-): boolean => checkpoint !== null && IS_COMMIT_POINT_BY_CHECKPOINT[checkpoint]
+export const isCommitPointCheckpoint = (checkpoint: MigrationCheckpoint | null): boolean =>
+  checkpoint !== null && IS_COMMIT_POINT_BY_CHECKPOINT[checkpoint];
 
 export const getStorageKey = (environment: string): string =>
-  `${STORAGE_KEY_PREFIX}_${environment.toLowerCase()}`
+  `${STORAGE_KEY_PREFIX}_${environment.toLowerCase()}`;
 
 export const validateStoredCheckpoint = (raw: unknown): StoredCheckpoint | null => {
-  if (!raw || typeof raw !== "object") return null
+  if (!raw || typeof raw !== 'object') return null;
 
-  const {
-    step,
-    savedAt,
-    accountId,
-    custodialAccountId,
-    expectedReceiveSats,
-    isStartConfirmed,
-  } = raw as StoredCheckpoint
+  const { step, savedAt, accountId, custodialAccountId, expectedReceiveSats, isStartConfirmed } =
+    raw as StoredCheckpoint;
 
-  if (!Object.values(MigrationCheckpoint).includes(step)) return null
-  if (typeof savedAt !== "number") return null
-  if (accountId !== undefined && typeof accountId !== "string") return null
-  if (custodialAccountId !== undefined && typeof custodialAccountId !== "string") {
-    return null
+  if (!Object.values(MigrationCheckpoint).includes(step)) return null;
+  if (typeof savedAt !== 'number') return null;
+  if (accountId !== undefined && typeof accountId !== 'string') return null;
+  if (custodialAccountId !== undefined && typeof custodialAccountId !== 'string') {
+    return null;
   }
   /** Advisory, unlike the fields above: dropping a malformed one on its own keeps the step
    *  and ids a locked account resumes from, which discarding the record would strip. */
   const hasUsableExpectedReceiveSats =
-    typeof expectedReceiveSats === "number" && Number.isFinite(expectedReceiveSats)
+    typeof expectedReceiveSats === 'number' && Number.isFinite(expectedReceiveSats);
 
   return {
     step,
@@ -102,8 +95,8 @@ export const validateStoredCheckpoint = (raw: unknown): StoredCheckpoint | null 
     /** Advisory too, and only a literal true counts: anything else reads as unconfirmed,
      *  which resumes, the behaviour a record written before the field existed gets. */
     isStartConfirmed: isStartConfirmed === true ? true : undefined,
-  }
-}
+  };
+};
 
 /** Only the commit point resumes mid-flow; every earlier step restarts at the explainer,
  *  so the user re-walks terms and backup before the funds transfer is offered again. The
@@ -114,8 +107,8 @@ export const resolveCheckpointRoute = (
   checkpoint: MigrationCheckpoint | null,
 ): CheckpointDestination =>
   isCommitPointCheckpoint(checkpoint)
-    ? { name: "accountMigrationBalancesOverview" }
-    : DEFAULT_DESTINATION
+    ? { name: 'accountMigrationBalancesOverview' }
+    : DEFAULT_DESTINATION;
 
 /** Exhaustive on purpose: a server answer added later has no entry here and fails to
  *  compile, so it is routed deliberately instead of falling into a resume by default. */
@@ -127,7 +120,7 @@ const COMMIT_POINT_ROUTE_BY_FLOW: Record<
   [ServerMigrationFlow.Completed]: CommitPointRoute.AwaitSwap,
   [ServerMigrationFlow.Unanswered]: CommitPointRoute.AskAgain,
   [ServerMigrationFlow.Unrecognised]: CommitPointRoute.HandOver,
-}
+};
 
 /**
  * What a commit-point checkpoint does given the server's answer, the one rule the entry
@@ -140,9 +133,9 @@ export const resolveCommitPointRoute = (
   flow: ServerMigrationFlow,
   isStartConfirmed: boolean,
 ): CommitPointRoute => {
-  if (flow !== ServerMigrationFlow.NotStarted) return COMMIT_POINT_ROUTE_BY_FLOW[flow]
-  return isStartConfirmed ? CommitPointRoute.Restart : CommitPointRoute.Resume
-}
+  if (flow !== ServerMigrationFlow.NotStarted) return COMMIT_POINT_ROUTE_BY_FLOW[flow];
+  return isStartConfirmed ? CommitPointRoute.Restart : CommitPointRoute.Resume;
+};
 
 /**
  * Throws when the store cannot be read, so the caller can tell that apart from an empty
@@ -153,34 +146,29 @@ export const resolveCommitPointRoute = (
  * merely unreadable right now into the wiped device the gate cannot recover from, which
  * is the one outcome this flow can never take back.
  */
-export const loadCheckpoint = async (
-  storageKey: string,
-): Promise<StoredCheckpoint | null> => {
-  return validateStoredCheckpoint(await loadJsonOrThrow(storageKey))
-}
+export const loadCheckpoint = async (storageKey: string): Promise<StoredCheckpoint | null> => {
+  return validateStoredCheckpoint(await loadJsonOrThrow(storageKey));
+};
 
 export type CheckpointUpdate = {
-  step: MigrationCheckpoint
-  accountId?: string
-  custodialAccountId?: string
-  expectedReceiveSats?: number
-  isStartConfirmed?: true
+  step: MigrationCheckpoint;
+  accountId?: string;
+  custodialAccountId?: string;
+  expectedReceiveSats?: number;
+  isStartConfirmed?: true;
   /** The server's answer as the caller read it, never stored: the account's migration has
    *  not started, so this save's receive figure may replace the one the record holds. */
-  isServerFlowUnstarted?: true
+  isServerFlowUnstarted?: true;
   /** Never stored either: the commit screen read this figure again after a deposit
    *  cleared, while the server still waited for a destination, so nothing has drained and
    *  it may replace the figure the accepted start bound. */
-  isReceiveFigureRefreshed?: true
-}
+  isReceiveFigureRefreshed?: true;
+};
 
 /** A run ends when its step falls back behind the commit point, which only a restart the
  *  server confirmed does (see mergeCheckpoint). One rule for everything the run owns. */
-const hasRunRestarted = (
-  existing: StoredCheckpoint | null,
-  update: CheckpointUpdate,
-): boolean =>
-  isCommitPointCheckpoint(existing?.step ?? null) && !isCommitPointCheckpoint(update.step)
+const hasRunRestarted = (existing: StoredCheckpoint | null, update: CheckpointUpdate): boolean =>
+  isCommitPointCheckpoint(existing?.step ?? null) && !isCommitPointCheckpoint(update.step);
 
 /**
  * Builds the record for a step update: the provisioned accountId survives step-to-step
@@ -194,7 +182,7 @@ export const mergeCheckpoint = (
 ): StoredCheckpoint => {
   const hasSameOwner =
     existing?.custodialAccountId === undefined ||
-    existing.custodialAccountId === update.custodialAccountId
+    existing.custodialAccountId === update.custodialAccountId;
 
   /**
    * The expected receive is write-once for one owner's RUN of the flow: it is only knowable
@@ -228,22 +216,19 @@ export const mergeCheckpoint = (
    * start bound it. The screen reads the figures again before it lets Approve through and
    * says so on the save, and only while the server still waits for a destination.
    */
-  const hasRestarted = hasRunRestarted(existing, update)
-  const inheritedExpectedReceiveSats = hasSameOwner
-    ? existing?.expectedReceiveSats
-    : undefined
-  const inheritedStartConfirmation = hasSameOwner ? existing?.isStartConfirmed : undefined
+  const hasRestarted = hasRunRestarted(existing, update);
+  const inheritedExpectedReceiveSats = hasSameOwner ? existing?.expectedReceiveSats : undefined;
+  const inheritedStartConfirmation = hasSameOwner ? existing?.isStartConfirmed : undefined;
   const isUnstartedFigure =
-    update.isServerFlowUnstarted === true && inheritedStartConfirmation !== true
-  const isReceiveFigureUnbound =
-    isUnstartedFigure || update.isReceiveFigureRefreshed === true
+    update.isServerFlowUnstarted === true && inheritedStartConfirmation !== true;
+  const isReceiveFigureUnbound = isUnstartedFigure || update.isReceiveFigureRefreshed === true;
   const keptExpectedReceiveSats = isReceiveFigureUnbound
-    ? update.expectedReceiveSats ?? inheritedExpectedReceiveSats
-    : inheritedExpectedReceiveSats ?? update.expectedReceiveSats
-  const expectedReceiveSats = hasRestarted ? undefined : keptExpectedReceiveSats
+    ? (update.expectedReceiveSats ?? inheritedExpectedReceiveSats)
+    : (inheritedExpectedReceiveSats ?? update.expectedReceiveSats);
+  const expectedReceiveSats = hasRestarted ? undefined : keptExpectedReceiveSats;
   const isStartConfirmed = hasRestarted
     ? undefined
-    : inheritedStartConfirmation ?? update.isStartConfirmed
+    : (inheritedStartConfirmation ?? update.isStartConfirmed);
 
   return {
     step: update.step,
@@ -252,8 +237,8 @@ export const mergeCheckpoint = (
     custodialAccountId: update.custodialAccountId,
     expectedReceiveSats,
     isStartConfirmed,
-  }
-}
+  };
+};
 
 /**
  * The writes to one checkpoint take turns. A save reads the record and writes back a merge
@@ -274,40 +259,40 @@ export const mergeCheckpoint = (
  * still waits for it, because one that landed late, after a newer write, would overwrite
  * it, which is the overlap the queue exists to prevent.
  */
-export const CHECKPOINT_WRITE_TIMEOUT_MS = 15_000
+export const CHECKPOINT_WRITE_TIMEOUT_MS = 15_000;
 
-const pendingWriteByKey = new Map<string, Promise<unknown>>()
+const pendingWriteByKey = new Map<string, Promise<unknown>>();
 
 const answerWithin = <T>(work: Promise<T>, timeoutMs: number): Promise<T> =>
   new Promise<T>((resolve, reject) => {
     const timer = setTimeout(
       () => reject(new Error(`Checkpoint write did not settle within ${timeoutMs}ms`)),
       timeoutMs,
-    )
+    );
     work.then(
       (value) => {
-        clearTimeout(timer)
-        resolve(value)
+        clearTimeout(timer);
+        resolve(value);
       },
       (err) => {
-        clearTimeout(timer)
-        reject(err)
+        clearTimeout(timer);
+        reject(err);
       },
-    )
-  })
+    );
+  });
 
 const onCheckpointKey = <T>(storageKey: string, task: () => Promise<T>): Promise<T> => {
-  const previous = pendingWriteByKey.get(storageKey) ?? Promise.resolve()
-  const result = previous.then(task)
-  const turnPassed = result.catch(() => undefined)
-  pendingWriteByKey.set(storageKey, turnPassed)
+  const previous = pendingWriteByKey.get(storageKey) ?? Promise.resolve();
+  const result = previous.then(task);
+  const turnPassed = result.catch(() => undefined);
+  pendingWriteByKey.set(storageKey, turnPassed);
   turnPassed.then(() => {
     if (pendingWriteByKey.get(storageKey) === turnPassed) {
-      pendingWriteByKey.delete(storageKey)
+      pendingWriteByKey.delete(storageKey);
     }
-  })
-  return answerWithin(result, CHECKPOINT_WRITE_TIMEOUT_MS)
-}
+  });
+  return answerWithin(result, CHECKPOINT_WRITE_TIMEOUT_MS);
+};
 
 /**
  * Refuses rather than overwrites when the prior record cannot be read: merging against an
@@ -323,26 +308,24 @@ export const saveCheckpointToStorage = (
   update: CheckpointUpdate,
 ): Promise<StoredCheckpoint> =>
   onCheckpointKey(storageKey, async () => {
-    const existing = validateStoredCheckpoint(await loadJsonOrThrow(storageKey))
-    const merged = mergeCheckpoint(existing, update)
-    await saveJson(storageKey, merged)
+    const existing = validateStoredCheckpoint(await loadJsonOrThrow(storageKey));
+    const merged = mergeCheckpoint(existing, update);
+    await saveJson(storageKey, merged);
     /** The late-receive record belongs to the run as well, and goes where the run's figure
      *  and confirmed start go. A restarted run reuses the same wallet, so a record left
      *  behind would make the new run's receive late from its first second: with the
      *  delayed-redirect flag on, that releases the swap the moment the server completes,
      *  on a receive nobody has seen land. Only once the restart is on the disk, so a save
      *  the store refused leaves the run, and its record, as they were. */
-    const endedRunWalletId = hasRunRestarted(existing, update)
-      ? existing?.accountId
-      : null
-    if (endedRunWalletId) await clearReceiveDelayedSince(endedRunWalletId)
-    return merged
-  })
+    const endedRunWalletId = hasRunRestarted(existing, update) ? existing?.accountId : null;
+    if (endedRunWalletId) await clearReceiveDelayedSince(endedRunWalletId);
+    return merged;
+  });
 
 /** Propagates a removal that failed, so the caller's report fires: a checkpoint a finished
  *  migration could not remove would otherwise linger with nothing said about it. */
 export const clearCheckpointFromStorage = (storageKey: string): Promise<void> =>
-  onCheckpointKey(storageKey, () => removeOrThrow(storageKey))
+  onCheckpointKey(storageKey, () => removeOrThrow(storageKey));
 
 /**
  * Wallets provisioned for a migration but not yet activated, keyed by the custodial
@@ -350,12 +333,12 @@ export const clearCheckpointFromStorage = (storageKey: string): Promise<void> =>
  * wallet exists (its phrase may already be written down), so a restarted flow must
  * reuse it instead of provisioning a zombie, and the account switcher must not offer it.
  */
-type PendingProvisionedAccounts = Record<string, string>
+type PendingProvisionedAccounts = Record<string, string>;
 
-const PENDING_ACCOUNTS_KEY_PREFIX = "migrationPendingAccounts"
+const PENDING_ACCOUNTS_KEY_PREFIX = 'migrationPendingAccounts';
 
 export const getPendingAccountsStorageKey = (environment: string): string =>
-  `${PENDING_ACCOUNTS_KEY_PREFIX}_${environment.toLowerCase()}`
+  `${PENDING_ACCOUNTS_KEY_PREFIX}_${environment.toLowerCase()}`;
 
 /**
  * Throws on an unreadable store for the same reason loadCheckpoint does, and it matters
@@ -365,30 +348,30 @@ export const getPendingAccountsStorageKey = (environment: string): string =>
 export const loadPendingProvisionedAccounts = async (
   storageKey: string,
 ): Promise<PendingProvisionedAccounts> => {
-  const raw = await loadJsonOrThrow(storageKey)
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {}
+  const raw = await loadJsonOrThrow(storageKey);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const entries = Object.entries(raw as Record<string, unknown>).filter(
-    (entry): entry is [string, string] => typeof entry[1] === "string",
-  )
-  return Object.fromEntries(entries)
-}
+    (entry): entry is [string, string] => typeof entry[1] === 'string',
+  );
+  return Object.fromEntries(entries);
+};
 
 export const savePendingProvisionedAccount = async (
   storageKey: string,
   update: { custodialAccountId: string; accountId: string },
 ): Promise<void> => {
-  const existing = await loadPendingProvisionedAccounts(storageKey)
+  const existing = await loadPendingProvisionedAccounts(storageKey);
   await saveJson(storageKey, {
     ...existing,
     [update.custodialAccountId]: update.accountId,
-  })
-}
+  });
+};
 
 export const clearPendingProvisionedAccount = async (
   storageKey: string,
   custodialAccountId: string,
 ): Promise<void> => {
-  const existing = await loadPendingProvisionedAccounts(storageKey)
-  const { [custodialAccountId]: cleared, ...rest } = existing
-  await saveJson(storageKey, rest)
-}
+  const existing = await loadPendingProvisionedAccounts(storageKey);
+  const { [custodialAccountId]: cleared, ...rest } = existing;
+  await saveJson(storageKey, rest);
+};
