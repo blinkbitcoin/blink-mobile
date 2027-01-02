@@ -1,4 +1,5 @@
 import { Action, useActionsContext } from '@app/components/actions';
+import { markBootAppReady, markBootRouted } from '@app/components/boot-splash-overlay';
 import { PREFIX_LINKING, TELEGRAM_CALLBACK_PATH } from '@app/config';
 import { useTwoFactorEnforcement } from '@app/custodial/providers/two-factor-enforcement';
 import { useIsAuthed } from '@app/graphql/is-authed-context';
@@ -20,14 +21,13 @@ import { useTheme } from '@rn-vui/themed';
 import * as React from 'react';
 import { useCallback, useEffect, useRef } from 'react';
 import { Linking } from 'react-native';
-import { hide as hideBootSplash } from 'react-native-bootsplash';
 import { bootSplashGate } from './boot-splash-gate';
 
 import { DEEP_LINK_SCREENS, isCardDeepLinkPath } from './deep-link-screens';
 import { isMigrationRoute } from './migration-routes';
 import type { RootStackParamList } from './stack-param-lists';
 import { isSetupKeyAtStake } from './two-factor-remedy-routes';
-import { isUnlockInProgress } from './unlock-routes';
+import { isUnlockInProgress, LAUNCH_ROUTE } from './unlock-routes';
 
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
@@ -398,7 +398,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
         onReady={() => {
           /** Cold-start gates (restricted-region verdict) may still be resolving; the
            *  gate self-releases at its cap, so this can never defer the hide unbounded. */
-          bootSplashGate.whenReleased().then(() => hideBootSplash({ fade: true }));
+          bootSplashGate.whenReleased().then(markBootAppReady);
           // biome-ignore lint/suspicious/noConsole: deliberate lifecycle diagnostic marking when the navigation container is ready
           console.log('NavigationContainer onReady');
           /** Cold-started already gated: reset now that the container is ready, since the
@@ -407,6 +407,7 @@ export const NavigationContainerWrapper: React.FC<React.PropsWithChildren> = ({ 
         }}
         onStateChange={(state) => {
           const currentRouteName = getActiveRouteName(state);
+          if (currentRouteName && currentRouteName !== LAUNCH_ROUTE) markBootRouted();
           const isKeyAtStakeNow = isSetupKeyAtStake(state?.routes ?? []);
           isKeyAtStakeRef.current = isKeyAtStakeNow;
           setIsKeyAtStake(isKeyAtStakeNow);

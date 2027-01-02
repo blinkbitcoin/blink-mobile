@@ -47,7 +47,7 @@
     "bundle-visualizer": "react-native-bundle-visualizer",
     "splash": "pnpm splash:ios && pnpm splash:android",
     "splash:ios": "react-native-bootsplash generate --platforms ios --background \"#000\" --logo-width 288 app/assets/logo/app-logo-dark.svg",
-    "splash:android": "react-native-bootsplash generate --platforms android --background \"#000\" --logo-width 224 app/assets/logo/app-logo-dark.svg",
+    "splash:android": "react-native-bootsplash generate --platforms android --background \"#000\" --logo-width 66 app/assets/logo/blink-logo-mark-dark.svg",
     "find-unused-ll-keys": "node utils/find-unused-ll-keys.mts",
     "check:format": "biome format .",
     "fix:format": "biome format --write .",

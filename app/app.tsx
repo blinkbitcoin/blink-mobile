@@ -17,6 +17,7 @@ import '@react-native-firebase/crashlytics';
 
 import { BlinkThemeProvider } from './components/blink-theme-provider';
 import { BlinkToast } from './components/blink-toast';
+import { BootSplashOverlay, isBootSplashAnimated } from './components/boot-splash-overlay';
 import { NotificationsProvider } from './components/notifications/index';
 import { PushNotificationComponent } from './components/push-notification';
 import { hydrateDevScenario } from './config/dev-scenario';
@@ -154,5 +155,7 @@ export const App = () => (
         </TypesafeI18n>
       </PersistentStateProvider>
     </SafeAreaProvider>
+    {/* Above every provider, so it draws on the first frame while they load. */}
+    {isBootSplashAnimated && <BootSplashOverlay />}
   </GestureHandlerRootView>
 );

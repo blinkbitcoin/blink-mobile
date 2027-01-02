@@ -97,6 +97,10 @@ jest.mock('@app/components/blink-theme-provider', () => ({
   BlinkThemeProvider: mockProvider('BlinkThemeProvider'),
 }));
 jest.mock('@app/components/blink-toast', () => ({ BlinkToast: mockLeaf('BlinkToast') }));
+jest.mock('@app/components/boot-splash-overlay', () => ({
+  BootSplashOverlay: mockLeaf('BootSplashOverlay'),
+  isBootSplashAnimated: false,
+}));
 jest.mock('@app/components/notifications/index', () => ({
   NotificationsProvider: mockProvider('NotificationsProvider'),
 }));

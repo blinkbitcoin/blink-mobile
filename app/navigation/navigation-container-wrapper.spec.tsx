@@ -1,6 +1,6 @@
-jest.mock('react-native-bootsplash', () => ({
-  __esModule: true,
-  hide: jest.fn(),
+jest.mock('@app/components/boot-splash-overlay', () => ({
+  markBootAppReady: jest.fn(),
+  markBootRouted: jest.fn(),
 }));
 
 const mockLogScreenView = jest.fn();
@@ -141,6 +141,7 @@ jest.mock('@rn-vui/themed', () => ({
 }));
 
 import { Action } from '@app/components/actions';
+import { markBootAppReady } from '@app/components/boot-splash-overlay';
 import { DEEP_LINK_SCREENS } from '@app/navigation/deep-link-screens';
 import {
   blockerEntryRoute,
@@ -155,7 +156,6 @@ import { DarkTheme } from '@react-navigation/native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type * as React from 'react';
 import { Linking, Text } from 'react-native';
-import { hide as hideBootSplash } from 'react-native-bootsplash';
 
 describe('processLinkForAction', () => {
   it('returns null when no action query parameter is present', () => {
@@ -454,13 +454,13 @@ describe('NavigationContainerWrapper boot splash', () => {
     await act(() => mockOnReady?.());
 
     await waitFor(() => expect(mockWhenReleased).toHaveBeenCalled());
-    expect(hideBootSplash).not.toHaveBeenCalled();
+    expect(markBootAppReady).not.toHaveBeenCalled();
 
     await act(async () => {
       releaseBootSplashGate();
     });
 
-    expect(hideBootSplash).toHaveBeenCalledWith({ fade: true });
+    expect(markBootAppReady).toHaveBeenCalled();
   });
 });
 
