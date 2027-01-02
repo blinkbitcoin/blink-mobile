@@ -9,7 +9,7 @@
  * `fontStyle: "italic"`, or it gets the regular face.
  */
 export const fonts = {
-  regular: "SourceSansPro-Regular",
-  bold: "SourceSansPro-Bold",
-  italic: "SourceSansPro-Italic",
-} as const
+  regular: 'SourceSansPro-Regular',
+  bold: 'SourceSansPro-Bold',
+  italic: 'SourceSansPro-Italic',
+} as const;

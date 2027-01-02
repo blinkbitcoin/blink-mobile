@@ -1,0 +1,13 @@
+diff --git a/android/src/main/res/xml/share_download_paths.xml b/android/src/main/res/xml/share_download_paths.xml
+index 6af6455251d2a27841ac7743809b157f7845ff43..4128c908274bdc51a75656eb3b982227a5878706 100644
+--- a/android/src/main/res/xml/share_download_paths.xml
++++ b/android/src/main/res/xml/share_download_paths.xml
+@@ -2,4 +2,8 @@
+ <paths xmlns:android="http://schemas.android.com/apk/res/android">
+     <external-path name="rnshare1" path="Download/" />
+     <cache-path name="rnshare2" path="/" />
++    <!-- blink: the app-private external cache, where share-csv writes its base64 file and
++         view-shot may put a capture. 12.1.1 dropped the root-path entry that used to cover it,
++         so sharing from there failed with a null content URI. Only this app's own directory. -->
++    <external-cache-path name="rnshare3" path="/" />
+ </paths>

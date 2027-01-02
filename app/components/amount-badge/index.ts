@@ -1,2 +1,2 @@
-export * from "./amount-badge"
-export * from "./use-badge-slot-content"
+export * from './amount-badge';
+export * from './use-badge-slot-content';

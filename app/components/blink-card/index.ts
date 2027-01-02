@@ -1,1 +1,1 @@
-export * from "./blink-card"
+export * from './blink-card';
