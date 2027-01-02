@@ -15,34 +15,34 @@ export type DestinationTurns = <T>(
   destinationKey: string,
   sameSendKey: string,
   run: () => Promise<T>,
-) => Promise<T>
+) => Promise<T>;
 
-const noop = () => undefined
+const noop = () => undefined;
 
 export const createDestinationTurns = (): DestinationTurns => {
   /** The end of the queue to each destination: settles once its last send has finished. */
-  const queues = new Map<string, Promise<void>>()
+  const queues = new Map<string, Promise<void>>();
   /** Each send queued or running, by destination and key: what a repeat of it joins. */
-  const running = new Map<string, Promise<unknown>>()
+  const running = new Map<string, Promise<unknown>>();
 
   return <T>(destinationKey: string, sameSendKey: string, run: () => Promise<T>) => {
-    const sendKey = `${destinationKey}\n${sameSendKey}`
-    const joined = running.get(sendKey)
-    if (joined) return joined as Promise<T>
+    const sendKey = `${destinationKey}\n${sameSendKey}`;
+    const joined = running.get(sendKey);
+    if (joined) return joined as Promise<T>;
 
-    const turn = queues.get(destinationKey) ?? Promise.resolve()
-    const result = turn.then(run)
-    const finished = result.then(noop, noop)
-    queues.set(destinationKey, finished)
-    running.set(sendKey, result)
+    const turn = queues.get(destinationKey) ?? Promise.resolve();
+    const result = turn.then(run);
+    const finished = result.then(noop, noop);
+    queues.set(destinationKey, finished);
+    running.set(sendKey, result);
     /** A repeat joins rather than replacing it, so the send is still the one held. */
     finished.then(() => {
-      if (queues.get(destinationKey) === finished) queues.delete(destinationKey)
-      running.delete(sendKey)
-    })
-    return result
-  }
-}
+      if (queues.get(destinationKey) === finished) queues.delete(destinationKey);
+      running.delete(sendKey);
+    });
+    return result;
+  };
+};
 
 /** The turns every custodial send of this app launch takes. */
-export const destinationTurns = createDestinationTurns()
+export const destinationTurns = createDestinationTurns();

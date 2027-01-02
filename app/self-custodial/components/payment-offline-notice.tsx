@@ -1,24 +1,23 @@
-import React from "react"
-import { View } from "react-native"
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { Screen } from '@app/components/screen';
+import { getDevScenario, setDevScenario } from '@app/config/dev-scenario';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import { fonts } from '@app/rne-theme/fonts';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { View } from 'react-native';
 
-import { makeStyles, Text, useTheme } from "@rn-vui/themed"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { Screen } from "@app/components/screen"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
-import { fonts } from "@app/rne-theme/fonts"
-
-import { useSelfCustodialWallet } from "../providers/wallet"
+import { useSelfCustodialWallet } from '../providers/wallet';
 
 export const PaymentOfflineNotice: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
-  const { refreshWallets, retry, sdk } = useSelfCustodialWallet()
+  } = useTheme();
+  const { LL } = useI18nContext();
+  const { refreshWallets, retry, sdk } = useSelfCustodialWallet();
 
   /**
    * Which retry depends on whether anything ever connected.
@@ -33,18 +32,22 @@ export const PaymentOfflineNotice: React.FC = () => {
    * connected wallet, and refreshing is the right answer.
    */
   const handleRetry = () => {
-    if (sdk) {
-      refreshWallets()
-      return
+    /* istanbul ignore next -- __DEV__ E2E scenario hook */
+    if (__DEV__ && getDevScenario() === 'sc:offline') {
+      setDevScenario(null);
     }
-    retry()
-  }
+    if (sdk) {
+      refreshWallets();
+      return;
+    }
+    retry();
+  };
 
   return (
     <Screen>
-      <View style={styles.container} {...testProps("payment-offline-notice")}>
+      <View style={styles.container} {...testProps('payment-offline-notice')}>
         <View style={styles.iconWrapper}>
-          <GaloyIcon name="warning" size={48} color={colors.warning} />
+          <BlinkIcon accessible={false} name="warning" size={48} color={colors.warning} />
         </View>
         <Text type="h2" style={styles.title}>
           {LL.SelfCustodialOffline.title()}
@@ -52,22 +55,22 @@ export const PaymentOfflineNotice: React.FC = () => {
         <Text type="p1" style={styles.description}>
           {LL.SelfCustodialOffline.description()}
         </Text>
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.SelfCustodialOffline.retry()}
           onPress={handleRetry}
           containerStyle={styles.retryButton}
-          {...testProps("payment-offline-retry")}
+          {...testProps('payment-offline-retry')}
         />
       </View>
     </Screen>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(() => ({
   container: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 32,
     gap: 16,
   },
@@ -75,14 +78,14 @@ const useStyles = makeStyles(() => ({
     marginBottom: 8,
   },
   title: {
-    textAlign: "center",
+    textAlign: 'center',
     fontFamily: fonts.bold,
   },
   description: {
-    textAlign: "center",
+    textAlign: 'center',
   },
   retryButton: {
     marginTop: 16,
-    width: "100%",
+    width: '100%',
   },
-}))
+}));

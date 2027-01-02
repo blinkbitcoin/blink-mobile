@@ -1,16 +1,16 @@
-import * as React from "react"
-import { useCallback } from "react"
-import { ActivityIndicator, TouchableOpacity, View } from "react-native"
-import { gql } from "@apollo/client"
-import { MenuSelect, MenuSelectItem } from "@app/components/menu-select"
-import { useCurrencyList } from "@app/hooks/use-currency-list"
-import { useEffectiveDisplayCurrency } from "@app/hooks/use-effective-display-currency"
-import { type DisplayCurrencyEntry } from "@app/types/currency"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { testProps } from "@app/utils/testProps"
-import { makeStyles, SearchBar, Text } from "@rn-vui/themed"
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { Screen } from "../../components/screen"
+import { gql } from '@apollo/client';
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { MenuSelect, MenuSelectItem } from '@app/components/menu-select';
+import { useCurrencyList } from '@app/hooks/use-currency-list';
+import { useEffectiveDisplayCurrency } from '@app/hooks/use-effective-display-currency';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { DisplayCurrencyEntry } from '@app/types/currency';
+import { labelledTestProps } from '@app/utils/testProps';
+import { makeStyles, SearchBar, Text } from '@rn-vui/themed';
+import * as React from 'react';
+import { useCallback } from 'react';
+import { ActivityIndicator, Keyboard, TouchableOpacity, View } from 'react-native';
+import { Screen } from '../../components/screen';
 
 gql`
   mutation accountUpdateDisplayCurrency($input: AccountUpdateDisplayCurrencyInput!) {
@@ -24,87 +24,92 @@ gql`
       }
     }
   }
-`
+`;
 
 export const DisplayCurrencyScreen: React.FC = () => {
-  const styles = useStyles()
+  const styles = useStyles();
 
-  const { LL } = useI18nContext()
+  const { LL } = useI18nContext();
 
-  const { displayCurrency, setDisplayCurrency } = useEffectiveDisplayCurrency()
+  const { displayCurrency, setDisplayCurrency } = useEffectiveDisplayCurrency();
 
-  const { currencyList, loading } = useCurrencyList()
+  const { currencyList, loading } = useCurrencyList();
 
-  const [newCurrency, setNewCurrency] = React.useState("")
-  const [searchText, setSearchText] = React.useState("")
-  const [matchingCurrencies, setMatchingCurrencies] = React.useState<
-    DisplayCurrencyEntry[]
-  >([])
+  const [newCurrency, setNewCurrency] = React.useState('');
+  const [searchText, setSearchText] = React.useState('');
+  // null shows the full list in API order; a search replaces it with its matches.
+  const [searchResult, setSearchResult] = React.useState<DisplayCurrencyEntry[] | null>(null);
 
-  const reset = () => {
-    setSearchText("")
-    setMatchingCurrencies(currencyList.slice())
+  // A new list shows in full again, in API order.
+  const [prevCurrencyList, setPrevCurrencyList] = React.useState(currencyList);
+  if (currencyList !== prevCurrencyList) {
+    setPrevCurrencyList(currencyList);
+    if (currencyList.length) setSearchResult(null);
   }
 
-  React.useEffect(() => {
-    currencyList.length && setMatchingCurrencies(currencyList.slice())
-  }, [currencyList])
+  const matchingCurrencies = searchResult ?? currencyList.slice();
+
+  const reset = () => {
+    setSearchText('');
+    setSearchResult(null);
+  };
 
   const updateMatchingCurrency = useCallback(
     (newSearchText: string) => {
       if (currencyList.length === 0) {
-        return
+        return;
       }
-      setSearchText(newSearchText)
+      setSearchText(newSearchText);
 
-      const currencies = currencyList.slice()
-      const matchSearch = getMatchingCurrencies(newSearchText, currencies)
-      const currencyWithSearch = newSearchText.length > 0 ? matchSearch : currencies
+      const currencies = currencyList.slice();
+      const matchSearch = getMatchingCurrencies(newSearchText, currencies);
+      const currencyWithSearch = newSearchText.length > 0 ? matchSearch : currencies;
 
       // make sure the display currency is always in the list
       if (!currencyWithSearch.find((c) => c.id === displayCurrency)) {
-        const currency = currencies.find((c) => c.id === displayCurrency)
-        currency && currencyWithSearch.push(currency)
+        const currency = currencies.find((c) => c.id === displayCurrency);
+        currency && currencyWithSearch.push(currency);
       }
 
       // sort to make sure selection currency always on top
       currencyWithSearch.sort((a, b) => {
         if (a.id === displayCurrency) {
-          return -1
+          return -1;
         }
         if (b.id === displayCurrency) {
-          return 1
+          return 1;
         }
-        return 0
-      })
+        return 0;
+      });
 
-      setMatchingCurrencies(currencyWithSearch)
+      setSearchResult(currencyWithSearch);
     },
     [currencyList, displayCurrency],
-  )
+  );
 
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator />
       </View>
-    )
+    );
   }
 
   if (currencyList.length === 0) {
-    return <Text>{LL.DisplayCurrencyScreen.errorLoading()}</Text>
+    return <Text>{LL.DisplayCurrencyScreen.errorLoading()}</Text>;
   }
 
   const handleCurrencyChange = async (currencyId: string) => {
-    if (loading) return
-    await setDisplayCurrency(currencyId)
-    setNewCurrency(currencyId)
-  }
+    if (loading) return;
+    Keyboard.dismiss();
+    await setDisplayCurrency(currencyId);
+    setNewCurrency(currencyId);
+  };
 
   return (
-    <Screen preset="scroll">
+    <Screen preset="scroll" keyboardShouldPersistTaps="handled">
       <SearchBar
-        {...testProps(LL.common.search())}
+        {...labelledTestProps(LL.common.search())}
         placeholder={LL.common.search()}
         value={searchText}
         onChangeText={updateMatchingCurrency}
@@ -115,53 +120,48 @@ export const DisplayCurrencyScreen: React.FC = () => {
         inputContainerStyle={styles.searchBarInputContainerStyle}
         inputStyle={styles.searchBarText}
         rightIconContainerStyle={styles.searchBarRightIconStyle}
-        searchIcon={<GaloyIcon name="magnifying-glass" size={24} />}
+        searchIcon={<BlinkIcon name="magnifying-glass" size={24} />}
         clearIcon={
-          <TouchableOpacity onPress={reset}>
-            <GaloyIcon name="close" size={24} />
+          <TouchableOpacity onPress={reset} accessibilityLabel={LL.Accessibility.clear()}>
+            <BlinkIcon name="close" size={24} />
           </TouchableOpacity>
         }
       />
-      <MenuSelect
-        value={newCurrency || displayCurrency || ""}
-        onChange={handleCurrencyChange}
-      >
+      <MenuSelect value={newCurrency || displayCurrency || ''} onChange={handleCurrencyChange}>
         {matchingCurrencies.map((currency) => (
           <MenuSelectItem key={currency.id} value={currency.id}>
-            {currency.id} - {currency.name} {currency.flag && `- ${currency.flag}`}
+            {/* biome-ignore lint/correctness/noReactNativeRawText: MenuSelect renders item children inside ListItem.Title, a Text; wrapping in another Text would nest it and change the rendered tree */}
+            {`${currency.id} - ${currency.name} ${currency.flag ? `- ${currency.flag}` : ''}`}
           </MenuSelectItem>
         ))}
       </MenuSelect>
     </Screen>
-  )
-}
+  );
+};
 
 export const wordMatchesCurrency = (
   searchWord: string,
   currency: DisplayCurrencyEntry,
 ): boolean => {
-  const matchForName = currency.name.toLowerCase().includes(searchWord.toLowerCase())
-  const matchForId = currency.id.toLowerCase().includes(searchWord.toLowerCase())
+  const matchForName = currency.name.toLowerCase().includes(searchWord.toLowerCase());
+  const matchForId = currency.id.toLowerCase().includes(searchWord.toLowerCase());
 
-  return matchForName || matchForId
-}
+  return matchForName || matchForId;
+};
 
-export const getMatchingCurrencies = (
-  searchText: string,
-  currencies: DisplayCurrencyEntry[],
-) => {
-  const searchWordArray = searchText.split(" ").filter((text) => text.trim().length > 0)
+export const getMatchingCurrencies = (searchText: string, currencies: DisplayCurrencyEntry[]) => {
+  const searchWordArray = searchText.split(' ').filter((text) => text.trim().length > 0);
 
   return currencies.filter((currency) =>
     searchWordArray.some((word) => wordMatchesCurrency(word, currency)),
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   loadingContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   searchBarContainer: {
     backgroundColor: colors.backgroundDefault,
@@ -182,6 +182,6 @@ const useStyles = makeStyles(({ colors }) => ({
 
   searchBarText: {
     color: colors.textOnBackground,
-    textDecorationLine: "none",
+    textDecorationLine: 'none',
   },
-}))
+}));

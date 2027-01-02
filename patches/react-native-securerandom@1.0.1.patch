@@ -1,0 +1,22 @@
+diff --git a/android/build.gradle b/android/build.gradle
+index 4e725c3..c1b62cd 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -6,7 +6,7 @@ buildscript {
+         repositories {
+             google()
+             mavenCentral()
+-            jcenter()
++            mavenCentral()
+         }
+ 
+         dependencies {
+@@ -56,7 +56,7 @@ repositories {
+                 excludeGroup "com.facebook.react"
+             }
+         }
+-    jcenter()
++    mavenCentral()
+ }
+ 
+ dependencies {

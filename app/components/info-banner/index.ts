@@ -1,1 +1,1 @@
-export { InfoBanner } from "./info-banner"
+export { InfoBanner } from './info-banner';

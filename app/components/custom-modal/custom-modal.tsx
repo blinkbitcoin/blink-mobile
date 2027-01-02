@@ -1,47 +1,54 @@
-import React, { ReactNode } from "react"
-import { View, TouchableOpacity, StyleSheet, DimensionValue } from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
-import Modal from "react-native-modal"
-
-import { makeStyles, Text, TextProps, useTheme } from "@rn-vui/themed"
-
-import { radius } from "@app/rne-theme/radius"
-import { testProps } from "@app/utils/testProps"
-
-import { GaloyIcon } from "../atomic/galoy-icon"
-import { GaloyPrimaryButton } from "../atomic/galoy-primary-button"
-import { GaloySecondaryButton } from "../atomic/galoy-secondary-button"
-import { fonts } from "@app/rne-theme/fonts"
+import { BlinkToast } from '@app/components/blink-toast';
+import { fonts } from '@app/rne-theme/fonts';
+import { radius } from '@app/rne-theme/radius';
+import { testProps } from '@app/utils/testProps';
+import { makeStyles, Text, type TextProps, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import type { ReactNode } from 'react';
+import {
+  type DimensionValue,
+  Keyboard,
+  type StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
+import Modal from 'react-native-modal';
+import { BlinkIcon } from '../atomic/blink-icon';
+import { BlinkPrimaryButton } from '../atomic/blink-primary-button';
+import { BlinkSecondaryButton } from '../atomic/blink-secondary-button';
 
 export type CustomModalProps = {
-  isVisible: boolean
-  toggleModal: () => void
-  image?: ReactNode
-  headerTitle?: string
-  headerTitleSize?: TextProps["type"]
-  title?: string
-  body: ReactNode
-  primaryButtonTitle: string
-  primaryButtonTextAbove?: string
-  nonScrollingContent?: ReactNode
-  primaryButtonOnPress: () => void
-  primaryButtonLoading?: boolean
-  primaryButtonDisabled?: boolean
-  secondaryButtonTitle?: string
-  secondaryButtonOnPress?: () => void
-  secondaryButtonLoading?: boolean
-  showCloseIconButton?: boolean
-  closeIconButtonAccessibilityLabel?: string
+  isVisible: boolean;
+  toggleModal: () => void;
+  image?: ReactNode;
+  headerTitle?: string;
+  headerTitleSize?: TextProps['type'];
+  title?: string;
+  body: ReactNode;
+  primaryButtonTitle: string;
+  primaryButtonAccessibilityLabel?: string;
+  primaryButtonTextAbove?: string;
+  nonScrollingContent?: ReactNode;
+  primaryButtonOnPress: () => void;
+  primaryButtonLoading?: boolean;
+  primaryButtonDisabled?: boolean;
+  secondaryButtonTitle?: string;
+  secondaryButtonOnPress?: () => void;
+  secondaryButtonLoading?: boolean;
+  showCloseIconButton?: boolean;
+  closeIconButtonAccessibilityLabel?: string;
   /** Also disables the close icon, so nothing can close the modal while this is false. */
-  dismissable?: boolean
+  dismissable?: boolean;
   /** Once the modal is off the screen, for what must not run while it closes. */
-  onModalHide?: () => void
-  minHeight?: DimensionValue
-  titleMaxWidth?: DimensionValue
-  titleTextAlignment?: "auto" | "center" | "left" | "right" | "justify"
-  backgroundModalColor?: string
-  titleFontSize?: number
-}
+  onModalHide?: () => void;
+  minHeight?: DimensionValue;
+  titleMaxWidth?: DimensionValue;
+  titleTextAlignment?: 'auto' | 'center' | 'left' | 'right' | 'justify';
+  backgroundModalColor?: string;
+  titleFontSize?: number;
+  showToast?: boolean;
+};
 
 const CustomModal: React.FC<CustomModalProps> = ({
   isVisible,
@@ -55,6 +62,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
   titleMaxWidth,
   titleTextAlignment,
   primaryButtonTitle,
+  primaryButtonAccessibilityLabel,
   nonScrollingContent,
   primaryButtonOnPress,
   primaryButtonTextAbove,
@@ -69,6 +77,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
   onModalHide,
   backgroundModalColor,
   titleFontSize,
+  showToast = false,
 }) => {
   const styles = useStyles({
     hasPrimaryButtonTextAbove: Boolean(primaryButtonTextAbove),
@@ -79,11 +88,11 @@ const CustomModal: React.FC<CustomModalProps> = ({
     backgroundModalColor,
     titleFontSize,
     /* eslint @typescript-eslint/ban-ts-comment: "off" */
-    // @ts-ignore-next-line no-implicit-any error
-  }) as StyleSheet.NamedStyles
+    // @ts-expect-error-next-line no-implicit-any error
+  }) as StyleSheet.NamedStyles;
   const {
     theme: { mode, colors },
-  } = useTheme()
+  } = useTheme();
   return (
     <Modal
       isVisible={isVisible}
@@ -92,7 +101,17 @@ const CustomModal: React.FC<CustomModalProps> = ({
       backdropTransitionOutTiming={0}
       avoidKeyboard={true}
       onBackdropPress={dismissable ? toggleModal : undefined}
-      onBackButtonPress={dismissable ? toggleModal : undefined}
+      onBackButtonPress={
+        dismissable
+          ? () => {
+              if (Keyboard.isVisible()) {
+                Keyboard.dismiss();
+                return;
+              }
+              toggleModal();
+            }
+          : undefined
+      }
       onModalHide={onModalHide}
     >
       <View style={styles.container}>
@@ -102,7 +121,7 @@ const CustomModal: React.FC<CustomModalProps> = ({
               numberOfLines={1}
               ellipsizeMode="tail"
               style={styles.headerTitle}
-              type={headerTitleSize || "h1"}
+              type={headerTitleSize || 'h1'}
             >
               {headerTitle}
             </Text>
@@ -113,21 +132,21 @@ const CustomModal: React.FC<CustomModalProps> = ({
           {showCloseIconButton && (
             <TouchableOpacity
               onPress={toggleModal}
-              {...testProps("modal-close")}
+              {...testProps('modal-close')}
               disabled={!dismissable}
               style={!dismissable && styles.closeIconButtonDisabled}
               accessibilityRole="button"
               accessibilityLabel={closeIconButtonAccessibilityLabel}
               accessibilityState={{ disabled: !dismissable }}
             >
-              <GaloyIcon name="close" size={30} color={colors.textPrimary} />
+              <BlinkIcon name="close" size={30} color={colors.textPrimary} />
             </TouchableOpacity>
           )}
         </View>
         <ScrollView
           style={styles.modalCard}
           persistentScrollbar={true}
-          indicatorStyle={mode === "dark" ? "white" : "black"}
+          indicatorStyle={mode === 'dark' ? 'white' : 'black'}
           bounces={false}
           contentContainerStyle={styles.scrollViewContainer}
         >
@@ -147,15 +166,18 @@ const CustomModal: React.FC<CustomModalProps> = ({
                 {primaryButtonTextAbove}
               </Text>
             )}
-            <GaloyPrimaryButton
+            <BlinkPrimaryButton
               title={primaryButtonTitle}
               onPress={primaryButtonOnPress}
               loading={primaryButtonLoading}
               disabled={primaryButtonDisabled}
+              {...(primaryButtonAccessibilityLabel
+                ? { accessibilityLabel: primaryButtonAccessibilityLabel }
+                : {})}
             />
           </View>
           {secondaryButtonTitle && secondaryButtonOnPress && (
-            <GaloySecondaryButton
+            <BlinkSecondaryButton
               title={secondaryButtonTitle}
               loading={secondaryButtonLoading}
               onPress={secondaryButtonOnPress}
@@ -163,50 +185,52 @@ const CustomModal: React.FC<CustomModalProps> = ({
           )}
         </View>
       </View>
+      {isVisible && showToast && <BlinkToast inModal />}
     </Modal>
-  )
-}
+  );
+};
 
-export default CustomModal
+export default CustomModal;
 
 type UseStylesProps = {
-  hasPrimaryButtonTextAbove: boolean
-  showCloseIconButton: boolean
-  minHeight?: DimensionValue
-  titleTextAlignment?: "auto" | "center" | "left" | "right" | "justify"
-  titleMaxWidth?: DimensionValue
-  backgroundModalColor?: string
-  titleFontSize?: number
-}
+  hasPrimaryButtonTextAbove: boolean;
+  showCloseIconButton: boolean;
+  minHeight?: DimensionValue;
+  titleTextAlignment?: 'auto' | 'center' | 'left' | 'right' | 'justify';
+  titleMaxWidth?: DimensionValue;
+  backgroundModalColor?: string;
+  titleFontSize?: number;
+  showToast?: boolean;
+};
 
 const useStyles = makeStyles(({ colors }, props: UseStylesProps) => ({
   container: {
     backgroundColor: props.backgroundModalColor ?? colors.surfaceInteractive,
-    maxHeight: "95%",
-    minHeight: props.minHeight || "auto",
+    maxHeight: '95%',
+    minHeight: props.minHeight || 'auto',
     borderRadius: radius.popup,
     padding: 20,
   },
   modalCard: {
-    width: "100%",
+    width: '100%',
   },
   imageContainer: {
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingBottom: 20,
     paddingTop: props.showCloseIconButton ? 0 : 20,
   },
   modalTitleContainer: {
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingBottom: 10,
   },
   modalTitleText: {
     fontSize: props.titleFontSize ?? 24,
     fontFamily: fonts.bold,
     lineHeight: 32,
-    maxWidth: props.titleMaxWidth || "80%",
-    textAlign: props.titleTextAlignment || "center",
+    maxWidth: props.titleMaxWidth || '80%',
+    textAlign: props.titleTextAlignment || 'center',
     color: colors.textOnBackground,
   },
   modalBodyContainer: {
@@ -218,24 +242,24 @@ const useStyles = makeStyles(({ colors }, props: UseStylesProps) => ({
     fontSize: 20,
     fontFamily: fonts.regular,
     lineHeight: 24,
-    textAlign: "center",
-    maxWidth: "80%",
+    textAlign: 'center',
+    maxWidth: '80%',
   },
   primaryButtonTextAbove: {
-    textAlign: "center",
+    textAlign: 'center',
     paddingVertical: 8,
   },
   modalActionsContainer: {
-    width: "100%",
-    height: "auto",
-    flexDirection: "column",
+    width: '100%',
+    height: 'auto',
+    flexDirection: 'column',
     rowGap: 12,
     marginTop: props.hasPrimaryButtonTextAbove ? 0 : 20,
   },
   headerContainer: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   closeIconButtonDisabled: {
     opacity: 0.35,
@@ -245,4 +269,4 @@ const useStyles = makeStyles(({ colors }, props: UseStylesProps) => ({
     flexGrow: 1,
     marginRight: 10,
   },
-}))
+}));
