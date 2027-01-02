@@ -1,1 +1,1 @@
-export * from "./card-shipping-address-screen"
+export * from './card-shipping-address-screen';

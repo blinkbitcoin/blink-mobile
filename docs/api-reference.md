@@ -1,14 +1,14 @@
 # API Reference
 
-## Project: blink-mobile (GaloyApp)
+## Project: blink-mobile (BlinkApp)
 
 **Generated:** 2025-12-12
 **API Type:** GraphQL
-**Schema Source:** https://api.staging.blink.sv/graphql
+**Schema Source:** `app/graphql/schema.graphql`, a committed snapshot of https://api.staging.blink.sv/graphql (see [Schema](#schema))
 
 ## Overview
 
-The app communicates with the Blink backend via GraphQL. All types and hooks are auto-generated in `app/graphql/generated.ts`.
+The app communicates with the Blink backend via GraphQL. All types and hooks are auto-generated: operations and hooks in `app/graphql/generated.ts`, schema types in `app/graphql/generated-schema.ts`. `generated.ts` re-exports the schema types, so import everything from `@app/graphql/generated`.
 
 - **192 Query hooks** for data fetching
 - **50 Mutation hooks** for data modifications
@@ -17,135 +17,143 @@ The app communicates with the Blink backend via GraphQL. All types and hooks are
 ## Key GraphQL Types
 
 ### Account
+
 ```typescript
 type Account = {
-  id: ID
-  btcWallet?: BtcWallet
-  usdWallet?: UsdWallet
-  defaultWallet: PublicWallet
-  displayCurrency: DisplayCurrency
-  level: AccountLevel  // ZERO | ONE | TWO | THREE
-  limits: AccountLimits
-  notificationSettings: NotificationSettings
-  transactions?: TransactionConnection
-  pendingIncomingTransactions: Transaction[]
-  wallets: Wallet[]
-}
+  id: ID;
+  btcWallet?: BtcWallet;
+  usdWallet?: UsdWallet;
+  defaultWallet: PublicWallet;
+  displayCurrency: DisplayCurrency;
+  level: AccountLevel; // ZERO | ONE | TWO | THREE
+  limits: AccountLimits;
+  notificationSettings: NotificationSettings;
+  transactions?: TransactionConnection;
+  pendingIncomingTransactions: Transaction[];
+  wallets: Wallet[];
+};
 ```
 
 ### Wallet
+
 ```typescript
-type Wallet = BtcWallet | UsdWallet
+type Wallet = BtcWallet | UsdWallet;
 
 type BtcWallet = {
-  id: WalletId
-  walletCurrency: "BTC"
-  balance: SignedAmount
-  pendingIncomingBalance: SignedAmount
-  transactions?: TransactionConnection
-}
+  id: WalletId;
+  walletCurrency: 'BTC';
+  balance: SignedAmount;
+  pendingIncomingBalance: SignedAmount;
+  transactions?: TransactionConnection;
+};
 
 type UsdWallet = {
-  id: WalletId
-  walletCurrency: "USD"
-  balance: SignedAmount
-  pendingIncomingBalance: SignedAmount
-  transactions?: TransactionConnection
-}
+  id: WalletId;
+  walletCurrency: 'USD';
+  balance: SignedAmount;
+  pendingIncomingBalance: SignedAmount;
+  transactions?: TransactionConnection;
+};
 ```
 
 ### Transaction
+
 ```typescript
 type Transaction = {
-  id: ID
-  status: TxStatus  // PENDING | SUCCESS | FAILURE
-  direction: TxDirection  // SEND | RECEIVE
-  memo?: Memo
-  createdAt: Timestamp
-  settlementAmount: SignedAmount
-  settlementFee: SignedAmount
-  settlementDisplayAmount: SignedDisplayMajorAmount
-  settlementCurrency: WalletCurrency
-  settlementPrice: PriceOfOneSatInMinorUnit
-  initiationVia: InitiationVia
-  settlementVia: SettlementVia
-}
+  id: ID;
+  status: TxStatus; // PENDING | SUCCESS | FAILURE
+  direction: TxDirection; // SEND | RECEIVE
+  memo?: Memo;
+  createdAt: Timestamp;
+  settlementAmount: SignedAmount;
+  settlementFee: SignedAmount;
+  settlementDisplayAmount: SignedDisplayMajorAmount;
+  settlementCurrency: WalletCurrency;
+  settlementPrice: PriceOfOneSatInMinorUnit;
+  initiationVia: InitiationVia;
+  settlementVia: SettlementVia;
+};
 ```
 
 ## Custom Scalars
 
-| Scalar | TypeScript | Description |
-|--------|------------|-------------|
-| `SatAmount` | `number` | Positive satoshi amount |
-| `CentAmount` | `number` | Positive cent amount (1/100 USD) |
-| `SignedAmount` | `number` | Amount that can be negative |
-| `WalletId` | `string` | Unique wallet identifier |
-| `OnChainAddress` | `string` | Bitcoin address |
-| `LnPaymentRequest` | `string` | BOLT11 invoice |
-| `PaymentHash` | `string` | Lightning payment hash |
-| `Phone` | `string` | Phone with country code |
-| `EmailAddress` | `string` | Email address |
-| `Username` | `string` | Blink username |
-| `Timestamp` | `number` | Unix timestamp |
-| `AuthToken` | `string` | Bearer token |
+| Scalar             | TypeScript | Description                      |
+| ------------------ | ---------- | -------------------------------- |
+| `SatAmount`        | `number`   | Positive satoshi amount          |
+| `CentAmount`       | `number`   | Positive cent amount (1/100 USD) |
+| `SignedAmount`     | `number`   | Amount that can be negative      |
+| `WalletId`         | `string`   | Unique wallet identifier         |
+| `OnChainAddress`   | `string`   | Bitcoin address                  |
+| `LnPaymentRequest` | `string`   | BOLT11 invoice                   |
+| `PaymentHash`      | `string`   | Lightning payment hash           |
+| `Phone`            | `string`   | Phone with country code          |
+| `EmailAddress`     | `string`   | Email address                    |
+| `Username`         | `string`   | Blink username                   |
+| `Timestamp`        | `number`   | Unix timestamp                   |
+| `AuthToken`        | `string`   | Bearer token                     |
 
 ## Key Queries
 
 ### Wallet & Balance
+
 ```typescript
 // Get wallet overview
-useWalletOverviewScreenQuery()
+useWalletOverviewScreenQuery();
 
 // Get real-time price
-useRealtimePriceQuery({ pollInterval: 300000 })
+useRealtimePriceQuery({ pollInterval: 300000 });
 
 // Get transaction history
 useTransactionsQuery({
   variables: {
     first: 20,
     after: cursor,
-    walletIds: [walletId]
-  }
-})
+    walletIds: [walletId],
+  },
+});
 ```
 
 ### User & Account
+
 ```typescript
 // Get user ID
-useMyUserIdQuery()
+useMyUserIdQuery();
 
 // Get account level
-useLevelQuery()
+useLevelQuery();
 
 // Get analytics data
-useAnalyticsQuery()
+useAnalyticsQuery();
 ```
 
 ### Contacts
+
 ```typescript
 // Search by username
 useUserDefaultWalletIdQuery({
-  variables: { username }
-})
+  variables: { username },
+});
 
 // Get contact list
-useContactsQuery()
+useContactsQuery();
 ```
 
 ### Price & Currency
+
 ```typescript
 // Bitcoin price list (for charts)
 useBtcPriceListQuery({
-  variables: { range: "ONE_DAY" }
-})
+  variables: { range: 'ONE_DAY' },
+});
 
 // Currency list
-useCurrencyListQuery()
+useCurrencyListQuery();
 ```
 
 ## Key Mutations
 
 ### Lightning Payments
+
 ```typescript
 // Create invoice
 useLnInvoiceCreateMutation({
@@ -153,10 +161,10 @@ useLnInvoiceCreateMutation({
     input: {
       walletId,
       amount,
-      memo
-    }
-  }
-})
+      memo,
+    },
+  },
+});
 
 // Pay invoice
 useLnInvoicePaymentSendMutation({
@@ -164,10 +172,10 @@ useLnInvoicePaymentSendMutation({
     input: {
       walletId,
       paymentRequest,
-      memo
-    }
-  }
-})
+      memo,
+    },
+  },
+});
 
 // No-amount invoice
 useLnNoAmountInvoicePaymentSendMutation({
@@ -176,20 +184,21 @@ useLnNoAmountInvoicePaymentSendMutation({
       walletId,
       paymentRequest,
       amount,
-      memo
-    }
-  }
-})
+      memo,
+    },
+  },
+});
 ```
 
 ### On-Chain Transactions
+
 ```typescript
 // Get on-chain address
 useOnChainAddressCreateMutation({
   variables: {
-    input: { walletId }
-  }
-})
+    input: { walletId },
+  },
+});
 
 // Send on-chain
 useOnChainPaymentSendMutation({
@@ -198,22 +207,23 @@ useOnChainPaymentSendMutation({
       walletId,
       address,
       amount,
-      memo
-    }
-  }
-})
+      memo,
+    },
+  },
+});
 
 // Estimate fee
 useOnChainTxFeeMutation({
   variables: {
     walletId,
     address,
-    amount
-  }
-})
+    amount,
+  },
+});
 ```
 
 ### Intra-Ledger (Internal)
+
 ```typescript
 // Send to username
 useIntraLedgerPaymentSendMutation({
@@ -222,13 +232,14 @@ useIntraLedgerPaymentSendMutation({
       walletId,
       recipientWalletId,
       amount,
-      memo
-    }
-  }
-})
+      memo,
+    },
+  },
+});
 ```
 
 ### Authentication
+
 ```typescript
 // Phone login initiate
 useCaptchaRequestAuthCodeMutation({
@@ -236,67 +247,70 @@ useCaptchaRequestAuthCodeMutation({
     input: {
       phone,
       challengeCode,
-      validationCode
-    }
-  }
-})
+      validationCode,
+    },
+  },
+});
 
 // Phone login validate
 useUserLoginMutation({
   variables: {
     input: {
       phone,
-      code
-    }
-  }
-})
+      code,
+    },
+  },
+});
 
 // Email registration
 useUserEmailRegistrationInitiateMutation({
   variables: {
-    input: { email }
-  }
-})
+    input: { email },
+  },
+});
 
 // TOTP setup
-useUserTotpRegistrationInitiateMutation()
+useUserTotpRegistrationInitiateMutation();
 ```
 
 ### Account Management
+
 ```typescript
 // Update username
 useUserUpdateUsernameMutation({
   variables: {
-    input: { username }
-  }
-})
+    input: { username },
+  },
+});
 
 // Update language
 useUserUpdateLanguageMutation({
   variables: {
-    input: { language }
-  }
-})
+    input: { language },
+  },
+});
 
 // Update currency
 useAccountUpdateDisplayCurrencyMutation({
   variables: {
-    input: { currency }
-  }
-})
+    input: { currency },
+  },
+});
 ```
 
 ### Notifications
+
 ```typescript
 // Register device token
 useDeviceNotificationTokenCreateMutation({
   variables: {
-    input: { deviceToken }
-  }
-})
+    input: { deviceToken },
+  },
+});
 ```
 
 ### BTC Map
+
 ```typescript
 // Propose a missing place to BTC Map. Level-two custodial accounts only;
 // the client-minted submissionId is the idempotency key — retries of one
@@ -304,9 +318,9 @@ useDeviceNotificationTokenCreateMutation({
 // than duplicating the place).
 useBtcMapPlaceSubmitMutation({
   variables: {
-    input: { submissionId, name, category, latitude, longitude }
-  }
-})
+    input: { submissionId, name, category, latitude, longitude },
+  },
+});
 ```
 
 ## Error Handling
@@ -315,18 +329,18 @@ GraphQL errors are handled in `app/graphql/error-code.ts`:
 
 ```typescript
 type GraphQLErrorCode =
-  | "AUTHENTICATION_ERROR"
-  | "FORBIDDEN_ERROR"
-  | "VALIDATION_ERROR"
-  | "INTERNAL_ERROR"
-  | "NOT_FOUND_ERROR"
-  | "RATE_LIMIT_ERROR"
+  | 'AUTHENTICATION_ERROR'
+  | 'FORBIDDEN_ERROR'
+  | 'VALIDATION_ERROR'
+  | 'INTERNAL_ERROR'
+  | 'NOT_FOUND_ERROR'
+  | 'RATE_LIMIT_ERROR'
   // Payment-specific
-  | "INSUFFICIENT_BALANCE"
-  | "SELF_PAYMENT_ERROR"
-  | "INVOICE_EXPIRED"
-  | "ROUTE_NOT_FOUND"
-  // etc.
+  | 'INSUFFICIENT_BALANCE'
+  | 'SELF_PAYMENT_ERROR'
+  | 'INVOICE_EXPIRED'
+  | 'ROUTE_NOT_FOUND';
+// etc.
 ```
 
 ## Apollo Client Configuration
@@ -340,12 +354,30 @@ Key features configured in `app/graphql/client.tsx`:
 5. **App Check**: Firebase device attestation header
 6. **Auth**: Bearer token in Authorization header
 
+## Schema
+
+Codegen reads the backend schema from `app/graphql/schema.graphql`, a snapshot committed
+to the repository, never from a live server. A backend deploy therefore can't change the
+generated types or turn CI's `check:generated` red; the schema moves only in a commit
+that says so.
+
+- **Refresh it** with `pnpm update-schema`: it introspects staging, writes the snapshot
+  and regenerates the types. Commit the snapshot and the generated files together, as
+  their own change. `SCHEMA_URL=<url> pnpm update-schema` reads another backend.
+- **Why staging:** the app is built ahead of production. Card operations, for instance,
+  exist on staging only and stay behind feature flags until the backend releases them,
+  so codegen against production's schema would fail.
+- **Before a release**, `pnpm check:schema-production` validates every operation the app
+  sends against production's live schema and lists the ones it doesn't support. Each one
+  must be unreachable in the release (behind a flag) or the backend must ship it first.
+  It reads a live server, so it is not part of CI.
+
 ## API Environments
 
-| Environment | Endpoint | WebSocket |
-|-------------|----------|-----------|
-| Production | https://api.blink.sv/graphql | wss://ws.blink.sv/graphql |
-| Staging | https://api.staging.blink.sv/graphql | wss://ws.staging.blink.sv/graphql |
-| Local | http://localhost:4455/graphql | ws://localhost:4455/graphqlws |
+| Environment | Endpoint                             | WebSocket                          |
+| ----------- | ------------------------------------ | ---------------------------------- |
+| Production  | https://api.blink.sv/graphql         | wss://ws.blink.sv/graphql          |
+| Staging     | https://api.staging.blink.sv/graphql | wss://ws.staging.blink.sv/graphql  |
+| Local       | http://localhost:<Metro+1>/graphql   | ws://localhost:<Metro+1>/graphqlws |
 
-> **Note:** Local dev uses `/graphqlws` path while prod/staging use `/graphql`. See `galoy-instances.ts`.
+> **Note:** Local dev uses `/graphqlws` path while prod/staging use `/graphql`. See `blink-instances.ts`. The local backend listens one port above Metro's, per checkout ([Local backend](./local-backend.md)).
