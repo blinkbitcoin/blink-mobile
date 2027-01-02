@@ -1,29 +1,28 @@
-import { useCallback } from "react"
-
-import { usePersistentStateContext } from "@app/store/persistent-state"
+import { usePersistentStateContext } from '@app/store/persistent-state';
 import {
   getThemePreference,
   type ThemePreference,
   withThemePreference,
-} from "@app/store/persistent-state/theme-preference"
+} from '@app/store/persistent-state/theme-preference';
+import { useCallback } from 'react';
 
 type EffectiveThemeReturn = {
-  theme: ThemePreference
-  setTheme: (theme: ThemePreference) => void
-}
+  theme: ThemePreference;
+  setTheme: (theme: ThemePreference) => void;
+};
 
 export const useEffectiveTheme = (): EffectiveThemeReturn => {
-  const { persistentState, updateState } = usePersistentStateContext()
+  const { persistentState, updateState } = usePersistentStateContext();
 
   const setTheme = useCallback(
     (theme: ThemePreference) => {
-      updateState((prev) => prev && withThemePreference(prev, theme))
+      updateState((prev) => prev && withThemePreference(prev, theme));
     },
     [updateState],
-  )
+  );
 
   return {
     theme: getThemePreference(persistentState),
     setTheme,
-  }
-}
+  };
+};

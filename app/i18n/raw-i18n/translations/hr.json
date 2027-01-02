@@ -37,7 +37,7 @@
     "discardSecretBody": "Ovo je jedini put da se tajna prikazuje. Ako sada odete, ključ se neće moći vratiti i morat ćete stvoriti novi.",
     "done": "Gotovo"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Primi plaćanje koristeći:",
     "buttonTitle": "Postavi svoju adresu",
     "yourLightningAddress": "Vaša Lightning adresa",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink logotip",
     "logInCreateAccount": "Prijavi se / kreiraj račun",
     "createAccount": "Stvori novi račun",
     "exploreWallet": "Istraži novčanik",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "Povuci {amountToRedeem: string} s {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Skeniraj QR kod iz svojih fotografija",
     "invalidContent": "Našli smo:\n\n{found: string}\n\nOvo nije valjana Bitcoin adresa ili Lightning faktura",
     "expiredContent": "Našli smo:\n\n{found: string}\n\nOva faktura je istekla",
     "unresolvedContent": "Pronašli smo:\n\n{found: string}\n\nNismo mogli obraditi ovaj kôd. Možda je istekao ili usluga privremeno nije dostupna. Zatražite novi kôd ili pokušajte ponovno kasnije.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "Traženje računa za ovu uplatu...",
     "txNotFoundInAccounts": "Ova uplata nije pronađena ni na jednom računu na ovom uređaju. Možda pripada računu koji je odjavljen.",
     "txLoadFailed": "Ovu uplatu nije moguće učitati. Provjerite vezu i pokušajte ponovno.",
-    "switchedForPayment": "Prebačeno na {identifier: string} za prikaz ove uplate"
+    "switchedForPayment": "Prebačeno na {identifier: string} za prikaz ove uplate",
+    "copy": "Kopiraj {entry: string}",
+    "openInBrowser": "Otvori {entry: string} u pregledniku"
   },
   "FeeRatesScreen": {
     "title": "Stope naknada",
@@ -3198,6 +3202,18 @@
     "tapToSetAmount": "Postavite iznos"
   },
   "Accessibility": {
+    "amountIn": "Iznos u {currency: string}",
+    "clear": "Očisti",
+    "copyInviteLink": "Kopiraj poveznicu za pozivnicu",
+    "hideBalance": "Sakrij stanje",
+    "hidePassword": "Sakrij lozinku",
+    "loading": "Učitavanje",
+    "mapPlace": "Mjesto koje prihvaća bitcoin",
+    "moreInfo": "Više informacija",
+    "openInBrowser": "Otvori u pregledniku",
+    "showBalance": "Prikaži stanje",
+    "showPassword": "Prikaži lozinku",
+    "swapAccounts": "Zamijeni račune",
     "deleteKey": "Izbriši",
     "swapCurrencyHint": "Mijenja valutu u kojoj upisujete iznos",
     "switchToWallet": "Prebaci na {wallet: string}",

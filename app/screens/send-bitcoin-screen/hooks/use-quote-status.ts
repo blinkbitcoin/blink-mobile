@@ -1,14 +1,14 @@
-import { useCallback, useState } from "react"
+import { useCallback, useState } from 'react';
 
 type QuoteStatus = {
   /** True only while the tiers on hand were quoted for the inputs currently on screen. */
-  hasQuote: boolean
-  hasFailed: boolean
-  isQuoting: boolean
-  discardQuote: () => void
-  markQuoted: () => void
-  markFailed: () => void
-}
+  hasQuote: boolean;
+  hasFailed: boolean;
+  isQuoting: boolean;
+  discardQuote: () => void;
+  markQuoted: () => void;
+  markFailed: () => void;
+};
 
 /**
  * Tracks which inputs the current quote was made for, so every caller derives its state
@@ -18,12 +18,12 @@ type QuoteStatus = {
  * there is nothing to quote yet, which reads as "no fee" rather than as a quoted zero.
  */
 export const useQuoteStatus = (inputsKey: string | null): QuoteStatus => {
-  const [quotedKey, setQuotedKey] = useState<string | null>(null)
-  const [failedKey, setFailedKey] = useState<string | null>(null)
+  const [quotedKey, setQuotedKey] = useState<string | null>(null);
+  const [failedKey, setFailedKey] = useState<string | null>(null);
 
-  const hasQuote = inputsKey !== null && quotedKey === inputsKey
-  const hasFailed = inputsKey !== null && failedKey === inputsKey
-  const isQuoting = inputsKey !== null && !hasQuote && !hasFailed
+  const hasQuote = inputsKey !== null && quotedKey === inputsKey;
+  const hasFailed = inputsKey !== null && failedKey === inputsKey;
+  const isQuoting = inputsKey !== null && !hasQuote && !hasFailed;
 
   /**
    * Retires whatever is on hand, for the two moments an outcome stops applying: a fresh
@@ -32,20 +32,20 @@ export const useQuoteStatus = (inputsKey: string | null): QuoteStatus => {
    * on a key the old quote still answers to.
    */
   const discardQuote = useCallback(() => {
-    setQuotedKey(null)
-    setFailedKey(null)
-  }, [])
+    setQuotedKey(null);
+    setFailedKey(null);
+  }, []);
 
   /** The outcomes are mutually exclusive, so each one landing retires the other. */
   const markQuoted = useCallback(() => {
-    setQuotedKey(inputsKey)
-    setFailedKey(null)
-  }, [inputsKey])
+    setQuotedKey(inputsKey);
+    setFailedKey(null);
+  }, [inputsKey]);
 
   const markFailed = useCallback(() => {
-    setFailedKey(inputsKey)
-    setQuotedKey(null)
-  }, [inputsKey])
+    setFailedKey(inputsKey);
+    setQuotedKey(null);
+  }, [inputsKey]);
 
-  return { hasQuote, hasFailed, isQuoting, discardQuote, markQuoted, markFailed }
-}
+  return { hasQuote, hasFailed, isQuoting, discardQuote, markQuoted, markFailed };
+};

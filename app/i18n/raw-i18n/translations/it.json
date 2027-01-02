@@ -37,7 +37,7 @@
         "discardSecretBody": "Questa è l'unica volta in cui il segreto viene mostrato. Se esci ora, la chiave non potrà essere recuperata e dovrai crearne una nuova.",
         "done": "Fatto"
     },
-    "GaloyAddressScreen": {
+    "BlinkAddressScreen": {
         "title": "Ricevi il pagamento utilizzando:",
         "buttonTitle": "Imposta il tuo indirizzo",
         "yourLightningAddress": "Il tuo indirizzo Lightning",
@@ -2088,6 +2088,7 @@
         }
     },
     "GetStartedScreen": {
+        "logoLabel": "Logo di Blink",
         "logInCreateAccount": "Log in / crea un account",
         "createAccount": "Crea un nuovo account",
         "exploreWallet": "Esplora il portafoglio",
@@ -2298,6 +2299,7 @@
         "redeemAmountFrom": "Riscatta {amountToRedeem: string} da {domain: string}"
     },
     "ScanningQRCodeScreen": {
+        "openGallery": "Scansiona un codice QR dalle tue foto",
         "invalidContent": "Hai inserito:\n\n{found: string}\n\nQuesto non è un indirizzo Bitcoin valido o una Invoice Lightning",
         "expiredContent": "Abbiamo trovato:\n\n{found: string}\n\nQuesta fattura è scaduta",
         "unresolvedContent": "Abbiamo trovato:\n\n{found: string}\n\nNon siamo riusciti a elaborare questo codice. Potrebbe essere scaduto oppure il servizio è temporaneamente non disponibile. Chiedi un nuovo codice o riprova più tardi.",
@@ -2772,7 +2774,9 @@
         "findingAccount": "Ricerca dell'account per questo pagamento...",
         "txNotFoundInAccounts": "Questo pagamento non è stato trovato in nessun account su questo dispositivo. Potrebbe appartenere a un account disconnesso.",
         "txLoadFailed": "Impossibile caricare questo pagamento. Controlla la connessione e riprova.",
-        "switchedForPayment": "Passato a {identifier: string} per mostrare questo pagamento"
+        "switchedForPayment": "Passato a {identifier: string} per mostrare questo pagamento",
+        "copy": "Copia {entry: string}",
+        "openInBrowser": "Apri {entry: string} nel browser"
     },
     "FeeRatesScreen": {
         "title": "Tariffe delle commissioni",
@@ -3198,6 +3202,18 @@
         "tapToSetAmount": "Imposta importo"
     },
     "Accessibility": {
+        "amountIn": "Importo in {currency: string}",
+        "clear": "Cancella",
+        "copyInviteLink": "Copia link di invito",
+        "hideBalance": "Nascondi saldo",
+        "hidePassword": "Nascondi password",
+        "loading": "Caricamento",
+        "mapPlace": "Luogo che accetta bitcoin",
+        "moreInfo": "Maggiori informazioni",
+        "openInBrowser": "Apri nel browser",
+        "showBalance": "Mostra saldo",
+        "showPassword": "Mostra password",
+        "swapAccounts": "Scambia i conti",
         "deleteKey": "Cancella",
         "swapCurrencyHint": "Cambia la valuta in cui digiti l'importo",
         "switchToWallet": "Passa a {wallet: string}",

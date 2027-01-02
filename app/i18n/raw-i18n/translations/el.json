@@ -37,7 +37,7 @@
     "discardSecretBody": "Αυτή είναι η μόνη φορά που εμφανίζεται το μυστικό. Αν φύγετε τώρα, το κλειδί δεν μπορεί να ανακτηθεί και θα χρειαστεί να δημιουργήσετε ένα νέο.",
     "done": "Έτοιμο"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Λάβετε πληρωμή χρησιμοποιώντας:",
     "buttonTitle": "Ορίστε την διεύθυνσή σας",
     "yourLightningAddress": "Η διεύθυνσή σας στο Lightning",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Λογότυπο Blink",
     "logInCreateAccount": "Είσοδος / δημιουργία λογαριασμού",
     "createAccount": "Δημιουργήστε καινούργιο λογαριασμό",
     "exploreWallet": "Εξερευνήστε το πορτοφόλι ",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "Εξαργύρωση {amountToRedeem: string} από {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Σκανάρετε κωδικό QR από τις φωτογραφίες σας",
     "invalidContent": "Βρήκαμε:\n\n{found: string}\n\nΑυτή δεν είναι έγκυρη διεύθυνση Bitcoin ή τιμολόγιο Lightning",
     "expiredContent": "Βρήκαμε:\n\n{found: string}\n\nΑυτό το τιμολόγιο έχει λήξει",
     "unresolvedContent": "Βρήκαμε:\n\n{found: string}\n\nΔεν μπορέσαμε να επεξεργαστούμε αυτόν τον κωδικό. Ίσως έχει λήξει ή η υπηρεσία να μην είναι προσωρινά διαθέσιμη. Ζητήστε νέο κωδικό ή δοκιμάστε ξανά αργότερα.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "Εύρεση του λογαριασμού για αυτήν την πληρωμή...",
     "txNotFoundInAccounts": "Αυτή η πληρωμή δεν βρέθηκε σε κανέναν λογαριασμό σε αυτήν τη συσκευή. Μπορεί να ανήκει σε λογαριασμό που αποσυνδέθηκε.",
     "txLoadFailed": "Δεν ήταν δυνατή η φόρτωση αυτής της πληρωμής. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.",
-    "switchedForPayment": "Έγινε αλλαγή σε {identifier: string} για την εμφάνιση αυτής της πληρωμής"
+    "switchedForPayment": "Έγινε αλλαγή σε {identifier: string} για την εμφάνιση αυτής της πληρωμής",
+    "copy": "Αντιγραφή {entry: string}",
+    "openInBrowser": "Άνοιγμα {entry: string} στο πρόγραμμα περιήγησης"
   },
   "FeeRatesScreen": {
     "title": "Ποσοστά τελών",
@@ -3198,6 +3202,18 @@
     "tapToSetAmount": "Ορίστε ποσό"
   },
   "Accessibility": {
+    "amountIn": "Ποσό σε {currency: string}",
+    "clear": "Εκκαθάριση",
+    "copyInviteLink": "Αντιγραφή συνδέσμου πρόσκλησης",
+    "hideBalance": "Απόκρυψη υπολοίπου",
+    "hidePassword": "Απόκρυψη κωδικού πρόσβασης",
+    "loading": "Φόρτωση",
+    "mapPlace": "Μέρος που δέχεται bitcoin",
+    "moreInfo": "Περισσότερες πληροφορίες",
+    "openInBrowser": "Άνοιγμα στο πρόγραμμα περιήγησης",
+    "showBalance": "Εμφάνιση υπολοίπου",
+    "showPassword": "Εμφάνιση κωδικού πρόσβασης",
+    "swapAccounts": "Εναλλαγή λογαριασμών",
     "deleteKey": "Διαγραφή",
     "swapCurrencyHint": "Αλλάζει το νόμισμα στο οποίο πληκτρολογείτε το ποσό",
     "switchToWallet": "Αλλαγή σε {wallet: string}",

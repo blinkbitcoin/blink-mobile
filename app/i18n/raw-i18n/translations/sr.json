@@ -37,7 +37,7 @@
     "discardSecretBody": "Ово је једини пут да се тајна приказује. Ако сада одете, кључ се не може повратити и мораћете да направите нови.",
     "done": "Готово"
   },
-  "GaloyAddressScreen": {
+  "BlinkAddressScreen": {
     "title": "Примите уплату помоћу:",
     "buttonTitle": "Set your address",
     "yourLightningAddress": "Ваша Lightning адреса",
@@ -2088,6 +2088,7 @@
     }
   },
   "GetStartedScreen": {
+    "logoLabel": "Blink лого",
     "logInCreateAccount": "Пријавите се / креирајте налог",
     "createAccount": "Create new account",
     "exploreWallet": "Explore wallet",
@@ -2298,6 +2299,7 @@
     "redeemAmountFrom": "Откупи {amountToRedeem: string} са {domain: string}"
   },
   "ScanningQRCodeScreen": {
+    "openGallery": "Скенирај QR код из својих фотографија",
     "invalidContent": "Пронашли смо:\n\n{found: string}\n\nОво није важећа Биткоин адреса нити Lightning рачун",
     "expiredContent": "Пронашли смо:\n\n{found: string}\n\nОвај рачун је истекао",
     "unresolvedContent": "Пронашли смо:\n\n{found: string}\n\nНисмо могли да обрадимо овај код. Можда је истекао или услуга тренутно није доступна. Затражите нови код или покушајте поново касније.",
@@ -2772,7 +2774,9 @@
     "findingAccount": "Тражење налога за ову уплату...",
     "txNotFoundInAccounts": "Ова уплата није пронађена ни на једном налогу на овом уређају. Можда припада налогу који је одјављен.",
     "txLoadFailed": "Ову уплату није могуће учитати. Проверите везу и покушајте поново.",
-    "switchedForPayment": "Пребачено на {identifier: string} ради приказа ове уплате"
+    "switchedForPayment": "Пребачено на {identifier: string} ради приказа ове уплате",
+    "copy": "Копирај {entry: string}",
+    "openInBrowser": "Отвори {entry: string} у прегледачу"
   },
   "FeeRatesScreen": {
     "title": "Стопе накнада",
@@ -3198,6 +3202,18 @@
     "tapToSetAmount": "Set amount"
   },
   "Accessibility": {
+    "amountIn": "Износ у {currency: string}",
+    "clear": "Очисти",
+    "copyInviteLink": "Копирај линк за позивницу",
+    "hideBalance": "Сакриј стање",
+    "hidePassword": "Сакриј лозинку",
+    "loading": "Учитавање",
+    "mapPlace": "Место које прихвата биткоин",
+    "moreInfo": "Више информација",
+    "openInBrowser": "Отвори у прегледачу",
+    "showBalance": "Прикажи стање",
+    "showPassword": "Прикажи лозинку",
+    "swapAccounts": "Замени рачуне",
     "deleteKey": "Обриши",
     "swapCurrencyHint": "Мења валуту у којој уносите износ",
     "switchToWallet": "Пребаци на {wallet: string}",

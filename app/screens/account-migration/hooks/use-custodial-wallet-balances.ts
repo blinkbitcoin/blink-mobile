@@ -1,13 +1,14 @@
-import { WatchQueryFetchPolicy } from "@apollo/client"
+import type { WatchQueryFetchPolicy } from '@apollo/client';
 
-import { useWalletOverviewScreenQuery } from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { getBtcWallet, getUsdWallet, getWalletIds } from "@app/graphql/wallets-utils"
+import { useWalletOverviewScreenQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { isNetworkFailure } from '@app/graphql/transport-error';
+import { getBtcWallet, getUsdWallet, getWalletIds } from '@app/graphql/wallets-utils';
 
 type UseCustodialWalletBalancesOptions = {
-  skip?: boolean
-  fetchPolicy?: WatchQueryFetchPolicy
-}
+  skip?: boolean;
+  fetchPolicy?: WatchQueryFetchPolicy;
+};
 
 /**
  * The custodial BTC/USD balances every migration surface reads, from the shared
@@ -23,8 +24,8 @@ export const useCustodialWalletBalances = ({
   skip = false,
   fetchPolicy,
 }: UseCustodialWalletBalancesOptions = {}) => {
-  const isAuthed = useIsAuthed()
-  const isSkipped = !isAuthed || skip
+  const isAuthed = useIsAuthed();
+  const isSkipped = !isAuthed || skip;
 
   /** notifyOnNetworkStatusChange reopens `loading` for a refetch, so a caller offering a
    *  retry can show it running instead of leaving the screen unchanged for seconds. */
@@ -32,9 +33,9 @@ export const useCustodialWalletBalances = ({
     skip: isSkipped,
     notifyOnNetworkStatusChange: true,
     fetchPolicy,
-  })
+  });
 
-  const wallets = data?.me?.defaultAccount?.wallets
+  const wallets = data?.me?.defaultAccount?.wallets;
 
   return {
     btcBalanceSats: getBtcWallet(wallets)?.balance ?? 0,
@@ -42,9 +43,9 @@ export const useCustodialWalletBalances = ({
     walletIds: getWalletIds(wallets),
     isReady: !loading && !error && wallets !== undefined,
     isSkipped,
-    hasConnectionIssue: Boolean(error?.networkError),
+    hasConnectionIssue: isNetworkFailure(error),
     hasError: Boolean(error),
     loading,
     refetch,
-  }
-}
+  };
+};

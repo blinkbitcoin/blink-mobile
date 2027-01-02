@@ -10,9 +10,9 @@ the rest require scripted manual or QA verification.
 
 ## Pre-merge gate (CI / scripted)
 
-- `yarn check-code` clean (TypeScript, ESLint, i18n freshness, GraphQL schema).
-- `yarn jest` full suite green.
-- `yarn update-translations` run on the merge branch — `app/i18n/i18n-types.ts`
+- `make check-code` clean (types, lint, format, unused code, spelling).
+- `pnpm test` full suite green.
+- `pnpm update-translations` run on the merge branch — `app/i18n/i18n-types.ts`
   must be in sync with `app/i18n/raw-i18n/source/en.json` (FR-NFR17).
 - `app/i18n/raw-i18n/translations/*.json`: every locale carries any new key
   added to the English source for this release (NFR17).

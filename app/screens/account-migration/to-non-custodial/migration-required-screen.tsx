@@ -1,25 +1,24 @@
-import React, { useCallback } from "react"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-
-import { makeStyles, useTheme } from "@rn-vui/themed"
-
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { CloseHeader } from "@app/components/close-header"
-import { IconHero } from "@app/components/icon-hero"
-import { RichText } from "@app/components/rich-text"
-import { useAddressScreenQuery, useGetUsernamesQuery } from "@app/graphql/generated"
-import { useIsAuthed } from "@app/graphql/is-authed-context"
-import { useContactSupport } from "@app/hooks/use-contact-support"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { GateBalances } from "@app/screens/account-migration/gate-balances"
-import { useMigrationNextStep } from "@app/screens/account-migration/hooks"
-import { useCustodialWindDown } from "@app/screens/account-migration/hooks/use-custodial-wind-down"
-import { WindDownReason } from "@app/types/wind-down"
-import { StepLayout } from "@app/components/step-layout"
-import { isSalvadoranPhoneNumber } from "@app/utils/phone"
-import { testProps } from "@app/utils/testProps"
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { CloseHeader } from '@app/components/close-header';
+import { IconHero } from '@app/components/icon-hero';
+import { RichText } from '@app/components/rich-text';
+import { StepLayout } from '@app/components/step-layout';
+import { useAddressScreenQuery, useGetUsernamesQuery } from '@app/graphql/generated';
+import { useIsAuthed } from '@app/graphql/is-authed-context';
+import { useContactSupport } from '@app/hooks/use-contact-support';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { GateBalances } from '@app/screens/account-migration/gate-balances';
+import { useMigrationNextStep } from '@app/screens/account-migration/hooks';
+import { useCustodialWindDown } from '@app/screens/account-migration/hooks/use-custodial-wind-down';
+import { WindDownReason } from '@app/types/wind-down';
+import { isSalvadoranPhoneNumber } from '@app/utils/phone';
+import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback } from 'react';
 
 /**
  * The single "Time to upgrade" intro screen rendered in three modes:
@@ -28,106 +27,99 @@ import { testProps } from "@app/utils/testProps"
  *   passed; can still close and wait.
  * - gate: the account is closed server-side (post-deadline); no close, balances shown.
  */
-export type MigrationMode = "voluntary" | "forcedPreDeadline" | "gate"
+export type MigrationMode = 'voluntary' | 'forcedPreDeadline' | 'gate';
 
 type MigrationRequiredScreenProps = {
-  mode: MigrationMode
-  onClose?: () => void
+  mode: MigrationMode;
+  onClose?: () => void;
   /** Suppresses the close the mode would otherwise allow, for a user the server has
    *  already locked into the flow: the mode still picks the copy, but a migration past
    *  its point of no return has no way out whatever phase the wind-down is in. */
-  isExitBlocked?: boolean
-}
+  isExitBlocked?: boolean;
+};
 
 type ModePresentation = {
-  heroIcon: React.ComponentProps<typeof IconHero>["icon"]
-  heroIconColor: string
-  title: string
-  subtitle: React.ReactNode
-  shouldShowClose: boolean
-  shouldShowBalances: boolean
-}
+  heroIcon: React.ComponentProps<typeof IconHero>['icon'];
+  heroIconColor: string;
+  title: string;
+  subtitle: React.ReactNode;
+  shouldShowClose: boolean;
+  shouldShowBalances: boolean;
+};
 
 export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = ({
   mode,
   onClose,
   isExitBlocked = false,
 }) => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
-  const { goToNextStep, loading: nextStepLoading } = useMigrationNextStep()
-  const { supportEmailAddress, openSupport } = useContactSupport()
+  } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { goToNextStep, loading: nextStepLoading } = useMigrationNextStep();
+  const { supportEmailAddress, openSupport } = useContactSupport();
   /** A trial account closes wherever it is registered, so it never reads the region
    *  wording; any other reason, or none yet, keeps it. */
-  const isLevelZero = useCustodialWindDown()?.reason === WindDownReason.LevelZero
+  const isLevelZero = useCustodialWindDown()?.reason === WindDownReason.LevelZero;
 
-  const isAuthed = useIsAuthed()
+  const isAuthed = useIsAuthed();
   const {
     data: addressData,
     loading: addressLoading,
     error: addressError,
   } = useAddressScreenQuery({
-    fetchPolicy: "cache-first",
+    fetchPolicy: 'cache-first',
     skip: !isAuthed,
-  })
-  const hasLightningAddress = Boolean(addressData?.me?.username)
+  });
+  const hasLightningAddress = Boolean(addressData?.me?.username);
 
   const {
     data: phoneData,
     loading: phoneLoading,
     error: phoneError,
   } = useGetUsernamesQuery({
-    fetchPolicy: "cache-first",
+    fetchPolicy: 'cache-first',
     skip: !isAuthed,
-  })
+  });
   /** A Salvadoran number loses the Dollar balance on the way to non-custodial, so it hears
    *  so first (blink-wip#2288). A failed lookup can't rule +503 out and warns too: an
    *  unwarned Salvadoran user loses the balance for good, while anyone else only reads a
    *  notice about a region that isn't theirs. */
   const shouldWarnDollarBalance =
-    isSalvadoranPhoneNumber(phoneData?.me?.phone) ||
-    (Boolean(phoneError) && !phoneData?.me)
+    isSalvadoranPhoneNumber(phoneData?.me?.phone) || (Boolean(phoneError) && !phoneData?.me);
 
   /** With a lightning address the intro passes through the keep-receiving screen;
    *  otherwise it routes straight into the flow's next step. A Salvadoran number sees the
    *  Dollar balance notice first, which continues into keep-receiving itself. */
   const handleMigrate = useCallback(() => {
     if (shouldWarnDollarBalance) {
-      navigation.navigate("accountMigrationDollarBalanceAlert")
-      return
+      navigation.navigate('accountMigrationDollarBalanceAlert');
+      return;
     }
     /** Route through keep-receiving whenever an address cannot be ruled out (has one, or the
      *  query errored): skipping to the next step would drop the warning for a user whose
      *  address an offline query just failed to return. */
-    const shouldRouteToKeepReceiving = hasLightningAddress || Boolean(addressError)
+    const shouldRouteToKeepReceiving = hasLightningAddress || Boolean(addressError);
     if (shouldRouteToKeepReceiving) {
-      navigation.navigate("accountMigrationKeepReceiving")
-      return
+      navigation.navigate('accountMigrationKeepReceiving');
+      return;
     }
-    goToNextStep()
-  }, [
-    shouldWarnDollarBalance,
-    navigation,
-    hasLightningAddress,
-    addressError,
-    goToNextStep,
-  ])
+    goToNextStep();
+  }, [shouldWarnDollarBalance, navigation, hasLightningAddress, addressError, goToNextStep]);
 
   /** Held until the address and phone queries settle so a fast cold-start tap can't route
    *  past the keep-receiving warning or the Dollar balance notice for a user who needs it. */
-  const isMigrateLoading = nextStepLoading || addressLoading || phoneLoading
+  const isMigrateLoading = nextStepLoading || addressLoading || phoneLoading;
 
   const handleClose = useCallback(() => {
     if (onClose) {
-      onClose()
-      return
+      onClose();
+      return;
     }
-    navigation.goBack()
-  }, [onClose, navigation])
+    navigation.goBack();
+  }, [onClose, navigation]);
 
   const gateBody = (
     <RichText
@@ -139,12 +131,12 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
       style={styles.gateBody}
       tags={{ link: { style: styles.gateLink, onPress: openSupport } }}
     />
-  )
+  );
 
   /** Everything the mode drives lives here, so a fourth mode is one new entry. */
   const presentationByMode: Record<MigrationMode, ModePresentation> = {
     voluntary: {
-      heroIcon: "upgrade",
+      heroIcon: 'upgrade',
       heroIconColor: colors.success,
       title: LL.AccountMigration.migrationRequiredTitle(),
       subtitle: LL.AccountMigration.migrationRequiredBody(),
@@ -152,7 +144,7 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
       shouldShowBalances: false,
     },
     forcedPreDeadline: {
-      heroIcon: "upgrade",
+      heroIcon: 'upgrade',
       heroIconColor: colors.success,
       title: LL.AccountMigration.migrationRequiredTitle(),
       subtitle: isLevelZero
@@ -162,35 +154,31 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
       shouldShowBalances: false,
     },
     gate: {
-      heroIcon: "warning",
+      heroIcon: 'warning',
       heroIconColor: colors.warning,
       title: LL.AccountMigration.migrationGateTitle(),
       subtitle: gateBody,
       shouldShowClose: false,
       shouldShowBalances: true,
     },
-  }
-  const presentation = presentationByMode[mode]
-  const canClose = presentation.shouldShowClose && !isExitBlocked
-  const isCloseHidden = !canClose
+  };
+  const presentation = presentationByMode[mode];
+  const canClose = presentation.shouldShowClose && !isExitBlocked;
+  const isCloseHidden = !canClose;
 
   return (
     <StepLayout
       headerShown={false}
       header={
-        <CloseHeader
-          onClose={handleClose}
-          isHidden={isCloseHidden}
-          testID="migration-close"
-        />
+        <CloseHeader onClose={handleClose} isHidden={isCloseHidden} testID="migration-close" />
       }
       contentStyle={styles.contentGap}
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={LL.common.continue()}
           onPress={handleMigrate}
           loading={isMigrateLoading}
-          {...testProps("migration-required-cta")}
+          {...testProps('migration-required-cta')}
         />
       }
     >
@@ -203,8 +191,8 @@ export const MigrationRequiredScreen: React.FC<MigrationRequiredScreenProps> = (
 
       {presentation.shouldShowBalances ? <GateBalances /> : null}
     </StepLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   contentGap: {
@@ -213,11 +201,11 @@ const useStyles = makeStyles(({ colors }) => ({
   gateBody: {
     fontSize: 16,
     lineHeight: 22,
-    textAlign: "center",
+    textAlign: 'center',
     color: colors.textOnBackground,
   },
   gateLink: {
-    textDecorationLine: "underline",
+    textDecorationLine: 'underline',
     color: colors.textOnBackground,
   },
-}))
+}));

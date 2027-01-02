@@ -1,19 +1,18 @@
-import React, { useCallback } from "react"
-import { View } from "react-native"
-import { useNavigation } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-
-import { makeStyles, useTheme } from "@rn-vui/themed"
-
-import { radius } from "@app/rne-theme/radius"
-import { staticSurface } from "@app/rne-theme/surfaces"
-import { GaloyPrimaryButton } from "@app/components/atomic/galoy-primary-button"
-import { SettingItemRow } from "@app/components/card-screen"
-import { IconHero } from "@app/components/icon-hero"
-import { StepLayout } from "@app/components/step-layout"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
-import { testProps } from "@app/utils/testProps"
+import { BlinkPrimaryButton } from '@app/components/atomic/blink-primary-button';
+import { SettingItemRow } from '@app/components/card-screen';
+import { IconHero } from '@app/components/icon-hero';
+import { StepLayout } from '@app/components/step-layout';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { radius } from '@app/rne-theme/radius';
+import { staticSurface } from '@app/rne-theme/surfaces';
+import { testProps } from '@app/utils/testProps';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { makeStyles, useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback } from 'react';
+import { View } from 'react-native';
 
 /**
  * Follows "Time to upgrade" for a Salvadoran (+503) phone number: the Dollar balance has
@@ -23,27 +22,27 @@ import { testProps } from "@app/utils/testProps"
  * into the flow's next step for an account without a lightning address.
  */
 export const MigrationDollarBalanceAlertScreen: React.FC = () => {
-  const { LL } = useI18nContext()
-  const styles = useStyles()
+  const { LL } = useI18nContext();
+  const styles = useStyles();
   const {
     theme: { colors },
-  } = useTheme()
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
+  } = useTheme();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const alertLL = LL.AccountMigration.dollarBalanceAlert
+  const alertLL = LL.AccountMigration.dollarBalanceAlert;
 
   const handleContinue = useCallback(
-    () => navigation.navigate("accountMigrationKeepReceiving"),
+    () => navigation.navigate('accountMigrationKeepReceiving'),
     [navigation],
-  )
+  );
 
   return (
     <StepLayout
       footer={
-        <GaloyPrimaryButton
+        <BlinkPrimaryButton
           title={alertLL.cta()}
           onPress={handleContinue}
-          {...testProps("migration-dollar-balance-alert-cta")}
+          {...testProps('migration-dollar-balance-alert-cta')}
         />
       }
     >
@@ -65,8 +64,8 @@ export const MigrationDollarBalanceAlertScreen: React.FC = () => {
         />
       </View>
     </StepLayout>
-  )
-}
+  );
+};
 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
@@ -74,10 +73,10 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radius.default,
     marginTop: 20,
     marginHorizontal: 20,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   rowText: {
     color: colors.textSecondary,
     lineHeight: 18,
   },
-}))
+}));
