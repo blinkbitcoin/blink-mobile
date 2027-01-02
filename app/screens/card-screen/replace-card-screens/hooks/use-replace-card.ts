@@ -1,17 +1,16 @@
-import { useCallback } from "react"
-import { gql } from "@apollo/client"
-
+import { gql } from '@apollo/client';
 import {
   CardDeliveryOption,
   CardReplacementReason,
   useCardReplaceMutation,
-} from "@app/graphql/generated"
-import { getErrorMessages } from "@app/graphql/utils"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { ShippingAddress } from "@app/screens/card-screen/types"
-import { toastShow } from "@app/utils/toast"
+} from '@app/graphql/generated';
+import { getErrorMessages } from '@app/graphql/utils';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { ShippingAddress } from '@app/screens/card-screen/types';
+import { toastShow } from '@app/utils/toast';
+import { useCallback } from 'react';
 
-import { Issue, IssueType } from "../steps/types"
+import { Issue, type IssueType } from '../steps/types';
 
 gql`
   mutation cardReplace($input: CardReplaceInput!) {
@@ -19,24 +18,24 @@ gql`
       id
     }
   }
-`
+`;
 
 const REPLACEMENT_REASONS: Record<IssueType, CardReplacementReason> = {
   [Issue.Lost]: CardReplacementReason.Lost,
   [Issue.Stolen]: CardReplacementReason.Stolen,
   [Issue.Damaged]: CardReplacementReason.Damaged,
-}
+};
 
 type ReplaceCardRequest = {
-  cardId: string
-  issue: IssueType
-  shippingAddress: ShippingAddress
-  phoneNumber: string
-}
+  cardId: string;
+  issue: IssueType;
+  shippingAddress: ShippingAddress;
+  phoneNumber: string;
+};
 
 export const useReplaceCard = () => {
-  const [cardReplaceMutation, { loading }] = useCardReplaceMutation()
-  const { LL } = useI18nContext()
+  const [cardReplaceMutation, { loading }] = useCardReplaceMutation();
+  const { LL } = useI18nContext();
 
   const replaceCard = useCallback(
     async ({
@@ -46,7 +45,7 @@ export const useReplaceCard = () => {
       phoneNumber,
     }: ReplaceCardRequest): Promise<boolean> => {
       try {
-        const { data, errors } = await cardReplaceMutation({
+        const { data, error } = await cardReplaceMutation({
           variables: {
             input: {
               cardId,
@@ -56,28 +55,28 @@ export const useReplaceCard = () => {
               deliveryOption: CardDeliveryOption.Courier,
             },
           },
-        })
+        });
 
-        if (errors) {
-          toastShow({ message: getErrorMessages(errors), LL })
-          return false
+        if (error) {
+          toastShow({ message: getErrorMessages(error), LL });
+          return false;
         }
 
         if (!data?.cardReplace) {
-          toastShow({ message: LL.CardFlow.ReplaceCard.errors.replaceFailed(), LL })
-          return false
+          toastShow({ message: LL.CardFlow.ReplaceCard.errors.replaceFailed(), LL });
+          return false;
         }
 
-        return true
+        return true;
       } catch (err) {
         if (err instanceof Error) {
-          toastShow({ message: err.message, LL })
+          toastShow({ message: err.message, LL });
         }
-        return false
+        return false;
       }
     },
     [cardReplaceMutation, LL],
-  )
+  );
 
-  return { replaceCard, loading }
-}
+  return { replaceCard, loading };
+};

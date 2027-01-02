@@ -2579,6 +2579,10 @@ query transactionOwnershipProbe($first: Int) {
   }
 }
 
+query usernameAvailable($username: Username!) {
+  usernameAvailable(username: $username)
+}
+
 query walletOverviewScreen {
   me {
     id
@@ -2588,22 +2592,6 @@ query walletOverviewScreen {
         id
         balance
         walletCurrency
-        __typename
-      }
-      __typename
-    }
-    __typename
-  }
-}
-
-query wallets {
-  me {
-    id
-    defaultAccount {
-      id
-      wallets {
-        walletCurrency
-        id
         __typename
       }
       __typename

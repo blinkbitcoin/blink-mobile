@@ -1,1 +1,1 @@
-export { SuggestionBar } from "./suggestion-bar"
+export { SuggestionBar } from './suggestion-bar';

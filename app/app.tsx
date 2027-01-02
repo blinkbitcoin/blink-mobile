@@ -2,79 +2,80 @@
 //
 // In this file, we'll be kicking off the app.
 // language related import
-import "intl-pluralrules"
-import "node-libs-react-native/globals"
-// needed for Buffer?
-import * as React from "react"
-import ErrorBoundary from "react-native-error-boundary"
-import { GestureHandlerRootView } from "react-native-gesture-handler"
-import "react-native-reanimated"
-import { RootSiblingParent } from "react-native-root-siblings"
-import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context"
+import 'intl-pluralrules';
+import 'node-libs-react-native/globals';
+import ErrorBoundary from 'react-native-error-boundary';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import 'react-native-reanimated';
+import { RootSiblingParent } from 'react-native-root-siblings';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 // for URL; need a polyfill on react native
-import "react-native-url-polyfill/auto"
+import 'react-native-url-polyfill/auto';
 
-import "@react-native-firebase/app"
-import "@react-native-firebase/crashlytics"
+import '@react-native-firebase/app';
+import '@react-native-firebase/crashlytics';
 
-import { GaloyThemeProvider } from "./components/galoy-theme-provider"
-import { GaloyToast } from "./components/galoy-toast"
-import { NotificationsProvider } from "./components/notifications/index"
-import { PushNotificationComponent } from "./components/push-notification"
-import { FeatureFlagContextProvider } from "./config/feature-flags-context"
-import { hydrateFeatureFlagOverrides } from "./config/feature-flag-overrides"
-import { hydrateSimulatedOutage } from "./config/simulated-outage"
-import { CustodialRestrictionsProvider } from "./custodial/providers/restrictions"
-import { TwoFactorEnforcementProvider } from "./custodial/providers/two-factor-enforcement"
-import { WindDownStatusProvider } from "./screens/account-migration/hooks/use-wind-down-status"
-import { CustodialWalletProvider } from "./custodial/providers/wallet"
+import { BlinkThemeProvider } from './components/blink-theme-provider';
+import { BlinkToast } from './components/blink-toast';
+import { NotificationsProvider } from './components/notifications/index';
+import { PushNotificationComponent } from './components/push-notification';
+import { hydrateDevScenario } from './config/dev-scenario';
+import { hydrateFeatureFlagOverrides } from './config/feature-flag-overrides';
+import { FeatureFlagContextProvider } from './config/feature-flags-context';
+import { hydrateSimulatedOutage } from './config/simulated-outage';
+import { CustodialRestrictionsProvider } from './custodial/providers/restrictions';
+import { TwoFactorEnforcementProvider } from './custodial/providers/two-factor-enforcement';
+import { CustodialWalletProvider } from './custodial/providers/wallet';
+import { BlinkClient } from './graphql/client';
+import { NetworkErrorComponent } from './graphql/network-error-component';
+import { UsableHeightProvider } from './hooks/use-is-small-device';
+import TypesafeI18n from './i18n/i18n-react';
+import { loadLocale } from './i18n/i18n-util.sync';
+import { WindDownStatusProvider } from './screens/account-migration/hooks/use-wind-down-status';
 import {
   AccountModeSyncMount,
   AutoConvertListenerMount,
   DisplayCurrencyFromRegionMount,
-  RecoveryBundleListenerMount,
-  TelemetryContextMount,
   LaunchCleanupMount,
-} from "./self-custodial/components"
-import { AutoConvertStatusProvider } from "./self-custodial/providers/auto-convert-status"
-import { BackupStateProvider } from "./self-custodial/providers/backup-state"
-import { SelfCustodialFiatRatesProvider } from "./self-custodial/providers/fiat-rates"
-import { SelfCustodialWalletProvider } from "./self-custodial/providers/wallet"
-import { GaloyClient } from "./graphql/client"
-import { UsableHeightProvider } from "./hooks/use-is-small-device"
-import { NetworkErrorComponent } from "./graphql/network-error-component"
-import TypesafeI18n from "./i18n/i18n-react"
-import { loadLocale } from "./i18n/i18n-util.sync"
-import "./i18n/mapping"
-import { AppStateWrapper } from "./navigation/app-state"
-import { NavigationContainerWrapper } from "./navigation/navigation-container-wrapper"
-import { RootStack } from "./navigation/root-navigator"
-import { MigrationBlockerProvider } from "./screens/account-migration/hooks/use-migration-blocker"
-import { ErrorScreen } from "./screens/error-screen"
-import {
-  IncomingTransactionSplashProvider,
+  RecoveryBundleListenerMount,
   SelfCustodialSplashMount,
-} from "./screens/receive-bitcoin-screen/incoming-transaction-splash"
-import { MyLnUpdateSub } from "./screens/receive-bitcoin-screen/my-ln-updates-sub"
-import { PersistentStateProvider } from "./store/persistent-state"
-import { detectDefaultLocale } from "./utils/locale-detector"
-import "./utils/logs"
-import { ActionModals, ActionsProvider } from "./components/actions"
-import { EnhancedModePromptProvider } from "./components/enhanced-mode-prompt"
-import { RestrictedRegionProvider } from "./components/restricted-region"
+  TelemetryContextMount,
+} from './self-custodial/components';
+import { AutoConvertStatusProvider } from './self-custodial/providers/auto-convert-status';
+import { BackupStateProvider } from './self-custodial/providers/backup-state';
+import { SelfCustodialFiatRatesProvider } from './self-custodial/providers/fiat-rates';
+import { SelfCustodialWalletProvider } from './self-custodial/providers/wallet';
+import './i18n/mapping';
+import { AppStateWrapper } from './navigation/app-state';
+import { NavigationContainerWrapper } from './navigation/navigation-container-wrapper';
+import { RootStack } from './navigation/root-navigator';
+import { MigrationBlockerProvider } from './screens/account-migration/hooks/use-migration-blocker';
+import { ErrorScreen } from './screens/error-screen';
+import { IncomingTransactionSplashProvider } from './screens/receive-bitcoin-screen/incoming-transaction-splash';
+import { MyLnUpdateSub } from './screens/receive-bitcoin-screen/my-ln-updates-sub';
+import { PersistentStateProvider } from './store/persistent-state';
+import { detectDefaultLocale } from './utils/locale-detector';
+import './utils/logs';
+import { ActionModals, ActionsProvider } from './components/actions';
+import { EnhancedModePromptProvider } from './components/enhanced-mode-prompt';
+import { RestrictedRegionProvider } from './components/restricted-region';
 
 // Lazy load only the default locale instead of all 27 locales
 // This reduces startup time by 3-5 seconds on Android
 // Other locales are loaded on-demand when user switches language
-const defaultLocale = detectDefaultLocale()
-loadLocale(defaultLocale)
-if (__DEV__) console.log(`Loaded default locale: ${defaultLocale}`)
+const defaultLocale = detectDefaultLocale();
+loadLocale(defaultLocale);
+if (__DEV__) {
+  // biome-ignore lint/suspicious/noConsole: deliberate dev-only startup diagnostic of which locale was preloaded
+  console.log(`Loaded default locale: ${defaultLocale}`);
+}
 
 // Developer-only, and a no-op in a release build. Started here rather than in an effect
 // so a simulated outage is already in memory by the time the Apollo client is built,
 // which is what makes a reload reproduce a cold start with the backend already down.
-hydrateSimulatedOutage()
-hydrateFeatureFlagOverrides()
+hydrateDevScenario();
+hydrateSimulatedOutage();
+hydrateFeatureFlagOverrides();
 
 /**
  * This is the root component of our app.
@@ -89,8 +90,8 @@ export const App = () => (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <PersistentStateProvider>
         <TypesafeI18n locale={detectDefaultLocale()}>
-          <GaloyClient>
-            <GaloyThemeProvider>
+          <BlinkClient>
+            <BlinkThemeProvider>
               <FeatureFlagContextProvider>
                 <CustodialWalletProvider>
                   <CustodialRestrictionsProvider>
@@ -133,7 +134,7 @@ export const App = () => (
                                               </NotificationsProvider>
                                             </RestrictedRegionProvider>
                                           </EnhancedModePromptProvider>
-                                          <GaloyToast />
+                                          <BlinkToast />
                                         </RootSiblingParent>
                                       </ErrorBoundary>
                                     </NavigationContainerWrapper>
@@ -148,10 +149,10 @@ export const App = () => (
                   </CustodialRestrictionsProvider>
                 </CustodialWalletProvider>
               </FeatureFlagContextProvider>
-            </GaloyThemeProvider>
-          </GaloyClient>
+            </BlinkThemeProvider>
+          </BlinkClient>
         </TypesafeI18n>
       </PersistentStateProvider>
     </SafeAreaProvider>
   </GestureHandlerRootView>
-)
+);

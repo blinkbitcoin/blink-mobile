@@ -1,4 +1,4 @@
-import { gql } from "@apollo/client"
+import { gql } from '@apollo/client';
 
 export default gql`
   fragment Transaction on Transaction {
@@ -65,4 +65,4 @@ export default gql`
       }
     }
   }
-`
+`;

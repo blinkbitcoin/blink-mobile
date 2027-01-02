@@ -1,1 +1,1 @@
-export * from "./trial-account-limits-modal"
+export * from './trial-account-limits-modal';
