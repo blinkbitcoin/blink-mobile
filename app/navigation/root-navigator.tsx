@@ -120,6 +120,7 @@ import {
   OperatorUnreachableScreen,
   RestoreMethodScreen,
   RestorePhraseScreen,
+  SeedQrScannerScreen,
 } from '@app/screens/self-custodial/onboarding/restore';
 import { MerchantSelectionScreen } from '@app/screens/send-bitcoin-screen/merchant-selection-screen';
 import SendBitcoinCompletedScreen from '@app/screens/send-bitcoin-screen/send-bitcoin-completed-screen';
@@ -1197,6 +1198,11 @@ export const RootStack = () => {
         name="selfCustodialRestorePhrase"
         component={RestorePhraseScreen}
         options={{ title: LL.RestoreScreen.phraseTitle(), headerRight: () => null }}
+      />
+      <RootNavigator.Screen
+        name="selfCustodialSeedQrScanner"
+        component={SeedQrScannerScreen}
+        options={{ title: LL.RestoreScreen.scanSeedQr(), headerShown: false }}
       />
       <RootNavigator.Screen
         name="selfCustodialCloudRestore"

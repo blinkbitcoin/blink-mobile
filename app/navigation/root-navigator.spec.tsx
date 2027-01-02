@@ -477,6 +477,7 @@ jest.mock('@app/screens/self-custodial/onboarding/restore', () =>
   mockStubModule([
     'RestoreMethodScreen',
     'RestorePhraseScreen',
+    'SeedQrScannerScreen',
     'CloudRestoreScreen',
     'OperatorUnreachableScreen',
   ]),
@@ -660,7 +661,7 @@ describe('RootStack', () => {
     expect(names[0]).toBe('getStarted');
     expect(names[names.length - 1]).toBe('selfCustodialOperatorUnreachable');
     expect(names).toHaveLength(new Set(names).size);
-    expect(names).toHaveLength(127);
+    expect(names).toHaveLength(128);
   });
 
   it('titles static screens from the English copy', async () => {
@@ -776,6 +777,7 @@ describe('RootStack', () => {
       accountMigrationTransferringFunds: { headerShown: false, gestureEnabled: false },
       accountMigrationContactSupport: { title: '', gestureEnabled: false },
       selfCustodialRestoreMethod: { title: '' },
+      selfCustodialSeedQrScanner: { title: LL.RestoreScreen.scanSeedQr(), headerShown: false },
       selfCustodialCloudRestore: { title: '' },
       selfCustodialOperatorUnreachable: { title: '' },
     };
@@ -1643,6 +1645,11 @@ describe('route wiring', () => {
       'selfCustodialRestorePhrase',
       '@app/screens/self-custodial/onboarding/restore',
       'RestorePhraseScreen',
+    ],
+    [
+      'selfCustodialSeedQrScanner',
+      '@app/screens/self-custodial/onboarding/restore',
+      'SeedQrScannerScreen',
     ],
     [
       'selfCustodialCloudRestore',
