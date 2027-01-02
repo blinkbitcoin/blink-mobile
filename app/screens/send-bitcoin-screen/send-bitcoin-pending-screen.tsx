@@ -1,13 +1,14 @@
-import React, { useCallback, useEffect, useRef } from "react"
-import { RouteProp, useNavigation, useRoute } from "@react-navigation/native"
-import { NativeStackNavigationProp } from "@react-navigation/native-stack"
-import { useTheme } from "@rn-vui/themed"
-import { PaymentType } from "@blinkbitcoin/blink-client"
-
-import { GaloyIcon } from "@app/components/atomic/galoy-icon"
-import { BusyStateScreen, CHIP_GLYPH_SIZE } from "@app/components/busy-state"
-import { useI18nContext } from "@app/i18n/i18n-react"
-import { RootStackParamList } from "@app/navigation/stack-param-lists"
+import { BlinkIcon } from '@app/components/atomic/blink-icon';
+import { BusyStateScreen, CHIP_GLYPH_SIZE } from '@app/components/busy-state';
+import { getDevScenario } from '@app/config/dev-scenario';
+import { useI18nContext } from '@app/i18n/i18n-react';
+import type { RootStackParamList } from '@app/navigation/stack-param-lists';
+import { PaymentType } from '@blinkbitcoin/blink-client';
+import { type RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTheme } from '@rn-vui/themed';
+import type React from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 /**
  * A send that came back pending (blink-wip#2127): a soft error for a payment that is
@@ -20,18 +21,18 @@ import { RootStackParamList } from "@app/navigation/stack-param-lists"
 const SendBitcoinPendingScreen: React.FC = () => {
   const {
     theme: { colors },
-  } = useTheme()
-  const { LL } = useI18nContext()
+  } = useTheme();
+  const { LL } = useI18nContext();
   const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList, "sendBitcoinPending">>()
-  const { params } = useRoute<RouteProp<RootStackParamList, "sendBitcoinPending">>()
-  const isOnchain = params?.paymentType === PaymentType.Onchain
+    useNavigation<NativeStackNavigationProp<RootStackParamList, 'sendBitcoinPending'>>();
+  const { params } = useRoute<RouteProp<RootStackParamList, 'sendBitcoinPending'>>();
+  const isOnchain = params?.paymentType === PaymentType.Onchain;
 
-  const handleNavigateHome = useCallback(() => navigation.popToTop(), [navigation])
+  const handleNavigateHome = useCallback(() => navigation.popToTop(), [navigation]);
 
   /** Carries a hold that ran out while the screen was covered, until the focus listener
    *  below can spend it. */
-  const isDismissalDeferred = useRef(false)
+  const isDismissalDeferred = useRef(false);
 
   /** A covered screen must not steal navigation: the timer keeps running under whatever
    *  covers it, and popping then would take that route with it. When it is the app-lock
@@ -39,35 +40,37 @@ const SendBitcoinPendingScreen: React.FC = () => {
    *  still locked. */
   const handleDone = useCallback(() => {
     if (!navigation.isFocused()) {
-      isDismissalDeferred.current = true
-      return
+      isDismissalDeferred.current = true;
+      return;
     }
-    handleNavigateHome()
-  }, [navigation, handleNavigateHome])
+    handleNavigateHome();
+  }, [navigation, handleNavigateHome]);
 
   /** Whatever covered the screen is gone, so the dismissal held back above is safe to
    *  run now. */
   useEffect(
     () =>
-      navigation.addListener("focus", () => {
-        if (!isDismissalDeferred.current) return
-        isDismissalDeferred.current = false
-        handleNavigateHome()
+      navigation.addListener('focus', () => {
+        if (!isDismissalDeferred.current) return;
+        isDismissalDeferred.current = false;
+        handleNavigateHome();
       }),
     [navigation, handleNavigateHome],
-  )
+  );
 
   return (
     <BusyStateScreen
       icon1={
-        <GaloyIcon
-          name={isOnchain ? "chain" : "lightning"}
+        <BlinkIcon
+          accessible={false}
+          name={isOnchain ? 'chain' : 'lightning'}
           size={CHIP_GLYPH_SIZE}
           color={colors.success}
         />
       }
       icon2={
-        <GaloyIcon
+        <BlinkIcon
+          accessible={false}
           name="qr-code"
           size={CHIP_GLYPH_SIZE}
           color={colors.textOnBackground}
@@ -75,10 +78,15 @@ const SendBitcoinPendingScreen: React.FC = () => {
       }
       title={LL.SendBitcoinScreen.pendingTitle()}
       body={LL.SendBitcoinScreen.pendingBody()}
-      completion={{ kind: "timed" }}
+      completion={{
+        kind: 'timed',
+        ...(__DEV__ && getDevScenario() === 'send:payment-status-pending'
+          ? { durationMs: 10000 }
+          : {}),
+      }}
       onDone={handleDone}
     />
-  )
-}
+  );
+};
 
-export default SendBitcoinPendingScreen
+export default SendBitcoinPendingScreen;

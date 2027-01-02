@@ -10,14 +10,14 @@ export const spacing = {
   xl: 14,
   xxl: 20,
   xxxl: 30,
-} as const
+} as const;
 
 export const radius = {
   sm: 8,
   lg: 16,
   full: 999,
-} as const
+} as const;
 
 // Space between a title and the card, field, group or button it labels. The title
 // itself is `colors.textSecondary` (blink-wip#2107).
-export const groupTitleGap = spacing.sm
+export const groupTitleGap = spacing.sm;

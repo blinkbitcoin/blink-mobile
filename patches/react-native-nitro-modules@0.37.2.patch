@@ -1,0 +1,41 @@
+diff --git a/cpp/views/RawPropsCompat.cpp b/cpp/views/RawPropsCompat.cpp
+index 7389a6feb1..74048858b6 100644
+--- a/cpp/views/RawPropsCompat.cpp
++++ b/cpp/views/RawPropsCompat.cpp
+@@ -16,6 +16,14 @@
+ 
+ #include "ReactNativeCore.hpp"
+ 
++// React Native 0.89+ (RN_STRICT_API) makes <cxxreact/ReactNativeVersion.h> private.
++// Only include it in this translation unit, never in a header (see ReactNativeCore.hpp).
++#if __has_include(<React/Utils.h>)
++#include <React/Utils.h>
++#else
++#include <cxxreact/ReactNativeVersion.h>
++#endif
++
+ #if defined(ANDROID) && REACT_NATIVE_VERSION_MAJOR == 0 && REACT_NATIVE_VERSION_MINOR >= 84 && REACT_NATIVE_VERSION_MINOR < 87
+ #include <react/featureflags/ReactNativeFeatureFlags.h>
+ #endif
+diff --git a/cpp/views/ReactNativeCore.hpp b/cpp/views/ReactNativeCore.hpp
+index 0a04d8e3f8..6ed8e84162 100644
+--- a/cpp/views/ReactNativeCore.hpp
++++ b/cpp/views/ReactNativeCore.hpp
+@@ -1,13 +1,10 @@
+ #pragma once
+ 
+ // React Native 0.89+ (RN_STRICT_API) rejects direct includes of headers that have
+-// an umbrella, and makes <cxxreact/ReactNativeVersion.h> private.
+-#if __has_include(<React/Utils.h>)
+-#include <React/Utils.h>
+-#else
+-#include <cxxreact/ReactNativeVersion.h>
+-#endif
+-
++// an umbrella.
++// Do not include <cxxreact/ReactNativeVersion.h> here: this header is reachable from public headers
++// (exposed in the NitroModules modulemap), and pulling `cxxreact` in breaks `use_frameworks!` builds.
++// See https://github.com/margelo/nitro/issues/1520
+ #if __has_include(<React/RendererCore.h>)
+ #include <React/RendererCore.h>
+ #else

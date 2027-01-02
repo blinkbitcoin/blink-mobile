@@ -1,6 +1,6 @@
 # Architecture Documentation
 
-## Project: blink-mobile (GaloyApp)
+## Project: blink-mobile (BlinkApp)
 
 **Generated:** 2025-12-12
 **Type:** React Native Mobile Application
@@ -70,14 +70,14 @@ app/custodial/adapters       app/self-custodial/adapters
 Apollo / GraphQL             app/self-custodial/bridge → Breez SDK
 ```
 
-| Layer | Where | Rule |
-|---|---|---|
-| Port and app types | `app/types/` | Never imports GraphQL types, the SDK, hooks, screens or an account namespace |
-| Adapter | `app/custodial/adapters/`, `app/self-custodial/adapters/` | Implements a port. Its namespace's `mappers/` turn GraphQL or SDK shapes into app types at the boundary |
-| SDK access | `app/self-custodial/bridge/` | Wraps the Breez SDK calls. Only the self-custodial namespace imports the SDK (see Enforcement for which files the lint checks) |
-| Shared logic | `app/utils/` | Logic that is the same for both kinds of account, such as `selectPrice` |
-| Routing hook | `app/hooks/` | Chooses the adapter for the active account. It is what a shared screen uses for account data |
-| Screen | `app/screens/<flow>/` | UI. Account-specific UI lives in its namespace's `components/` and is rendered from here |
+| Layer              | Where                                                     | Rule                                                                                                                           |
+| ------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Port and app types | `app/types/`                                              | Never imports GraphQL types, the SDK, hooks, screens or an account namespace                                                   |
+| Adapter            | `app/custodial/adapters/`, `app/self-custodial/adapters/` | Implements a port. Its namespace's `mappers/` turn GraphQL or SDK shapes into app types at the boundary                        |
+| SDK access         | `app/self-custodial/bridge/`                              | Wraps the Breez SDK calls. Only the self-custodial namespace imports the SDK (see Enforcement for which files the lint checks) |
+| Shared logic       | `app/utils/`                                              | Logic that is the same for both kinds of account, such as `selectPrice`                                                        |
+| Routing hook       | `app/hooks/`                                              | Chooses the adapter for the active account. It is what a shared screen uses for account data                                   |
+| Screen             | `app/screens/<flow>/`                                     | UI. Account-specific UI lives in its namespace's `components/` and is rendered from here                                       |
 
 Price is the reference example of the whole chain: the `PriceSource` port in `app/types/price.ts`, one adapter per account in `app/custodial/adapters/price.ts` and `app/self-custodial/adapters/price.ts`, the pure selection in `app/utils/price-conversion.ts`, and the hook in `app/hooks/use-price-conversion.ts`. A new capability should follow the same shape: add it to a port, implement it in both adapters, and expose it through a hook.
 
@@ -85,30 +85,30 @@ Price is the reference example of the whole chain: the `PriceSource` port in `ap
 
 Every file lives in the namespace of the account it serves:
 
-| Serves | Lives in |
-|---|---|
-| Custodial accounts only | `app/custodial/` |
+| Serves                       | Lives in                                                                                            |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| Custodial accounts only      | `app/custodial/`                                                                                    |
 | Self-custodial accounts only | `app/self-custodial/`, `app/screens/self-custodial/`, `app/screens/settings-screen/self-custodial/` |
-| Both | everywhere else (`app/components/`, `app/hooks/`, `app/screens/`, ...) |
+| Both                         | everywhere else (`app/components/`, `app/hooks/`, `app/screens/`, ...)                              |
 
 A file that needs a comment explaining its "custodial variant" or its "self-custodial variant" is in the wrong namespace. Two components rendered on opposite branches of the same account check belong to two namespaces, not one.
 
 ### Enforcement
 
-ESLint checks these boundaries in `.eslintrc.json`. The warnings are `@typescript-eslint/no-restricted-imports` overrides, which match the import as written. The two errors are `import/no-restricted-paths` zones, which match the file an import resolves to, so an alias, a relative path, a type import, a re-export, a dynamic `import()` and a `require()` are all caught.
+oxlint checks these boundaries with the JS plugin `scripts/oxlint-import-boundaries.mts`, turned on in `oxlint.config.mts`. The first four rows come from `import-boundaries/layers`, which matches the import as written. The last two come from `import-boundaries/no-cross-namespace`, which matches the path an import resolves to, so an alias, a relative path, a type import, a re-export, a dynamic `import()` and a `require()` are all caught. Neither rule reads specs (`*.spec.*`), which sit beside the code they test.
 
-| Files | Must not import | Level |
-|---|---|---|
-| `app/types/**` | GraphQL types, the SDK, hooks, screens, `app/custodial`, `app/self-custodial` | warning |
-| `app/utils`, `app/hooks`, `app/components`, `app/config`, `app/store`, `app/graphql` | screens, the SDK | warning |
-| `app/custodial/**`, `app/self-custodial/**` | screens | warning |
-| `app/screens/**`, except `app/screens/self-custodial/**` and `app/screens/settings-screen/self-custodial/**` | `app/custodial` and `app/self-custodial` (except their `components/`), the SDK | warning |
-| `app/custodial/**` | `app/self-custodial`, `app/screens/self-custodial`, `app/screens/settings-screen/self-custodial` | error |
-| `app/self-custodial/**`, `app/screens/self-custodial/**`, `app/screens/settings-screen/self-custodial/**` | `app/custodial` | error |
+| Files                                                                                                        | Must not import                                                                                  | Level |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ----- |
+| `app/types/**`                                                                                               | GraphQL types, the SDK, hooks, screens, `app/custodial`, `app/self-custodial`                    | error |
+| `app/utils`, `app/hooks`, `app/components`, `app/config`, `app/store`, `app/graphql`                         | screens, the SDK                                                                                 | error |
+| `app/custodial/**`, `app/self-custodial/**`                                                                  | screens                                                                                          | error |
+| `app/screens/**`, except `app/screens/self-custodial/**` and `app/screens/settings-screen/self-custodial/**` | `app/custodial` and `app/self-custodial` (except their `components/`), the SDK                   | error |
+| `app/custodial/**`                                                                                           | `app/self-custodial`, `app/screens/self-custodial`, `app/screens/settings-screen/self-custodial` | error |
+| `app/self-custodial/**`, `app/screens/self-custodial/**`, `app/screens/settings-screen/self-custodial/**`    | `app/custodial`                                                                                  | error |
 
 Not checked yet: a shared screen importing from `app/screens/self-custodial` or `app/screens/settings-screen/self-custodial`, and the SDK imported from `app/custodial`, `app/navigation`, `app/btcmap`, `app/i18n`, `app/rne-theme` or `app/app.tsx`. The self-custodial screen trees import the SDK today, and the lint allows it there.
 
-The warnings mark code written before these rules and are being cleared step by step. CI does not fail on a warning yet, so keeping new code free of them is up to the author and the reviewer. To clear one, move the shared piece down a layer: a type both sides need goes to `app/types`, account data reaches a screen through a hook in `app/hooks`, and code that serves one kind of account moves into its namespace.
+Both rules fail CI. Main reports the layer rows as warnings; here they are errors, and the files that already crossed a layer when the rule came in are listed in `LAYERS_BASELINE` in `oxlint.config.mts`, which turns the layer rule off for them alone. The list only shrinks: remove a file once it is fixed, never add one. The rule's test (`scripts/oxlint-import-boundaries.test.mts`, run by `make ci`) fails when a listed file no longer crosses a layer. To clear one, move the shared piece down a layer: a type both sides need goes to `app/types`, account data reaches a screen through a hook in `app/hooks`, and code that serves one kind of account moves into its namespace.
 
 ## Component Architecture
 
@@ -118,8 +118,8 @@ The warnings mark code written before these rules and are being cleared step by 
 GestureHandlerRootView
 └── PersistentStateProvider          # Local persistent state
     └── TypesafeI18n                  # Internationalization
-        └── GaloyClient               # Apollo GraphQL client
-            └── GaloyThemeProvider    # UI theming
+        └── BlinkClient               # Apollo GraphQL client
+            └── BlinkThemeProvider    # UI theming
                 └── FeatureFlagContextProvider
                     └── WindDownStatusProvider        # One wind-down read per session, shared by every surface that yields to it
                         └── TwoFactorEnforcementProvider  # Balance-tiered two-factor prompts
@@ -173,6 +173,7 @@ RootStack (Stack Navigator)
 ### GraphQL Operations
 
 **Queries (192 hooks)** - Data fetching:
+
 - `useWalletOverviewScreenQuery` - Main dashboard data
 - `useRealtimePriceQuery` - Bitcoin price updates
 - `useTransactionsQuery` - Transaction history
@@ -180,6 +181,7 @@ RootStack (Stack Navigator)
 - `useAnalyticsQuery` - Analytics data
 
 **Mutations (50 hooks)** - Data modifications:
+
 - `useIntraLedgerPaymentSendMutation` - Internal transfers
 - `useLnInvoicePaymentSendMutation` - Lightning payments
 - `useOnChainPaymentSendMutation` - On-chain transactions
@@ -187,18 +189,19 @@ RootStack (Stack Navigator)
 - `useDeviceNotificationTokenCreateMutation` - Push notifications
 
 **Subscriptions (1 hook)** - Real-time updates:
+
 - Price updates via WebSocket
 
 ### State Management Layers
 
-| Layer | Purpose | Technology |
-|-------|---------|------------|
-| Server State | API data, transactions, wallets | Apollo Client Cache |
-| Auth State | Login status, tokens | IsAuthedContext |
-| Persistent State | Settings, preferences | PersistentStateContext + AsyncStorage |
-| UI State | Loading, errors, modals | React Context + local state |
-| Feature Flags | Feature toggles | FeatureFlagContext |
-| Merchant Map | BTC Map places, held offline | `app/btcmap` + chunked AsyncStorage |
+| Layer            | Purpose                         | Technology                            |
+| ---------------- | ------------------------------- | ------------------------------------- |
+| Server State     | API data, transactions, wallets | Apollo Client Cache                   |
+| Auth State       | Login status, tokens            | IsAuthedContext                       |
+| Persistent State | Settings, preferences           | PersistentStateContext + AsyncStorage |
+| UI State         | Loading, errors, modals         | React Context + local state           |
+| Feature Flags    | Feature toggles                 | FeatureFlagContext                    |
+| Merchant Map     | BTC Map places, held offline    | `app/btcmap` + chunked AsyncStorage   |
 
 ### Merchant map data (`app/btcmap`)
 
@@ -210,21 +213,21 @@ verifies a place that already exists. This replaced the `businessMapMarkers` Gra
 so the map no longer shows Galoy-registered businesses as such and no longer routes to
 `sendBitcoinDestination` from a pin.
 
-| Concern | Approach |
-|---------|----------|
-| Cold start | One gzipped ~550 KB CDN snapshot (`cdn.static.btcmap.org`), not a paged API walk |
-| Staying current | `updated_since` delta against `api.btcmap.org/v4`, at most hourly, on focus and app resume |
-| Offline cache | ~2.4 MB of places chunked at 5k rows across AsyncStorage, meta row written last so a torn write reads as "no cache" |
-| Per-place detail | Fetched on tap; the snapshot holds only id, coordinates, icon and boost |
-| Labels | Fetched per settled viewport, on a ~1.1 km grid so the centre is not a location trail |
-| Search | One `places/search` call per opened search, on the same grid and radius-capped; typing then filters that list on-device, since the endpoint takes no text query |
-| Category filter | Buckets BTC Map's icon names (`btcmap/categories.ts`) — the only classification the offline snapshot carries, so filtering needs no network |
-| Clustering | supercluster, indexed over a box 3× the viewport rather than the whole feed. A filter change re-indexes hundreds of points instead of ~29k, which is the difference between a 1.2 s freeze and an unnoticed one |
-| Marker removal | Needs `patches/react-native-maps+1.27.2.patch`: `safeAddFeature` overwrote instead of inserting, so filtered-out pins stayed on the map forever. Pinned by `__tests__/patches/maps-marker-removal-patch.spec.ts` |
-| Untrusted input | Every OSM-sourced link is scheme-checked in `btcmap/urls.ts` before it reaches `Linking.openURL` |
-| Adding a place | Level-two custodial accounts only (`useIsAuthed()`, `isAtLeastLevelTwo`, and the registry's `activeAccount?.type` not `SelfCustodial`), and only while the `btcMapPlacesEnabled` kill switch is on, since the submission goes out through our backend on a Blink session. The account type comes from `useAccountRegistry` rather than `useActiveWallet`, which would subscribe the whole map to both wallet providers and re-render it on every balance change to re-decide one button. Pin first, then the form: the pin is drawn at the centre of the map view and never moves, so the region's centre is what it points at |
-| Sending a place | `btcmap/use-place-submission.ts` fires the `btcMapPlaceSubmit` mutation; `btcmap/submission.ts` shapes and validates the payload. A client-minted `submissionId` is the idempotency key: retries of one attempt reuse it, so a resent request updates the original submission rather than duplicating the place. The request carries the pin as it stood when submit was tapped, so the form's location row is locked while a send is in flight: a correction made in that window could not reach the request, and the place would land at the old spot with the map showing the new one. A failure is shown on the form itself rather than in a toast, which the form's native modal would be drawn over, and in the app's own language: a refusal and a dropped request each get a translated sentence, since the backend's own wording only comes back in English — the English wording and any unexpected failure go to Crashlytics instead, so support can still tell a rate limit from a duplicate |
-| Kill switch | `btcMapPlacesEnabled` in Remote Config empties the map and takes the add-place flow with it, without a release |
+| Concern          | Approach                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cold start       | One gzipped ~550 KB CDN snapshot (`cdn.static.btcmap.org`), not a paged API walk                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Staying current  | `updated_since` delta against `api.btcmap.org/v4`, at most hourly, on focus and app resume                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Offline cache    | ~2.4 MB of places chunked at 5k rows across AsyncStorage, meta row written last so a torn write reads as "no cache"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Per-place detail | Fetched on tap; the snapshot holds only id, coordinates, icon and boost                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Labels           | Fetched per settled viewport, on a ~1.1 km grid so the centre is not a location trail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Search           | One `places/search` call per opened search, on the same grid and radius-capped; typing then filters that list on-device, since the endpoint takes no text query                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Category filter  | Buckets BTC Map's icon names (`btcmap/categories.ts`) — the only classification the offline snapshot carries, so filtering needs no network                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Clustering       | supercluster, indexed over a box 3× the viewport rather than the whole feed. A filter change re-indexes hundreds of points instead of ~29k, which is the difference between a 1.2 s freeze and an unnoticed one                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Marker removal   | Needs `patches/react-native-maps@1.27.2.patch`: `safeAddFeature` overwrote instead of inserting, so filtered-out pins stayed on the map forever. Pinned by `__tests__/patches/maps-marker-removal-patch.spec.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Untrusted input  | Every OSM-sourced link is scheme-checked in `btcmap/urls.ts` before it reaches `Linking.openURL`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Adding a place   | Level-two custodial accounts only (`useIsAuthed()`, `isAtLeastLevelTwo`, and the registry's `activeAccount?.type` not `SelfCustodial`), and only while the `btcMapPlacesEnabled` kill switch is on, since the submission goes out through our backend on a Blink session. The account type comes from `useAccountRegistry` rather than `useActiveWallet`, which would subscribe the whole map to both wallet providers and re-render it on every balance change to re-decide one button. Pin first, then the form: the pin is drawn at the centre of the map view and never moves, so the region's centre is what it points at                                                                                                                                                                                                                                                                                                                                                                           |
+| Sending a place  | `btcmap/use-place-submission.ts` fires the `btcMapPlaceSubmit` mutation; `btcmap/submission.ts` shapes and validates the payload. A client-minted `submissionId` is the idempotency key: retries of one attempt reuse it, so a resent request updates the original submission rather than duplicating the place. The request carries the pin as it stood when submit was tapped, so the form's location row is locked while a send is in flight: a correction made in that window could not reach the request, and the place would land at the old spot with the map showing the new one. A failure is shown on the form itself rather than in a toast, which the form's native modal would be drawn over, and in the app's own language: a refusal and a dropped request each get a translated sentence, since the backend's own wording only comes back in English — the English wording and any unexpected failure go to Crashlytics instead, so support can still tell a rate limit from a duplicate |
+| Kill switch      | `btcMapPlacesEnabled` in Remote Config empties the map and takes the add-place flow with it, without a release                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 Because the snapshot shares Android's AsyncStorage database with the persisted Apollo
 cache, `AsyncStorage_db_size_in_MB` is raised from the 6 MB default in
@@ -265,6 +268,7 @@ The diagram below is the sign-in that starts from `getStarted`.
 ```
 
 **Supported Auth Methods:**
+
 1. Phone number (SMS verification)
 2. Email (code verification)
 3. TOTP (authenticator app)
@@ -274,10 +278,10 @@ The diagram below is the sign-in that starts from `getStarted`.
 
 ### Wallet Types
 
-| Wallet | Currency | Use Case |
-|--------|----------|----------|
-| BTC Wallet | Bitcoin (sats) | Lightning/on-chain transactions |
-| USD Wallet | Stablesats (USD) | Dollar-denominated balance |
+| Wallet     | Currency         | Use Case                        |
+| ---------- | ---------------- | ------------------------------- |
+| BTC Wallet | Bitcoin (sats)   | Lightning/on-chain transactions |
+| USD Wallet | Stablesats (USD) | Dollar-denominated balance      |
 
 ### Transaction Types
 
@@ -299,25 +303,25 @@ The diagram below is the sign-in that starts from `getStarted`.
 
 ### API Endpoints
 
-| Environment | GraphQL | WebSocket | Auth |
-|-------------|---------|-----------|------|
-| Production | api.blink.sv/graphql | wss://ws.blink.sv/graphql | api.blink.sv |
-| Staging | api.staging.blink.sv/graphql | wss://ws.staging.blink.sv/graphql | api.staging.blink.sv |
-| Local | localhost:4455/graphql | localhost:4455/graphqlws | localhost:4455 |
+| Environment | GraphQL                      | WebSocket                         | Auth                 |
+| ----------- | ---------------------------- | --------------------------------- | -------------------- |
+| Production  | api.blink.sv/graphql         | wss://ws.blink.sv/graphql         | api.blink.sv         |
+| Staging     | api.staging.blink.sv/graphql | wss://ws.staging.blink.sv/graphql | api.staging.blink.sv |
+| Local       | localhost:<Metro+1>/graphql  | localhost:<Metro+1>/graphqlws     | localhost:<Metro+1>  |
 
-> **Note:** Local dev uses `/graphqlws` path while prod/staging use `/graphql`. See `galoy-instances.ts`.
+> **Note:** Local dev uses `/graphqlws` path while prod/staging use `/graphql`. See `blink-instances.ts`.
 
 ### External Services
 
-| Service | Purpose |
-|---------|---------|
-| Firebase Analytics | Usage analytics |
-| Firebase Crashlytics | Crash reporting |
-| Firebase Messaging | Push notifications |
-| Firebase Remote Config | Feature flags |
-| Firebase App Check | Device attestation |
-| GeeTest | Captcha verification |
-| BTC Map | Merchant map data (ODbL-attributed), and proposals for places missing from it |
+| Service                | Purpose                                                                       |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| Firebase Analytics     | Usage analytics                                                               |
+| Firebase Crashlytics   | Crash reporting                                                               |
+| Firebase Messaging     | Push notifications                                                            |
+| Firebase Remote Config | Feature flags                                                                 |
+| Firebase App Check     | Device attestation                                                            |
+| GeeTest                | Captcha verification                                                          |
+| BTC Map                | Merchant map data (ODbL-attributed), and proposals for places missing from it |
 
 ## Security Considerations
 

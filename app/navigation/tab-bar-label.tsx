@@ -1,9 +1,7 @@
-import React from "react"
-import { StyleSheet, Text as RNText } from "react-native"
-
-import { fonts } from "@app/rne-theme/fonts"
-import { MAX_FONT_SIZE_MULTIPLIER } from "@app/rne-theme/text-scaling"
-import { useTheme } from "@rn-vui/themed"
+import { fonts } from '@app/rne-theme/fonts';
+import { MAX_FONT_SIZE_MULTIPLIER } from '@app/rne-theme/text-scaling';
+import { useTheme } from '@rn-vui/themed';
+import { Text as RNText, StyleSheet } from 'react-native';
 
 // Paragraph 5/Regular, 5 below the icon circle.
 const styles = StyleSheet.create({
@@ -12,12 +10,12 @@ const styles = StyleSheet.create({
     fontSize: 10,
     lineHeight: 13,
     fontFamily: fonts.regular,
-    width: "100%",
-    textAlign: "center",
+    width: '100%',
+    textAlign: 'center',
   },
-})
+});
 
-type TabBarLabelProps = { color: string; focused: boolean; children: string }
+type TabBarLabelProps = { color: string; focused: boolean; children: string };
 
 /**
  * The navigator gives the icon and the label one tint. An unselected tab draws its icon in
@@ -27,7 +25,7 @@ type TabBarLabelProps = { color: string; focused: boolean; children: string }
 export const TabBarLabel = ({ color, focused, children }: TabBarLabelProps) => {
   const {
     theme: { colors },
-  } = useTheme()
+  } = useTheme();
 
   return (
     <RNText
@@ -37,8 +35,8 @@ export const TabBarLabel = ({ color, focused, children }: TabBarLabelProps) => {
     >
       {children}
     </RNText>
-  )
-}
+  );
+};
 
 /**
  * The tab labels are drawn by the navigator's own Text, which the theme's ceiling never
@@ -50,4 +48,4 @@ export const TabBarLabel = ({ color, focused, children }: TabBarLabelProps) => {
  * Built once, so the option keeps one identity across renders rather than remounting
  * every label.
  */
-export const renderTabBarLabel = (props: TabBarLabelProps) => <TabBarLabel {...props} />
+export const renderTabBarLabel = (props: TabBarLabelProps) => <TabBarLabel {...props} />;

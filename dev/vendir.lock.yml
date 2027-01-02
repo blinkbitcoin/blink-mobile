@@ -2,10 +2,11 @@ apiVersion: vendir.k14s.io/v1alpha1
 directories:
 - contents:
   - git:
-      commitTitle: 'chore(release): [ci skip] bump quickstart image to sha256@e06d6381813012d3abcf129d9eb10e8e7fae7c9cfd9a6857b726a9cbba238f93'
-      sha: 14743a8178f215f429608615db872ceb3b114bdb
+      commitTitle: 'fix(cron): account for reserved funds in receive wallet rebalances
+        (#197)...'
+      sha: 2193c5f4dd3b12f66bc2820dda7b4d2c2969118c
       tags:
-      - 0.20.151
-    path: galoy-quickstart
+      - 0.22.108
+    path: blink-quickstart
   path: vendor
 kind: LockConfig

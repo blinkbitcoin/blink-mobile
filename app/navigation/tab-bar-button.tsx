@@ -1,7 +1,5 @@
-import React from "react"
-import { Pressable } from "react-native"
-
-import { BottomTabBarButtonProps } from "@react-navigation/bottom-tabs"
+import type { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
+import { Pressable } from 'react-native';
 
 /**
  * The navigator presses a tab through `PlatformPressable`, which always draws a ripple on
@@ -21,4 +19,4 @@ export const renderTabBarButton = ({
   ref: _ref,
   onPress,
   ...props
-}: BottomTabBarButtonProps) => <Pressable {...props} onPress={onPress} />
+}: BottomTabBarButtonProps) => <Pressable {...props} onPress={onPress} />;

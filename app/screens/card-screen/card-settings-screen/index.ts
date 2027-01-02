@@ -1,1 +1,1 @@
-export * from "./card-settings-screen"
+export * from './card-settings-screen';
