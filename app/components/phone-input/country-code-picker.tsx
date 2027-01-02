@@ -4,7 +4,15 @@ import {
   type CountryCode as PhoneNumberCountryCode,
 } from 'libphonenumber-js/mobile';
 import type React from 'react';
-import { type StyleProp, TouchableOpacity, type ViewStyle } from 'react-native';
+import { useEffect, useRef } from 'react';
+import {
+  Platform,
+  type StyleProp,
+  type TextInputInstance,
+  type TextInputProps,
+  TouchableOpacity,
+  type ViewStyle,
+} from 'react-native';
 import CountryPickerModal, {
   type CountryCode,
   DARK_THEME,
@@ -13,6 +21,12 @@ import CountryPickerModal, {
 } from 'react-native-country-picker-modal';
 
 const FLAG_SIZE = 24;
+
+/**
+ * The modal window slides in over `config_shortAnimTime` (200 ms), and it only gains
+ * window focus some time after `onShow`. Focusing after the slide clears both.
+ */
+const ANDROID_FILTER_FOCUS_DELAY_MS = 300;
 
 /**
  * The flag props, passed explicitly rather than left to the library's defaults. Version 2
@@ -68,6 +82,40 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
    */
   const countryListKey = countryCodes.join();
 
+  /**
+   * Android's Modal shows its window before it lets that window take focus, and
+   * `autoFocus` fires during the show, so the search field gets focus while the keyboard
+   * is refused and never opens. Even `onShow` comes too early: the window gains focus a
+   * system round trip later, and until then the keyboard refuses the field, which keeps
+   * the focus and never asks again. Gboard loses that race every time. On Android the
+   * field is therefore focused a beat after `onShow`, once the window has settled. iOS
+   * opens the keyboard on `autoFocus` as it is. The ref reaches the field because the
+   * library spreads these props onto its input.
+   */
+  const filterRef = useRef<TextInputInstance>(null);
+  const focusTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const cancelFilterFocus = () => clearTimeout(focusTimer.current);
+  useEffect(() => cancelFilterFocus, []);
+
+  const filterProps: TextInputProps & { ref: React.Ref<TextInputInstance> } = {
+    ref: filterRef,
+    autoFocus: Platform.OS !== 'android',
+  };
+  const modalProps = {
+    onShow: () => {
+      if (Platform.OS !== 'android') return;
+      cancelFilterFocus();
+      focusTimer.current = setTimeout(
+        () => filterRef.current?.focus(),
+        ANDROID_FILTER_FOCUS_DELAY_MS,
+      );
+    },
+  };
+  const handleClose = () => {
+    cancelFilterFocus();
+    onClose?.();
+  };
+
   return (
     <CountryPickerModal
       key={countryListKey}
@@ -76,7 +124,7 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
       countryCode={countryCode as CountryCode}
       countryCodes={countryCodes}
       onSelect={onSelect}
-      onClose={onClose}
+      onClose={handleClose}
       renderFlagButton={({ countryCode: buttonCountryCode, onOpen }) =>
         buttonCountryCode ? (
           <TouchableOpacity style={buttonStyle} onPress={onOpen}>
@@ -89,7 +137,8 @@ export const CountryCodePicker: React.FC<CountryCodePickerProps> = ({
       }
       withCallingCodeButton={true}
       withFilter={true}
-      filterProps={{ autoFocus: true }}
+      filterProps={filterProps}
+      modalProps={modalProps}
       withCallingCode={true}
     />
   );

@@ -1,6 +1,7 @@
 import { CountryCodePicker } from '@app/components/phone-input/country-code-picker';
 import { fireEvent, render } from '@testing-library/react-native';
 import type React from 'react';
+import { Platform } from 'react-native';
 
 const mockPicker = jest.fn();
 const mockPickerMount = jest.fn();
@@ -123,7 +124,8 @@ describe('CountryCodePicker', () => {
 
     const [pickerProps] = mockPicker.mock.calls[0];
     expect(pickerProps.onSelect).toBe(onSelect);
-    expect(pickerProps.onClose).toBe(onClose);
+    pickerProps.onClose();
+    expect(onClose).toHaveBeenCalledTimes(1);
     expect(pickerProps.countryCodes).toEqual(['SV', 'US']);
   });
 
@@ -144,7 +146,76 @@ describe('CountryCodePicker', () => {
     expect(pickerProps.withFilter).toBe(true);
     expect(pickerProps.withCallingCode).toBe(true);
     expect(pickerProps.withCallingCodeButton).toBe(true);
-    expect(pickerProps.filterProps).toEqual({ autoFocus: true });
+  });
+
+  describe('opening the keyboard with the picker', () => {
+    const originalOS = Platform.OS;
+    const setOS = (os: typeof Platform.OS) =>
+      Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
+
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => {
+      jest.useRealTimers();
+      setOS(originalOS);
+    });
+
+    it('autofocuses the search field on iOS, where that opens the keyboard', async () => {
+      setOS('ios');
+      await renderPicker();
+
+      const [pickerProps] = mockPicker.mock.calls[0];
+      expect(pickerProps.filterProps.autoFocus).toBe(true);
+    });
+
+    describe('on Android', () => {
+      beforeEach(() => setOS('android'));
+
+      it('focuses the search field only once the shown modal has settled', async () => {
+        await renderPicker();
+
+        const [pickerProps] = mockPicker.mock.calls[0];
+        /** Autofocus lands while Android's modal window still refuses focus, which takes
+         *  the focus but never opens the keyboard. */
+        expect(pickerProps.filterProps.autoFocus).toBe(false);
+
+        const focus = jest.fn();
+        pickerProps.filterProps.ref.current = { focus };
+        pickerProps.modalProps.onShow();
+
+        /** `onShow` still comes before the window has focus, and Gboard refuses the
+         *  keyboard to a field focused that early. */
+        expect(focus).not.toHaveBeenCalled();
+
+        jest.advanceTimersByTime(300);
+        expect(focus).toHaveBeenCalledTimes(1);
+      });
+
+      it('drops the pending focus when the picker closes first', async () => {
+        await renderPicker();
+
+        const [pickerProps] = mockPicker.mock.calls[0];
+        const focus = jest.fn();
+        pickerProps.filterProps.ref.current = { focus };
+        pickerProps.modalProps.onShow();
+        pickerProps.onClose();
+
+        jest.advanceTimersByTime(300);
+        expect(focus).not.toHaveBeenCalled();
+      });
+    });
+
+    it('leaves iOS focus to autofocus rather than focusing twice', async () => {
+      setOS('ios');
+      await renderPicker();
+
+      const [pickerProps] = mockPicker.mock.calls[0];
+      const focus = jest.fn();
+      pickerProps.filterProps.ref.current = { focus };
+      pickerProps.modalProps.onShow();
+      jest.runAllTimers();
+
+      expect(focus).not.toHaveBeenCalled();
+    });
   });
 
   it('rebuilds the picker when the supported countries finally arrive', async () => {
