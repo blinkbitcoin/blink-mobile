@@ -1,2 +1,0 @@
-json_key_file("galoyapp-2e25e160d4ba.json") # Path to the json secret file - Follow https://docs.fastlane.tools/actions/supply/#setup to get one
-package_name("com.galoyapp") # e.g. com.krausefx.app
