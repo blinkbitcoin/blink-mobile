@@ -24,6 +24,7 @@ const buildEntry = ({
     lightningAddress,
     createdAt,
     encrypted: false,
+    protection: 'none',
   },
 });
 

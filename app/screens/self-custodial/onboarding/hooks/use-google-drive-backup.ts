@@ -10,6 +10,7 @@ import {
 import { recordAppError } from '@app/utils/error-reporting';
 import {
   DriveError,
+  deleteAppDataFile,
   downloadAppDataFile,
   findAppDataFile,
   listAppDataFiles,
@@ -84,6 +85,7 @@ const DriveOperation = {
   Upload: 'upload',
   Download: 'download',
   List: 'list',
+  Delete: 'delete',
 } as const;
 
 type DriveOperation = (typeof DriveOperation)[keyof typeof DriveOperation];
@@ -154,15 +156,24 @@ export const useGoogleDriveBackup = () => {
     ): Promise<CloudBackupUploadResult> => {
       setLoading(true);
       try {
+        /** Write-then-delete (blink-wip#2005 R3): the old file goes only once the new
+         *  one is saved, so a failed upload never leaves this wallet without a backup. */
         const { token } = await callDrive(session.accessToken, (t) =>
-          uploadAppDataFile({
-            content,
-            fileName,
-            accessToken: t,
-            existingId: session.existingFileId,
-          }),
+          uploadAppDataFile({ content, fileName, accessToken: t }),
         );
-        return { success: true, accessToken: token };
+        const { existingFileId } = session;
+        if (!existingFileId) return { success: true, accessToken: token };
+        try {
+          const { token: afterDelete } = await callDrive(token, (t) =>
+            deleteAppDataFile(existingFileId, t),
+          );
+          return { success: true, accessToken: afterDelete };
+        } catch (err) {
+          /** The new backup is saved; the old file stays as an older copy, which
+           *  lookups skip since they take the newest. */
+          reportDriveError(DriveOperation.Delete, err);
+          return { success: true, accessToken: token };
+        }
       } catch (err) {
         reportDriveError(DriveOperation.Upload, err);
         return { success: false, reason: reasonFromError(err) };

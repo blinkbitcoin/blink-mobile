@@ -30,8 +30,6 @@ import {
   useWalletMnemonicState,
 } from './use-wallet-mnemonic';
 
-const DEFAULT_BACKUP_VERSION = 1;
-
 const buildExistingBackupMessage = (
   metadata: BackupMetadata | null,
   provider: string,
@@ -54,14 +52,11 @@ type UseCloudBackupParams = {
    *  seed, and is only as protected as that seed backup. */
   isEncrypted: boolean;
   password: string;
+  /** Defaults to the current file version. */
   version?: number;
 };
 
-export const useCloudBackup = ({
-  isEncrypted,
-  password,
-  version = DEFAULT_BACKUP_VERSION,
-}: UseCloudBackupParams) => {
+export const useCloudBackup = ({ isEncrypted, password, version }: UseCloudBackupParams) => {
   const { LL } = useI18nContext();
   const completeBackup = useCompleteBackup();
   const network = useSparkNetwork();
